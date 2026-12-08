@@ -1,0 +1,34 @@
+{% include "ops/website/_engine_head.html" %}
+<body class="ws-page ws-results">
+<header class="ws-head">
+  <a href="{{ root }}" class="ws-home">{% include "ops/website/_engine_logo.html" with small=True %}</a>
+  {% include "ops/website/_engine_form.html" with small=True %}
+</header>
+<nav class="ws-tabs" aria-label="Kinds of result">
+  {% for k, label in kinds %}<a href="?q={{ q|urlencode }}{% if k %}&amp;kind={{ k }}{% endif %}"{% if k == kind %} class="on" aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+<main class="ws-list">
+  {% if q %}<p class="ws-count">About {{ count }} result{{ count|pluralize }}</p>{% endif %}
+  {% for r in results %}
+  <div class="ws-result">
+    <a href="{{ r.url }}" class="ws-r-link">
+      <span class="ws-r-site"><span class="ws-r-icon">{% if r.icon %}<img src="{{ r.icon }}" alt="">{% else %}<span style="background: {{ r.colour }}">{{ r.site.name|slice:":1" }}</span>{% endif %}</span>
+        <span><span class="ws-r-name">{{ r.site.name }}</span><cite>{% for c in r.crumbs %}{% if not forloop.first %} › {% endif %}{{ c }}{% endfor %}</cite></span></span>
+      <h3>{{ r.page.title|default:"(no title)" }}</h3>
+    </a>
+    <p class="ws-r-snippet">{% if r.page.published_at and r.page.kind != "page" %}<span class="ws-r-date">{{ r.page.published_at|date:"j M Y" }} — </span>{% endif %}{{ r.snippet|safe }}</p>
+  </div>
+  {% empty %}
+  {% if q %}<div class="ws-none"><p>Your search - <b>{{ q }}</b> - did not match any documents.</p><p>Suggestions:</p><ul><li>Make sure that all words are spelled correctly.</li><li>Try different keywords.</li><li>Try more general keywords.</li><li>Try fewer keywords.</li></ul></div>{% endif %}
+  {% endfor %}
+  {% if results.has_other_pages %}
+  <nav class="ws-pager" aria-label="Pages">
+    {% if results.has_previous %}<a href="?q={{ q|urlencode }}{% if kind %}&amp;kind={{ kind }}{% endif %}&amp;page={{ results.previous_page_number }}">Previous</a>{% endif %}
+    {% for n in results.paginator.page_range %}{% if n == results.number %}<b>{{ n }}</b>{% elif n <= 10 %}<a href="?q={{ q|urlencode }}{% if kind %}&amp;kind={{ kind }}{% endif %}&amp;page={{ n }}">{{ n }}</a>{% endif %}{% endfor %}
+    {% if results.has_next %}<a href="?q={{ q|urlencode }}{% if kind %}&amp;kind={{ kind }}{% endif %}&amp;page={{ results.next_page_number }}">Next</a>{% endif %}
+  </nav>
+  {% endif %}
+</main>
+<footer class="ws-foot"><span>{{ engine_tagline }}</span><span><a href="{{ SOURCE_URL }}">Source code</a> (AGPL-3.0)</span></footer>
+</body>
+</html>

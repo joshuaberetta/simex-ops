@@ -28,6 +28,10 @@ DEFAULTS = {
     "addr_member_local": "",
     "addr_member_domain": "",
     "max_upload_mb": "10",  # participants' attachments
+    # The scenario websites' start page (ops/website.py, Injects → Websites): its search engine's
+    # name and the line under it.
+    "web_search_name": "Search",
+    "web_search_tagline": "",
     # SIMEX Mail offline (templates/ops/mail/sw.js, static/ops/mail_offline.js): pages opened are kept
     # on the device, mail written offline waits in an Outbox; offline_prefetch is how many
     # conversations of a list are saved ahead (0: only what is opened).

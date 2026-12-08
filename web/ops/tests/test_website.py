@@ -138,7 +138,8 @@ def test_a_site_needs_its_password():
         assert r.status_code == 302 and r["Location"].startswith("/web/testweb/enter/"), url
     r = anon.post("/web/testweb/enter/", {"password": "wrong"})
     assert r.status_code == 403 and b"right" in r.content
-    assert anon.get("/web/").status_code == 302  # one site: straight to it
+    door = anon.get("/web/")  # the start page asks for the password first
+    assert door.status_code == 200 and b'name="password"' in door.content and b"Testland" not in door.content
     c = visitor()
     page = c.get("/web/testweb/").content.decode()
     assert "Welcome to Testland" in page and "<p>Welcome.</p>" in page and "Ministry of Coins" in page
@@ -250,3 +251,56 @@ def test_a_site_set_on_an_old_host_name_is_on_the_new_one(settings):
     assert "Welcome to Testland" in visitor(base="/", HTTP_HOST="web.new.test").get("/").content.decode()
     r = Client().get("/news/", HTTP_HOST="web.old.test")
     assert r.status_code == 301 and r["Location"] == "https://web.new.test/news/"
+def test_the_start_page_bookmarks_and_searches_the_sites(settings):
+    settings.WEB_HOSTS = ["web.example.test"]
+    settings.ALLOWED_HOSTS = [*settings.ALLOWED_HOSTS, "web.example.test"]
+    load()
+    load(key="otherweb", name="Other Portal", order=-1)
+    load(key="closedweb", name="Closed")
+    Site.objects.filter(key="closedweb").update(password="something else")
+    c = Client(HTTP_HOST="web.example.test")
+    assert b'name="password"' in c.get("/").content
+    assert c.get("/search/?q=taxi").status_code == 302  # nothing to search before the password
+    r = c.post("/enter/", {"password": "wrong"})
+    assert r.status_code == 403 and b"right" in r.content
+    r = c.post("/enter/", {"password": PASSWORD})
+    assert r.status_code == 302 and r["Location"] == "/"
+    start = c.get("/").content.decode()  # one password opened both sites that have it
+    assert start.index('href="/otherweb/"') < start.index('href="/testweb/"') and "Closed" not in start
+    assert c.get("/testweb/taxis/").status_code == 200 and c.get("/closedweb/").status_code == 302
+    found = c.get("/search/?q=taxi airport").content.decode()
+    assert found.count('class="ws-result"') == 2 and 'href="/testweb/taxis/"' in found and "<b>airport</b>" in found
+    assert "Secret" not in c.get("/search/?q=secret").content.decode()  # a draft is never found
+    assert 'class="ws-result"' not in c.get("/search/?q=plan").content.decode()
+    reports = c.get("/search/?q=flood&kind=report").content.decode()
+    assert "Flood extent map" in reports and "Floods hit" not in reports
+    r = c.get("/search/?q=ministry coins&lucky=1")
+    assert r.status_code == 302 and r["Location"].endswith("web/home/government/treasury/")  # either site has it
+    page = c.get("/testweb/").content.decode()  # links inside a site keep to its address here
+    assert 'href="/testweb/home/government/treasury/"' in page
+    # elsewhere, /web/ goes to the web's host
+    r = Client().get("/web/testweb/news/?page=2")
+    assert r.status_code == 302 and r["Location"] == "http://web.example.test/testweb/news/?page=2"
+    c.post("/leave/")
+    assert c.get("/testweb/").status_code == 302
+
+
+def test_links_between_sites(settings):
+    settings.WEB_HOSTS = ["web.example.test"]
+    settings.ALLOWED_HOSTS = [*settings.ALLOWED_HOSTS, "web.example.test"]
+    load(pages=[*pages(), {"path": "links/", "title": "Links", "body": '<a href="/@otherweb/reports/">Other reports</a>'}])
+    assert 'href="/__web__/otherweb/reports/"' in WebPage.objects.get(path="links/").html
+    c = visitor(base="/testweb/", HTTP_HOST="web.example.test")
+    assert 'href="/otherweb/reports/"' in c.get("/testweb/links/").content.decode()
+    settings.WEB_HOSTS = []
+    assert 'href="/web/otherweb/reports/"' in visitor().get("/web/testweb/links/").content.decode()
+
+
+def test_a_site_key_never_takes_the_start_pages_addresses():
+    buf = bundle(key="search")
+    try:
+        website.read_bundle(buf)
+    except website.SiteError as e:
+        assert "start page" in str(e)
+    else:
+        raise AssertionError("refused")

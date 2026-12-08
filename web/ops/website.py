@@ -54,12 +54,15 @@ FORMAT = "simex-site/1"
 KINDS = ("page", "post", "report", "dataset")
 FORMATS = ("html", "wp")
 THEMES = {"portal": "Portal (a header menu and a dark title band)", "news": "News", "reports": "Reports",
-          "data": "Data portal"}
+          "data": "Data portal", "reliefweb": "Reports portal in the style of ReliefWeb",
+          "hdx": "Data portal in the style of HDX"}
 MAX_BUNDLE = 1024 * 1024 * 1024
 MAX_FILE = 100 * 1024 * 1024
 MAX_JSON = 50 * 1024 * 1024
 SITE = "/__site__/"  # how a stored page refers to its own site
-RESERVED = ("files/", "enter/", "leave/", "__site__/")
+WEB = "/__web__/"  # ... and to the web's other sites (written /@<key>/... in a bundle)
+RESERVED = ("files/", "enter/", "leave/", "__site__/", "__web__/")
+RESERVED_KEYS = {"search", "enter", "leave", "files", "static", "web", "lucky"}  # the start page's own paths
 
 
 class SiteError(Exception):
@@ -113,6 +116,8 @@ def read_bundle(fileobj):
     key = str(site.get("key") or "")
     if not re.match(r"^[a-z0-9][a-z0-9-]{0,39}$", key):
         raise SiteError("the site's key must be lower-case letters, digits and dashes")
+    if key in RESERVED_KEYS:
+        raise SiteError(f"the site's key can't be {key} (one of the start page's addresses)")
     if not str(site.get("name") or "").strip():
         raise SiteError("the site has no name")
     files = {}
@@ -143,9 +148,10 @@ def read_bundle(fileobj):
             "path": path, "kind": kind, "format": fmt, "title": str(pg.get("title") or "")[:300],
             "status": "publish" if (pg.get("status") or "publish") == "publish" else "draft",
             "body": str(pg.get("body") or ""), "date": _when(pg.get("date")), "excerpt": str(pg.get("excerpt") or ""),
-            "featured": safe_path(pg.get("featured") or ""), "order": int(pg.get("order") or 0),
+            "featured": safe_path(pg.get("featured") or ""), "order": _int(pg.get("order")),
             "parent": page_path(pg.get("parent")), "release_at": _when(rel.get("at")) if isinstance(rel, dict) else None,
             "serial": str(rel.get("serial") or "")[:40] if isinstance(rel, dict) else "", "meta": meta})
+    icon = safe_path(str(site.get("icon") or ""))
     css = ""
     if site.get("css"):
         name = str(site["css"])
@@ -153,8 +159,18 @@ def read_bundle(fileobj):
             css = z.read(name).decode("utf-8", "replace")
     out = {"key": key, "name": str(site["name"])[:200], "tagline": str(site.get("tagline") or "")[:300],
            "theme": site.get("theme") if site.get("theme") in THEMES else "portal",
-           "front": page_path(site.get("front")), "css": css, "menus": site.get("menus") or {}, "pages": pages}
+           "front": page_path(site.get("front")), "css": css, "menus": site.get("menus") or {}, "pages": pages,
+           "order": _int(site.get("order")),
+           "colour": str(site.get("colour") or "") if re.match(r"^#[0-9a-fA-F]{6}$", str(site.get("colour") or "")) else "",
+           "icon": icon if icon in files and content_type(icon).startswith("image/") else ""}
     return out, z, files
+
+
+def _int(v):
+    try:
+        return int(v or 0)
+    except (TypeError, ValueError):
+        return 0
 
 
 def content_type(path):
@@ -168,6 +184,7 @@ def apply(bundle, z, files):
     are unchanged is kept as it is). The site's password, host and switch stay. Returns counts."""
     site = Site.objects.filter(key=bundle["key"]).first() or Site(key=bundle["key"])
     site.name, site.tagline, site.theme = bundle["name"], bundle["tagline"], bundle["theme"]
+    site.order, site.colour, site.icon = bundle.get("order", 0), bundle.get("colour", ""), bundle.get("icon", "")
     site.css, site.imported_at = clean_css(bundle["css"]), timezone.now()
     site.save()
     n = {"site": site, "pages": 0, "unreleased": 0, "files": 0, "files_new": 0, "files_removed": 0, "menus": 0}
@@ -389,8 +406,11 @@ def _url(value, image=False):
     low = re.sub(r"[\s\x00-\x1f]+", "", v).lower()
     if low.startswith(("http://", "https://")):
         return v
-    if low.startswith(SITE):
+    if low.startswith((SITE, WEB)):
         return v
+    m = re.match(r"^/@([a-z0-9][a-z0-9-]{0,39})(/.*)?$", v)
+    if m:  # another site of the web
+        return f"{WEB}{m.group(1)}/{(m.group(2) or '/')[1:]}"
     if v.startswith("/") and not v.startswith("//") and "\\" not in v:
         return SITE + v[1:]
     if not image and (low.startswith(("mailto:", "tel:")) or re.match(r"^#[\w-]*$", v)):
@@ -431,7 +451,7 @@ class _Cleaner(HTMLParser):
             if not any(k == "src" for k, _ in kept):
                 return
             kept.append(("loading", "lazy"))
-        if tag == "a" and any(k == "href" and not v.startswith((SITE, "#")) for k, v in kept):
+        if tag == "a" and any(k == "href" and not v.startswith((SITE, WEB, "#")) for k, v in kept):
             kept += [("target", "_blank"), ("rel", "noopener noreferrer")]
         self.out.append(f"<{tag}" + "".join(f' {k}="{htmlmod.escape(v, quote=True)}"' for k, v in kept) + ">")
         if tag not in VOID:
@@ -478,13 +498,37 @@ def to_text(cleaned):
 
 # ---------------------------------------------------------------------------- the site
 
+def portal_host():
+    """The web's own host: the first of settings.WEB_HOSTS no site has for itself ("" for none).
+    Its root is the start page, each site at /<key>/."""
+    taken = hosts()
+    return next((h for h in getattr(settings, "WEB_HOSTS", []) if h not in taken), "")
+
+
+def root_of(request):
+    """Where the web's start page is, as this request reaches it: "/" on the web's own host,
+    else /web/ (or the web's host, from a site on a host of its own)."""
+    if getattr(request, "web_portal", False):
+        return "/"
+    if getattr(request, "web_site_key", ""):
+        h = portal_host()
+        return f"{'https' if request.is_secure() or settings.PRODUCTION else 'http'}://{h}/" if h else \
+            settings.PUBLIC_URL.rstrip("/") + "/web/"
+    return "/web/"
+
+
 def base_of(site, request):
-    """The site's address as this request reaches it: "/" on its own host, else /web/<key>/."""
-    return "/" if getattr(request, "web_site_key", "") == site.key else f"/web/{site.key}/"
+    """The site's address as this request reaches it: "/" on its own host, /<key>/ on the web's,
+    else /web/<key>/."""
+    if getattr(request, "web_site_key", "") == site.key:
+        return "/"
+    return f"{root_of(request)}{site.key}/"
 
 
-def display(html, base):
-    return (html or "").replace(f'="{SITE}', f'="{base}').replace(f'"{SITE}', f'"{base}')
+def display(html, base, root="/web/"):
+    """Stored HTML (or CSS) with the site's own address and the web's in place of the markers."""
+    html = (html or "").replace(f'="{SITE}', f'="{base}').replace(f'"{SITE}', f'"{base}')
+    return html.replace(f'="{WEB}', f'="{root}')
 
 
 def page_url(page, base, site=None):
@@ -518,7 +562,7 @@ def why_hidden(page):
     return ("Not on the site yet: " + " and ".join(out)) if out else ""
 
 
-def menu(site, name, base, excon=False):
+def menu(site, name, base, excon=False, root="/web/"):
     """A menu's entries as a tree [{title, url, children}], leaving out pages not on the site."""
     shown = set(visible(site, excon).values_list("id", flat=True))
     nodes = {}
@@ -526,8 +570,10 @@ def menu(site, name, base, excon=False):
         if m.page_id and m.page_id not in shown:
             continue
         url = page_url(m.page, base, site) if m.page else m.url
+        web = url.startswith(WEB)
+        url = root + url[len(WEB):] if web else url
         nodes[m.id] = {"title": m.title or (m.page.title if m.page else url), "url": url, "children": [],
-                       "parent": m.parent_id, "local": bool(m.page_id)}
+                       "parent": m.parent_id, "local": bool(m.page_id) or web}
     roots = []
     for n in nodes.values():
         (nodes[n["parent"]]["children"] if n["parent"] in nodes else roots).append(n)
@@ -579,6 +625,45 @@ def guess(site, path, excon=False):
     found = [p for p in visible(site, excon).filter(path__endswith=f"/{slug}/")[:2]]
     found += list(visible(site, excon).filter(path=f"{slug}/")[:1])
     return found[0] if len(found) == 1 else None
+
+
+def web_search(sites, q, excon=False, kind="", limit=200):
+    """The start page's search engine: the pages of these sites (those the visitor may open) with
+    every word of q, best first: [{page, site, score, snippet (safe HTML)}]."""
+    words = [w for w in re.findall(r"[\w'’-]+", q or "")[:8] if len(w) > 1 or w.isdigit()]
+    if not words or not sites:
+        return []
+    qs = WebPage.objects.none()
+    for site in sites:
+        qs = qs | visible(site, excon)
+    if kind in KINDS:
+        qs = qs.filter(kind=kind)
+    for w in words:
+        qs = qs.filter(Q(title__icontains=w) | Q(text__icontains=w))
+    by_id = {s.id: s for s in sites}
+    out = []
+    for p in qs.defer("source", "html")[:2000]:
+        title, text = p.title.lower(), p.text.lower()
+        score = sum(10 * title.count(w.lower()) + min(text.count(w.lower()), 20) for w in words)
+        score += 15 * (q.strip().lower() in title) + 3 * (p.kind != "page")
+        out.append({"page": p, "site": by_id.get(p.site_id), "score": score, "snippet": snippet(p.text, words)})
+    out.sort(key=lambda r: (-r["score"], r["page"].title))
+    return out[:limit]
+
+
+def snippet(text, words, width=230):
+    """A piece of the text around the first word found, the words in bold (safe HTML)."""
+    low = (text or "").lower()
+    at = min((i for i in (low.find(w.lower()) for w in words) if i >= 0), default=0)
+    start = max(0, at - 70)
+    if start:
+        start = (text.find(" ", start) + 1) or start
+    piece = " ".join(text[start:start + width].split())
+    piece = ("… " if start else "") + piece + (" …" if start + width < len(text) else "")
+    out = htmlmod.escape(piece)
+    for w in sorted({w for w in words}, key=len, reverse=True):
+        out = re.sub(rf"(?i)(?<![\w>])({re.escape(htmlmod.escape(w))})", r"<b>\1</b>", out)
+    return out
 
 
 def search(site, q, excon=False):

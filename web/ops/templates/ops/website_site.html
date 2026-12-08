@@ -6,12 +6,12 @@
   <p><a href="/web/{{ site.key }}/" target="_blank">Open the site</a>{% if site.host %} at <b>{{ site.host }}</b>{% endif %}. {{ stats.pages }} page{{ stats.pages|pluralize }}{% for k, n in stats.kinds.items %}{% if forloop.first %} ({% else %}, {% endif %}{{ n }} {{ k }}{{ n|pluralize }}{% if forloop.last %}){% endif %}{% endfor %}, {{ stats.shown }} on the site now; {{ stats.menus }} menu entr{{ stats.menus|pluralize:"y,ies" }}; {{ stats.files }} file{{ stats.files|pluralize }} ({{ stats.bytes|filesizeformat }}).</p>
   <form method="post" class="rowform">{% csrf_token %}
     <label>Password <input name="password" value="{{ site.password }}" size="20" autocomplete="off" placeholder="none: ExCon only"></label>
-    <label>Host <select name="host"><option value="">None: /web/{{ site.key }}/</option>{% for h in WEB_HOSTS %}<option value="{{ h }}"{% if h == site.host %} selected{% endif %}>{{ h }}</option>{% endfor %}</select></label>
+    <label>Host <select name="host"><option value="">None: with the other sites ({% if portal %}{{ portal }}/{{ site.key }}/{% else %}/web/{{ site.key }}/{% endif %})</option>{% for h in WEB_HOSTS %}<option value="{{ h }}"{% if h == site.host %} selected{% endif %}>{{ h }}</option>{% endfor %}</select></label>
     <label>Front page <select name="front">{% for p, t in choices %}<option value="{{ p }}"{% if p == site.front %} selected{% endif %}>{{ t|default:p }}</option>{% endfor %}</select></label>
     <label class="chk"><input type="checkbox" name="active" value="1"{% if site.active %} checked{% endif %}> on</label>
     <button class="btn primary">Save</button>
   </form>
-  <p class="small muted">Changing the password signs everyone out of this site. A host must be in the app's <code>WEB_HOSTS</code> setting, with its DNS pointing at the app.{% if not WEB_HOSTS %} None are set.{% endif %} Switched off, the site is ExCon's only.</p>
+  <p class="small muted">Changing the password signs everyone out of this site; sites with the same password open together. A host of its own is only for a site that should stand apart: give it the web's own host and the start page is gone. A host must be in the app's <code>WEB_HOSTS</code> setting, with its DNS pointing at the app.{% if not WEB_HOSTS %} None are set.{% endif %} Switched off, the site is ExCon's only.</p>
 </div>
 <table class="list">
   <thead><tr><th>Page</th><th>Address</th><th>On the site?</th></tr></thead>

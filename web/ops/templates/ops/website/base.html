@@ -11,6 +11,7 @@
 </head>
 <body class="kw-theme-{{ site.theme }} kw-site-{{ site.key }}{% block bodyclass %}{% endblock %}">
 {% if excon %}<div class="kw-excon">ExCon view: <a href="/websites/{{ site.key }}/">{{ site.name }} settings</a>{% if hidden %} · <b>{{ hidden }}</b>{% endif %}</div>{% endif %}
+{% if site.theme == "reliefweb" or site.theme == "hdx" %}{% include "ops/website/_brand_header.html" %}{% else %}
 <header class="kw-header">
   <div class="kw-brand"><a href="{{ base }}">{{ site.name }}</a></div>
   <button class="kw-menu-toggle" type="button" aria-expanded="false" aria-controls="kw-nav">Menu</button>
@@ -27,13 +28,14 @@
     <button>Search</button>
   </form>
 </header>
+{% endif %}
 {% block hero %}
 <div class="kw-hero{% if hero %} has-image{% endif %}">
   {% if hero %}<div class="kw-hero-image" style="background-image: url('{{ hero }}')"></div>{% endif %}
-  <div class="kw-hero-inner"><h1>{{ title|default:site.name }}</h1></div>
+  <div class="kw-hero-inner">{% if page and page.kind != "page" %}<p class="kw-hero-kind">{% if page.kind == "report" %}Report{% elif page.kind == "dataset" %}Dataset{% else %}News{% endif %}</p>{% endif %}<h1>{{ title|default:site.name }}</h1></div>
 </div>
 {% endblock %}
-<div class="kw-body">
+<div class="kw-body{% if tags or details %} has-side{% endif %}">
   <main class="kw-main">{% block main %}{% endblock %}</main>
   <aside class="kw-side" aria-label="Sidebar">{% block side %}{% endblock %}</aside>
 </div>

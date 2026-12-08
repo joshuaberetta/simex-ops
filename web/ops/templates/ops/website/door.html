@@ -1,0 +1,18 @@
+{% include "ops/website/_engine_head.html" %}
+<body class="ws-page ws-door">
+<main class="ws-centre">
+  {% include "ops/website/_engine_logo.html" %}
+  {% if closed %}
+  <p class="ws-note">The websites aren't open yet.</p>
+  {% else %}
+  <form method="post" action="{{ root }}enter/" class="ws-door-form">{% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <label for="ws-pw">Enter the password you were given to open the websites</label>
+    <div class="ws-box"><input id="ws-pw" type="password" name="password" autocomplete="current-password" required autofocus><button>Enter</button></div>
+    {% if error %}<p class="ws-error" role="alert">{{ error }}</p>{% endif %}
+  </form>
+  {% endif %}
+</main>
+<footer class="ws-foot"><span>{{ engine_tagline }}</span><span><a href="{{ SOURCE_URL }}">Source code</a> (AGPL-3.0)</span></footer>
+</body>
+</html>

@@ -78,13 +78,21 @@ site_patterns = [
     path("", web.page),
     path("<path:path>", web.page),
 ]
+# The web's start page and search engine, and each site at /<key>/ (on the web's own host,
+# urls_portal.py; under /web/ here). Site keys never take these paths (website.RESERVED_KEYS).
+portal_patterns = [
+    path("", web.start),
+    path("search/", web.engine),
+    path("enter/", web.portal_enter),
+    path("leave/", web.portal_leave),
+    path("<slug:key>/", include(site_patterns)),
+]
 
 urlpatterns = [
     path("", p.home),
     # Scenario websites (views_website.py): each behind its own shared password, not a login;
     # on a host of its own, the same views at its root (urls_site.py).
-    path("web/", web.index),
-    path("web/<slug:key>/", include(site_patterns)),
+    path("web/", include(portal_patterns)),
     path("healthz", p.healthz),
     path("login/", p.ThrottledLogin.as_view()),
     path("logout/", p.SignOut.as_view()),

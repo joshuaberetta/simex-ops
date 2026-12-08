@@ -44,9 +44,10 @@ class HostRename:
 
 
 class SiteHost:
-    """A scenario website on a host of its own (Site.host, one of settings.WEB_HOSTS): that host
-    serves only the site (urls_site.py, request.web_site_key); /web/<key>/ on the other hosts sends
-    a site that has one there."""
+    """The scenario websites' hosts (settings.WEB_HOSTS). A host a site has for itself (Site.host)
+    serves only that site (urls_site.py, request.web_site_key); the first one no site has is the
+    web's own (request.web_portal, urls_portal.py: the start page, the search engine, each site at
+    /<key>/). Elsewhere, /web/... is sent to the web's host, or to the site's own."""
 
     def __init__(self, get_response):
         self.get_response = get_response
@@ -54,19 +55,30 @@ class SiteHost:
     def __call__(self, request):
         from django.conf import settings
         from . import website
-        hosts = website.hosts() if settings.WEB_HOSTS else {}
-        key = hosts.get(request.get_host().split(":")[0])
-        request.web_site_key = key or ""
-        if key:
+        request.web_site_key, request.web_portal = "", False
+        if not settings.WEB_HOSTS:
+            return self.get_response(request)
+        hosts, here = website.hosts(), request.get_host().split(":")[0]
+        portal = website.portal_host()
+        if here in hosts:
+            request.web_site_key = hosts[here]
             request.urlconf = "ops.urls_site"
-        elif hosts and request.method in ("GET", "HEAD") and request.path.startswith("/web/"):
+        elif here == portal:
+            request.web_portal = True
+            request.urlconf = "ops.urls_portal"
+        elif request.method in ("GET", "HEAD") and (request.path == "/web" or request.path.startswith("/web/")):
             parts = request.path.split("/", 3)  # ["", "web", key, rest]
-            host = {k: h for h, k in hosts.items()}.get(parts[2] if len(parts) > 2 else "")
-            if host:
-                rest = parts[3] if len(parts) > 3 else ""
-                qs = request.META.get("QUERY_STRING")
-                return redirect(f"{'https' if request.is_secure() or settings.PRODUCTION else 'http'}://{host}/{rest}"
-                                + (f"?{qs}" if qs else ""))
+            key = parts[2] if len(parts) > 2 else ""
+            own = {k: h for h, k in hosts.items()}.get(key)
+            qs = request.META.get("QUERY_STRING")
+            scheme = "https" if request.is_secure() or settings.PRODUCTION else "http"
+            if own:
+                url = f"{scheme}://{own}/{parts[3] if len(parts) > 3 else ''}"
+            elif portal:
+                url = f"{scheme}://{portal}/{request.path[len('/web/'):]}"
+            else:
+                return self.get_response(request)
+            return redirect(url + (f"?{qs}" if qs else ""))
         return self.get_response(request)
 
 
@@ -84,7 +96,7 @@ class MailHost:
 
     def __call__(self, request):
         from django.conf import settings
-        if getattr(request, "web_site_key", ""):  # a scenario website's own host (SiteHost)
+        if getattr(request, "web_site_key", "") or getattr(request, "web_portal", False):  # the websites' hosts (SiteHost)
             request.mail_host = False
             return self.get_response(request)
         request.mail_host = bool(settings.MAIL_HOST) and request.get_host().split(":")[0] == settings.MAIL_HOST

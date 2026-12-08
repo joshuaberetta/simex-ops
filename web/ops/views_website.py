@@ -1,7 +1,9 @@
-"""Scenario websites (ops/website.py): each Site at /web/<key>/ and, with a host of its own, at
-that host's root (middleware.SiteHost routes the host to urls_site.py). A site opens to whoever
-enters its password (Site.password; a new one signs everyone out of it; none: ExCon only) and to
-ExCon, who also previews what isn't on the site yet. ExCon manages them at /websites/."""
+"""Scenario websites (ops/website.py): each Site at /web/<key>/, at /<key>/ on the web's own host
+(urls_portal.py: its root is the start page, a bookmark per site and a search engine over them
+all) and, with a host of its own, at that host's root (middleware.SiteHost routes the host to
+urls_site.py). A site opens to whoever enters its password (Site.password; a new one signs
+everyone out of it; none: ExCon only), and a password entered opens every site that has it; ExCon
+opens them all and also previews what isn't on the sites yet. ExCon manages them at /websites/."""
 
 import hashlib
 from functools import wraps
@@ -15,11 +17,12 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.crypto import constant_time_compare
 from django.views.decorators.http import require_POST
 
-from . import website
+from . import conf, website
 from .access import excon_required, is_excon
 from .models import Site, WebFile, WebPage
 
 TRIES = 20  # wrong passwords per address and site in 10 minutes
+PER_PAGE = 10  # the search engine's results a page
 
 
 def _token(site):
@@ -31,6 +34,39 @@ def _allowed(request, site):
         return True
     t = _token(site)
     return bool(t) and site.active and constant_time_compare(request.session.get(f"web:{site.key}", ""), t)
+
+
+def _open_with(request, password):
+    """Opens (in this session) every site switched on with that password; returns them."""
+    sites = [s for s in Site.objects.filter(active=True).exclude(password="")
+             if constant_time_compare(password, s.password)]
+    for s in sites:
+        request.session[f"web:{s.key}"] = _token(s)
+    return sites
+
+
+def _openable(request):
+    """The sites this visitor may open, in bookmark order."""
+    if is_excon(request.user):
+        return list(Site.objects.all())
+    return [s for s in Site.objects.filter(active=True) if _allowed(request, s)]
+
+
+def _ip(request):
+    return (request.META.get("HTTP_X_FORWARDED_FOR") or request.META.get("REMOTE_ADDR") or "").split(",")[0].strip()
+
+
+def _try(request, scope, password):
+    """(sites opened, error) for a password entered, wrong ones throttled per address."""
+    key = f"web-fail:{scope}:{_ip(request)}"
+    if cache.get(key, 0) >= TRIES:
+        return [], "Too many attempts. Try again in a few minutes."
+    sites = _open_with(request, password) if password else []
+    if sites:
+        cache.delete(key)
+        return sites, ""
+    cache.set(key, cache.get(key, 0) + 1, 600)
+    return [], "That password isn't right."
 
 
 def site_view(view):
@@ -51,18 +87,84 @@ def site_view(view):
 
 
 def _ctx(request, site, base, **kw):
+    excon, root = is_excon(request.user), website.root_of(request)
+    return {"site": site, "base": base, "root": root, "excon": excon, "q": request.GET.get("s", ""),
+            "nav": website.menu(site, "primary", base, excon, root),
+            "social": website.menu(site, "social", base, excon, root),
+            "site_css": website.display(site.css, base, root), **kw}
+
+
+def _engine(request):
+    return {"root": website.root_of(request), "engine": conf.get("web_search_name") or "Search",
+            "engine_tagline": conf.get("web_search_tagline"), "excon": is_excon(request.user)}
+
+
+def _bookmarks(request, sites):
+    out = []
+    for s in sites:
+        base = website.base_of(s, request)
+        out.append({"site": s, "url": base, "icon": f"{base}files/{s.icon}" if s.icon else "",
+                    "letter": (s.name[:1] or "?").upper(), "colour": s.colour or "#5f6368"})
+    return out
+
+
+def start(request):
+    """The web's start page (/ on its own host, /web/ elsewhere): the search engine and a bookmark
+    per site the visitor may open; a password box until they may open one."""
+    sites = _openable(request)
+    ctx = {**_engine(request), "bookmarks": _bookmarks(request, sites), "error": "", "next": ""}
+    if not sites:
+        ctx["closed"] = not Site.objects.filter(active=True).exclude(password="").exists()
+        return render(request, "ops/website/door.html", ctx)
+    return render(request, "ops/website/start.html", ctx)
+
+
+def portal_enter(request):
+    """The start page's password box: opens every site with that password."""
+    root = website.root_of(request)
+    nxt = request.POST.get("next") or request.GET.get("next") or root
+    if not nxt.startswith(root) or nxt.startswith("//"):
+        nxt = root
+    if request.method != "POST":
+        return redirect(root)
+    sites, error = _try(request, "web", request.POST.get("password", ""))
+    if sites:
+        return redirect(nxt)
+    ctx = {**_engine(request), "error": error, "next": nxt, "closed": False}
+    return render(request, "ops/website/door.html", ctx, status=403)
+
+
+@require_POST
+def portal_leave(request):
+    for k in [k for k in request.session.keys() if k.startswith("web:")]:
+        request.session.pop(k, None)
+    return redirect(website.root_of(request))
+
+
+def engine(request):
+    """The search engine: every site the visitor may open."""
+    sites = _openable(request)
+    root = website.root_of(request)
+    if not sites:
+        return redirect(root)
     excon = is_excon(request.user)
-    return {"site": site, "base": base, "excon": excon, "q": request.GET.get("s", ""),
-            "nav": website.menu(site, "primary", base, excon), "social": website.menu(site, "social", base, excon),
-            "site_css": website.display(site.css, base), **kw}
+    q, kind = request.GET.get("q", "").strip()[:200], request.GET.get("kind", "")
+    results = website.web_search(sites, q, excon, kind)
+    bases = {s.id: website.base_of(s, request) for s in sites}
+    for r in results:
+        r["url"] = website.page_url(r["page"], bases[r["site"].id], r["site"])
+        r["crumbs"] = [r["site"].name] + [x for x in r["page"].path.strip("/").split("/") if x][:3]
+        r["colour"] = r["site"].colour or "#5f6368"
+        r["icon"] = f"{bases[r['site'].id]}files/{r['site'].icon}" if r["site"].icon else ""
+    if request.GET.get("lucky") and results:
+        return redirect(results[0]["url"])
+    pages = Paginator(results, PER_PAGE).get_page(request.GET.get("page"))
+    return render(request, "ops/website/results.html", {
+        **_engine(request), "q": q, "kind": kind, "results": pages, "count": len(results),
+        "kinds": [("", "All"), ("post", "News"), ("report", "Reports"), ("dataset", "Data")]})
 
 
-def index(request):
-    """/web/: the sites (straight to the one if there is only one)."""
-    sites = list(Site.objects.all() if is_excon(request.user) else Site.objects.filter(active=True))
-    if len(sites) == 1:
-        return redirect(f"/web/{sites[0].key}/")
-    return render(request, "ops/website/index.html", {"sites": sites})
+start.web_site = engine.web_site = portal_enter.web_site = portal_leave.web_site = True
 
 
 @site_view
@@ -72,19 +174,15 @@ def enter(request, site, base):
         nxt = base
     if _allowed(request, site):
         return redirect(nxt)
-    ip = (request.META.get("HTTP_X_FORWARDED_FOR") or request.META.get("REMOTE_ADDR") or "").split(",")[0].strip()
-    key, error = f"web-fail:{site.key}:{ip}", ""
+    error = ""
     if request.method == "POST":
-        if cache.get(key, 0) >= TRIES:
-            error = "Too many attempts. Try again in a few minutes."
-        elif site.password and site.active and constant_time_compare(request.POST.get("password", ""), site.password):
-            request.session[f"web:{site.key}"] = _token(site)
-            cache.delete(key)
+        opened, error = _try(request, site.key, request.POST.get("password", ""))
+        if site in opened:
             return redirect(nxt)
-        else:
-            cache.set(key, cache.get(key, 0) + 1, 600)
-            error = "That password isn't right."
+        if opened:  # right for other sites, not this one
+            error = "That password opens other sites, not this one."
     return render(request, "ops/website/enter.html", {"site": site, "base": base, "next": nxt, "error": error,
+                                                      "root": website.root_of(request),
                                                       "closed": not (site.password and site.active)},
                   status=403 if error else 200)
 
@@ -135,7 +233,8 @@ def page(request, site, base, path=""):
             for k, v in (meta.get("tags") or {}).items() if website.tag_values(v)] if isinstance(meta.get("tags"), dict) else []
     details = [d for d in meta.get("details") or [] if isinstance(d, list) and len(d) == 2]
     return render(request, "ops/website/page.html", _ctx(
-        request, site, base, page=p, title=p.title, html=website.display(p.html, base), listing=lst, items=items,
+        request, site, base, page=p, title=p.title, html=website.display(p.html, base, website.root_of(request)),
+        listing=lst, items=items,
         attached=attached, tags=tags, details=details, hidden=website.why_hidden(p) if excon else "",
         hero=f"{base}files/{p.featured.path}" if p.featured else ""))
 
@@ -162,6 +261,11 @@ def file(request, site, base, path):
 @excon_required
 def admin(request):
     """ExCon's Websites page: upload a site bundle, see the sites."""
+    if request.method == "POST" and request.POST.get("start"):
+        conf.put("web_search_name", request.POST.get("web_search_name", "").strip()[:40] or "Search")
+        conf.put("web_search_tagline", request.POST.get("web_search_tagline", "").strip()[:200])
+        messages.success(request, "Start page saved.")
+        return redirect("/websites/")
     if request.method == "POST" and request.FILES.get("bundle"):
         up = request.FILES["bundle"]
         try:
@@ -177,7 +281,9 @@ def admin(request):
                                   + ("" if s.password else " Set its password to open it."))
         return redirect(f"/websites/{s.key}/")
     sites = [(s, website.stats(s)) for s in Site.objects.all()]
-    return render(request, "ops/websites.html", {"tab": "injects", "sites": sites})
+    return render(request, "ops/websites.html", {
+        "tab": "injects", "sites": sites, "portal": website.portal_host(),
+        "engine": conf.get("web_search_name"), "engine_tagline": conf.get("web_search_tagline")})
 
 
 @excon_required
@@ -210,5 +316,6 @@ def admin_site(request, key):
     shown = set(website.visible(site).values_list("id", flat=True))
     return render(request, "ops/website_site.html", {
         "tab": "injects", "site": site, "stats": website.stats(site), "WEB_HOSTS": settings.WEB_HOSTS,
+        "portal": website.portal_host(),
         "rows": [(p, p.id in shown, website.why_hidden(p)) for p in pages],
         "choices": WebPage.objects.filter(site=site, kind="page").order_by("path").values_list("path", "title")})

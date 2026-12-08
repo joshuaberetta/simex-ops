@@ -1,0 +1,9 @@
+<form class="ws-search{% if small %} small{% endif %}" action="{{ root }}search/" method="get" role="search">
+  <div class="ws-box">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <label class="ws-sr" for="ws-q">Search</label>
+    <input id="ws-q" type="search" name="q" value="{{ q }}" autocomplete="off"{% if not small %} autofocus{% endif %}>
+    {% if kind %}<input type="hidden" name="kind" value="{{ kind }}">{% endif %}
+  </div>
+  {% if not small %}<div class="ws-buttons"><button>{{ engine }} Search</button><button name="lucky" value="1">I'm Feeling Lucky</button></div>{% endif %}
+</form>

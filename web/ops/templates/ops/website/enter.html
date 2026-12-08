@@ -22,7 +22,7 @@
     <button>Enter</button>
   </form>
   {% endif %}
-  <p class="kw-small"><a href="{{ SOURCE_URL }}">Source code</a> (AGPL-3.0)</p>
+  <p class="kw-small">{% if root %}<a href="{{ root }}">All the websites</a> · {% endif %}<a href="{{ SOURCE_URL }}">Source code</a> (AGPL-3.0)</p>
 </main>
 </body>
 </html>

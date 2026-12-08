@@ -2,7 +2,7 @@
 {% block main %}
 {% if page %}
 <article class="kw-entry kw-{{ page.kind }}">
-  {% if page.kind != "page" and page.published_at %}<p class="kw-meta">{{ page.published_at|date:"F j, Y" }}</p>{% endif %}
+  {% if page.kind != "page" %}{% if page.published_at or page.byline %}<p class="kw-meta">{% if page.byline %}<span class="kw-byline">{{ page.byline }}</span>{% if page.published_at %} · {% endif %}{% endif %}{% if page.published_at %}{{ page.published_at|date:"F j, Y" }}{% endif %}</p>{% endif %}{% endif %}
   <div class="kw-content">{{ html|safe }}</div>
   {% if attached %}
   <section class="kw-files">

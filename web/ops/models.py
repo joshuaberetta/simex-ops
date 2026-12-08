@@ -1636,8 +1636,11 @@ class RoomChange(models.Model):
 class Site(models.Model):
     """A scenario website (ops/website.py): one of the exercise's simulated sites (a government
     portal, a news site, a reports or data portal), loaded from a site bundle exported from the
-    private exercise repository. Served at /web/<key>/ and, with `host` set (one of
-    settings.WEB_HOSTS), at that host's root; open to whoever enters its password, and to ExCon."""
+    private exercise repository. Served at /web/<key>/, at /<key>/ on the web's own host (a host of
+    settings.WEB_HOSTS no site has: its root is the start page, with a bookmark per site and a
+    search engine over them all) and, with `host` set (one of settings.WEB_HOSTS), at that host's
+    root; open to whoever enters its password (which opens every site with that password), and to
+    ExCon."""
     key = models.SlugField(max_length=40, unique=True)
     name = models.CharField(max_length=200)
     tagline = models.CharField(max_length=300, blank=True, default="")
@@ -1647,11 +1650,14 @@ class Site(models.Model):
     password = models.CharField(max_length=200, blank=True, default="")  # empty: ExCon only
     front = models.CharField(max_length=500, blank=True, default="")  # the front page's path
     active = models.BooleanField(default=True)
+    order = models.IntegerField(default=0)  # its place among the start page's bookmarks
+    colour = models.CharField(max_length=7, blank=True, default="")  # its bookmark's colour, "#0988bb"
+    icon = models.CharField(max_length=300, blank=True, default="")  # its bookmark's picture: a WebFile's path
     imported_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(default=timezone.now)
 
     class Meta:
-        ordering = ["name"]
+        ordering = ["order", "name"]
 
     def __str__(self):
         return self.name

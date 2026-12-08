@@ -1,0 +1,19 @@
+<div class="kw-topbar">
+  <span class="kw-topbar-name">{{ site.tagline }}</span>
+  {% if social %}<ul>{% for n in social %}<li><a href="{{ n.url }}"{% if not n.local %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ n.title }}</a></li>{% endfor %}</ul>{% endif %}
+</div>
+<header class="kw-header kw-brand-header">
+  <a class="kw-logo" href="{{ base }}">
+    {% if site.icon %}<img src="{{ base }}files/{{ site.icon }}" alt="" class="kw-logo-icon">{% else %}<span class="kw-logo-mark" aria-hidden="true"{% if site.colour %} style="background: {{ site.colour }}"{% endif %}>{{ site.name|slice:":1" }}</span>{% endif %}
+    <span class="kw-logo-text"><span class="kw-logo-name">{{ site.name }}</span>{% if site.tagline %}<span class="kw-logo-tag">{{ site.tagline }}</span>{% endif %}</span>
+  </a>
+  <form class="kw-brand-search" action="{{ base }}" method="get" role="search">
+    <label class="kw-sr" for="kw-s">Search {{ site.name }}</label>
+    <input id="kw-s" type="search" name="s" value="{{ q }}" placeholder="Search {{ site.name }}">
+    <button title="Search"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.2 15.2 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span class="kw-sr">Search</span></button>
+  </form>
+  <button class="kw-menu-toggle" type="button" aria-expanded="false" aria-controls="kw-nav">Menu</button>
+</header>
+<nav class="kw-nav kw-brand-nav" id="kw-nav" aria-label="Primary">
+  <ul>{% for n in nav %}{% include "ops/website/_menu_item.html" with n=n %}{% endfor %}</ul>
+</nav>

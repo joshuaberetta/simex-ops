@@ -1,0 +1,20 @@
+{% include "ops/website/_engine_head.html" %}
+<body class="ws-page ws-start">
+<header class="ws-top">
+  {% if excon %}<a href="/websites/">Websites (ExCon)</a>{% else %}<form action="{{ root }}leave/" method="post">{% csrf_token %}<button class="ws-link">Sign out of the websites</button></form>{% endif %}
+</header>
+<main class="ws-centre">
+  {% include "ops/website/_engine_logo.html" %}
+  {% include "ops/website/_engine_form.html" %}
+  <nav class="ws-bookmarks" aria-label="Bookmarks">
+    {% for b in bookmarks %}
+    <a href="{{ b.url }}" class="ws-bookmark{% if not b.site.active %} off{% endif %}" title="{{ b.site.name }}{% if b.site.tagline %} · {{ b.site.tagline }}{% endif %}">
+      <span class="ws-tile">{% if b.icon %}<img src="{{ b.icon }}" alt="">{% else %}<span class="ws-letter" style="background: {{ b.colour }}">{{ b.letter }}</span>{% endif %}</span>
+      <span class="ws-bm-name">{{ b.site.name }}</span>
+    </a>
+    {% endfor %}
+  </nav>
+</main>
+<footer class="ws-foot"><span>{{ engine_tagline }}</span><span><a href="{{ SOURCE_URL }}">Source code</a> (AGPL-3.0)</span></footer>
+</body>
+</html>

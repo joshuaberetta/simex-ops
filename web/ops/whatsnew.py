@@ -27,6 +27,11 @@ ENTRIES = [
      "title": "A clean app for the next exercise",
      "body": "**Settings → New exercise** deletes everything but ExCon's own logins (the Settings too, if you ask), "
              "so the next exercise starts from nothing on the same app. Download a backup and a database dump first."},
+    {"key": "2026-12-web-start", "date": date(2026, 12, 9), "who": {EXCON},
+     "title": "A start page for the websites, with a search engine",
+     "body": "The websites' own address opens like a browser's new tab: a search engine over all the sites and a "
+             "bookmark for each, every site at /<key>/ under it. One password opens every site that has it. Two new "
+             "themes, in the style of ReliefWeb and HDX. Name the search engine on **Injects → Websites**."},
     {"key": "2026-12-websites", "date": date(2026, 12, 9), "who": {EXCON},
      "title": "The exercise's websites, in SIMEX ops",
      "body": "**Injects → Websites** runs the exercise's simulated websites (a government portal, news, reports or "

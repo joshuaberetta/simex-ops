@@ -10,11 +10,20 @@
     <button class="btn primary">Upload a site</button>
   </form>
 </div>
+<div class="card">
+  <h3>Start page</h3>
+  <p>The web's start page{% if portal %}, <a href="https://{{ portal }}/" target="_blank">{{ portal }}</a>,{% else %} (<a href="/web/" target="_blank">/web/</a>; on a host of its own once <code>WEB_HOSTS</code> names one no site uses){% endif %} is a browser's new tab: a search engine over every site the visitor may open, and a bookmark per site. A password entered there, or on any site, opens every site with that password.</p>
+  <form method="post" class="rowform">{% csrf_token %}<input type="hidden" name="start" value="1">
+    <label>Search engine's name <input name="web_search_name" value="{{ engine }}" maxlength="40"></label>
+    <label>Line at the foot <input name="web_search_tagline" value="{{ engine_tagline }}" maxlength="200" placeholder="e.g. the country"></label>
+    <button class="btn">Save</button>
+  </form>
+</div>
 <table class="list">
   <thead><tr><th>Site</th><th>Address</th><th>Content</th><th>Open to</th></tr></thead>
   {% for s, st in sites %}
   <tr><td><a href="/websites/{{ s.key }}/">{{ s.name }}</a><div class="small muted">{{ s.key }}{% if s.imported_at %} · imported {{ s.imported_at|date:"j M H:i" }}{% endif %}</div></td>
-    <td class="small"><a href="/web/{{ s.key }}/" target="_blank">{% if s.host %}{{ s.host }}{% else %}/web/{{ s.key }}/{% endif %}</a></td>
+    <td class="small"><a href="/web/{{ s.key }}/" target="_blank">{% if s.host %}{{ s.host }}{% elif portal %}{{ portal }}/{{ s.key }}/{% else %}/web/{{ s.key }}/{% endif %}</a></td>
     <td class="small">{{ st.pages }} page{{ st.pages|pluralize }} ({{ st.shown }} on the site), {{ st.files }} file{{ st.files|pluralize }} ({{ st.bytes|filesizeformat }})</td>
     <td class="small">{% if not s.active %}<b>switched off</b>{% elif s.password %}anyone with the password{% else %}ExCon only (no password){% endif %}</td></tr>
   {% empty %}<tr><td colspan="4" class="muted">No websites yet: upload a site bundle above.</td></tr>{% endfor %}
