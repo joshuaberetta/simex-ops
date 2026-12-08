@@ -42,7 +42,9 @@ def test_qr_signs_the_persona_desk_in():
     assert "data-setup-alerts" in html and 'href="/inbox/desk/"' in html
     assert page.context["app_url"].startswith("/inbox/go/") and page.context["app_url"].endswith("?app=1")
     assert c.get("/inbox/setup/")["Location"] == "/inbox/desk/"
-    assert c.get("/inbox/manifest.webmanifest").json()["start_url"] == page.context["app_url"]
+    start = c.get("/inbox/manifest.webmanifest").json()["start_url"]  # a token of its own (signed with the time)
+    tok = lambda u: u.split("/inbox/go/")[1].split("/")[0]  # noqa: E731
+    assert start.endswith("?app=1") and signin.user_for(tok(start)) == signin.user_for(tok(page.context["app_url"])) == p.user
     assert c.get(page.context["app_url"])["Location"] == "/inbox/"  # the home-screen app, signed in already
     # A member's setup page isn't the desk's.
     assert participant("a").get("/inbox/desk/setup/").status_code == 403

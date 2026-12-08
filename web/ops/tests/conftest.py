@@ -29,6 +29,9 @@ def _setup(db, settings, tmp_path):
     # SIMEX AI's reading of conversations (ops/mail_notes.py) adds model calls to every AI tick:
     # off here, on in its own tests (test_mail_notes.py).
     conf.put("mail_review", "0")
+    # Who is writing (ops/answered.py) is in a file cache: the test's own directory here.
+    settings.CACHES = {**settings.CACHES, "shared": {"BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
+                                                    "LOCATION": str(tmp_path / "cache")}}
 
 
 @pytest.fixture
