@@ -1969,7 +1969,7 @@ def message_withdraw(request, mid):
 
 
 EDITABLE = ["footer", "subject_prefix", "default_reply_to", "excon_bcc", "test_address", "test_redirect",
-            "grace_minutes", "max_upload_mb", "desk_wait_minutes", "cal_lead", "chat_edit_minutes"]
+            "grace_minutes", "max_upload_mb", "desk_wait_minutes", "cal_lead", "chat_edit_minutes", "offline_prefetch"]
 
 
 @excon_required
@@ -1986,14 +1986,16 @@ def settings_page(request):
                 if bad:
                     messages.error(request, f"ExCon Bcc: not email addresses: {', '.join(bad)}; not saved.")
                     continue
-            if k in ("grace_minutes", "max_upload_mb", "desk_wait_minutes", "cal_lead", "chat_edit_minutes"):
+            if k in ("grace_minutes", "max_upload_mb", "desk_wait_minutes", "cal_lead", "chat_edit_minutes",
+                     "offline_prefetch"):
                 try:
-                    v = str(max(0, int(float(v or (10)))))
+                    v = str(max(0, min(200, int(float(v or (10))))) if k == "offline_prefetch" else max(0, int(float(v or (10)))))
                 except ValueError:
                     v = "10"
             conf.put(k, v if k == "footer" else v.strip())
         conf.put("team_to_team", "1" if P.get("team_to_team") == "1" else "0")
         conf.put("personal_mailboxes", "1" if P.get("personal_mailboxes") == "1" else "0")
+        conf.put("offline_mail", "1" if P.get("offline_mail") == "1" else "0")
         conf.put("subject_inject_code", "1" if P.get("subject_inject_code") == "1" else "0")
         conf.put("desk_injects", "1" if P.get("desk_injects") == "1" else "0")
         for k in ("chat_enabled", "chat_direct", "chat_groups", "chat_personas", "chat_push_preview"):  # SIMEX Messenger

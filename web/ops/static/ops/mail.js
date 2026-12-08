@@ -17,9 +17,18 @@
   const colour = (s) => { let h = 0; for (const c of s || "?") h = (h * 31 + c.charCodeAt(0)) >>> 0; return COLOURS[h % COLOURS.length]; };
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+  const OFF = window.SimexOffline || { on: false };
   function post(url, data, signal) {
     const body = data instanceof FormData ? data : new URLSearchParams(data);
-    return fetch(url, { method: "POST", body, signal, headers: { "X-CSRFToken": csrf(), "X-Requested-With": "fetch" }, credentials: "same-origin" });
+    const sent = fetch(url, { method: "POST", body, signal, headers: { "X-CSRFToken": csrf(), "X-Requested-With": "fetch" }, credentials: "same-origin" });
+    if (!OFF.on || !OFF.queueable(url)) return sent;
+    // Offline: a change to the mailbox (star, archive, read, labels...) waits in the Outbox
+    // (mail_offline.js) and is made when the connection is back; the page goes on as if done.
+    return sent.catch(async () => {
+      await OFF.queuePost(url, data instanceof FormData ? data : new URLSearchParams(data));
+      sessionStorage.setItem("simex-snack", "You're offline: done on this device, and in your mailbox once you're back online.");
+      return new Response(JSON.stringify({ ok: true, queued: true }), { status: 200, headers: { "Content-Type": "application/json" } });
+    });
   }
 
   // A compose session's key (see Composer.save).
@@ -39,6 +48,8 @@
     clearTimeout(snack.t);
     snack.t = setTimeout(() => { el.hidden = true; }, loud ? 30000 : 6000);
   }
+  OFF.snack = snack;
+
 
   // --- sidebar, account card, menus --------------------------------------------------------------
   const side = $("[data-toggle-side]");
@@ -237,6 +248,19 @@
       if (withFiles) this.files.forEach((f) => fd.append("files", f));
       return fd;
     }
+    meta() {  // how the Outbox (mail_offline.js) lists it
+      const names = (f) => this.keys[f].map((k) => (byKey[k] || {}).name || k);
+      return { subject: this.form.elements.subject.value.trim(), to: [...names("to"), ...names("cc"), ...names("bcc")].join(", ") };
+    }
+    async queue() {  // offline: into the Outbox, sent by itself once the connection is back
+      clearInterval(this.timer);
+      await OFF.queueSend(`${BASE}/send/`, this.data(true), this.meta());
+      this.sending = false;
+      this.load({});
+      this.timer = setInterval(() => { if (this.dirty && !this.saving) this.save(); }, 4000);
+      if (this.opts.onClose) this.opts.onClose(true);
+      snack("You're offline: the message is in your Outbox and will be sent as soon as you're back online.", null, true);
+    }
     empty() { return !this.keys.to.length && !this.keys.cc.length && !this.form.elements.subject.value.trim() && !this.rte.text() && !this.rte.hasImages(); }
     // One save at a time: on a slow connection a save still on its way when the next one was
     // due used to go without the draft's id and start another draft (Drafts filled with
@@ -256,11 +280,20 @@
           if (r.status === 410) return;  // sent or discarded meanwhile: no new draft
           if (!r.ok) { this.dirty = true; return; }  // signed out or offline: saved on a later try
           const j = await r.json();
+          if (OFF.on) OFF.dropDraft(key);  // a copy kept on this device while offline: the server has it now
           if (this.form.elements.draft_id.value !== String(j.id)) this.rte.saved([]);
           this.form.elements.draft_id.value = j.id;
           this.rte.saved(this.posted || []);
           $("[data-draft-state]", this.form).textContent = "Draft saved";
-        } catch (e) { if (this.key === key) this.dirty = true; } finally { clearTimeout(t); this.saving = null; }
+        } catch (e) {
+          if (this.key !== key) return;
+          this.dirty = true;
+          if (OFF.on) {  // offline (or stalled): kept on this device meanwhile (the Outbox's drafts)
+            await OFF.queueDraft(`${BASE}/draft/`, this.data(false), this.meta());
+            $("[data-draft-state]", this.form).textContent = "Saved on this device";
+            this.local = true;
+          }
+        } finally { clearTimeout(t); this.saving = null; }
       })();
       return this.saving;
     }
@@ -280,12 +313,14 @@
       let r;
       try {
         await this.saving;
+        if (OFF.on && !navigator.onLine) throw new TypeError("offline");
         r = await post(`${BASE}/send/`, this.data(true));
       } catch (e) {
         r = null;
       } finally {
         btn.disabled = false;
       }
+      if (!r && OFF.on) { await this.queue(); return; }
       if (signedOut(r)) { this.sending = false; signInAgain(); return; }
       const j = r ? await r.json().catch(() => ({})) : {};
       if (!r || !r.ok || !j.ok) { this.sending = false; snack(j.error || "Sending failed. Check your connection and try again."); return; }
@@ -313,6 +348,7 @@
     const open = (d) => {
       win.hidden = false; win.classList.remove("min");
       floating.load(d || {});
+      if (d && d.files) { floating.files = d.files; floating.renderFiles(); floating.dirty = true; }
       $(".gm-compose-title", win).textContent = (d && d.subject) || "New Message";
       setTimeout(() => $('[data-chip-input="to"]', win).focus(), 30);
     };
@@ -320,7 +356,19 @@
     $$("[data-compose]").forEach((b) => b.onclick = () => open());
     $("[data-compose-minimize]", win).onclick = (e) => { e.stopPropagation(); win.classList.toggle("min"); win.classList.remove("full"); };
     $("[data-compose-expand]", win).onclick = (e) => { e.stopPropagation(); win.classList.toggle("full"); win.classList.remove("min"); };
-    $("[data-compose-close]", win).onclick = async (e) => { e.stopPropagation(); await floating.save(); win.hidden = true; if (floating.form.elements.draft_id.value) snack("Draft saved"); };
+    $("[data-compose-close]", win).onclick = async (e) => {
+      e.stopPropagation(); floating.local = false; await floating.save(); win.hidden = true;
+      if (floating.local) snack("You're offline: the draft is kept on this device, in your Outbox");
+      else if (floating.form.elements.draft_id.value) snack("Draft saved");
+    };
+    if (OFF.on) {  // the Outbox's Open: a draft kept offline, or a message that couldn't be sent
+      OFF.open = (item, one, many) => open({
+        key: item.key, id: one(item, "draft_id"), subject: one(item, "subject"), body: one(item, "body"), html: one(item, "html"),
+        from: one(item, "from"), in_reply_to: one(item, "in_reply_to"), forward_of: one(item, "forward_of"),
+        to: one(item, "to").split(",").filter(Boolean), cc: one(item, "cc").split(",").filter(Boolean),
+        bcc: one(item, "bcc").split(",").filter(Boolean), files: many("files").map((b) => (b instanceof File ? b : new File([b], "file"))),
+      });
+    }
     $(".gm-compose-head", win).onclick = () => { if (win.classList.contains("min")) win.classList.remove("min"); };
     $("[name=subject]", win).addEventListener("input", (e) => { $(".gm-compose-title", win).textContent = e.target.value || "New Message"; });
   }
@@ -572,11 +620,12 @@
       e.stopPropagation();
       const r = await post(`${BASE}/star/${b.dataset.starMail}/`, {});
       const j = await r.json();
-      b.classList.toggle("on", j.starred); b.innerHTML = j.starred ? STAR : STAR_BORDER;
+      const starred = j.queued ? !b.classList.contains("on") : j.starred;  // offline: as it will be
+      b.classList.toggle("on", starred); b.innerHTML = starred ? STAR : STAR_BORDER;
     });
     const box = $(".gm-inline-reply");
     if (box) {
-      inline = new Composer($("form", box), { inline: true });
+      inline = new Composer($("form", box), { inline: true, onClose: () => { box.hidden = true; box.classList.remove("popped"); document.body.classList.remove("reply-popped"); $("[data-reply-actions]").hidden = false; } });
       const re = (s) => /^re:/i.test(s) ? s : `Re: ${s}`;
       const fw = (s) => /^fwd?:/i.test(s) ? s : `Fwd: ${s}`;
       const openInline = (mode, id) => {

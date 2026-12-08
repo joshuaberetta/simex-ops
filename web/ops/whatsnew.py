@@ -17,6 +17,12 @@ EVERYONE = {PARTICIPANT, LEADER, DESK, RP, EXCON}
 SHOWN = 8  # notes listed in the drawer (the newest)
 
 ENTRIES = [
+    {"key": "2026-12-offline-mail", "date": date(2026, 12, 8), "who": MAIL | {EXCON},
+     "title": "SIMEX Mail works offline",
+     "body": "What you open in SIMEX Mail is kept on your device, with the newest conversations of each list, so "
+             "you can read it with no connection: a yellow bar says you're offline. Write and press **Send** as "
+             "usual: the message waits in your **Outbox** and goes by itself as soon as you're back online. "
+             "Signing out deletes everything saved on the device."},
     {"key": "2026-11-messenger", "date": date(2026, 11, 27), "who": {PARTICIPANT, LEADER, DESK, EXCON},
      "title": "SIMEX Messenger: chat inside the exercise",
      "body": "**Messenger** in the app drawer is chat, like WhatsApp: your team's room, direct chats, groups, "

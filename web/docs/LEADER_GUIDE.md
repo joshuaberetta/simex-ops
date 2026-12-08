@@ -52,5 +52,8 @@ Scan the QR code on your login slip with your phone: it signs you in and shows h
 ## After the exercise
 ExCon compiles a debrief report for your team from its mail, the grades and SIMEX AI's reading of it: timeliness, missed replies, what the team asked for, critical points missed, writing style and points for the debrief. Before it goes to the team, ExCon will ask you to read it: say what is wrong or missing, as you know what happened in the team.
 
+## Without a connection
+What you open in SIMEX Mail is kept on your device, with the newest conversations of each list, so you can read it with no connection (a yellow bar says so). What you write offline waits in your **Outbox** and goes by itself when you're back online. Signing out deletes it all from the device.
+
 ## Problems
 Ask ExCon. If a page looks stuck, reload it.

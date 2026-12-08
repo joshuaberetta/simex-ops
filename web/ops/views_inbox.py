@@ -1053,8 +1053,24 @@ def _ctx(v, **extra):
                      # A team leader's device subscribes for their own mailbox from any of their tabs.
                      "vapid": "" if (v.readonly and not v.leader) or (v.desk and not v.person) else push.public_key(),
                      "pushBase": "/inbox" if v.leader or v.member_box else v.base,
-                     "labels": [{"id": lab["id"], "name": lab["name"]} for lab in c["labels"]]}
+                     "labels": [{"id": lab["id"], "name": lab["name"]} for lab in c["labels"]],
+                     # Offline (sw.js, mail_offline.js): pages kept on this device for this login, an Outbox.
+                     "uid": v.user.id if v.user else None, "offline": offline_here(v),
+                     "prefetch": int(conf.get("offline_prefetch") or 0) if offline_here(v) else 0}
     return c
+
+
+def offline_here(v):
+    """Whether this mailbox works offline (its pages kept on the device, an Outbox): where the
+    device would get its pushes too (participants, team leaders' tabs, desk members), never
+    ExCon's read-only views, and only while Settings offline_mail is on."""
+    return conf.flag("offline_mail") and not ((v.readonly and not v.leader) or (v.desk and not v.person))
+
+
+def prefetching(request):
+    """A request from the service worker saving a page or file for offline (sw.js prefetch):
+    nobody is reading it yet, so it marks nothing read and records no Event or MailAction."""
+    return request.headers.get("X-Simex-Prefetch") == "1"
 
 
 def _folder(v, request):
@@ -1168,14 +1184,16 @@ def thread_view(request, v, thread):
                  .prefetch_related(FILES).order_by("created_at", "id"))
     if not mails:
         raise Http404
-    if not v.readonly:
+    ahead = prefetching(request)  # saved for offline, not read (yet): see prefetching
+    if not v.readonly and not ahead:
         v.mails().filter(id__in=[m.id for m in mails], folder="inbox", read_at__isnull=True).update(read_at=timezone.now())
         if not v.desk:  # the desk reading isn't a team reading
             inbound.record_read([m for m in mails if m.folder == "inbox" and m.message_id], v.person,
                                 request.META.get("HTTP_USER_AGENT", ""))
     if v.sees_ai:
         _team_notes(mails, v.team)
-        _seen(v)
+        if not ahead:
+            _seen(v)
     # Neighbours in the folder list (as filtered, mail_filters), for j/k and the arrows.
     flt = mail_filters.Filters(v, request.GET, folder)
     rows = flt.apply(conversations(v, folder, filters=flt), keep_thread=thread)
@@ -1221,7 +1239,8 @@ def thread_view(request, v, thread):
     from . import mail_notes
     nacc, notes = mail_notes.access(v), None
     if nacc:
-        mail_notes.ensure(v.team.id if v.team else None, v.owner.id if v.owner else None, thread, mails)
+        if not ahead:
+            mail_notes.ensure(v.team.id if v.team else None, v.owner.id if v.owner else None, thread, mails)
         notes = mail_notes.panel(v, nacc, thread, mails)
     desk_state = desk.states([thread], v.user).get(thread) if v.desk else None
     from . import calendar
@@ -1621,6 +1640,10 @@ def send(request, v):
             return JsonResponse({"error": msg}, status=400)
         messages.error(request, msg)
         return redirect(f"{v.base}/")
+    done = _already_sent(v, P)
+    if done is not None:  # the Outbox sending it again (its first answer was lost): sent once only
+        url = f"{v.base}/t/{done.thread}/?folder=sent"
+        return JsonResponse({"ok": True, "thread": done.thread, "url": url, "again": True}) if ajax else redirect(url)
     if not (to or cc or bcc):
         return fail("Add at least one recipient.")
     if not body and not files and not P.get("forward_of"):
@@ -1659,6 +1682,16 @@ def send(request, v):
         return JsonResponse({"ok": True, "thread": sent.thread, "url": url})
     messages.success(request, "Message sent.")
     return redirect(url)
+
+
+def _already_sent(v, P):
+    """The Sent copy of a compose session already sent (by its key, kept on the Sent copy by
+    _drop_draft), within this team's mailboxes (the desk's: team None), else None. An Outbox
+    (mail_offline.js) sends again whatever it never heard back about."""
+    key = _draft_key(P)
+    if not key:
+        return None
+    return Mail.objects.filter(draft_key=key, team=None if v.desk else v.team).exclude(folder="drafts").first()
 
 
 def _send_desk(request, v, P, to, cc, bcc, subject, body, files, parent, fwd, fail, ajax, rich=("", [])):
@@ -2073,10 +2106,21 @@ def push_subscribe(request, v):
     return JsonResponse({"ok": True})
 
 
+MAIL_ASSETS = ("ops/mail.css", "ops/apps.css", "ops/whatsnew.css", "ops/notify.js", "ops/rte.js", "ops/mail_offline.js",
+               "ops/mail.js", "ops/apps.js", "ops/whatsnew.js", "ops/icon-192.png")
+
+
 def service_worker(request):
-    """The service worker (scope /inbox/): shows pushed mail, opens it when tapped."""
+    """The service worker (scope /inbox/): shows pushed mail, opens it when tapped, and keeps
+    SIMEX Mail working offline: the app's files, the pages opened (and those saved ahead, see
+    prefetching) per login, served from the device when the network fails or is too slow."""
+    import hashlib
+
     from django.templatetags.static import static
-    resp = render(request, "ops/mail/sw.js", {"icon": static("ops/icon-192.png")}, content_type="application/javascript")
+    assets = [static(f) for f in MAIL_ASSETS]
+    version = hashlib.sha1("|".join(assets).encode()).hexdigest()[:12]  # hashed names: a new release, a new cache
+    resp = render(request, "ops/mail/sw.js", {"icon": static("ops/icon-192.png"), "assets": assets, "version": version},
+                  content_type="application/javascript")
     resp["Cache-Control"] = "no-cache"
     return resp
 
@@ -2120,7 +2164,7 @@ def mail_file(request, fid, as_team=None, box="", pid=None):
         resp["Content-Security-Policy"] = "default-src 'none'; sandbox"
         resp["Cache-Control"] = "private, max-age=86400"
         return resp
-    if mine and mail.folder == "inbox" and mail.message_id:
+    if mine and mail.folder == "inbox" and mail.message_id and not prefetching(request):
         inbound.record_read([mail], person or leader, request.META.get("HTTP_USER_AGENT", ""), what="download",
                             link=a.filename)
     resp = HttpResponse(data, content_type="application/octet-stream")  # download only, never rendered inline

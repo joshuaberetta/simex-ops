@@ -119,5 +119,8 @@ Write with the **persona selector** beside the box (it starts on the persona ask
 ## Alerts
 Click **Turn on alerts** on each device: a chime and a notification for each new message to a persona, even with SIMEX Mail in the background (on an iPhone, from the home-screen app: **Share → Add to Home Screen**).
 
+## Without a connection
+What you open in SIMEX Mail is kept on your device, with the newest conversations of each list, so you can read it with no connection (a yellow bar says so). What you write offline waits in your **Outbox** and goes by itself when you're back online. Signing out deletes it all from the device.
+
 ## Problems
 Ask ExCon. If a page looks stuck, reload it.
