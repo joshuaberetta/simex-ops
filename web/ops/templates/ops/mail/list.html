@@ -51,7 +51,7 @@
   {% if q %}<div class="gm-searchnote">Results for <b>{{ q }}</b> in {% if folder == 'inbox' %}all mail{% else %}{{ folder }}{% endif %}</div>{% endif %}
   {% if folder == 'scheduled' %}<div class="gm-searchnote">{% icon "clock" 18 %} AI personas' answers not sent yet go at their scheduled time. SIMEX AI drafts each one as soon as it is queued: open the conversation to read it, edit it, send it now, change when it goes, or cancel it and answer yourself.</div>{% endif %}
   {% if folder == 'trash' and rows %}<div class="gm-searchnote">Messages in Trash stay here; nothing is deleted for good during the exercise.</div>{% endif %}
-  <div class="gm-list" role="list">
+  <div class="gm-list" role="list">{% squeeze %}
     {% for r in rows %}{% with m=r.latest st=r.state %}
     {% if sections %}{% ifchanged st.section %}{% with sec=sections|get:st.section %}
     <div class="gm-section gm-section-{{ st.section }}">
@@ -103,7 +103,7 @@
     </div>
     {% endwith %}{% empty %}
     <div class="gm-empty">{% if filters.dir %}No {% if filters.dir == 'out' %}sent{% else %}received{% endif %} conversations here{% if filters.desk.n_on or filters.desk.general %} with these filters{% endif %}. <a href="{{ filters.clear }}">Clear filters</a>{% elif filters.active %}No conversations match these filters. <a href="{{ filters.clear }}">Clear filters</a>{% elif q %}No messages matched your search.{% elif folder == 'inbox' %}Your inbox is empty.{% elif folder == 'starred' %}No starred messages. Stars let you give messages a special status to make them easier to find.{% elif folder == 'drafts' %}You don't have any saved drafts.{% elif folder == 'trash' %}No conversations in Trash.{% elif folder == 'scheduled' %}No AI persona answers are waiting to go.{% elif folder|slice:":1" == 'l' %}There are no conversations with this label. Select conversations and use <b>Move to</b> or <b>Labels</b>, or drag them onto the label.{% else %}No conversations.{% endif %}</div>
-    {% endfor %}
+    {% endfor %}{% endsqueeze %}
   </div>
 </form>
 {% endblock %}

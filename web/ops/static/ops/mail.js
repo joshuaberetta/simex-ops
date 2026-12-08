@@ -31,6 +31,36 @@
     });
   }
 
+  // A send with files (PRODUCT-486): XHR, for its upload progress, as a fetch-like answer; tried
+  // again twice when the connection drops (the server sends each draft key once: views_inbox._already_sent).
+  function postProgress(url, data, onProgress) {
+    const once = () => new Promise((resolve, reject) => {
+      const x = new XMLHttpRequest();
+      x.open("POST", url);
+      x.withCredentials = true;
+      x.setRequestHeader("X-CSRFToken", csrf());
+      x.setRequestHeader("X-Requested-With", "fetch");
+      x.upload.onprogress = (e) => { if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total); };
+      x.onload = () => {
+        const text = x.responseText;
+        const abs = new URL(url, location.href).href;
+        resolve({ ok: x.status >= 200 && x.status < 300, status: x.status, url: x.responseURL,
+                  redirected: !!x.responseURL && x.responseURL !== abs, json: async () => JSON.parse(text) });
+      };
+      x.onerror = () => reject(new TypeError("network"));
+      x.ontimeout = () => reject(new TypeError("timeout"));
+      x.send(data);
+    });
+    return (async () => {
+      for (let i = 0; ; i++) {
+        try { return await once(); } catch (e) {
+          if (i >= 2 || !navigator.onLine) throw e;
+          await new Promise((r) => setTimeout(r, i ? 6000 : 2000));
+        }
+      }
+    })();
+  }
+
   // A compose session's key (see Composer.save).
   function newKey() {
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
@@ -314,7 +344,11 @@
       try {
         await this.saving;
         if (OFF.on && !navigator.onLine) throw new TypeError("offline");
-        r = await post(`${BASE}/send/`, this.data(true));
+        const body = this.data(true);
+        const heavy = this.files.length || (this.rte.hasImages && this.rte.hasImages());
+        const label = btn.textContent;
+        r = heavy ? await postProgress(`${BASE}/send/`, body, (p) => { btn.textContent = `Sending ${Math.round(p * 100)}%`; })
+          .finally(() => { btn.textContent = label; }) : await post(`${BASE}/send/`, body);
       } catch (e) {
         r = null;
       } finally {
@@ -736,6 +770,19 @@
     if (rbox) rbox.addEventListener("input", () => { if (!was) tick(); });
   }
 
+  // Light mode (PRODUCT-486): pictures in a message load when asked for; the side bar's toggle.
+  $$("[data-show-pics]").forEach((b) => b.addEventListener("click", () => {
+    const art = b.closest(".gm-msg-body") || document;
+    $$("img[data-light]", art).forEach((img) => { img.src = img.dataset.src; img.removeAttribute("data-light"); });
+    b.hidden = true;
+  }));
+  $$("[data-light-toggle]").forEach((b) => b.addEventListener("click", () => {
+    const on = !CFG.light;
+    document.cookie = `simex_light=${on ? "1" : "0"}; path=/; max-age=${365 * 86400}; samesite=lax`;
+    sessionStorage.setItem("simex-snack", on ? "Light mode is on: pictures load when you ask, nothing is saved ahead." : "Light mode is off.");
+    location.reload();
+  }));
+
   // --- keyboard shortcuts ---------------------------------------------------------------------------
   document.addEventListener("keydown", (e) => {
     const t = e.target;
@@ -1019,14 +1066,17 @@
 
   const seenKey = `simex-latest:${BASE}`;
   let latest = localStorage.getItem(seenKey) === null ? null : Number(localStorage.getItem(seenKey));
-  let pollSignedOut = false;
+  let pollSignedOut = false, pollHash = "";
   async function poll() {
     try {
-      const r = await fetch(latest === null ? `${BASE}/poll/` : `${BASE}/poll/?since=${latest}`, { credentials: "same-origin", headers: { "X-Requested-With": "fetch" } });
+      const q = latest === null ? "" : `?since=${latest}${pollHash ? `&h=${pollHash}` : ""}`;
+      const r = await fetch(`${BASE}/poll/${q}`, { credentials: "same-origin", headers: { "X-Requested-With": "fetch" } });
       if (signedOut(r)) { if (!pollSignedOut) signInAgain(); pollSignedOut = true; return; }
       pollSignedOut = false;
-      if (!r.ok) return;
+      if (r.status === 204) return true;  // nothing changed since the last answer (h): no body
+      if (!r.ok) return false;
       const j = await r.json();
+      pollHash = j.h || "";
       if ("clock" in j) simSync(j.clock);
       const n = j.unread;
       $$("[data-unread-count]").forEach((el) => el.textContent = n ? n : "");
@@ -1068,11 +1118,31 @@
       }
       latest = latest !== null && j.latest < latest ? j.latest : Math.max(latest ?? 0, j.latest);  // lower: the data was restored
       localStorage.setItem(seenKey, String(latest));
-    } catch (e) { /* offline: try again next time */ }
+      return true;
+    } catch (e) { return false; /* offline: try again next time */ }
   }
-  poll();
-  setInterval(poll, 10000);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
+  // How often (PRODUCT-486): every 10 s while the page is in view on a good connection; less often
+  // hidden (pushes say when mail comes, if the device gets them), on a slow or data-saving
+  // connection or in light mode, and backing off while the server can't be reached.
+  let pollFails = 0, pollTimer = null;
+  const slowNet = () => { const c = navigator.connection; return !!(c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ""))); };
+  const pollEvery = () => {
+    let ms = CFG.light || slowNet() ? 30000 : 10000;
+    if (document.hidden) ms = pushing() ? 120000 : Math.max(ms, 30000);
+    if (pollFails) ms = Math.min(300000, ms * 2 ** Math.min(pollFails, 5));
+    return ms;
+  };
+  async function pollLoop() {
+    clearTimeout(pollTimer);
+    const t0 = Date.now();
+    const ok = await poll();
+    pollFails = ok === false ? pollFails + 1 : 0;
+    if (ok !== false && Date.now() - t0 > 4000) pollFails = Math.max(pollFails, 1);  // a slow answer: back off a step
+    pollTimer = setTimeout(pollLoop, pollEvery());
+  }
+  pollLoop();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { pollFails = 0; pollLoop(); } });
+  window.addEventListener("online", () => { pollFails = 0; pollLoop(); });
 
   const fresh = sessionStorage.getItem("simex-snack-new");
   if (fresh) {

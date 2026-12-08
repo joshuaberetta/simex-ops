@@ -17,6 +17,11 @@ EVERYONE = {PARTICIPANT, LEADER, DESK, RP, EXCON}
 SHOWN = 8  # notes listed in the drawer (the newest)
 
 ENTRIES = [
+    {"key": "2026-12-light-mode", "date": date(2026, 12, 9), "who": MAIL,
+     "title": "Light mode, for a slow connection",
+     "body": "At the bottom of the left-hand menu, **Light mode** saves data: pictures in messages load only when you "
+             "tap **Show pictures**, nothing is downloaded ahead and new mail is checked less often. Sending with "
+             "attachments now shows how far it has got, and tries again by itself if the connection drops."},
     {"key": "2026-12-trainers", "date": date(2026, 12, 9), "who": {EXCON},
      "title": "Team trainers, attendance and mentor feedback",
      "body": "Give a person the role **Team trainer** (People & logins) and their team: their login opens a trainer's "

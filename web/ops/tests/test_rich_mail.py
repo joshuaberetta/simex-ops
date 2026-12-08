@@ -39,7 +39,7 @@ def test_a_member_writes_with_formatting_and_an_image(excon):
     assert box.html == sent.html and box.files.get().cid == "img-1"
     # Shown in the conversation, the image from its file, not listed as an attachment.
     page = pa.get(f"/inbox/t/{sent.thread}/?folder=sent").content.decode()
-    assert f'<img src="/inbox/file/{f.id}/?inline=1" data-cid="img-1" alt="map">' in page
+    assert f'<img src="/inbox/file/{f.id}/?inline=1" data-cid="img-1" alt="map" loading="lazy" decoding="async">' in page
     assert "1 attachment" not in page and "<script>alert" not in page
     shown = pa.get(f"/inbox/file/{f.id}/?inline=1")
     assert shown["Content-Type"] == "image/png" and shown["Content-Disposition"] == "inline"

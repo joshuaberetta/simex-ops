@@ -341,7 +341,7 @@ def service_worker(request):
     device (cache first: they are versioned by name), so it opens at once."""
     from django.templatetags.static import static
     assets = [static(f) for f in ("ops/messenger.css", "ops/messenger.js", "ops/chat-192.png", "ops/apps.css",
-                                  "ops/whatsnew.css", "ops/whatsnew.js", "ops/apps.js")]
+                                  "ops/whatsnew.css", "ops/whatsnew.js", "ops/apps.js", "ops/icons.svg")]
     import hashlib
     version = hashlib.sha1("|".join(assets).encode()).hexdigest()[:12]  # hashed names: a new release, a new cache
     resp = render(request, "ops/chat/sw.js", {"icon": static("ops/chat-192.png"), "assets": assets, "version": version},

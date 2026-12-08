@@ -830,7 +830,7 @@
     kv.put("rooms", j.rooms);
     if (!cursor) cursor = j.c;
   }
-  let polling = false, timer = null;
+  let polling = false, timer = null, fails = 0;
   async function poll() {
     if (polling) return;
     polling = true;
@@ -854,11 +854,17 @@
       } else if ($("[data-typing]").textContent) {
         $("[data-typing]").textContent = "";
       }
-    } catch (e) { /* offline: try again later */ }
+      fails = 0;
+    } catch (e) { fails++; /* offline: try again later, less often each time */ }
     polling = false;
-    const gap = document.hidden ? 30000 : open ? 2000 : 6000;
+    // Low bandwidth (PRODUCT-486): slower on a slow or data-saving connection, backing off while
+    // the server can't be reached (up to 2 minutes); a 204 answer has no body anyway.
+    const c = navigator.connection, slow = !!(c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || "")));
+    let gap = document.hidden ? 30000 : open ? (slow ? 5000 : 2000) : (slow ? 15000 : 6000);
+    if (fails) gap = Math.min(120000, gap * 2 ** Math.min(fails, 6));
     timer = setTimeout(poll, gap);
   }
+  window.addEventListener("online", () => { fails = 0; poll(); });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { poll(); markRead(); flushOutbox(); } });
   window.addEventListener("online", () => { setOnline(true); flushOutbox(); poll(); });
   window.addEventListener("offline", () => setOnline(false));

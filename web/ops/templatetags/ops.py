@@ -1,4 +1,5 @@
 import hashlib
+import re
 
 from django import template
 from django.utils import timezone
@@ -51,11 +52,25 @@ def mailbody(text):
 @register.filter
 def richbody(m, base=""):
     """A Mail's body for SIMEX Mail: its formatting and images (ops/richtext.py), cleaned again
-    on the way out, else the plain text as paragraphs."""
+    on the way out, else the plain text as paragraphs. Pictures load lazily (only when scrolled to)."""
     if getattr(m, "html", ""):
         from .. import richtext
-        return mark_safe(richtext.render(m.html, m.files.all(), lambda f: f"{base}/file/{f.id}/?inline=1"))
+        html = richtext.render(m.html, m.files.all(), lambda f: f"{base}/file/{f.id}/?inline=1")
+        return mark_safe(_IMG.sub(r'<img \1 loading="lazy" decoding="async"\2>', html))
     return mailbody(m.body)
+
+
+_IMG = re.compile(r"<img ([^>]*?)\s*(/?)>")
+
+
+@register.filter
+def richbody_light(m, base=""):
+    """richbody for light mode (low bandwidth, PRODUCT-486): the pictures aren't downloaded until
+    asked for (mail.js: Show pictures swaps data-src back)."""
+    out = str(richbody(m, base))
+    if "<img " not in out:
+        return mark_safe(out)
+    return mark_safe(re.sub(r'<img ([^>]*?)src="', r'<img data-light \1data-src="', out))
 
 
 @register.filter
@@ -309,8 +324,30 @@ def mail_apps(context):
 
 @register.simple_tag
 def icon(name, size=20, cls=""):
+    """An icon: a reference into the sprite (static/ops/icons.svg, cached by the browser and the
+    service workers) rather than its path in every row, so a list of 50 conversations isn't 90 KB of
+    icons on a slow connection (PRODUCT-486)."""
     return format_html('<svg class="ic {}" width="{}" height="{}" viewBox="0 0 24 24" aria-hidden="true">'
-                       '<path d="{}"/></svg>', cls, size, size, ICONS.get(name, ICONS["file"]))
+                       '<use href="{}#{}"/></svg>', cls, size, size, _sprite_url(), name if name in ICONS else "file")
+
+
+def _sprite_url():
+    from django.templatetags.static import static
+    return static("ops/icons.svg")
+
+
+def sprite():
+    """static/ops/icons.svg, from ICONS (tests/test_bandwidth.py checks it is up to date; after
+    changing ICONS: .venv/bin/python manage.py shell -c "from ops.templatetags.ops import write_sprite; write_sprite()")."""
+    body = "".join(f'<symbol id="{k}" viewBox="0 0 24 24"><path d="{v}"/></symbol>' for k, v in sorted(ICONS.items()))
+    return f'<svg xmlns="http://www.w3.org/2000/svg">{body}</svg>\n'
+
+
+def write_sprite():
+    import os
+    from django.conf import settings
+    with open(os.path.join(settings.BASE_DIR, "ops", "static", "ops", "icons.svg"), "w") as f:
+        f.write(sprite())
 
 
 @register.filter
@@ -321,3 +358,24 @@ def md(text):
     import markdown
     from django.utils.safestring import mark_safe
     return mark_safe(markdown.markdown(html.escape(text or "", quote=False), extensions=["tables", "sane_lists"]))
+
+
+class _SqueezeNode(template.Node):
+    def __init__(self, nodelist):
+        self.nodelist = nodelist
+
+    def render(self, context):
+        return _SQUEEZE.sub("\n", self.nodelist.render(context))
+
+
+_SQUEEZE = re.compile(r"\n\s+")
+
+
+@register.tag
+def squeeze(parser, token):
+    """{% squeeze %}...{% endsqueeze %}: each run of whitespace with a line break becomes one line
+    break (it still renders as the space it was), so a list's indentation doesn't weigh on a slow
+    connection (PRODUCT-486). Only around markup without pre-formatted text or textareas."""
+    nodelist = parser.parse(("endsqueeze",))
+    parser.delete_first_token()
+    return _SqueezeNode(nodelist)

@@ -101,7 +101,8 @@
           </div>{% endwith %}{% endif %}
         {% if m.banner %}<div class="gm-banner">{{ m.banner }}</div>{% endif %}
         {% if m.cal %}{% include "ops/mail/_invite_card.html" with c=m.cal %}{% endif %}
-        <div class="gm-text{% if m.html %} rich{% endif %}">{% if m.file_base %}{{ m|richbody:m.file_base }}{% else %}{{ m|richbody:base }}{% endif %}</div>
+        <div class="gm-text{% if m.html %} rich{% endif %}">{% if light %}{% if m.file_base %}{{ m|richbody_light:m.file_base }}{% else %}{{ m|richbody_light:base }}{% endif %}{% elif m.file_base %}{{ m|richbody:m.file_base }}{% else %}{{ m|richbody:base }}{% endif %}</div>
+        {% if light and m.html and '<img' in m.html %}<button type="button" class="gm-pill-btn gm-showpics" data-show-pics>Show pictures</button>{% endif %}
         {% if m.footer %}<div class="gm-footer">{{ m.footer|mailbody }}</div>{% endif %}
         {% if m.attached %}
         <div class="gm-files">

@@ -84,6 +84,8 @@ The **megaphone** at the top lists what is new in SIMEX Mail. A small star on it
 ## Without a connection
 SIMEX Mail keeps what you open on your device. When the connection drops, a yellow bar says **You're offline**, and you can still read the conversations you opened, and the newest ones of your lists (they are saved in the background while you're online). You can still write: press **Send** and the message waits in your **Outbox** (the button in the yellow bar), then goes by itself as soon as you're back online. Drafts, stars, archiving and labels done offline are made then too. A page you never opened isn't saved. Signing out deletes everything saved on the device, so on a shared computer sign out when you're done; SIMEX Mail asks first if messages are still waiting to go.
 
+**On a slow connection**, turn on **Light mode** (at the bottom of the left-hand menu): pictures in messages load only when you tap **Show pictures**, nothing is saved ahead in the background, and new mail is checked less often. A message with attachments shows how much has gone (**Sending 45%**) and is tried again by itself if the connection drops.
+
 ## What ExCon sees
 Your team leader and ExCon can read your team inbox and your My mail (read-only: they never mark anything read for you). SIMEX Mail records what your team does in it, for the debrief: who reads and writes what and when, which files you open, and how you organise the mailbox (stars, labels, archive, searches, filters, drafts). Your team's debrief report describes how the team handled its mail, without naming anyone.
 

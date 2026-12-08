@@ -177,7 +177,7 @@ class Viewer:
         self.owner, self.leader_mode = None, False  # leader_mode: a leader reading their team's inbox
         self.peer = box == "peer"
         self.desk = box == "desk"
-        self.user = request.user
+        self.user, self.request = request.user, request
         if box in ("me", "member") and not conf.flag("personal_mailboxes"):
             raise Http404
         if self.desk:
@@ -1062,6 +1062,12 @@ def sees_sim_only(v):
     return bool(v.person) and not v.leader and not v.desk and not v.desk_person
 
 
+def light_mode(request):
+    """Light mode (PRODUCT-486, the side bar's toggle, cookie simex_light): for a slow connection,
+    pictures load only when asked for, nothing is saved ahead for offline, polling is slower."""
+    return bool(request and request.COOKIES.get("simex_light") == "1")
+
+
 def _ctx(v, **extra):
     choices = from_choices(v)
     c = {"v": v, "team": DESK if v.desk else v.team, "base": v.base, "readonly": v.readonly, "folders": v.folders,
@@ -1071,6 +1077,7 @@ def _ctx(v, **extra):
          "from_default": "" if v.desk else "me" if v.member_box else "team"}
     c.update(extra)
     c["box"] = box_theme(v)
+    c["light"] = light_mode(getattr(v, "request", None))
     from . import calendar
     c["upcoming"] = calendar.upcoming(v)  # SIMEX Calendar: the side bar's next events
     c["labels"] = [] if v.leader_mode else labels(v)
@@ -1107,7 +1114,8 @@ def _ctx(v, **extra):
                      "labels": [{"id": lab["id"], "name": lab["name"]} for lab in c["labels"]],
                      # Offline (sw.js, mail_offline.js): pages kept on this device for this login, an Outbox.
                      "uid": v.user.id if v.user else None, "offline": offline_here(v),
-                     "prefetch": int(conf.get("offline_prefetch") or 0) if offline_here(v) else 0}
+                     "prefetch": int(conf.get("offline_prefetch") or 0) if offline_here(v) and not c["light"] else 0,
+                     "light": c["light"]}
     return c
 
 
@@ -2148,6 +2156,15 @@ def poll(request, as_team=None, box="", pid=None):
         out["cal"] = calendar.poll_info(v)
     except Exception:
         log.exception("calendar poll failed")
+    # Low bandwidth (PRODUCT-486): h sums the answer up (the clock by its settings, not its time,
+    # which the page keeps ticking); the same h back means nothing changed: 204, no body.
+    import hashlib
+    same = {k: x for k, x in out.items() if k != "clock"}
+    same["clock"] = [conf.get(k) for k in ("sim_enabled", "sim_anchor", "sim_anchor_real", "sim_rate", "sim_pause_closed")] \
+        + [bool(out["clock"] and out["clock"]["rate"])]
+    out["h"] = hashlib.sha1(json.dumps(same, sort_keys=True, default=str).encode()).hexdigest()[:16]
+    if request.GET.get("h") == out["h"]:
+        return HttpResponse(status=204)
     return JsonResponse(out)
 
 
@@ -2180,7 +2197,8 @@ def push_subscribe(request, v):
 
 
 MAIL_ASSETS = ("ops/mail.css", "ops/apps.css", "ops/whatsnew.css", "ops/notify.js", "ops/rte.js", "ops/mail_offline.js",
-               "ops/mail.js", "ops/apps.js", "ops/whatsnew.js", "ops/icon-192.png", "ops/drive.css", "ops/drive.js")
+               "ops/mail.js", "ops/apps.js", "ops/whatsnew.js", "ops/icon-192.png", "ops/drive.css", "ops/drive.js",
+               "ops/icons.svg")
 
 
 def service_worker(request):
