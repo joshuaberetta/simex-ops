@@ -574,7 +574,10 @@ def tick():
     now = timezone.now()
     conf.put("scheduler_tick", now.isoformat())
     grace = timedelta(minutes=float(conf.get("grace_minutes") or 10))
+    from . import days
     for inj in Inject.objects.filter(status="scheduled", send_at__isnull=False, send_at__lt=now - grace):
+        if days.due(inj.send_at) >= now - grace:  # due outside the exercise day's hours: sent at the next opening
+            continue
         if Inject.objects.filter(pk=inj.pk, status="scheduled").update(status="overdue"):
             audit("overdue", f"{inj.mel_id} (due {timezone.localtime(inj.send_at):%Y-%m-%d %H:%M})")
             notices.inject(inj, "overdue")
@@ -585,8 +588,9 @@ def tick():
         return
     if conf.flag("live_armed"):
         with transaction.atomic():
+            # Outside the exercise day's hours (ops/days.py) nothing new starts; what is sending goes on.
             due = list(_locked(Inject.objects.filter(status="scheduled", send_at__isnull=False, send_at__lte=now)
-                               .order_by("send_at", "seq")).values_list("id", flat=True))
+                               .order_by("send_at", "seq")).values_list("id", flat=True)) if days.is_open(now) else []
             for iid in due:
                 if Inject.objects.filter(pk=iid, status="scheduled").update(status="sending", attempt=F("attempt") + 1):
                     audit("live_due", str(iid))

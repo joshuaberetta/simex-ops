@@ -1,0 +1,25 @@
+{% load ops %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ label }} wrap-up · SIMEX</title>
+<style>
+  body { font: 11pt/1.45 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: #111; max-width: 820px; margin: 24px auto; padding: 0 20px; }
+  h1 { font-size: 20pt; margin: 0 0 2px; } h2 { font-size: 13pt; margin: 22px 0 6px; border-bottom: 1px solid #ccc; padding-bottom: 3px; }
+  .muted { color: #666; } .small { font-size: 9.5pt; }
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 4px 0 10px; } th, td { text-align: left; padding: 3px 6px; border-bottom: 1px solid #e3e3e3; vertical-align: top; }
+  .noprint { margin-bottom: 16px; } @media print { .noprint { display: none; } body { margin: 0 auto; } }
+  @page { margin: 16mm; }
+</style>
+</head>
+<body>
+<p class="noprint small muted">Use your browser's Print (Save as PDF).</p>
+<p class="muted small">UNDAC SIMEX · end-of-day wrap-up (ExCon, not for participants) · <a href="{{ SOURCE_URL }}">source code</a></p>
+<h1>{{ label }}</h1>
+<p class="muted">{{ day.date|date:"l j F Y" }}, {{ day.start|time:"H:i" }}–{{ day.end|time:"H:i" }}</p>
+{{ rep.text|report_md }}
+<h2>Figures</h2>
+<table><thead><tr><th>Team</th><th>Injects</th><th>To personas</th><th>Answers</th><th>Median wait</th><th>Meetings</th><th>Drive uploads</th><th>Products</th></tr></thead>
+<tbody>{% for t in rep.figures.teams %}<tr><td>{{ t.team }}</td><td>{{ t.injects }}</td><td>{{ t.messages_to_personas }}</td><td>{{ t.persona_answers }}</td><td>{% if t.median_wait_min is not None %}{{ t.median_wait_min }} min{% else %}—{% endif %}</td><td>{{ t.meetings }}</td><td>{{ t.drive_uploads }}</td><td>{{ t.products|join:", "|default:"—" }}</td></tr>{% endfor %}</tbody></table>
+</body>
+</html>

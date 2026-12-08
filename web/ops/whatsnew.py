@@ -17,6 +17,12 @@ EVERYONE = {PARTICIPANT, LEADER, DESK, RP, EXCON}
 SHOWN = 8  # notes listed in the drawer (the newest)
 
 ENTRIES = [
+    {"key": "2026-12-days", "date": date(2026, 12, 9), "who": {EXCON},
+     "title": "Exercise days, with a wrap-up report each evening",
+     "body": "**Dashboard → Exercise days**: set the days and their hours (08:30–17:00). Outside them nothing automatic "
+             "happens: scheduled injects wait for the next morning, AI personas answer then, no reminders or waiting "
+             "notices, and the simulation clock can stop too. Each day has its figures by team and a wrap-up report "
+             "SIMEX AI writes to that day's own instructions."},
     {"key": "2026-12-who-answered", "date": date(2026, 12, 9), "who": {PARTICIPANT, LEADER, EXCON},
      "title": "See who in your team answered",
      "body": "A conversation someone in your team answered shows who on its row and at the top, and whether they "

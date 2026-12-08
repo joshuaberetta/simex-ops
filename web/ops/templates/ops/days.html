@@ -1,0 +1,32 @@
+{% extends "ops/base.html" %}
+{% block title %}Exercise days · SIMEX ops{% endblock %}
+{% block body %}
+<div class="bar">
+  <h1><a href="/dashboard/" class="muted">Dashboard</a> / Exercise days</h1>
+  <span class="small">{% if on %}{% if open_now %}<span class="status ok">open now</span>{% else %}<span class="status warn">closed now</span> · opens {{ next|date:"D j M H:i" }}{% endif %}{% else %}<span class="muted">not in use: the app runs around the clock</span>{% endif %}</span>
+</div>
+<p class="muted small">The days of the exercise and their hours, for a tabletop that stops every evening. With them in use, nothing automatic happens outside the hours, between the first day's start and the last day's end: scheduled injects wait for the next opening (and only become overdue after it), AI personas answer when it opens (their delays count working time only), the persona desk gets no waiting notices, and calendar and role-play reminders aren't sent. What people send themselves, and what ExCon sends, still goes. Each day has a wrap-up report.</p>
+<div class="cols">
+<section class="col-main">
+<table class="grid">
+  <thead><tr><th>Day</th><th>Date</th><th>Hours</th><th>Wrap-up report</th></tr></thead>
+  <tbody>{% for r in rows %}<tr{% if r.now %} class="hl"{% endif %}>
+    <td><a href="/days/{{ r.day.id }}/"><b>{{ r.label }}</b></a>{% if r.now %} <span class="status ok">now</span>{% endif %}</td>
+    <td>{{ r.day.date|date:"D j M Y" }}</td><td>{{ r.day.start|time:"H:i" }}–{{ r.day.end|time:"H:i" }}</td>
+    <td>{% if r.report %}<a href="/days/{{ r.day.id }}/?r={{ r.report.id }}">{{ r.report.status }}{% if r.report.status == 'done' %}, {{ r.report.updated_at|date:"D H:i" }}{% endif %}</a>{% elif r.past %}<a href="/days/{{ r.day.id }}/">write it</a>{% else %}<span class="muted">—</span>{% endif %}</td>
+  </tr>{% empty %}<tr><td colspan="4" class="muted">No days yet: add them on the right.</td></tr>{% endfor %}</tbody>
+</table>
+</section>
+<section class="col-side">
+<form method="post" class="card form">{% csrf_token %}
+  <h3>The days</h3>
+  <label>One day per line: date, hours, a name
+    <textarea name="days" rows="8" placeholder="2027-01-12 08:30-17:00 Day 1: arrival&#10;2027-01-13 08:30-17:00 Day 2&#10;2027-01-14 08:30-17:00 Day 3">{{ lines }}</textarea></label>
+  <p class="hint">Times in the exercise's time zone. A day taken off the list is deleted with its reports.</p>
+  <label class="chk"><input type="checkbox" name="days_enabled" value="1" {% if cfg.days_enabled == '1' %}checked{% endif %}> use them: nothing automatic outside the hours</label>
+  <label class="chk"><input type="checkbox" name="sim_pause_closed" value="1" {% if cfg.sim_pause_closed == '1' %}checked{% endif %}> stop the simulation clock outside the hours too (the scenario goes on next morning where it stopped; otherwise its night passes)</label>
+  <button class="btn primary">Save</button>
+</form>
+</section>
+</div>
+{% endblock %}

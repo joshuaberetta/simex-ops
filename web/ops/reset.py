@@ -129,6 +129,8 @@ def start_afresh(reschedule=True):
         drive.clear()  # every team's Drive
         AiReport.objects.all().delete()
         ExerciseReport.objects.all().delete()
+        from .models import DayReport
+        DayReport.objects.all().delete()  # the days' wrap-up reports (the days themselves are setup)
         TestRun.objects.all().delete()
         Notice.objects.all().delete()
         from . import roleplay

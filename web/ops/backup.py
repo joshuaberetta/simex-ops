@@ -28,7 +28,7 @@ MODELS = [Group, get_user_model(), m.Setting, m.Team, m.TeamRole, m.Person, m.Se
           m.WhatsNewSeen, m.DeskChat, m.DeskChatTurn,
           m.Room, m.RoomMember, m.RoomState, m.ReadMark, m.Post, m.PostEdit, m.PostReaction, m.PostAttachment,
           m.RoomChange, m.Site, m.WebFile, m.WebPage, m.WebMenuItem,
-          m.DriveFolder, m.DriveFile, m.DriveVersion, m.DriveComment]
+          m.DriveFolder, m.DriveFile, m.DriveVersion, m.DriveComment, m.ExerciseDay, m.DayReport]
 
 
 # Rows serialized at a time: few for tables holding files, so a large exercise's backup (hundreds

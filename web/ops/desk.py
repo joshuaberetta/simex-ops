@@ -934,7 +934,11 @@ def tick(now=None):
     """Scheduler main loop: a Notice for ExCon for each conversation a team has waited
     desk_wait_minutes (Settings) for a persona's answer, once per message waiting; not those
     an AI persona is about to answer or Claude reads as needing no reply; the owner of each is
-    told too, and follow-ups falling due are told (tick_follow_ups). Returns how many waits."""
+    told too, and follow-ups falling due are told (tick_follow_ups). Returns how many waits.
+    Nothing outside the exercise day's hours (ops/days.py)."""
+    from . import days
+    if days.closed(now):
+        return 0
     try:
         tick_follow_ups(now)
     except Exception:

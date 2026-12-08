@@ -1057,8 +1057,11 @@ def tick(now=None):
     cancelled) when its event is remind_minutes (Settings: cal_lead) away, pushed to the people of
     that calendar; reminders found more than LATE after they were due are dropped. Then ExCon's
     notice for a persona's meeting about to start with nobody on the desk having it. Returns the
-    number of reminders sent."""
+    number of reminders sent. None outside the exercise day's hours (ops/days.py)."""
     now = now or timezone.now()
+    from . import days
+    if days.closed(now):
+        return 0
     default = lead()
     sent = 0
     rows = (CalendarAttendee.objects.filter(reminded_at__isnull=True, hidden=False, event__status="confirmed",

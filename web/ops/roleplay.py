@@ -981,8 +981,11 @@ def describe(slot):
 def tick(now=None):
     """Remind each pending slot's players lead() minutes before it and at its start, tell them
     of changed slots, and tell ExCon of slots that started with nobody in position. Returns how
-    many reminders went out."""
+    many reminders went out. None outside the exercise day's hours (ops/days.py)."""
     now = now or timezone.now()
+    from . import days
+    if days.closed(now):
+        return 0
     sent = 0
     soon = now + datetime.timedelta(minutes=lead())
     qs = (RolePlaySlot.objects.filter(status__in=("pending", "ready"), start__isnull=False,

@@ -1,0 +1,60 @@
+{% extends "ops/base.html" %}{% load ops %}
+{% block title %}{{ label }} · SIMEX ops{% endblock %}
+{% block head %}{% if busy %}<meta http-equiv="refresh" content="15">{% endif %}{% endblock %}
+{% block body %}
+<div class="bar">
+  <h1><a href="/days/" class="muted">Exercise days</a> / {{ label }}</h1>
+  <span class="small">{{ day.date|date:"l j F Y" }}, {{ day.start|time:"H:i" }}–{{ day.end|time:"H:i" }}
+    {% for d in all_days %}{% if d.id != day.id %} · <a href="/days/{{ d.id }}/">{{ forloop.counter }}</a>{% else %} · <b>{{ forloop.counter }}</b>{% endif %}{% endfor %}</span>
+</div>
+<div class="cols">
+<section class="col-main">
+<div class="card">
+  <h3>The day by team</h3>
+  <p class="small muted">Within the day's hours. Computed now from the exercise's records.</p>
+  <table class="grid">
+    <thead><tr><th>Team</th><th title="Injects delivered to the team">Injects</th><th title="What the team wrote to the personas">To personas</th><th title="Answers and follow-ups from the personas">Answers</th><th title="Median minutes from a team's message to the persona's answer">Median wait</th><th title="Mail between members of the team">Internal mail</th><th>Meetings</th><th title="Files uploaded to the Drive (new files and versions)">Drive uploads</th><th>Products</th><th>Chat posts</th><th title="Members who signed in that day, of the team's members">Signed in</th></tr></thead>
+    <tbody>{% for t in figures.teams %}<tr>
+      <td><b>{{ t.team }}</b></td><td title="{{ t.inject_ids|join:', ' }}">{{ t.injects }}</td><td>{{ t.messages_to_personas }}</td><td>{{ t.persona_answers }}</td>
+      <td>{% if t.median_wait_min is not None %}{{ t.median_wait_min }} min{% else %}—{% endif %}</td><td>{{ t.internal_mail }}</td>
+      <td title="{{ t.meeting_titles|join:'; ' }}">{{ t.meetings }}</td><td>{{ t.drive_uploads }}</td>
+      <td>{% for p in t.products %}<div class="small">{{ p }}</div>{% empty %}—{% endfor %}</td><td>{{ t.chat_posts }}</td>
+      <td>{{ t.members_signed_in }}/{{ t.members }}</td>
+    </tr>{% empty %}<tr><td colspan="11" class="muted">No exercise teams.</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+
+{% if rep %}
+<div class="card" id="report">
+  <div class="bar"><h3>Wrap-up report{% if rep.edited %} <span class="flag">edited</span>{% endif %}</h3>
+    <span class="small"><span class="status {{ rep.status|status_class }}">{{ rep.status }}</span> · {{ rep.created_at|date:"D j M H:i" }}{% if rep.user %} by {{ rep.user }}{% endif %}{% if rep.model %} · {{ rep.model }}{% endif %}
+    {% if rep.status == 'done' %} · <a href="/days/{{ day.id }}/print/{{ rep.id }}/" target="_blank">Print</a>{% endif %}</span></div>
+  {% if rep.error %}<p class="err">{{ rep.error }}</p>{% endif %}
+  {% if busy %}<p>SIMEX AI is writing the report. This page refreshes.</p>
+  {% elif rep.text %}<div class="report-md">{{ rep.text|report_md }}</div>
+  {% elif rep.status == 'done' %}<p class="muted small">No text{% if not ai_enabled %} (AI analysis is off: write it yourself below, from the figures){% endif %}.</p>{% endif %}
+  {% if not busy %}<form method="post" action="/days/{{ day.id }}/act/" class="form">{% csrf_token %}
+    <input type="hidden" name="op" value="edit"><input type="hidden" name="rid" value="{{ rep.id }}">
+    <details{% if not rep.text and rep.status == 'done' %} open{% endif %}><summary class="small">Edit</summary>
+      <textarea name="text" rows="14">{{ rep.text }}</textarea>
+      <p class="hint">Markdown: ## for a heading, **bold**, "- " for a list item. The print uses your text.</p>
+      <button class="btn">Save</button>
+    </details>
+  </form>{% endif %}
+  {% if reports|length > 1 %}<p class="small muted">Earlier versions: {% for r in reports %}{% if r.id != rep.id %}<a href="?r={{ r.id }}">{{ r.created_at|date:"D H:i" }}</a>{% if not forloop.last %} · {% endif %}{% endif %}{% endfor %}</p>{% endif %}
+</div>
+{% endif %}
+</section>
+<section class="col-side">
+<form method="post" action="/days/{{ day.id }}/act/" class="card form">{% csrf_token %}
+  <h3>The day's wrap-up report</h3>
+  <label>What it should cover (this day's structure)
+    <textarea name="instructions" rows="10" placeholder="{{ default_instructions }}">{{ day.report_instructions }}</textarea></label>
+  <p class="hint">Each day's can differ: headings, the questions to answer, what to leave out. Empty: a summary per team, what stood out, what to watch tomorrow. SIMEX AI reads the day's figures, the injects the teams received and what they wrote to the personas within the day's hours, never your notes or the role-play scripts.</p>
+  <button class="btn" name="op" value="instructions">Save the instructions</button>
+  <button class="btn primary" name="op" value="write" {% if busy %}disabled{% endif %}>{% if ai_enabled %}Write the report{% else %}Start a report (figures only){% endif %}</button>
+  {% if not ai_enabled %}<p class="hint">AI analysis is off (<a href="/settings/#ai">Settings</a>): the report keeps the figures and you write the text.</p>{% endif %}
+</form>
+</section>
+</div>
+{% endblock %}

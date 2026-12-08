@@ -1816,3 +1816,41 @@ class DriveComment(models.Model):
 
     class Meta:
         ordering = ["created_at", "id"]
+
+
+class ExerciseDay(models.Model):
+    """A day of the exercise and its working hours (ops/days.py, Dashboard → Days): with Settings
+    days_enabled, nothing automatic happens outside them (scheduled injects wait for the next
+    opening, AI personas answer then, no desk-waiting notices or reminders) and, optionally, the
+    simulation clock stops. report_instructions is what that day's wrap-up report should cover
+    (each day's can differ)."""
+    date = models.DateField(unique=True)
+    title = models.CharField(max_length=120, blank=True, default="")  # "Day 1: arrival"
+    start = models.TimeField()
+    end = models.TimeField()
+    report_instructions = models.TextField(blank=True, default="")
+
+    class Meta:
+        ordering = ["date"]
+
+    def __str__(self):
+        return self.title or f"{self.date:%a %d %b}"
+
+
+class DayReport(models.Model):
+    """A day's wrap-up report (ops/days.py): figures computed in code for that day's hours,
+    SIMEX AI's write-up following the day's instructions (Markdown), ExCon's edits kept in text."""
+    day = models.ForeignKey(ExerciseDay, on_delete=models.CASCADE, related_name="reports")
+    status = models.CharField(max_length=10, default="queued")  # queued | running | done | failed
+    instructions = models.TextField(blank=True, default="")  # as they were when it was written
+    figures = models.JSONField(default=dict)
+    text = models.TextField(blank=True, default="")
+    edited = models.BooleanField(default=False)
+    model = models.CharField(max_length=120, blank=True, default="")
+    error = models.TextField(blank=True, null=True)
+    user = models.CharField(max_length=150, blank=True, default="")
+    created_at = models.DateTimeField(default=timezone.now)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-id"]

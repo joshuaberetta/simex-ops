@@ -130,6 +130,7 @@
   {% icon "bell" 20 %} <span><b>Get new-mail notifications on this device.</b> Tap <b>Share</b> <svg class="gm-share" width="16" height="16" viewBox="0 0 24 24" aria-label="(the square with an arrow)"><path fill="currentColor" d="M12 2l4 4-1.4 1.4L13 5.8V15h-2V5.8L9.4 7.4 8 6zM5 10h3v2H6v8h12v-8h-2v-2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1z"/></svg>, then <b>Add to Home Screen</b>, and open SIMEX Mail from your home screen. Then tap <b>Turn on alerts</b> there.</span>
   <button type="button" class="gm-pill-btn" data-install-ok>OK</button>
 </div>
+{% if day_closed %}<div class="gm-dayover" role="status">{% icon "clock" 20 %}<span><b>The exercise day is over.</b> It starts again at {{ day_closed.until|time:"H:i" }}{% if day_closed.day.title %} ({{ day_closed.day.title }}){% endif %}. Nothing new comes in until then; what you write still goes.</span></div>{% endif %}
 {% if simex_js.offline %}<div class="gm-offline" data-offline-bar role="status" hidden>{% comment %}offline (mail_offline.js): the copy on this device, the Outbox{% endcomment %}
   {% icon "cloud_off" 20 %}<span data-offline-text></span>
   <button type="button" class="gm-pill-btn" data-offline-reload hidden>Try again</button>

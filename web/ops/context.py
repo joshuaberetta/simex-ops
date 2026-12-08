@@ -58,8 +58,10 @@ def sim(request):
     user = getattr(request, "user", None)
     if not user or not user.is_authenticated:
         return {}
+    from . import days
+    closed = days.banner()  # outside the exercise day's hours (ops/days.py): a line in SIMEX Mail
     now = simclock.now()
     if not now:
-        return {"sim": {"on": False}}
+        return {"sim": {"on": False}, "day_closed": closed}
     both = participant_of(user) is None
-    return {"sim": {"on": True, "both": both, "now": now, "js": {**simclock.js(now), "both": both}}}
+    return {"sim": {"on": True, "both": both, "now": now, "js": {**simclock.js(now), "both": both}}, "day_closed": closed}

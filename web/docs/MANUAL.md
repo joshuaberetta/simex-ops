@@ -236,6 +236,16 @@ Write rubrics as observable behaviour ("acknowledged within 30 min", "named the 
 ### 5.5 End of each day
 **Settings → Disarm** (unless injects run overnight), **Download backup**, deal with overdue or failed injects, and grade the day's replies while they are fresh (the reports use the grades, 6.1).
 
+**Exercise days** (**Dashboard → Exercise days**, `/days/`), for an exercise that stops every evening (a tabletop where everyone goes back to the hotel at 17:00). List the days, one per line: `2027-01-12 08:30-17:00 Day 1: arrival`. Tick **use them** and, between the first day's start and the last day's end, nothing automatic happens outside the hours:
+- a scheduled inject due then waits for the next opening and goes out then (it only becomes *overdue* if it is still not sent a grace period after that opening);
+- AI personas write their answers but send them when the day opens, and their delays count working time only (a 20-minute delay from 16:50 ends at 08:40 the next morning);
+- the persona desk gets no *waiting* notices, and calendar and role-play reminders aren't sent;
+- SIMEX Mail shows *The exercise day is over. It starts again at 08:30.*
+
+What people send themselves, and what ExCon sends (Compose, the desk, follow-ups, test runs), still goes. Before the first day and after the last, the app runs as always, for the preparation and the tests. **Stop the simulation clock outside the hours too**: the scenario's time then stands still overnight and goes on next morning where it stopped (otherwise its night passes as the real one does).
+
+Each day's page has the **day by team**, computed for its hours: injects delivered, messages to the personas and their answers, the median wait for an answer, internal mail, meetings, Drive uploads and products, chat posts, and members signed in. Its **wrap-up report** follows the instructions you give that day (**What it should cover**: headings, questions, what to leave out; each day's can differ, as the faculty asks for a different structure each evening). **Write the report**: SIMEX AI (deep model, a minute or two) reads that day's figures, the injects the teams received and what they wrote to the personas within the hours, never your notes, the rubrics or the role-play scripts, and you get a notification when it is written. Edit it, then **Print** (Save as PDF). Earlier versions stay listed. With AI analysis off it keeps the figures and you write the text. **Start afresh** deletes the reports and keeps the days.
+
 ---
 
 ### 5.6 Switching to SIMEX Mail when email has problems

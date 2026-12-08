@@ -11,7 +11,7 @@ SIMEX Mail shows the real time. Participants (members) see only the simulation t
 leaders, the persona desk and ExCon see both.
 """
 
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from django.utils import timezone
 
@@ -56,6 +56,30 @@ def _real_anchor():
         return None
 
 
+def _paused_closed():
+    """Exercise days (ops/days.py) with sim_pause_closed: the clock moves in working hours only."""
+    if not conf.flag("sim_pause_closed"):
+        return False
+    from . import days
+    return days.enabled()
+
+
+def _elapsed(real0, at):
+    """Real time from real0 to at that moves the clock: all of it, or the working hours only."""
+    if _paused_closed():
+        from . import days
+        return timedelta(seconds=days.open_between(real0, at))
+    return at - real0
+
+
+def _real_after(real0, delta):
+    """The real time when delta of clock-moving time has passed since real0 (the inverse)."""
+    if _paused_closed():
+        from . import days
+        return days.add_open(real0, delta.total_seconds())
+    return real0 + delta
+
+
 def now(at=None):
     """The simulation time at the real time at (default now), or None when the clock is off."""
     if not enabled():
@@ -65,7 +89,7 @@ def now(at=None):
         return None
     if not real0:
         return sim0
-    return sim0 + ((at or timezone.now()) - real0) * rate()
+    return sim0 + _elapsed(real0, at or timezone.now()) * rate()
 
 
 def _mapping():
@@ -86,7 +110,7 @@ def at(real):
     if not m or real is None:
         return None
     sim0, real0, speed = m
-    return sim0 + (real - real0) * speed
+    return sim0 + _elapsed(real0, real) * speed
 
 
 def real_at(sim):
@@ -96,7 +120,7 @@ def real_at(sim):
     if not m or sim is None:
         return sim
     sim0, real0, speed = m
-    return real0 + (sim - sim0) / speed
+    return _real_after(real0, (sim - sim0) / speed)
 
 
 def set_clock(sim_dt, speed=None, enabled_=True):
@@ -143,4 +167,8 @@ def js(current=None):
     current = current or now()
     if not current:
         return None
-    return {"sim": int(current.timestamp() * 1000), "rate": rate(), "tz": timezone.get_current_timezone_name()}
+    speed = rate()
+    if _paused_closed():
+        from . import days
+        speed = 0 if days.closed() else speed  # stopped for the night: the widget doesn't tick
+    return {"sim": int(current.timestamp() * 1000), "rate": speed, "tz": timezone.get_current_timezone_name()}

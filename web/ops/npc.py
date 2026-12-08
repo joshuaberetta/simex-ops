@@ -27,7 +27,7 @@ from django.db import transaction
 from django.db.models import F, Q
 from django.utils import timezone
 
-from . import ai, conf, delivery, inbound, notices
+from . import ai, conf, days, delivery, inbound, notices
 from . import render as rnd
 from .models import Inject, Message, NpcProfile, NpcReply, NpcSandbox, Response, Sender, Team, audit
 
@@ -199,7 +199,7 @@ def on_response(r):
                                            note="Its timing drew no answer this time.")
         if r.channel == "chat":  # SIMEX Messenger: people expect an answer in a chat within a minute or two
             minutes = CHAT_MINUTES[0] + RNG.random() * (CHAT_MINUTES[1] - CHAT_MINUTES[0])
-        due = office_hours(p, timezone.now() + timedelta(minutes=minutes))
+        due = office_hours(p, days.add_open(timezone.now(), minutes * 60))  # working time only (exercise days)
         return NpcReply.objects.create(npc=p, team_id=r.team_id, response=r, thread_key=key, due_at=due)
 
 
@@ -250,7 +250,7 @@ def on_persona_mail(mail, m, sender, to, teams):
                 out.append(NpcReply.objects.create(npc=p, mail=mail, thread_key=key, status="skipped",
                                                    note="Its timing drew no answer this time."))
                 continue
-            due = office_hours(p, timezone.now() + timedelta(minutes=minutes))
+            due = office_hours(p, days.add_open(timezone.now(), minutes * 60))  # working time only (exercise days)
             out.append(NpcReply.objects.create(npc=p, mail=mail, thread_key=key, due_at=due))
     return out
 
@@ -384,6 +384,8 @@ def tick(limit=LIMIT):
                 continue
             n += 1
             draft(job.pk)
+    if days.closed():  # outside the exercise day's hours (ops/days.py): drafted, sent at the next opening
+        return n
     for job in queued.filter(CURRENT, due_at__lte=timezone.now()).order_by("due_at")[:limit * 4]:
         if not NpcReply.objects.filter(pk=job.pk, status="queued").update(status="writing", updated_at=timezone.now()):
             continue
