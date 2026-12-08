@@ -1,6 +1,6 @@
 # SIMEX ops: operator manual
 
-For ExCon members who deliver the SIMEX injects, watch the team mailboxes, answer in character and grade the responses. The app is at **https://ops.simex.kobolabs.dev**; ExCon signs in there as `undac` (or their own staff login). Participants use SIMEX Mail at **https://mail.simex.kobolabs.dev** (a webmail-style sign-in page, then their team's mailbox) with the team logins you hand out. The two addresses share one sign-in: a participant who signs in at ops. is sent on to mail., and ExCon pages opened on mail. go back to ops. All times are **Nairobi time**.
+For ExCon members who deliver the SIMEX injects, watch the team mailboxes, answer in character and grade the responses. The app is at **https://ops.humex.org**; ExCon signs in there as `undac` (or their own staff login). Participants use SIMEX Mail at **https://mail.humex.org** (a webmail-style sign-in page, then their team's mailbox) with the team logins you hand out. The two addresses share one sign-in: a participant who signs in at ops. is sent on to mail., and ExCon pages opened on mail. go back to ops. All times are **Nairobi time**.
 
 Read section 7, "Safety controls", before your first shift.
 
@@ -79,7 +79,7 @@ Only participant-facing fields are imported. Expected outcomes, story, theme, ke
    John Roe,,a,Deputy Team Leader
    Ann Poe,,a
    ```
-2. The page then shows **New logins: shown once**: username and password for each new person. Click **Printable sheet** and print it (one slip per person, with the SIMEX Mail address https://mail.simex.kobolabs.dev and a **QR code**), or copy it somewhere safe. Passwords are not stored readable; if one is lost, use **reset password** on that person.
+2. The page then shows **New logins: shown once**: username and password for each new person. Click **Printable sheet** and print it (one slip per person, with the SIMEX Mail address https://mail.humex.org and a **QR code**), or copy it somewhere safe. Passwords are not stored readable; if one is lost, use **reset password** on that person.
    - **QR sign-in.** Scanning a slip's QR code with a phone's camera signs that person in on the phone and opens **Set up this device**: one button to turn on alerts (on an iPhone, first **Add to Home Screen**; the home-screen app is then signed in already). A code works on any number of devices for 14 days from printing, or until that person's password is reset or their login disabled; it never signs in an ExCon login (persona desk logins get one). Treat a slip like the password: hand it to its person.
    - **Sign-in slips** prints slips again (QR code and username, passwords unchanged): for everyone (link above the People table), a team (**sign-in slips** on its row) or one person (**slip** next to their username). Use it the day before, so the codes are fresh.
 3. Each team shares **one mailbox**: everyone in Team A sees Team A's mail, and what one member sends appears in everyone's *Sent*, with the sender's name. With **personal mailboxes** on (Settings, on by default) each member also has **My mail**, their own mailbox at `name@<team code>.teams.simex.kobolabs.dev` (or the address set on the Senders tab, 3.3): a copy of everything delivered to the team, plus an inject sent *one per participant* (theirs only, never in the team inbox), plus personal mail between teammates and with their team leader (To, Cc, Bcc, as in any webmail). Members choose the **From** address of each message (the team's or their own, colour-coded); what goes from the team's address is in the team inbox's Sent. A member's answer to a persona from their own address is also put in the team inbox's Sent, and is the reply ExCon sees and grades, as before; mail only between members never reaches the Replies tab. Reading a copy in My mail counts as the team reading the inject. The team leader writes to the team (team inbox and every My mail) or to chosen members only (their My mail); In the leader's mailbox, mail from the team is labelled **Team account** or **Personal account** by the address it came from. Members are alerted (and pushed) for team mail and personal mail alike, in either tab. ExCon and the leader read every member's My mail read-only (**Team inboxes** → the member's name; the leader's **Team members** tab).
@@ -158,7 +158,7 @@ Bulk: tick injects in the list and use **Schedule / Back to draft / Cancel / Shi
 Even if you plan to use email, make SIMEX Mail ready so you can switch in a minute:
 1. **People & logins:** check every participant is in the right team and create their logins (one by one or by pasting the roster). Passwords are shown once: print the **credentials sheet** and keep it with ExCon.
 2. Sign in once as a test participant (or use **Team inboxes → View as team**) to see what teams would see.
-3. Note the address to give teams: **https://mail.simex.kobolabs.dev** (they land in their mailbox after signing in).
+3. Note the address to give teams: **https://mail.humex.org** (they land in their mailbox after signing in).
 4. Hand out the slips and have everyone **scan the QR code** with their phone: it signs them in and walks them through alerts, including, on an iPhone, adding SIMEX Mail to the home screen (only then do iPhones get notifications with SIMEX Mail closed). On a laptop they sign in with the username and password and click **Turn on alerts**.
 
 ### 3.7 Rehearse (at least once) — section 4.
@@ -195,7 +195,7 @@ To rehearse the whole loop, sign in as your Test team login (another browser or 
 ### 5.1 Start of each day
 1. Status bar: the scheduler ran seconds ago (if it says "is the worker running?", see 8).
 2. **Injects** for today: everything that should go out is **scheduled**; shift times if the exercise runs late.
-3. If you deliver by SIMEX Mail: hand out (or re-check) logins; teams sign in at **https://mail.simex.kobolabs.dev** and keep the tab open.
+3. If you deliver by SIMEX Mail: hand out (or re-check) logins; teams sign in at **https://mail.humex.org** and keep the tab open.
 4. **Settings → Live sending:** type `SEND LIVE`, **Arm live sending**.
 
 ### 5.2 Watching deliveries
@@ -240,7 +240,7 @@ Write rubrics as observable behaviour ("acknowledged within 30 min", "named the 
 Switch when teams don't receive emails (spam folders, bounces, the venue network blocking mail, Resend down or out of quota) and it can't be fixed quickly.
 1. **Pause all sending** (top right) while you decide, so nothing half-goes.
 2. **Settings → Delivery channel → SIMEX Mail**, type `SWITCH`, **Apply**. The status bar now says *via SIMEX Mail*.
-3. Tell the teams (in person or by phone): open **https://mail.simex.kobolabs.dev** and sign in with the login on their credentials sheet.
+3. Tell the teams (in person or by phone): open **https://mail.humex.org** and sign in with the login on their credentials sheet.
 4. Re-deliver what they missed: open the injects that went out by email but didn't arrive, **Back to draft** if they show *sent*, then **Send now** — they now land in the team mailboxes. (Or select them in the list and **Schedule** with a new time.)
 5. **Resume sending.** Everything not yet sent goes to the mailboxes from now on.
 

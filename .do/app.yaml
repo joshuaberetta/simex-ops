@@ -29,16 +29,27 @@ alerts:
   - rule: DEPLOYMENT_FAILED
   - rule: DOMAIN_FAILED
 domains:
-  # The app lives on ops.: simex.kobolabs.dev itself carries the MX record for replies.
-  - domain: ops.simex.kobolabs.dev
+  # The app lives on ops.humex.org (DigitalOcean manages the humex.org zone: it makes the records).
+  - domain: ops.humex.org
     type: PRIMARY
+    zone: humex.org
+  # Participants' SIMEX Mail (same app; MAIL_URL below). Sessions are shared via humex.org.
+  - domain: mail.humex.org
+    type: ALIAS
+    zone: humex.org
+  # The exercise's simulated websites on a host of their own (same app; WEB_HOSTS below; a site
+  # takes it on Injects → Websites). Under humex.org, so a site's password session is shared.
+  - domain: web.humex.org
+    type: ALIAS
+    zone: humex.org
+  # The old names, sent on to the new ones (HOST_RENAMES below; webhooks still answered there).
+  # simex.kobolabs.dev itself keeps the MX record for replies to the personas (MAIL_DOMAIN).
+  - domain: ops.simex.kobolabs.dev
+    type: ALIAS
     zone: kobolabs.dev
-  # Participants' SIMEX Mail (same app; MAIL_URL below). Sessions are shared via simex.kobolabs.dev.
   - domain: mail.simex.kobolabs.dev
     type: ALIAS
     zone: kobolabs.dev
-  # The exercise's simulated websites on a host of their own (same app; WEB_HOSTS below; a site
-  # takes it on Injects → Websites). Under simex.kobolabs.dev, so a site's password session is shared.
   - domain: web.simex.kobolabs.dev
     type: ALIAS
     zone: kobolabs.dev
@@ -50,8 +61,7 @@ envs:
   - { key: RESEND_WEBHOOK_SECRET, scope: RUN_TIME, type: SECRET }
   - { key: ANTHROPIC_API_KEY, scope: RUN_TIME, type: SECRET }
   - { key: VAPID_PRIVATE_KEY, scope: RUN_TIME, type: SECRET }
-  # Files' bytes (web/ops/blobstore.py): "db" until the Spaces bucket and its key exist; then "s3",
-  # and `python manage.py blobs migrate` (console of the web component) moves the files there.
+  # Files' bytes (web/ops/blobstore.py): in DO Spaces; files still in the database move on their own (scheduler).
   - { key: SPACES_KEY, scope: RUN_TIME, type: SECRET }
   - { key: SPACES_SECRET, scope: RUN_TIME, type: SECRET }
   - { key: BLOB_STORE, scope: RUN_TIME, value: "s3" }
@@ -59,9 +69,10 @@ envs:
   - { key: SPACES_REGION, scope: RUN_TIME, value: "fra1" }
   - { key: BLOB_REDIRECT, scope: RUN_TIME, value: "0" }  # 1: downloads straight from Spaces, once files are there
   - { key: APP_USERNAME, scope: RUN_TIME, value: "undac" }
-  - { key: PUBLIC_URL, scope: RUN_TIME, value: "https://ops.simex.kobolabs.dev" }
-  - { key: MAIL_URL, scope: RUN_TIME, value: "https://mail.simex.kobolabs.dev" }
-  - { key: WEB_HOSTS, scope: RUN_TIME, value: "web.simex.kobolabs.dev" }
+  - { key: PUBLIC_URL, scope: RUN_TIME, value: "https://ops.humex.org" }
+  - { key: MAIL_URL, scope: RUN_TIME, value: "https://mail.humex.org" }
+  - { key: WEB_HOSTS, scope: RUN_TIME, value: "web.humex.org" }
+  - { key: HOST_RENAMES, scope: RUN_TIME, value: "ops.simex.kobolabs.dev=ops.humex.org,mail.simex.kobolabs.dev=mail.humex.org,web.simex.kobolabs.dev=web.humex.org" }
   - { key: MAIL_DOMAIN, scope: RUN_TIME, value: "simex.kobolabs.dev" }
   - { key: EXERCISE_TZ, scope: RUN_TIME, value: "Africa/Nairobi" }
 ingress:  # as DigitalOcean has it (everything to the web component)

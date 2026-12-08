@@ -20,6 +20,29 @@ class HealthCheck:
         return self.get_response(request)
 
 
+class HostRename:
+    """A request to one of the app's old host names (settings.HOST_RENAMES) goes on to the same
+    path on its new one, permanently. Webhooks are answered where they are (an email service
+    doesn't follow redirects, and its settings may still name the old host)."""
+
+    KEEP = ("/webhooks/",)
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        from django.conf import settings
+        from django.http import HttpResponsePermanentRedirect
+        renames = getattr(settings, "HOST_RENAMES", {})
+        new = renames.get(request.get_host().split(":")[0].lower()) if renames else None
+        if new and not request.path.startswith(self.KEEP):
+            resp = HttpResponsePermanentRedirect(f"https://{new}{request.get_full_path()}")
+            if request.method not in ("GET", "HEAD"):
+                resp.status_code = 308  # the same request again, there
+            return resp
+        return self.get_response(request)
+
+
 class SiteHost:
     """A scenario website on a host of its own (Site.host, one of settings.WEB_HOSTS): that host
     serves only the site (urls_site.py, request.web_site_key); /web/<key>/ on the other hosts sends

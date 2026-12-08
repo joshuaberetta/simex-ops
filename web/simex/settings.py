@@ -15,7 +15,7 @@ def env(key, default=None):
     return v if v not in (None, "") else default
 
 
-PUBLIC_URL = env("PUBLIC_URL", "http://127.0.0.1:8000")  # production: https://ops.simex.kobolabs.dev
+PUBLIC_URL = env("PUBLIC_URL", "http://127.0.0.1:8000")  # production: https://ops.humex.org
 PRODUCTION = PUBLIC_URL.startswith("https://")
 SECRET_KEY = env("SECRET_KEY") or ("" if PRODUCTION else "dev-only-secret")
 if not SECRET_KEY:
@@ -28,11 +28,16 @@ def _hostname(url):
 
 
 # Participants' SIMEX Mail on its own host, served by this same app (production:
-# https://mail.simex.kobolabs.dev; ops.middleware.MailHost splits the paths). Unset: all on PUBLIC_URL.
+# https://mail.humex.org; ops.middleware.MailHost splits the paths). Unset: all on PUBLIC_URL.
 MAIL_URL = (env("MAIL_URL") or "").rstrip("/")
 MAIL_HOST = _hostname(MAIL_URL) if MAIL_URL else ""
 _host = _hostname(PUBLIC_URL)
 ALLOWED_HOSTS = [h for h in env("ALLOWED_HOSTS", f"{_host},{MAIL_HOST},localhost,127.0.0.1,testserver").split(",") if h]
+# The app's old addresses, each sent on to its new one (ops.middleware.HostRename), e.g.
+# "ops.simex.kobolabs.dev=ops.humex.org,mail.simex.kobolabs.dev=mail.humex.org": bookmarks, links
+# in old mail and QR codes on printed login slips keep working; email webhooks are still served.
+HOST_RENAMES = dict(p.strip().lower().split("=", 1) for p in (env("HOST_RENAMES") or "").split(",") if "=" in p)
+ALLOWED_HOSTS += [h for h in HOST_RENAMES if h not in ALLOWED_HOSTS]
 CSRF_TRUSTED_ORIGINS = [u for u in (PUBLIC_URL.rstrip("/"), MAIL_URL) if u]
 # Scenario websites on hosts of their own (ops/website.py, Site.host; middleware.SiteHost), served by
 # this same app: each must be a subdomain of the parent domain the session is shared on, so a site's
@@ -98,6 +103,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "ops.middleware.HealthCheck",
+    "ops.middleware.HostRename",
     "ops.reqcache.Middleware",  # a memo for one request (ops/reqcache.py)
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",

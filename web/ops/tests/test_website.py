@@ -238,3 +238,15 @@ def test_autop_like_wordpress():
     assert website.autop("One\n\nTwo\nthree") == "<p>One</p>\n<p>Two<br />\nthree</p>\n"
     assert website.autop("<h2>Title</h2>\nText") == "<h2>Title</h2>\n<p>Text</p>\n"
     assert website.autop("<ul>\n<li>a</li>\n<li>b</li>\n</ul>").count("<br") == 0
+
+
+def test_a_site_set_on_an_old_host_name_is_on_the_new_one(settings):
+    settings.WEB_HOSTS = ["web.new.test"]
+    settings.HOST_RENAMES = {"web.old.test": "web.new.test"}
+    settings.ALLOWED_HOSTS = [*settings.ALLOWED_HOSTS, "web.new.test", "web.old.test"]
+    load()
+    Site.objects.filter(key="testweb").update(host="web.old.test")
+    Site.objects.get(key="testweb").save()  # forgets the cached hosts
+    assert "Welcome to Testland" in visitor(base="/", HTTP_HOST="web.new.test").get("/").content.decode()
+    r = Client().get("/news/", HTTP_HOST="web.old.test")
+    assert r.status_code == 301 and r["Location"] == "https://web.new.test/news/"

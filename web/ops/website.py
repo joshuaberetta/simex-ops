@@ -593,7 +593,12 @@ def hosts():
     m = cache.get("web-hosts")
     if m is None:
         allowed = set(getattr(settings, "WEB_HOSTS", []))
-        m = {h: k for h, k in Site.objects.exclude(host="").values_list("host", "key") if h in allowed}
+        renamed = getattr(settings, "HOST_RENAMES", {})  # a site set on an old host name is on its new one
+        m = {}
+        for h, k in Site.objects.exclude(host="").values_list("host", "key"):
+            h = renamed.get(h.lower(), h.lower())
+            if h in allowed:
+                m[h] = k
         cache.set("web-hosts", m, 60)
     return m
 
