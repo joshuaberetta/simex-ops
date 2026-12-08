@@ -153,3 +153,15 @@ def test_downloads_straight_from_spaces_when_asked(excon, settings, monkeypatch)
     settings.BLOB_REDIRECT = False
     assert pa.get(f"/inbox/file/{f.id}/").content == PDF
     blobstore._stores.clear()
+
+
+def test_the_scheduler_moves_files_a_few_at_a_time(excon, settings):
+    settings.BLOB_STORE = "db"
+    inj = Inject.objects.create(mel_id="9-95", subject="x", body="y")
+    for i in range(3):
+        Attachment.objects.create(inject=inj, filename=f"{i}.pdf", data=PDF + bytes([i]), size=len(PDF) + 1)
+    settings.BLOB_STORE = "local"
+    assert blobstore.migrate(batch=2, limit=2, log=lambda m: None) == (2, 0)
+    assert Attachment.objects.filter(data__isnull=False).count() == 1
+    assert blobstore.migrate(batch=2, limit=2, log=lambda m: None) == (1, 0)
+    assert blobstore.migrate(batch=2, limit=2, log=lambda m: None) == (0, 0)  # all moved: the scheduler stops asking

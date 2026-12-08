@@ -248,8 +248,10 @@ def migrate(batch=50, limit=None, log=print):
         raise RuntimeError("Set BLOB_STORE to s3 or local first.")
     moved, skipped = 0, 0
     for model in file_models():
+        bad = []  # rows whose copy didn't match: left in the database, not tried again in this run
         while True:
-            pks = list(model.objects.filter(data__isnull=False).order_by("pk").values_list("pk", flat=True)[:batch])
+            pks = list(model.objects.filter(data__isnull=False).exclude(pk__in=bad).order_by("pk")
+                       .values_list("pk", flat=True)[:batch])
             if not pks:
                 break
             for pk in pks:
@@ -261,6 +263,7 @@ def migrate(batch=50, limit=None, log=print):
                     blob = put(raw)
                     if store().read(key_of(blob.sha256)) != raw:
                         skipped += 1
+                        bad.append(pk)
                         log(f"{model.__name__} {pk}: the copy in the store doesn't match; left in the database")
                         continue
                     fields = {"blob": blob, "data": None}
@@ -268,7 +271,7 @@ def migrate(batch=50, limit=None, log=print):
                         fields["sha256"] = blob.sha256
                     model.objects.filter(pk=pk).update(**fields)
                     moved += 1
-                if limit and moved >= limit:
+                if limit and moved + skipped >= limit:
                     return moved, skipped
             log(f"{model.__name__}: {moved} moved so far")
     return moved, skipped

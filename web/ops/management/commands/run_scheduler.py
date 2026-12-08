@@ -54,6 +54,11 @@ def inbound_loop(stop):
     connection.close()
 
 
+# Files moved from the database to the blob store per tick: gentle on the shared database (the
+# Kenya exercise's 2,475 files take about 20 minutes); `manage.py blobs migrate` does it at once.
+MIGRATE_BATCH = 20
+
+
 class Command(BaseCommand):
     help = "Run the inject scheduler loop (and the AI analysis loop)."
 
@@ -79,6 +84,7 @@ class Command(BaseCommand):
         threading.Thread(target=inbound_loop, args=(stop,), daemon=True, name="inbound").start()
         log.info("scheduler started (tick %ss)", settings.TICK_SECONDS)
         swept = time.time()  # the first sweep a while after a start, not with every deploy
+        moved_all = False  # files left in the database (BLOB_STORE switched to a store): moved by the scheduler
         while not stop["now"]:
             close_old_connections()
             try:
@@ -101,6 +107,16 @@ class Command(BaseCommand):
                 calendar.tick()  # SIMEX Calendar's reminders, persona meetings nobody has
             except Exception:
                 log.exception("calendar tick failed")
+            if blobstore.enabled() and not moved_all:  # files still in the database: a few each tick into the store
+                try:
+                    n, _ = blobstore.migrate(batch=MIGRATE_BATCH, limit=MIGRATE_BATCH, log=lambda m: None)
+                    if n:
+                        log.info("blob store: %s file(s) moved from the database", n)
+                    else:
+                        moved_all = True
+                        log.info("blob store: every file is in the store")
+                except Exception:
+                    log.exception("blob migrate failed")
             if time.time() - swept > 6 * 3600 and blobstore.enabled():  # files nothing holds any more (a week on)
                 swept = time.time()
                 try:
