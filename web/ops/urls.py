@@ -19,6 +19,7 @@ from . import views_notes as nv
 from . import views_npc as npc
 from . import views_report as rp
 from . import views_days as dys
+from . import views_learning as lrn
 from . import views_roleplay as rpx
 from . import views_rp as rpp
 from . import views_suggest as sg
@@ -309,6 +310,15 @@ urlpatterns = [
     path("dashboard/network/data/", net.network_data),
     path("dashboard/network/poll/", net.network_poll),
     path("reports/", rp.reports),
+    path("learning/", lrn.board),  # learning objectives and activities (ops/learning.py)
+    path("learning/a/<int:aid>/", lrn.activity),
+    path("learning/a/<int:aid>/act/", lrn.activity_act),
+    path("learning/area/<int:area_id>/", lrn.area_page),
+    path("learning/feedback/", lrn.feedback),
+    path("learning/setup/", lrn.setup),
+    path("learning/setup/save/", lrn.setup_save),
+    path("learning/export.xlsx", lrn.export),
+    path("learning/import/", lrn.import_sheets),
     path("days/", dys.page),  # exercise days and their wrap-up reports (ops/days.py)
     path("days/<int:did>/", dys.day_page),
     path("days/<int:did>/act/", dys.day_act),

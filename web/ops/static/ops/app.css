@@ -337,3 +337,22 @@ table.list.fig td, table.list.fig th { padding: 5px 8px; }
 .rp-form textarea, .rp-form input:not([type=checkbox]) { width: 100%; }
 .rp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 14px; }
 .rp-players { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+
+/* Learning (ops/learning.py): each team's status on an activity */
+.grid.learning td { vertical-align: top; }
+.grid.learning .lo-row td { background: #f6f8fb; border-top: 2px solid #e2e6ec; }
+.grid.learning .la-row td:first-child { padding-left: 22px; }
+.lc { display: inline-block; font-size: 12px; line-height: 18px; padding: 1px 8px; border-radius: 10px; white-space: nowrap; background: #eef0f3; color: #4b5563; }
+.lc small { font-size: 11px; opacity: .8; }
+.lc-prompted { background: #e8f0fe; color: #1a4fb4; }
+.lc-in_progress { background: #fef7e0; color: #7a4f01; }
+.lc-delivered { background: #e6f4ea; color: #146c2e; }
+.lc-assessed { background: #146c2e; color: #fff; }
+.lc.late { background: #fce8e6; color: #a50e0e; box-shadow: inset 0 0 0 1px #f3b4ae; }
+.lchip { display: inline-block; font-size: 11px; padding: 0 7px; border-radius: 8px; border: 1px solid var(--c, #888); color: var(--c, #555); white-space: nowrap; }
+.err-text { color: #b3261e; }
+.fb-rate { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+.fb-rate label { display: inline-flex; align-items: center; gap: 4px; border: 1px solid #c4c7c5; border-radius: 18px; padding: 6px 12px; font-weight: 500; cursor: pointer; }
+.fb-rate input { margin: 0; }
+.fb-rate label:has(input:checked) { background: #1a73e8; color: #fff; border-color: #1a73e8; }
+.grid.learning th { text-align: left; }

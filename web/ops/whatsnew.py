@@ -17,6 +17,12 @@ EVERYONE = {PARTICIPANT, LEADER, DESK, RP, EXCON}
 SHOWN = 8  # notes listed in the drawer (the newest)
 
 ENTRIES = [
+    {"key": "2026-12-learning", "date": date(2026, 12, 9), "who": {EXCON},
+     "title": "Learning: objectives, activities and thematic areas",
+     "body": "The **Learning** tab follows each team through the learning activities: prompted, in progress, output "
+             "delivered, assessed, with what is late in red, by objective or by activity, for every thematic area or one. "
+             "Set them up in **Setup**, one by one or from a spreadsheet you can upload again and again. Teams link "
+             "their Drive products to an activity's outputs; focal points and mentors give feedback from any phone."},
     {"key": "2026-12-days", "date": date(2026, 12, 9), "who": {EXCON},
      "title": "Exercise days, with a wrap-up report each evening",
      "body": "**Dashboard → Exercise days**: set the days and their hours (08:30–17:00). Outside them nothing automatic "

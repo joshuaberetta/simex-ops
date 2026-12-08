@@ -1,0 +1,52 @@
+{% extends "ops/base.html" %}
+{% block title %}Learning · SIMEX ops{% endblock %}
+{% block body %}
+<div class="bar">
+  <h1>Learning{% if area %} · {{ area.name }}{% endif %}</h1>
+  {% include "ops/learning/_nav.html" with page="board" %}
+</div>
+<div class="bar">
+  <nav class="seg">
+    <a href="?view=objectives{% if area %}&area={{ area.id }}{% endif %}{% if test %}&test=1{% endif %}" class="{% if view == 'objectives' %}on{% endif %}">By objective</a>
+    <a href="?view=activities{% if area %}&area={{ area.id }}{% endif %}{% if test %}&test=1{% endif %}" class="{% if view == 'activities' %}on{% endif %}">By activity</a>
+  </nav>
+  <nav class="seg">
+    <a href="?view={{ view }}{% if test %}&test=1{% endif %}" class="{% if not area %}on{% endif %}">All areas</a>
+    {% for a in areas %}<a href="?view={{ view }}&area={{ a.id }}{% if test %}&test=1{% endif %}" class="{% if area.id == a.id %}on{% endif %}">{{ a.name }}</a>{% endfor %}
+  </nav>
+  <nav class="seg">
+    <a href="?view={{ view }}{% if area %}&area={{ area.id }}{% endif %}" class="{% if not test %}on{% endif %}">Exercise teams</a>
+    <a href="?view={{ view }}{% if area %}&area={{ area.id }}{% endif %}&test=1" class="{% if test %}on{% endif %}">Test team</a>
+  </nav>
+  {% if b.late %}<span class="status bad">{{ b.late }} late</span>{% endif %}
+</div>
+<p class="small muted">Each team's status on each learning activity, computed from what the app keeps: <b>prompted</b> once a prompting inject reached it, <b>in progress</b> once it answered one or put a product for it on its Drive, <b>output delivered</b> with a product for each output (or an answer, when the activity names no output), <b>assessed</b> with a grade on one of its injects or mentors' feedback. A status ExCon set by hand is marked ✎. <span class="lc late">Red</span>: due, and not delivered. An objective's cell is its least advanced activity.</p>
+{% if not b.acts %}<div class="card"><p>No learning activities yet. {% if is_excon %}Add them in <a href="/learning/setup/">Setup</a>, one by one or from a spreadsheet.{% endif %}</p></div>
+{% elif view == 'objectives' %}
+<div class="card"><table class="grid learning">
+  <thead><tr><th>Objective</th>{% for t in b.teams %}<th>{{ t.name }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for r in b.objectives %}
+    <tr class="lo-row"><td><b>{{ r.objective.code }}</b> {{ r.objective.title }}{% if r.objective.area %} <span class="lchip" style="--c: {{ r.objective.area.colour|default:'#888' }}">{{ r.objective.area.name }}</span>{% endif %}</td>
+      {% for c in r.teams %}<td>{% if c.status %}<span class="lc lc-{{ c.status }}{% if c.late %} late{% endif %}" title="{{ c.done }} of {{ c.of }} activities delivered{% if c.rating %} · mentors {{ c.rating }}/4{% endif %}">{{ c.name }} <small>{{ c.done }}/{{ c.of }}</small>{% if c.rating %} <small>★{{ c.rating }}</small>{% endif %}</span>{% else %}<span class="muted small">no activity</span>{% endif %}</td>{% endfor %}</tr>
+    {% for x in r.activities %}<tr class="la-row"><td><a href="/learning/a/{{ x.a.id }}/">{{ x.a.code }} · {{ x.a.title }}</a></td>{% for c in x.cells %}<td>{% include "ops/learning/_cell.html" %}</td>{% endfor %}</tr>{% endfor %}
+  {% endfor %}
+  {% if b.loose %}<tr class="lo-row"><td colspan="{{ b.teams|length|add:1 }}"><b>Activities without an objective</b></td></tr>
+    {% for x in b.loose %}<tr class="la-row"><td><a href="/learning/a/{{ x.a.id }}/">{{ x.a.code }} · {{ x.a.title }}</a></td>{% for c in x.cells %}<td>{% include "ops/learning/_cell.html" %}</td>{% endfor %}</tr>{% endfor %}{% endif %}
+  </tbody>
+</table></div>
+{% else %}
+<div class="card"><table class="grid learning">
+  <thead><tr><th>Activity</th><th>Area</th><th>Due</th>{% for t in b.teams %}<th>{{ t.name }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for x in b.rows %}{% with a=x.a %}<tr class="la-row">
+    <td><a href="/learning/a/{{ a.id }}/">{{ a.code }} · {{ a.title }}</a>{% if a.outputs %}<div class="small muted">{{ a.outputs|join:" · " }}</div>{% endif %}</td>
+    <td>{% if a.area %}<span class="lchip" style="--c: {{ a.area.colour|default:'#888' }}">{{ a.area.name }}</span>{% endif %}</td>
+    <td class="small nowrap">{% if a.due_at %}{{ a.due_at|date:"D j M H:i" }}{% elif a.day %}{{ a.day }}{% endif %}</td>
+    {% for c in x.cells %}<td>{% include "ops/learning/_cell.html" %}</td>{% endfor %}
+  </tr>{% endwith %}{% endfor %}</tbody>
+</table></div>
+{% endif %}
+{% if by_area %}<div class="card"><h3>By thematic area</h3>
+  <table class="grid"><thead><tr><th>Area</th><th>Activities</th><th>Delivered or assessed</th><th>Late</th><th>Mentors' mean rating</th></tr></thead>
+  <tbody>{% for r in by_area %}<tr><td>{{ r.area }}</td><td>{{ r.activities }}</td><td>{{ r.delivered }} of {{ r.cells }}</td><td>{% if r.late %}<b class="err-text">{{ r.late }}</b>{% else %}0{% endif %}</td><td>{% if r.rating %}{{ r.rating }}/4{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% endblock %}

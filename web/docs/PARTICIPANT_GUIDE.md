@@ -64,7 +64,7 @@ SIMEX Mail is your team's mailbox for the exercise. Everything here is **exercis
 ## Drive (your team's files)
 The **Drive** tab is your team's shared space for files: everyone in your team and your team leader see the same Drive. Keep your team's products there (situation reports, assessments, maps, plans) and the working files you share.
 - **Upload** files, or drop them on the page. Make **folders** with **New**. A file with the same name as one already there becomes its new version: the older versions stay, on the file's page.
-- On a file's page: **Download**, **Upload a new version** (with a note of what changed), **Mark as a product** when it is something your team hands in, **Rename**, **Move**, **Delete** (it goes to the **Trash**, where **Put back** restores it).
+- On a file's page: **Download**, **Upload a new version** (with a note of what changed), **Mark as a product** when it is something your team hands in (then choose, under it, which activity and output it is for, e.g. *First sitrep: Situation report*, so the faculty finds it), **Rename**, **Move**, **Delete** (it goes to the **Trash**, where **Put back** restores it).
 - ExCon can read your team's Drive and may comment on a file: you see their comments on that file's page.
 
 ## Messenger (chat)

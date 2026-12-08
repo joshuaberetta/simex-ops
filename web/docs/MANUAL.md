@@ -540,6 +540,30 @@ Every team has a **Drive** in SIMEX Mail (the **Drive** tab, or **Drive** in the
 - Drive files are in the **Files** lists (source *Drive*, 5.17) and SIMEX AI reads them like the files teams send by mail (document readings, the AI-written estimate). Teams never see each other's Drive. What participants do there (upload, rename, move, delete, products, downloads) is in their activity, for the debrief.
 - **Start afresh** and **Clear mailboxes** (a team, every mailbox) empty the Drive; backups keep it. **Settings → the teams' Drive** turns it off (on by default).
 
+### 5.19 Learning: objectives, activities, thematic areas
+The **Learning** tab follows what the teams learn rather than which injects went out. Its parts:
+- **Learning objectives** (a code such as *LO1* and the faculty's wording).
+- **Learning activities** that serve them. Each has a code, a title, its objectives, its **prompting injects** (the email that starts it), its **outputs** (the names of what the teams hand in, e.g. *Situation report*), a focal point, a day and a due time.
+- **Thematic areas**, each with its **focal points**, its injects and its personas.
+
+Keep only the faculty's wording of the objectives and the names of the outputs here. What a team is expected to say or do stays out of the app, as for the injects.
+- **Setup** adds and edits them one by one, or from a spreadsheet: **Download the spreadsheet**, change it, **Upload** it again. Its sheets are *Areas*, *Objectives* and *Activities*. Rows are matched by code, and an empty cell leaves the value as it is. Nothing is deleted, so it can change up to the last minute.
+- **Board**: each team's status on each activity, by objective or by activity, for every area or one area, for the exercise teams or the Test team. Statuses are computed from what the app keeps:
+  - *prompted* once a prompting inject reached the team;
+  - *in progress* once the team answered one or put a product for it on its Drive;
+  - *output delivered* with a product for each output (or an answer, when the activity names no output);
+  - *assessed* with a grade on one of its injects or mentors' feedback.
+
+  Red means late: the activity is due (or its day is over, 5.5) and not delivered. An objective shows its least advanced activity. **By thematic area** sums them up.
+- **An activity's page**: per team, its status, answers, outputs done and products (each opens in the team's Drive). Under **Set the status, link a product, give feedback** you can:
+  - set the status by hand (e.g. *delivered on paper*, marked ✎; *Computed* goes back to the app's);
+  - link a file on the team's Drive as one of the activity's outputs;
+  - give **feedback**: a rating (*Not yet*, *Partly*, *Met*, *Exceeded*) and a comment, on the activity or one of its products.
+- **Teams link their products themselves**: when a member marks a Drive file as a product, they choose which activity and output it is for. Only activities that have reached the team are offered.
+- **A thematic area's page** (the tabs at the top) is its focal points' view. It shows the area's activities by team, the **outputs to assess** (delivered, not yet graded or rated), its injects (sent or to send) and its personas, each with a link to its conversations on the persona desk. Focal points are ExCon or persona desk logins (Setup → the area). A desk login that is a focal point opens the Learning board and its area's pages too, but not Setup.
+- **Feedback** (the tab): quick feedback on a team, made to be used on a phone. Choose the team, an activity or an objective, a rating and a comment.
+- **Start afresh** clears the teams' progress (statuses set by hand, feedback, attendance). The objectives, activities and areas stay. Backups keep everything.
+
 ## 6. After the exercise
 In this order:
 1. **Disarm** and wait for the last answers; **Pause**, and turn off AI personas and SIMEX AI's readings you no longer need (Settings → AI analysis) so nothing more is sent or read; **Download backup** and make a **Database dump** (3.8) for the analysis.

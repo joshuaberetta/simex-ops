@@ -1,0 +1,16 @@
+<form method="post" action="/learning/setup/save/" class="form">{% csrf_token %}
+  <input type="hidden" name="kind" value="activity"><input type="hidden" name="id" value="{{ x.id|default:'' }}">
+  <label>Code <input name="code" value="{{ x.code|default:'' }}" class="narrow" placeholder="A1" required></label>
+  <label>Title <input name="title" value="{{ x.title|default:'' }}" required></label>
+  <label>Description <textarea name="description" rows="2">{{ x.description|default:'' }}</textarea></label>
+  <label>Area <select name="area"><option value="">—</option>{% for a in area_rows %}<option value="{{ a.id }}"{% if x.area_id == a.id %} selected{% endif %}>{{ a.name }}</option>{% endfor %}</select></label>
+  <label>Objectives <select name="objectives" multiple size="5">{% for o in objectives %}<option value="{{ o.id }}"{% if x and o in x.objectives.all %} selected{% endif %}>{{ o.code }} {{ o.title|truncatechars:70 }}</option>{% endfor %}</select></label>
+  <label>Prompting injects (MEL ids, comma-separated) <input name="injects" value="{% if x %}{% for i in x.injects.all %}{{ i.mel_id }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}" placeholder="1-15, 2-03"></label>
+  <label>Outputs (the deliverables' names, one per line) <textarea name="outputs" rows="2" placeholder="Situation report&#10;3W map">{% if x %}{% for o in x.outputs %}{{ o }}{% if not forloop.last %}
+{% endif %}{% endfor %}{% endif %}</textarea></label>
+  <label>Focal point <select name="focal"><option value="">the area's</option>{% for u in logins %}<option value="{{ u.id }}"{% if x.focal_id == u.id %} selected{% endif %}>{{ u.get_username }}</option>{% endfor %}</select></label>
+  <label>Day <select name="day"><option value="">—</option>{% for d in days %}<option value="{{ d.id }}"{% if x.day_id == d.id %} selected{% endif %}>{{ d.date|date:"D j M" }} {{ d.title }}</option>{% endfor %}</select></label>
+  <label>Outputs due <input type="datetime-local" name="due" value="{% if x.due_at %}{{ x.due_at|date:'Y-m-d\TH:i' }}{% endif %}"> <span class="hint">empty: the end of its day</span></label>
+  <button class="btn primary">{% if x %}Save{% else %}Add{% endif %}</button>
+  {% if x %}<button class="btn link" name="delete" value="1" data-confirm="Delete the activity {{ x.code }}? Its statuses and feedback go with it.">Delete</button>{% endif %}
+</form>

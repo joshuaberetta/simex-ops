@@ -18,12 +18,19 @@
   <div class="dr-filehead">
     {% include "ops/mail/drive/_icon.html" with kind="file" name=f.name %}
     <div class="dr-filetitle"><h1>{{ f.name }}</h1>
-      <p class="dr-hint">{% if f.deleted_at %}<b>In the Trash.</b> {% endif %}{% if f.product %}<span class="dr-badge dr-product">{% icon "star" 14 %} Product</span> {% endif %}Created by {{ f.created_by.name|default:"someone" }} · {{ drive.versions|length }} version{{ drive.versions|length|pluralize }}{% if cur %} · {{ cur.size|filesizeformat }}{% endif %}</p></div>
+      <p class="dr-hint">{% if f.deleted_at %}<b>In the Trash.</b> {% endif %}{% if f.product %}<span class="dr-badge dr-product">{% icon "star" 14 %} Product{% if f.activity %} for {{ f.activity.title }}{% if f.output %}: {{ f.output }}{% endif %}{% endif %}</span> {% endif %}Created by {{ f.created_by.name|default:"someone" }} · {{ drive.versions|length }} version{{ drive.versions|length|pluralize }}{% if cur %} · {{ cur.size|filesizeformat }}{% endif %}</p></div>
     <div class="dr-actions">
       {% if cur %}<a class="gm-pill-btn primary" href="{{ drive_base }}/v/{{ cur.id }}/">{% icon "download" 18 %} Download</a>{% endif %}
       {% if drive_write %}
       <form method="post" action="{{ drive_base }}/act/">{% csrf_token %}<input type="hidden" name="op" value="product"><input type="hidden" name="kind" value="file"><input type="hidden" name="id" value="{{ f.id }}"><input type="hidden" name="on" value="{% if f.product %}0{% else %}1{% endif %}"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="gm-pill-btn" title="A product is a deliverable your team hands in: ExCon sees it in its list of products">{% icon "star" 18 %} {% if f.product %}Not a product{% else %}Mark as a product{% endif %}</button></form>
       {% endif %}
+    </div>
+    {% if drive_write and f.product and drive.product_for %}<form method="post" action="{{ drive_base }}/act/" class="dr-inline dr-for">{% csrf_token %}
+      <input type="hidden" name="op" value="product"><input type="hidden" name="kind" value="file"><input type="hidden" name="id" value="{{ f.id }}"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <label>It is the product for <select name="for" onchange="this.form.submit()"><option value="">— choose the activity —</option>{% for val, name in drive.product_for %}<option value="{{ val }}"{% if val == drive.product_value %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+      <noscript><button class="gm-pill-btn">Save</button></noscript>
+    </form>{% endif %}
+    <div>
     </div>
   </div>
 

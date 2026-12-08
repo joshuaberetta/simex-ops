@@ -63,8 +63,12 @@ def file_page(request, v, fid):
     for d in versions:
         d.shown = drive.when(v, d.created_at, d.sim_at)
     moves = DriveFolder.objects.filter(team=team, deleted_at__isnull=True).order_by("name")
+    from . import learning
     c = _page_ctx(v, drive={"team": team, "file": f, "path": drive.path(f.folder), "versions": versions,
-                            "comments": drive.comments(v, f), "folders": moves})
+                            "comments": drive.comments(v, f), "folders": moves,
+                            # the learning activities it can be the team's product for (ops/learning.py)
+                            "product_for": learning.choices_for(team),
+                            "product_value": f"{f.activity_id}:{f.output}" if f.activity_id else ""})
     return render(request, "ops/mail/drive/file.html", c)
 
 
@@ -135,8 +139,17 @@ def act(request, v):
             elif op == "move" and kind == "file":
                 drive.move(v, obj, _folder(team, P.get("folder")))
             elif op == "product" and kind == "file":
-                drive.set_product(v, obj, P.get("on") == "1")
-                messages.success(request, f"“{obj.name}” is {'marked as a product' if obj.product else 'no longer a product'}.")
+                if P.get("on") in ("0", "1"):
+                    drive.set_product(v, obj, P.get("on") == "1")
+                if "for" in P:  # the learning activity and output it is the product for (ops/learning.py)
+                    from . import learning
+                    learning.link_product(obj, P.get("for") if obj.product else "")
+                elif not obj.product and obj.activity_id:
+                    from . import learning
+                    learning.link_product(obj, "")
+                messages.success(request, f"“{obj.name}” is {'marked as a product' if obj.product else 'no longer a product'}"
+                                 + (f" for {obj.activity.title}{': ' + obj.output if obj.output else ''}" if obj.activity_id else "")
+                                 + ".")
             track(v, f"drive_{op}", [], kind=kind, id=obj.id)
         else:
             raise Http404

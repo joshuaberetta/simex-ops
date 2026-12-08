@@ -1,0 +1,14 @@
+<form method="post" action="/learning/setup/save/" class="form">{% csrf_token %}
+  <input type="hidden" name="kind" value="area"><input type="hidden" name="id" value="{{ x.id|default:'' }}">
+  <label>Name <input name="name" value="{{ x.name|default:'' }}" required></label>
+  <label>Code <input name="code" value="{{ x.code|default:'' }}" class="narrow" placeholder="IM"></label>
+  <label>Colour <input type="color" name="colour" value="{{ x.colour|default:'#1a73e8' }}"></label>
+  <label>Focal points (ExCon and persona desk logins)
+    <select name="focal" multiple size="6">{% for u in logins %}<option value="{{ u.id }}"{% if x and u in x.focal_points.all %} selected{% endif %}>{{ u.get_username }}{% if u.person %} · {{ u.person.name }}{% endif %}</option>{% endfor %}</select></label>
+  <label>Injects in the area (MEL ids, comma-separated)
+    <input name="injects" value="{% if x %}{% for i in x.injects.all %}{{ i.mel_id }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}"></label>
+  <label>Personas in the area
+    <select name="personas" multiple size="6">{% for s in senders %}<option value="{{ s.id }}"{% if x and s.area_id == x.id %} selected{% endif %}>{{ s.display_name|default:s.local_part }}</option>{% endfor %}</select></label>
+  <button class="btn primary">{% if x %}Save{% else %}Add{% endif %}</button>
+  {% if x %}<button class="btn link" name="delete" value="1" data-confirm="Delete the area {{ x.name }}? Its activities, injects and personas keep no area.">Delete</button>{% endif %}
+</form>

@@ -1,0 +1,26 @@
+{% extends "ops/base.html" %}
+{% block title %}Feedback · Learning · SIMEX ops{% endblock %}
+{% block body %}
+<div class="bar">
+  <h1><a href="/learning/" class="muted">Learning</a> / Feedback</h1>
+  {% include "ops/learning/_nav.html" with page="feedback" %}
+</div>
+<div class="cols">
+<section class="col-main">
+<form method="post" class="card form fb-form">{% csrf_token %}
+  <h3>Feedback on a team</h3>
+  <label>Team <select name="team" required>{% for t in teams %}<option value="{{ t.id }}"{% if t.id == team_id %} selected{% endif %}>{{ t.name }}</option>{% endfor %}</select></label>
+  <label>Activity <select name="activity"><option value="">—</option>{% for a in acts %}<option value="{{ a.id }}">{{ a.code }} · {{ a.title }}</option>{% endfor %}</select></label>
+  <label>or objective <select name="objective"><option value="">—</option>{% for o in objectives %}<option value="{{ o.id }}">{{ o.code }} · {{ o.title|truncatechars:70 }}</option>{% endfor %}</select></label>
+  <div class="fb-rate">{% for k, n in ratings %}<label><input type="radio" name="rating" value="{{ k }}"> {{ n }}</label>{% endfor %}</div>
+  <textarea name="comment" rows="3" placeholder="What you saw, against the objective"></textarea>
+  <button class="btn primary">Save</button>
+</form>
+</section>
+<section class="col-side">
+<div class="card"><h3>Latest</h3>
+  {% for f in recent %}<div class="small fb"><b>{{ f.team.name }}</b>{% if f.activity %} · {{ f.activity.code }}{% elif f.objective %} · {{ f.objective.code }}{% endif %}{% if f.rating_name %} · <b>{{ f.rating_name }}</b>{% endif %} {{ f.comment|truncatechars:200 }} <span class="muted">· {{ f.author_name }}, {{ f.created_at|date:"D H:i" }}</span></div>{% empty %}<p class="muted small">None yet.</p>{% endfor %}
+</div>
+</section>
+</div>
+{% endblock %}

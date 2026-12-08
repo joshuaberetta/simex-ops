@@ -32,7 +32,10 @@ IMPORT_FIELDS = ["seq", "method", "mailbox", "scenario_dt", "send_at", "sender_l
 # the personas arrives and from which it writes as any persona (Senders tab); it reads every
 # team's inbox and team leader's mailbox read-only, and has no access to the ExCon screens.
 ROLES = {"member": "Team member", "tl": "Team leader (ExCon)", "desk": "Persona desk (ExCon)",
-         "rp": "Role player (ExCon)"}
+         "rp": "Role player (ExCon)", "trainer": "Team trainer (ExCon)"}
+# A team trainer (ExCon, one team, never a participant) sits between a team and ExCon: reads
+# the team's mailboxes, calendar and Drive read-only, marks attendance, follows the learning
+# activities and products, gives feedback (ops/trainers.py, /inbox/trainer/).
 # A role player (ExCon, no team) plays a character face to face, by phone or VTC at set times
 # (RolePlay below); they reach only their own schedule and briefs in SIMEX Mail (/inbox/rp/).
 # Within a team, members may also hold a team role (TeamRole: Deputy Team Leader, Logistics...),
@@ -146,6 +149,7 @@ class Sender(models.Model):
     # The organisation it speaks for, as the teams see it (SIMEX Calendar's guests, the address
     # book): participant-facing, unlike notes and category.
     organisation = models.CharField(max_length=200, blank=True, default="")
+    area = models.ForeignKey("ThematicArea", null=True, blank=True, on_delete=models.SET_NULL, related_name="personas")  # ops/learning.py
 
     class Meta:
         ordering = ["local_part"]
@@ -182,6 +186,8 @@ class Inject(models.Model):
     footer_mode = models.CharField(max_length=10, default="default")  # default | custom | none
     footer = models.TextField(blank=True, null=True)
     supporting_documents = models.TextField(blank=True, null=True)
+    # Its thematic area (ops/learning.py), for the focal points' view and the figures by area.
+    area = models.ForeignKey("ThematicArea", null=True, blank=True, on_delete=models.SET_NULL, related_name="injects")
     imported = models.JSONField(null=True, blank=True)
     attempt = models.IntegerField(default=0)
     last_error = models.TextField(blank=True, null=True)
@@ -1779,6 +1785,9 @@ class DriveFile(models.Model):
     product = models.BooleanField(default=False)
     product_at = models.DateTimeField(null=True, blank=True)
     product_by = models.ForeignKey(Person, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    # A product for a learning activity (ops/learning.py): which one, and which of its outputs.
+    activity = models.ForeignKey("LearningActivity", null=True, blank=True, on_delete=models.SET_NULL, related_name="products")
+    output = models.CharField(max_length=200, blank=True, default="")
 
     class Meta:
         ordering = ["name", "id"]
@@ -1854,3 +1863,108 @@ class DayReport(models.Model):
 
     class Meta:
         ordering = ["-id"]
+
+
+# --- Learning: objectives, activities, thematic areas, mentor feedback, attendance (ops/learning.py) --
+
+class ThematicArea(models.Model):
+    """A thematic area of the exercise (e.g. Information management, Assessment and analysis), with
+    its focal points: ExCon or persona desk logins who run its learning activities (ops/learning.py)."""
+    name = models.CharField(max_length=200)
+    code = models.CharField(max_length=40, blank=True, default="")
+    colour = models.CharField(max_length=20, blank=True, default="")
+    sort = models.IntegerField(default=0)
+    focal_points = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name="focal_areas")
+
+    class Meta:
+        ordering = ["sort", "name"]
+
+    def __str__(self):
+        return self.name
+
+
+class LearningObjective(models.Model):
+    """What the exercise means the teams to learn (its wording as given to the faculty, not an
+    expected outcome of an inject: those stay control-side, never here)."""
+    code = models.CharField(max_length=40, unique=True)  # "LO1", "IM-2"
+    title = models.TextField()
+    description = models.TextField(blank=True, default="")
+    area = models.ForeignKey(ThematicArea, null=True, blank=True, on_delete=models.SET_NULL, related_name="objectives")
+    sort = models.IntegerField(default=0)
+    active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["sort", "code"]
+
+    def __str__(self):
+        return f"{self.code} {self.title[:60]}"
+
+
+class LearningActivity(models.Model):
+    """A learning activity the faculty runs: started by its prompting inject(s), producing outputs
+    (the names of the deliverables a team hands in, e.g. "Situation report"), assessed against its
+    objectives. Its status per team is computed (learning.status), or set by ExCon (ActivityTeam)."""
+    code = models.CharField(max_length=40, unique=True)  # "A1", "IM-3"
+    title = models.CharField(max_length=300)
+    description = models.TextField(blank=True, default="")
+    area = models.ForeignKey(ThematicArea, null=True, blank=True, on_delete=models.SET_NULL, related_name="activities")
+    objectives = models.ManyToManyField(LearningObjective, blank=True, related_name="activities")
+    injects = models.ManyToManyField("Inject", blank=True, related_name="activities")  # its prompting injects
+    outputs = models.JSONField(default=list, blank=True)  # the deliverables' names
+    focal = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    day = models.ForeignKey(ExerciseDay, null=True, blank=True, on_delete=models.SET_NULL, related_name="activities")
+    due_at = models.DateTimeField(null=True, blank=True)  # its outputs are due
+    sort = models.IntegerField(default=0)
+    active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["sort", "code"]
+
+    def __str__(self):
+        return f"{self.code} {self.title}"
+
+
+class ActivityTeam(models.Model):
+    """ExCon's word on one activity for one team: a status set by hand (else computed) and a note."""
+    activity = models.ForeignKey(LearningActivity, on_delete=models.CASCADE, related_name="team_states")
+    team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name="+")
+    status = models.CharField(max_length=12, blank=True, default="")  # "" computed | learning.STATUSES
+    note = models.TextField(blank=True, default="")
+    updated_by = models.CharField(max_length=150, blank=True, default="")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = [("activity", "team")]
+
+
+class LearningFeedback(models.Model):
+    """A mentor's or trainer's feedback on a team (ops/learning.py): a rating against an objective
+    (learning.RATINGS) and a comment, on an activity and / or one of its outputs; with person, on
+    one member (private: never in the team's report)."""
+    team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name="+")
+    activity = models.ForeignKey(LearningActivity, null=True, blank=True, on_delete=models.CASCADE, related_name="feedback")
+    objective = models.ForeignKey(LearningObjective, null=True, blank=True, on_delete=models.CASCADE, related_name="feedback")
+    drive_file = models.ForeignKey("DriveFile", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    person = models.ForeignKey(Person, null=True, blank=True, on_delete=models.CASCADE, related_name="+")
+    rating = models.IntegerField(null=True, blank=True)
+    comment = models.TextField(blank=True, default="")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    author_name = models.CharField(max_length=150, blank=True, default="")
+    created_at = models.DateTimeField(default=timezone.now)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+
+
+class Attendance(models.Model):
+    """Whether a team attended a meeting (a calendar event) or a role-play sitting, marked by its
+    trainer or ExCon (ops/trainers.py); a missed one tells ExCon."""
+    team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name="+")
+    event = models.ForeignKey(CalendarEvent, null=True, blank=True, on_delete=models.CASCADE, related_name="attendance")
+    slot = models.ForeignKey("RolePlaySlot", null=True, blank=True, on_delete=models.CASCADE, related_name="attendance")
+    status = models.CharField(max_length=10)  # attended | late | missed | excused
+    note = models.CharField(max_length=300, blank=True, default="")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    author_name = models.CharField(max_length=150, blank=True, default="")
+    at = models.DateTimeField(default=timezone.now)

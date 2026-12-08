@@ -1,0 +1,55 @@
+{% extends "ops/base.html" %}
+{% block title %}{{ a.code }} · Learning · SIMEX ops{% endblock %}
+{% block body %}
+<div class="bar">
+  <h1><a href="/learning/?view=activities" class="muted">Learning</a> / {{ a.code }} · {{ a.title }}</h1>
+  {% include "ops/learning/_nav.html" with page="activity" %}
+</div>
+<div class="cols">
+<section class="col-main">
+{% for r in rows %}{% with c=r.cell t=r.team %}
+<div class="card" id="t{{ t.id }}">
+  <div class="bar"><h3>{{ t.name }}</h3>{% include "ops/learning/_cell.html" %}</div>
+  <p class="small">{% if c.answers %}{{ c.answers }} answer{{ c.answers|pluralize }} to its prompting injects{% else %}No answer to its prompting injects yet{% endif %}{% if c.auto != c.status %} · computed: {{ c.auto }}{% endif %}{% if c.note %} · <i>{{ c.note }}</i>{% endif %}</p>
+  {% if c.outputs %}<ul class="small">{% for o in c.outputs %}<li>{% if o in c.done %}✓{% else %}○{% endif %} {{ o }}</li>{% endfor %}</ul>{% endif %}
+  {% if c.products %}<p class="small"><b>Products:</b> {% for p in c.products %}<a href="/inbox/as/{{ t.id }}/drive/f/{{ p.id }}/">{{ p.name }}</a>{% if p.output %} ({{ p.output }}){% endif %}
+    <form method="post" action="/learning/a/{{ a.id }}/act/" class="inline">{% csrf_token %}<input type="hidden" name="team" value="{{ t.id }}"><input type="hidden" name="op" value="unlink"><input type="hidden" name="file" value="{{ p.id }}"><button class="btn link small" title="Not a product for this activity">×</button></form>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+  <details><summary class="small">Set the status, link a product, give feedback</summary>
+  <form method="post" action="/learning/a/{{ a.id }}/act/" class="form inline-form">{% csrf_token %}
+    <input type="hidden" name="team" value="{{ t.id }}"><input type="hidden" name="op" value="status">
+    <label>Status <select name="status"><option value="">Computed ({{ c.auto }})</option>{% for k, n in statuses %}<option value="{{ k }}"{% if c.set == k %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
+    <label>Note <input name="note" value="{{ c.note }}" placeholder="e.g. delivered on paper"></label>
+    <button class="btn">Save</button>
+  </form>
+  {% if r.files %}<form method="post" action="/learning/a/{{ a.id }}/act/" class="form inline-form">{% csrf_token %}
+    <input type="hidden" name="team" value="{{ t.id }}"><input type="hidden" name="op" value="link">
+    <label>A file on {{ t.name }}'s Drive <select name="file">{% for f in r.files %}<option value="{{ f.id }}">{{ f.name }}</option>{% endfor %}</select></label>
+    {% if a.outputs %}<label>is <select name="output">{% for o in a.outputs %}<option>{{ o }}</option>{% endfor %}</select></label>{% endif %}
+    <button class="btn">Link it</button>
+  </form>{% endif %}
+  <form method="post" action="/learning/a/{{ a.id }}/act/" class="form">{% csrf_token %}
+    <input type="hidden" name="team" value="{{ t.id }}"><input type="hidden" name="op" value="feedback">
+    <div class="fb-rate">{% for k, n in ratings %}<label><input type="radio" name="rating" value="{{ k }}"> {{ n }}</label>{% endfor %}</div>
+    <textarea name="comment" rows="2" placeholder="Feedback against the activity's objectives"></textarea>
+    {% if c.products %}<label>On <select name="file"><option value="">the activity</option>{% for p in c.products %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></label>{% endif %}
+    <button class="btn">Add feedback</button>
+  </form>
+  </details>
+  {% for f in r.feedback %}<div class="small fb"><b>{{ f.rating_name }}</b> {{ f.comment }} <span class="muted">· {{ f.author_name }}, {{ f.created_at|date:"D H:i" }}{% if f.drive_file %} · on {{ f.drive_file.name }}{% endif %}</span></div>{% endfor %}
+</div>
+{% endwith %}{% endfor %}
+</section>
+<section class="col-side">
+<div class="card">
+  <h3>The activity</h3>
+  {% if a.description %}<p>{{ a.description|linebreaksbr }}</p>{% endif %}
+  <p class="small">{% if a.area %}<span class="lchip" style="--c: {{ a.area.colour|default:'#888' }}">{{ a.area.name }}</span> {% endif %}{% if a.focal %}Focal point: <b>{{ a.focal.get_username }}</b>{% endif %}</p>
+  <p class="small"><b>Objectives:</b> {% for o in a.objectives.all %}{{ o.code }} {{ o.title }}{% if not forloop.last %}; {% endif %}{% empty %}none{% endfor %}</p>
+  <p class="small"><b>Prompting injects:</b> {% for i in a.injects.all %}<a href="/injects/{{ i.id }}/">{{ i.mel_id }}</a> ({{ i.status }}{% if i.send_at %}, {{ i.send_at|date:"D j M H:i" }}{% endif %}){% if not forloop.last %}, {% endif %}{% empty %}none{% endfor %}</p>
+  <p class="small"><b>Outputs:</b> {{ a.outputs|join:", "|default:"none named (an answer counts)" }}</p>
+  <p class="small"><b>Due:</b> {% if due %}{{ due|date:"D j M H:i" }}{% else %}—{% endif %}</p>
+  {% if is_excon %}<p class="small"><a href="/learning/setup/#a{{ a.id }}">Edit the activity</a></p>{% endif %}
+</div>
+</section>
+</div>
+{% endblock %}

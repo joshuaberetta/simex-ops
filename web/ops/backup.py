@@ -17,7 +17,7 @@ from . import models as m
 
 FORMAT = "simex-inbox-backup-1"
 # Dependency order for loading; deleted in reverse.
-MODELS = [Group, get_user_model(), m.Setting, m.Team, m.TeamRole, m.Person, m.Sender, m.Inject, m.Blob, m.Attachment, m.TestRun,
+MODELS = [Group, get_user_model(), m.Setting, m.Team, m.TeamRole, m.Person, m.ThematicArea, m.Sender, m.Inject, m.Blob, m.Attachment, m.TestRun,
           m.TestRunItem, m.Message, m.MessageAttachment, m.Event, m.Mail, m.MailAttachment, m.MailNote, m.ThreadReview, m.MailReview, m.MailLabel, m.ThreadLabel, m.Response, m.ResponseAttachment, m.RubricCriterion,
           m.Grade, m.ImportBatch, m.Audit, m.ReplyAnalysis, m.AiGrade, m.AiReport, m.InjectDraft, m.AiCall,
           m.ExerciseReport, m.Report, m.MailAction, m.NpcProfile, m.NpcReply, m.NpcSandbox,
@@ -28,7 +28,9 @@ MODELS = [Group, get_user_model(), m.Setting, m.Team, m.TeamRole, m.Person, m.Se
           m.WhatsNewSeen, m.DeskChat, m.DeskChatTurn,
           m.Room, m.RoomMember, m.RoomState, m.ReadMark, m.Post, m.PostEdit, m.PostReaction, m.PostAttachment,
           m.RoomChange, m.Site, m.WebFile, m.WebPage, m.WebMenuItem,
-          m.DriveFolder, m.DriveFile, m.DriveVersion, m.DriveComment, m.ExerciseDay, m.DayReport]
+          m.ExerciseDay, m.DayReport, m.LearningObjective, m.LearningActivity,
+          m.DriveFolder, m.DriveFile, m.DriveVersion, m.DriveComment,
+          m.ActivityTeam, m.LearningFeedback, m.Attendance]
 
 
 # Rows serialized at a time: few for tables holding files, so a large exercise's backup (hundreds

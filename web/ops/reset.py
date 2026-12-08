@@ -131,6 +131,8 @@ def start_afresh(reschedule=True):
         ExerciseReport.objects.all().delete()
         from .models import DayReport
         DayReport.objects.all().delete()  # the days' wrap-up reports (the days themselves are setup)
+        from . import learning
+        learning.clear()  # the teams' progress on the learning activities, feedback, attendance
         TestRun.objects.all().delete()
         Notice.objects.all().delete()
         from . import roleplay

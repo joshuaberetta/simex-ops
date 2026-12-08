@@ -1,0 +1,52 @@
+{% extends "ops/base.html" %}
+{% block title %}Learning setup · SIMEX ops{% endblock %}
+{% block body %}
+<div class="bar">
+  <h1><a href="/learning/" class="muted">Learning</a> / Setup</h1>
+  {% include "ops/learning/_nav.html" with page="setup" %}
+</div>
+<p class="small muted">The learning objectives, the learning activities that serve them and the thematic areas, with their focal points. They can change up to the last minute: edit them here, or in the spreadsheet (download it, change it, upload it again: rows are matched by code, an empty cell leaves a value as it is, nothing is deleted). Keep only the faculty's wording of the objectives and the names of the outputs here: what teams are expected to say or do stays out of the app.</p>
+<div class="cols">
+<section class="col-main">
+
+<div class="card" id="areas"><h3>Thematic areas</h3>
+{% for a in area_rows %}
+<details id="ar{{ a.id }}"><summary><span class="lchip" style="--c: {{ a.colour|default:'#888' }}">{{ a.name }}</span> {% if a.code %}<span class="muted small">{{ a.code }}</span>{% endif %} <span class="small muted">· focal points: {% for u in a.focal_points.all %}{{ u.get_username }}{% if not forloop.last %}, {% endif %}{% empty %}none{% endfor %} · {{ a.injects.count }} inject{{ a.injects.count|pluralize }} · {{ a.personas.count }} persona{{ a.personas.count|pluralize }}</span></summary>
+  {% include "ops/learning/_area_form.html" with x=a %}
+</details>
+{% empty %}<p class="muted small">None yet.</p>{% endfor %}
+<details><summary class="small"><b>+ Add an area</b></summary>{% include "ops/learning/_area_form.html" with x=None %}</details>
+</div>
+
+<div class="card" id="objectives"><h3>Learning objectives</h3>
+{% for o in objectives %}
+<details id="o{{ o.id }}"><summary><b>{{ o.code }}</b> {{ o.title }}{% if o.area %} <span class="lchip" style="--c: {{ o.area.colour|default:'#888' }}">{{ o.area.name }}</span>{% endif %}</summary>
+  {% include "ops/learning/_objective_form.html" with x=o %}
+</details>
+{% empty %}<p class="muted small">None yet.</p>{% endfor %}
+<details><summary class="small"><b>+ Add an objective</b></summary>{% include "ops/learning/_objective_form.html" with x=None %}</details>
+</div>
+
+<div class="card" id="activities"><h3>Learning activities</h3>
+{% for a in activities %}
+<details id="a{{ a.id }}"><summary><b>{{ a.code }}</b> {{ a.title }}{% if a.area %} <span class="lchip" style="--c: {{ a.area.colour|default:'#888' }}">{{ a.area.name }}</span>{% endif %} <span class="small muted">· {% for o in a.objectives.all %}{{ o.code }}{% if not forloop.last %}, {% endif %}{% empty %}no objective{% endfor %} · {% for i in a.injects.all %}{{ i.mel_id }}{% if not forloop.last %}, {% endif %}{% empty %}no inject{% endfor %}{% if a.outputs %} · {{ a.outputs|join:", " }}{% endif %}</span></summary>
+  {% include "ops/learning/_activity_form.html" with x=a %}
+</details>
+{% empty %}<p class="muted small">None yet.</p>{% endfor %}
+<details><summary class="small"><b>+ Add an activity</b></summary>{% include "ops/learning/_activity_form.html" with x=None %}</details>
+</div>
+</section>
+
+<section class="col-side">
+<div class="card form">
+  <h3>Spreadsheet</h3>
+  <p class="small">Sheets <b>Areas</b> (code, name, focal points, colour), <b>Objectives</b> (code, title, description, area) and <b>Activities</b> (code, title, description, area, objectives, injects, outputs, focal point, day, due). Lists are comma-separated (outputs: semicolons); injects by MEL id, focal points by login, day as 2027-01-12, due as 2027-01-12 15:00.</p>
+  <p><a class="btn" href="/learning/export.xlsx">Download the spreadsheet</a></p>
+  <form method="post" action="/learning/import/" enctype="multipart/form-data">{% csrf_token %}
+    <input type="file" name="file" accept=".xlsx">
+    <button class="btn primary">Upload</button>
+  </form>
+</div>
+</section>
+</div>
+{% endblock %}

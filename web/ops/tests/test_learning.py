@@ -1,0 +1,157 @@
+"""Learning objectives, activities and thematic areas (ops/learning.py, PRODUCT-498 / 494)."""
+import io
+
+from django.contrib.auth import get_user_model
+from django.test import Client
+from django.utils import timezone
+
+from ops import learning
+from ops.models import (DriveFile, Grade, Inject, LearningActivity, LearningFeedback, LearningObjective, Person, Response,
+                        Sender, Team, ThematicArea)
+from ops.tests.test_leaders import setup_exercise
+from ops.tests.test_ops import deliver_now, participant
+
+
+def _setup():
+    im = ThematicArea.objects.create(name="Information management", code="IM")
+    o = LearningObjective.objects.create(code="LO1", title="Produce a situation report", area=im)
+    a = LearningActivity.objects.create(code="A1", title="First sitrep", area=im, outputs=["Situation report"])
+    a.objectives.add(o)
+    a.injects.add(Inject.objects.get(mel_id="1-15"))
+    return im, o, a
+
+
+def test_status_follows_the_team(excon):
+    setup_exercise(excon)
+    im, o, a = _setup()
+    ta, tb = Team.objects.get(code="a"), Team.objects.get(code="b")
+    cell = lambda t: learning.status_cells([a], [t])[(a.id, t.id)]  # noqa: E731
+    assert cell(ta)["status"] == "not_started"
+    deliver_now("1-15")
+    assert cell(ta)["status"] == "prompted" and cell(tb)["status"] == "prompted"
+    Response.objects.create(team=ta, inject=a.injects.first(), subject="Re", text="Working on it", kind="live")
+    assert cell(ta)["status"] == "in_progress" and cell(tb)["status"] == "prompted"
+    f = DriveFile.objects.create(team=ta, name="sitrep.docx", product=True)
+    learning.link_product(f, f"{a.id}:Situation report")
+    assert cell(ta)["status"] == "delivered" and cell(ta)["done"] == ["Situation report"]
+    Grade.objects.create(inject=a.injects.first(), team=ta, scores={})
+    assert cell(ta)["status"] == "assessed"
+    learning.set_status(a, tb, "delivered", "on paper", "undac")
+    c = cell(tb)
+    assert c["status"] == "delivered" and c["auto"] == "prompted" and c["note"] == "on paper"
+    # Late: due and not delivered.
+    a.due_at = timezone.now() - timezone.timedelta(hours=1)
+    a.save()
+    tc = Team.objects.get(code="c")
+    assert cell(tc)["late"] and not cell(ta)["late"]
+    b = learning.board()
+    assert b["objectives"][0]["objective"] == o and b["late"] >= 1
+    assert [x["area"] for x in learning.by_area()] == ["Information management"]
+
+
+def test_feedback_and_report_by_objective(excon):
+    setup_exercise(excon)
+    im, o, a = _setup()
+    ta = Team.objects.get(code="a")
+    learning.add_feedback(ta, get_user_model().objects.get(username="undac"), 3, "Clear and on time", activity=a)
+    pa = participant("a", "Jane")
+    learning.add_feedback(ta, None, 2, "Jane: more structure", activity=a, person=pa.person)
+    rows = learning.by_objective(ta)
+    assert rows[0]["code"] == "LO1" and rows[0]["mentor_rating"] == 3.0 and rows[0]["mentor_comments"] == ["Clear and on time"]
+    assert learning.by_objective(ta, include_people=True)[0]["mentor_rating"] == 2.5
+    assert learning.status_cells([a], [ta])[(a.id, ta.id)]["status"] == "assessed"
+    try:
+        learning.add_feedback(ta, None)
+        assert False
+    except ValueError:
+        pass
+
+
+def test_pages_and_setup(excon):
+    setup_exercise(excon)
+    for url in ("/learning/", "/learning/?view=activities", "/learning/setup/", "/learning/feedback/"):
+        assert excon.get(url).status_code == 200, url
+    excon.post("/learning/setup/save/", {"kind": "area", "name": "Assessment", "code": "ANA", "injects": "1-15"})
+    ana = ThematicArea.objects.get(code="ANA")
+    assert Inject.objects.get(mel_id="1-15").area == ana
+    excon.post("/learning/setup/save/", {"kind": "objective", "code": "LO2", "title": "Run an assessment", "area": ana.id})
+    o = LearningObjective.objects.get(code="LO2")
+    r = excon.post("/learning/setup/save/", {"kind": "activity", "code": "A2", "title": "MIRA", "area": ana.id,
+                                            "objectives": [o.id], "injects": "1-15, 9-99", "outputs": "MIRA report\nMap"})
+    a = LearningActivity.objects.get(code="A2")
+    assert a.outputs == ["MIRA report", "Map"] and list(a.injects.values_list("mel_id", flat=True)) == ["1-15"]
+    assert r.status_code == 302
+    for url in (f"/learning/a/{a.id}/", f"/learning/area/{ana.id}/", "/learning/", "/learning/?view=activities"):
+        assert excon.get(url).status_code == 200, url
+    ta = Team.objects.get(code="a")
+    f = DriveFile.objects.create(team=ta, name="mira.pdf")
+    excon.post(f"/learning/a/{a.id}/act/", {"team": ta.id, "op": "link", "file": f.id, "output": "Map"})
+    f.refresh_from_db()
+    assert (f.activity, f.output) == (a, "Map")
+    excon.post(f"/learning/a/{a.id}/act/", {"team": ta.id, "op": "feedback", "rating": "4", "comment": "Great"})
+    assert LearningFeedback.objects.get().rating == 4
+    excon.post("/learning/feedback/", {"team": ta.id, "objective": o.id, "rating": "2"})
+    assert LearningFeedback.objects.count() == 2
+    # Participants never reach it.
+    pa = participant("a")
+    for url in ("/learning/", f"/learning/a/{a.id}/", "/learning/setup/", "/learning/feedback/"):
+        assert pa.get(url).status_code in (302, 403), url
+
+
+def test_spreadsheet_round_trip(excon):
+    setup_exercise(excon)
+    _setup()
+    data = learning.export_xlsx()
+    sheets = learning.read_xlsx(data)
+    assert sheets["Activities"][0]["code"] == "A1" and sheets["Activities"][0]["injects"] == "1-15"
+    from openpyxl import Workbook
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Activities"
+    ws.append(["code", "title", "objectives", "outputs", "injects"])
+    ws.append(["A1", "", "", "Situation report; Annex", ""])  # empty cells keep values
+    ws.append(["A9", "New one", "LO1, LO9", "", "1-15"])
+    buf = io.BytesIO()
+    wb.save(buf)
+    r = excon.post("/learning/import/", {"file": io.BytesIO(buf.getvalue())})
+    assert r.status_code == 302
+    a1 = LearningActivity.objects.get(code="A1")
+    assert a1.title == "First sitrep" and a1.outputs == ["Situation report", "Annex"]
+    a9 = LearningActivity.objects.get(code="A9")
+    assert list(a9.objectives.values_list("code", flat=True)) == ["LO1"]
+    assert excon.get("/learning/export.xlsx").status_code == 200
+
+
+def test_drive_product_for_an_activity(excon):
+    setup_exercise(excon)
+    _, _, a = _setup()
+    deliver_now("1-15")
+    pa = participant("a", "Jane")
+    ta = Team.objects.get(code="a")
+    f = DriveFile.objects.create(team=ta, name="sitrep.docx")
+    pa.post("/inbox/drive/act/", {"op": "product", "kind": "file", "id": f.id, "on": "1", "next": "/inbox/drive/"})
+    page = pa.get(f"/inbox/drive/f/{f.id}/")
+    assert ("%d:Situation report" % a.id, "First sitrep: Situation report") in page.context["drive"]["product_for"]
+    pa.post("/inbox/drive/act/", {"op": "product", "kind": "file", "id": f.id, "for": f"{a.id}:Situation report",
+                                  "next": "/inbox/drive/"})
+    f.refresh_from_db()
+    assert f.product and f.activity == a
+    assert learning.status_cells([a], [ta])[(a.id, ta.id)]["status"] == "delivered"
+    pa.post("/inbox/drive/act/", {"op": "product", "kind": "file", "id": f.id, "on": "0", "next": "/inbox/drive/"})
+    f.refresh_from_db()
+    assert not f.product and f.activity is None
+
+
+def test_focal_point_on_the_desk_sees_the_board(excon):
+    setup_exercise(excon)
+    im, _, _ = _setup()
+    u = get_user_model().objects.create_user("desk.f", password="pw")
+    Person.objects.create(name="Focal", role="desk", user=u)
+    c = Client()
+    c.login(username="desk.f", password="pw")
+    assert c.get("/learning/").status_code == 403
+    im.focal_points.add(u)
+    assert c.get("/learning/").status_code == 200 and c.get(f"/learning/area/{im.id}/").status_code == 200
+    assert c.get("/learning/setup/").status_code == 403  # setup is ExCon's
+    Sender.objects.filter(pk__in=Sender.objects.values("pk")[:1]).update(area=im)
+    assert c.get(f"/learning/area/{im.id}/").context["av"]["personas"]
