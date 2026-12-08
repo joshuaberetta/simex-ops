@@ -637,13 +637,18 @@ def delete(v, p, by_excon=""):
     return p
 
 
-def react(v, p, emoji):
+def react(v, p, emoji, want=None):
+    """Toggle the viewer's reaction emoji on p; want True / False sets it on or off instead (an
+    offline outbox sending it again must not toggle it back)."""
     if v.readonly or emoji not in EMOJI or p.kind != "text" or p.deleted_at:
         raise ChatError("Not here.")
     if not can_post(v, p.room):
         raise ChatError("You are not in this chat.")
     old = PostReaction.objects.filter(post=p, key=v.key).first()
-    if old and old.emoji == emoji:
+    on = old is not None and old.emoji == emoji
+    if want is not None and want == on:
+        return
+    if on:
         old.delete()
     else:
         PostReaction.objects.update_or_create(post=p, key=v.key, defaults={"emoji": emoji, "name": Names(v).name(v.key)[:200],

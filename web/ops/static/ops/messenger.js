@@ -35,7 +35,7 @@
     }
     const r = await fetch(url, { method: "POST", body, headers: { ...H, "X-CSRFToken": csrf() }, credentials: "same-origin" });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.error || "Something went wrong.");
+    if (!r.ok) { const err = new Error(j.error || (r.status === 403 ? "That isn't allowed (or you are signed out)." : "Something went wrong.")); err.status = r.status; throw err; }
     return j;
   }
   const snack = (text) => {
@@ -251,7 +251,11 @@
     }
     if (CFG.desk) paintDesk(j.room);
     for (const p of j.posts) addPost(p);
-    for (const item of await outboxAll()) if (item.room === id && open === id) showPending(item);  // still to go
+    for (const item of await outboxAll()) {  // still to go: posts as pending, changes as done
+      if (item.room !== id || open !== id) continue;
+      if (!item.kind) showPending(item);
+      else { const x = posts.get(item.pid); if (x) addPost(applied(x.data, item)); }
+    }
     scrollEnd(true);
     if (!fromDevice) markRead();
     if (form && matchMedia("(pointer: fine)").matches && document.activeElement !== $("[data-text]")) $("[data-text]").focus();
@@ -395,7 +399,7 @@
     emo.hidden = !acts.some((a) => a.icon === "react");
     for (const e of CFG.emoji) {
       const x = el("button", e === p.my_reaction ? "on" : "", e); x.type = "button"; x.setAttribute("aria-label", "React " + e);
-      x.onclick = async () => { closeSheet(); try { const j = await post(`${BASE}/p/${p.id}/react/`, { emoji: e }); addPost(j.post); } catch (err) { snack(err.message); } };
+      x.onclick = () => { closeSheet(); act(p, "react", { emoji: e }); };
       emo.appendChild(x);
     }
     for (const a of acts.filter((x) => x.icon !== "react")) {
@@ -429,7 +433,7 @@
     const m = el("div", "mx-emoji");
     for (const e of CFG.emoji) {
       const x = el("button", "", e); x.type = "button";
-      x.onclick = async () => { m.remove(); try { const j = await post(`${BASE}/p/${p.id}/react/`, { emoji: e }); addPost(j.post); } catch (err) { snack(err.message); } };
+      x.onclick = () => { m.remove(); act(p, "react", { emoji: e }); };
       m.appendChild(x);
     }
     anchor.appendChild(m);
@@ -437,7 +441,34 @@
   }
   async function del(p) {
     if (!confirm("Delete this message for everyone? It says “This message was deleted” instead (ExCon can still read it).")) return;
-    try { const j = await post(`${BASE}/p/${p.id}/delete/`, {}); addPost(j.post); } catch (e) { snack(e.message); }
+    act(p, "delete", {});
+  }
+  // A reaction, an edit or a deletion: to the server, or, offline, shown at once and queued in the
+  // outbox (a reaction as "set on / off", so sending it again never toggles it back).
+  async function act(p, kind, data) {
+    if (kind === "react") data = { ...data, set: p.my_reaction === data.emoji ? "0" : "1" };
+    const item = { key: "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), kind, pid: p.id, room: open, data, at: Date.now() };
+    try {
+      const j = await post(`${BASE}/p/${p.id}/${kind}/`, data);
+      addPost(j.post); saveRoom();
+    } catch (e) {
+      if (!OFF || !offlineErr(e)) { snack(e.message); return; }
+      await keepItem(item);
+      addPost(applied(p, item)); saveRoom();
+      snack("You're offline: done here, and in the chat once you're back online.");
+    }
+  }
+  function applied(p, item) {  // a post as it will be once the queued change is made
+    const q = { ...p, reactions: { ...(p.reactions || {}) } };
+    if (item.kind === "edit") { q.body = item.data.body; q.edited = true; }
+    else if (item.kind === "delete") { q.deleted = true; }
+    else if (item.kind === "react") {
+      const me = CFG.me.name;
+      for (const [emo, who] of Object.entries(q.reactions)) { q.reactions[emo] = who.filter((n) => n !== me); if (!q.reactions[emo].length) delete q.reactions[emo]; }
+      if (item.data.set === "1") { q.reactions[item.data.emoji] = [...(q.reactions[item.data.emoji] || []), me]; q.my_reaction = item.data.emoji; }
+      else q.my_reaction = "";
+    }
+    return q;
   }
   function startEdit(p) {
     editing = p; replyTo = null; paintReply();
@@ -536,6 +567,13 @@
   async function dropItem(key) { if (OFF) await outboxDel(key); localStorage.setItem(OUTBOX, JSON.stringify(lsOutbox().filter((x) => x.key !== key))); }
   if (OFF && lsOutbox().length) { lsOutbox().forEach((i) => outboxPut({ at: Date.now(), ...i })); localStorage.removeItem(OUTBOX); }  // the old outbox, moved
   async function deliver(item) {
+    if (item.kind) {  // a reaction, an edit or a deletion made offline
+      let j;
+      try { j = await post(`${BASE}/p/${item.pid}/${item.kind}/`, item.data); } catch (e) { if (offlineErr(e)) setOnline(false); throw e; }
+      setOnline(true);
+      await dropItem(item.key);
+      return j.post;
+    }
     const fd = new FormData();
     fd.append("body", item.body); fd.append("client_key", item.key);
     if (item.reply) fd.append("reply_to", item.reply);
@@ -558,7 +596,7 @@
     if (tmp) tmp.replaceWith(node); else postsEl.appendChild(node);
     return node;
   }
-  const fatal = (e) => /not in this chat|frozen|Write something|MB in all/.test(e.message);
+  const fatal = (e) => (e.status && e.status < 500) || /not in this chat|frozen|Write something|MB in all/.test(e.message);
   let flushing = false;
   async function flushOutbox() {
     if (flushing) return;
@@ -567,11 +605,17 @@
       for (const item of await outbox()) {
         try {
           const p = await deliver(item);
-          const tmp = document.querySelector(`.mx-post[data-key="${item.key}"]`);
+          const tmp = item.kind ? null : document.querySelector(`.mx-post[data-key="${item.key}"]`);
           if (tmp) tmp.remove();
-          if (item.room === open) { addPost(p); scrollEnd(false); saveRoom(); }
+          if (item.room === open && p) { addPost(p); if (!item.kind) scrollEnd(false); saveRoom(); }
         } catch (e) {
-          if (fatal(e)) { await dropItem(item.key); const tmp = document.querySelector(`.mx-post[data-key="${item.key}"]`); if (tmp) showPending(item, e.message); snack("Not sent: " + e.message); continue; }
+          if (fatal(e)) {  // refused (an edit too late, a chat left...): out of the outbox, said
+            await dropItem(item.key);
+            if (!item.kind) { const tmp = document.querySelector(`.mx-post[data-key="${item.key}"]`); if (tmp) showPending(item, e.message); }
+            snack((item.kind ? "Not done: " : "Not sent: ") + e.message);
+            if (item.kind && item.room === open) openChat(open, false);  // as the server has it
+            continue;
+          }
           break;  // still offline: the rest waits, in order
         }
       }
@@ -596,8 +640,10 @@
       const bodyText = text.value.trim();
       if (!open || (!bodyText && !files.length)) return;
       if (editing) {
-        try { const j = await post(`${BASE}/p/${editing.id}/edit/`, { body: bodyText }); addPost(j.post); } catch (err) { snack(err.message); return; }
-        cancelEdit(); text.value = ""; grow(); return;
+        const was = editing;
+        cancelEdit(); text.value = ""; grow(); paintSend(); saveDraft();
+        await act(was, "edit", { body: bodyText });
+        return;
       }
       const item = { key: (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)).replace(/-/g, "").slice(0, 32),
                      room: open, body: bodyText, reply: replyTo ? replyTo.id : null, persona: CFG.desk ? ($("[data-as]") || {}).value : undefined,
@@ -905,7 +951,7 @@
       const out = e.target;
       if (!out.matches || !out.matches("form.mx-signout") || out.dataset.offlineDone) return;
       e.preventDefault(); e.stopImmediatePropagation();
-      const waiting = (await outboxAll()).length + await waitingIn("simex-mail-offline", "outbox");
+      const waiting = (await outboxAll()).filter((i) => !i.kind).length + await waitingIn("simex-mail-offline", "outbox");
       if (waiting && !confirm(`${waiting} message${waiting === 1 ? "" : "s"} on this device (Messenger, SIMEX Mail's Outbox) ${waiting === 1 ? "hasn't" : "haven't"} been sent yet. Sign out anyway? ${waiting === 1 ? "It" : "They"} will be deleted from this device.`)) return;
       await Promise.race([(async () => {
         const reg = await swReady; const w = navigator.serviceWorker.controller || (reg && reg.active); if (w) w.postMessage({ type: "clear" });

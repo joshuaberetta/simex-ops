@@ -208,6 +208,24 @@
   tx("readonly", (s) => req(s.getAll())).then(async (items) => { for (const i of items) if (i.uid !== CFG.uid) await del(i.id); }).catch(() => null);
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => null);  // not to be evicted
 
+  // The copy on the device as the Outbox will leave it: archived or deleted conversations gone from
+  // the list, read / unread and stars as done (the saved page is from before them).
+  if (api.isCopy) all().then((items) => {
+    for (const i of items) {
+      if (i.kind !== "post" || !/\/action\/$/.test(new URL(i.url, location.href).pathname)) continue;
+      const act = field(i, "action");
+      const threads = i.entries.filter(([k]) => k === "threads").flatMap(([, v]) => String(v).split(",")).filter(Boolean);
+      for (const t of threads) {
+        for (const row of document.querySelectorAll(`.gm-row[data-thread="${CSS.escape(t)}"]`)) {
+          if (["archive", "trash", "delete", "move", "spam"].includes(act) && CFG.folder !== "trash") row.remove();
+          else if (act === "read") row.classList.remove("unread");
+          else if (act === "unread") row.classList.add("unread");
+          else if (act === "star" || act === "unstar") { const st = row.querySelector(".gm-star"); if (st) st.classList.toggle("on", act === "star"); }
+        }
+      }
+    }
+  }).catch(() => null);
+
   // A conversation read offline is read for real once the connection is back (opened again then).
   if (copyAt !== undefined && why === "offline" && !CFG.readonly && /\/t\/[^/]+\/$/.test(location.pathname)) api.queueView(location.href);
 

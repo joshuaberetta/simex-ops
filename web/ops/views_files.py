@@ -84,6 +84,10 @@ def excon_files(request):
 
 def _serve(request, who, team, src, fid):
     a = fx.visible(who, team, src, fid)
+    from . import blobstore
+    direct = blobstore.redirect(request, a, re.sub(r"[\r\n]+", " ", (a.filename if a else "") or "file")) if a else None
+    if direct is not None:  # straight from Spaces (settings.BLOB_REDIRECT)
+        return direct
     data = fx.content(src, a) if a else None
     if data is None:
         raise Http404

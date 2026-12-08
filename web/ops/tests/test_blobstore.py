@@ -132,3 +132,24 @@ def test_spaces_store(excon, settings, monkeypatch):
     assert fake.objects[key] == PDF and a.content() == PDF and key.startswith("blobs/")
     assert "expires=300" in blobstore.store().url(key, "map.pdf")
     blobstore._stores.clear()
+
+
+def test_downloads_straight_from_spaces_when_asked(excon, settings, monkeypatch):
+    from ops.models import Event
+    setup(excon)
+    deliver_now("3-13")
+    pa = participant("a")
+    settings.BLOB_STORE, settings.SPACES_BUCKET, settings.BLOB_REDIRECT = "s3", "simex-test", True
+    fake = FakeS3()
+    monkeypatch.setattr(blobstore.S3Store, "__init__", lambda self: (setattr(self, "client", fake), setattr(self, "bucket", "simex-test"))[0])
+    blobstore._stores.clear()
+    got = Mail.objects.get(team__code="a", owner=None, folder="inbox")
+    f = MailAttachment.objects.create(mail=got, filename="sitrep.pdf", content_type="application/pdf", size=len(PDF), data=PDF)
+    r = pa.get(f"/inbox/file/{f.id}/")
+    assert r.status_code == 302 and r["Location"].startswith("https://spaces.example/blobs/") and r["Cache-Control"] == "no-store"
+    assert Event.objects.filter(type="download").count() == 1  # still counted
+    assert pa.get(f"/inbox/file/{f.id}/", HTTP_X_SIMEX_PREFETCH="1").content == PDF  # the offline copy: from here
+    assert participant("b").get(f"/inbox/file/{f.id}/").status_code == 404  # the checks first, as ever
+    settings.BLOB_REDIRECT = False
+    assert pa.get(f"/inbox/file/{f.id}/").content == PDF
+    blobstore._stores.clear()

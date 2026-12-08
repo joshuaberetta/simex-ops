@@ -209,6 +209,35 @@ def referenced():
     return ids
 
 
+def holder(obj):
+    """The row whose blob holds obj's bytes: itself, or the inject document it links to."""
+    if obj is None:
+        return None
+    if getattr(obj, "blob_id", None):
+        return obj
+    linked = getattr(obj, "attachment", None)
+    return linked if linked is not None and linked.blob_id else None
+
+
+def redirect(request, obj, filename):
+    """A download the view has already allowed, straight from Spaces: a link valid for a few
+    minutes (settings.BLOB_REDIRECT, store s3), so the web workers don't carry the bytes. None
+    when the bytes should come from here: the setting off, not in Spaces, a picture shown in the
+    page (its own headers), or the offline copy saving it (sw.js, X-Simex-Prefetch: it needs the
+    bytes from this site)."""
+    from django.http import HttpResponseRedirect
+    if not getattr(settings, "BLOB_REDIRECT", False) or backend() != "s3":
+        return None
+    if request.GET.get("inline") or request.headers.get("X-Simex-Prefetch"):
+        return None
+    h = holder(obj)
+    if h is None:
+        return None
+    resp = HttpResponseRedirect(store().url(key_of(h.blob.sha256), filename))
+    resp["Cache-Control"] = "no-store"
+    return resp
+
+
 # --- maintenance (manage.py blobs) -------------------------------------------------------------------
 
 def migrate(batch=50, limit=None, log=print):

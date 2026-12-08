@@ -132,3 +132,21 @@ def test_messenger_resend_is_one_post(excon):
         assert r.status_code == 200
     from ops.models import Post
     assert Post.objects.filter(body="Offline hello").count() == 1
+
+
+def test_messenger_reaction_set_is_idempotent(excon):
+    from ops.models import Post, PostReaction
+    from ops.tests.test_messenger import on
+    on()
+    pa = participant("a")
+    pa.get("/chat/")
+    rid = pa.get("/chat/rooms/", headers=FETCH).json()["rooms"][0]["id"]
+    pid = pa.post(f"/chat/r/{rid}/send/", {"body": "Road cut", "client_key": "r" * 32}, headers=FETCH).json()["post"]["id"]
+    for _ in range(2):  # sent again by the outbox: still on, not toggled off
+        assert pa.post(f"/chat/p/{pid}/react/", {"emoji": "👍", "set": "1"}, headers=FETCH).status_code == 200
+    assert PostReaction.objects.filter(post_id=pid).count() == 1
+    for _ in range(2):
+        pa.post(f"/chat/p/{pid}/react/", {"emoji": "👍", "set": "0"}, headers=FETCH)
+    assert not PostReaction.objects.filter(post_id=pid).exists()
+    pa.post(f"/chat/p/{pid}/react/", {"emoji": "👍"}, headers=FETCH)  # no set: a toggle, as before
+    assert PostReaction.objects.filter(post_id=pid).exists() and Post.objects.get(pk=pid)

@@ -163,6 +163,12 @@ def _file(request, v, fid):
     start = mx.joined_from(v, a.post.room)
     if start is None or a.post_id <= start:
         raise Http404
+    from . import blobstore
+    direct = blobstore.redirect(request, a, re.sub(r"[\r\n]+", " ", a.filename))
+    if direct is not None:  # straight from Spaces (settings.BLOB_REDIRECT)
+        if not v.readonly and not v.desk:
+            mx.track(v, "chat_download", a.post.room, file=a.filename[:120])
+        return direct
     data = a.content()
     if data is None:
         raise Http404
@@ -301,7 +307,8 @@ def post_action(request, v, pid, act):
         elif act == "delete":
             mx.delete(v, p)
         elif act == "react":
-            mx.react(v, p, request.POST.get("emoji", ""))
+            want = {"1": True, "0": False}.get(request.POST.get("set", ""))
+            mx.react(v, p, request.POST.get("emoji", ""), want)
         else:
             raise Http404
     except mx.ChatError as e:

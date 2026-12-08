@@ -107,6 +107,32 @@ self.addEventListener("message", (e) => {
   }
 });
 
+// A pushed room's latest posts into the page's own copy (messenger.js: IndexedDB simex-chat-offline,
+// kv "posts:<room>", for this login), as the page would keep them.
+const KEEP = 80;
+function idb() {
+  return new Promise((resolve, reject) => {
+    const r = indexedDB.open("simex-chat-offline", 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore("kv"); r.result.createObjectStore("outbox", { keyPath: "key" }); };
+    r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error);
+  });
+}
+async function keepRoom(url) {
+  const st = await getState();
+  const m = url && new URL(url, self.location.origin).pathname.match(/^\/chat\/r\/(\d+)\/$/);
+  if (!m || !st.uid || !st.offline) return;
+  const r = await fetch(`/chat/r/${m[1]}/posts/`, { credentials: "same-origin", headers: { "X-Requested-With": "fetch" } });
+  if (r.status !== 200) return;
+  const j = await r.json();
+  const d = await idb();
+  await new Promise((resolve, reject) => {
+    const t = d.transaction("kv", "readwrite");
+    t.objectStore("kv").put({ uid: st.uid, val: { room: j.room, posts: j.posts.slice(-KEEP), more: j.more || j.posts.length > KEEP } }, "posts:" + m[1]);
+    t.oncomplete = resolve; t.onerror = () => reject(t.error);
+  });
+  d.close();
+}
+
 self.addEventListener("push", (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data && e.data.text() }; }
@@ -120,6 +146,7 @@ self.addEventListener("push", (e) => {
       const n = (await self.registration.getNotifications()).length;
       try { await self.navigator.setAppBadge(n); } catch (err) { /* no badge support */ }
     }
+    await keepRoom(d.url).catch(() => null);  // to read it even if the signal is gone when the alert is tapped
   })());
 });
 

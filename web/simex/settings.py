@@ -65,6 +65,7 @@ SPACES_SECRET = env("SPACES_SECRET")
 SPACES_BUCKET = env("SPACES_BUCKET", "")
 SPACES_REGION = env("SPACES_REGION", "fra1")
 SPACES_ENDPOINT = env("SPACES_ENDPOINT", "")
+BLOB_REDIRECT = env("BLOB_REDIRECT", "0") == "1"  # downloads straight from Spaces (a link valid a few minutes)
 
 ANTHROPIC_API_KEY = env("ANTHROPIC_API_KEY")
 AI_PROVIDER = env("AI_PROVIDER") or ("anthropic" if ANTHROPIC_API_KEY else

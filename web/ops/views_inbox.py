@@ -2154,6 +2154,13 @@ def mail_file(request, fid, as_team=None, box="", pid=None):
     peer_view = peer and mail.owner_id == getattr(peer.leader(), "id", None)  # another leader's mailbox, read-only
     if not (mine or team_view or peer_view or is_excon(request.user) or desk_of(request.user)):
         raise Http404
+    from . import blobstore
+    direct = blobstore.redirect(request, a, re.sub(r"[\r\n]+", " ", a.filename))
+    if direct is not None:  # straight from Spaces (settings.BLOB_REDIRECT); the download counted as ever
+        if mine and mail.folder == "inbox" and mail.message_id and not prefetching(request):
+            inbound.record_read([mail], person or leader, request.META.get("HTTP_USER_AGENT", ""), what="download",
+                                link=a.filename)
+        return direct
     data = a.content()
     if data is None:
         raise Http404

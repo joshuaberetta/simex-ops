@@ -52,6 +52,7 @@ envs:
   - { key: BLOB_STORE, scope: RUN_TIME, value: "db" }
   - { key: SPACES_BUCKET, scope: RUN_TIME, value: "simex-ops-files" }
   - { key: SPACES_REGION, scope: RUN_TIME, value: "fra1" }
+  - { key: BLOB_REDIRECT, scope: RUN_TIME, value: "0" }  # 1: downloads straight from Spaces, once files are there
   - { key: APP_USERNAME, scope: RUN_TIME, value: "undac" }
   - { key: PUBLIC_URL, scope: RUN_TIME, value: "https://ops.simex.kobolabs.dev" }
   - { key: MAIL_URL, scope: RUN_TIME, value: "https://mail.simex.kobolabs.dev" }
