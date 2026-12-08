@@ -17,6 +17,12 @@ EVERYONE = {PARTICIPANT, LEADER, DESK, RP, EXCON}
 SHOWN = 8  # notes listed in the drawer (the newest)
 
 ENTRIES = [
+    {"key": "2026-12-drive", "date": date(2026, 12, 9), "who": {PARTICIPANT, LEADER, EXCON},
+     "title": "Drive: your team's shared files and products",
+     "body": "The **Drive** tab is your team's shared space: folders, files and every version of each, with who changed "
+             "what. Upload or drop files there; one with the same name becomes a new version. **Mark as a product** what "
+             "your team hands in (situation reports, assessments, maps). ExCon reads each team's Drive and may comment on "
+             "a file (**Team inboxes → Drive**)."},
     {"key": "2026-12-new-exercise", "date": date(2026, 12, 9), "who": {EXCON},
      "title": "A clean app for the next exercise",
      "body": "**Settings → New exercise** deletes everything but ExCon's own logins (the Settings too, if you ask), "

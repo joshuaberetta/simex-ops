@@ -32,6 +32,8 @@ DEFAULTS = {
     # on the device, mail written offline waits in an Outbox; offline_prefetch is how many
     # conversations of a list are saved ahead (0: only what is opened).
     "offline_mail": "1",
+    # The teams' Drive (ops/drive.py): a shared space per team for its products and working files.
+    "drive_enabled": "1",
     "offline_prefetch": "20",
     # How injects are delivered: "email" (Resend, the main flow), "inapp" (SIMEX Mail, the
     # backup if email has problems) or "per_inject" (each inject's own channel field).

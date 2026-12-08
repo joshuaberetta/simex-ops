@@ -61,6 +61,8 @@ def team_files():
              .exclude(response__status="ignored").exclude(sha256="").order_by("id")
              .values("id", "sha256", "filename", "content_type", "size", "response_id", "response__team_id",
                      "response__person_id", "response__received_at", "response__inject_id", "response__kind"))
+    from . import drive
+    yield from drive.team_files()  # what teams keep in their Drive
     for f in email:
         yield f["response__team_id"], f["sha256"], {
             "response_file_id": f["id"], "response_id": f["response_id"], "filename": f["filename"],

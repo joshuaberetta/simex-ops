@@ -37,6 +37,9 @@ In your mailbox, the team inbox and your members' mailboxes, a **Notes** panel s
 - **Your notes**: click the comment button on an email (or **Add a note**) to write one, also in the read-only team inbox. Only you and ExCon read them; your team never does. Edit or delete them on the note.
 - The **Notes** tab lists them all, newest first, with links to the emails, filters (SIMEX AI only, *Poor* only, search), and **Markdown** or **CSV** to download them. **Export** in a conversation's panel downloads that conversation with its notes as Markdown: easy to read again, or to give to an AI for a debrief.
 
+## Drive
+Your team's **Drive** (the tab, or **Drive** in the app drawer) is the same Drive your members use: folders, files with every version, and the files the team marks as **products** (its deliverables; **Products** lists them). You can upload, rename, move and delete there as they can. ExCon reads it and may comment on a file, for the team to see.
+
 ## Messenger
 If ExCon has turned it on, the app drawer has **Messenger** (your own chats: your team's room, your members, groups you start) and **Team A chats**: every chat of your team, read-only, the members' direct chats with each other and with the personas included. Reading them marks nothing read for anyone.
 

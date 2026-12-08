@@ -1,0 +1,75 @@
+{% extends "ops/mail/base.html" %}{% load static ops %}
+{% block title %}{% if drive.here %}{{ drive.here.name }}{% else %}Drive{% endif %}{% endblock %}
+{% block head %}<meta name="simex-page" content="drive"><link rel="stylesheet" href="{% static 'ops/drive.css' %}">{% endblock %}
+{% block search %}<div class="dr-brand">{% include "ops/mail/_app_icon.html" with icon="drive" %}<span>SIMEX <b>Drive</b></span></div>
+<form class="gm-search" method="get" action="{{ drive_base }}/" role="search">
+  <button class="gm-icon-btn" aria-label="Search">{% icon "search" 24 %}</button>
+  <input name="q" value="{{ drive.q }}" placeholder="Search {{ drive.team.name }}'s Drive" autocomplete="off">
+  {% if drive.q %}<a class="gm-icon-btn" href="{{ drive_base }}/" aria-label="Clear search">{% icon "close" 22 %}</a>{% endif %}
+</form>{% endblock %}
+{% block side %}<nav class="gm-side dr-side">
+  {% if drive_write %}<div class="dr-new">
+    <button class="gm-compose-btn" type="button" data-dr-new aria-haspopup="true" aria-expanded="false">{% icon "add" 24 %}<span>New</span></button>
+    <div class="dr-menu" data-dr-new-menu hidden>
+      <button type="button" data-dr-dialog="folder">{% icon "label" 20 %} New folder</button>
+      <button type="button" data-dr-upload>{% icon "attach" 20 %} Upload files</button>
+    </div>
+  </div>
+  {% else %}<div class="gm-ro-note">{% icon "eye" 20 %}<span>{{ drive.team.name }}'s Drive, read-only.{% if drive_comment %} Open a file to comment on it.{% endif %}</span></div>{% endif %}
+  <ul class="gm-folders">
+    <li><a href="{{ drive_base }}/" class="{% if not drive.view and not drive.q %}on{% endif %}">{% icon "inbox" 20 %}<span class="gm-fname">{{ drive.team.name }}'s Drive</span></a></li>
+    <li><a href="{{ drive_base }}/?view=products" class="{% if drive.view == 'products' %}on{% endif %}" title="Files the team marked as its products (deliverables)">{% icon "star" 20 %}<span class="gm-fname">Products</span><span class="gm-fcount">{{ drive.usage.products|default:"" }}</span></a></li>
+    <li><a href="{{ drive_base }}/?view=trash" class="{% if drive.view == 'trash' %}on{% endif %}">{% icon "trash" 20 %}<span class="gm-fname">Trash</span></a></li>
+  </ul>
+  <div class="gm-side-foot">
+    <p>{{ drive.usage.files }} file{{ drive.usage.files|pluralize }}, {{ drive.usage.versions }} version{{ drive.usage.versions|pluralize }}. Your whole team (and its leader) shares this Drive; ExCon can read it.</p>
+    <p>Exercise files for the UNDAC SIMEX. Not a real emergency. <a href="{{ base }}/help/" class="gm-link">Help</a></p>
+    <p class="gm-source">Open source (AGPL-3.0). <a href="{{ SOURCE_URL }}" class="gm-link" target="_blank" rel="noopener">Source code</a></p>
+  </div>
+</nav>{% endblock %}
+{% block main %}
+<div class="dr" data-dr{% if drive_write %} data-dr-drop{% endif %}>
+  <div class="dr-head">
+    <nav class="dr-crumbs" aria-label="Folder">
+      {% if drive.view == "trash" %}<b>Trash</b><span class="dr-hint">Deleted files and folders. Put one back with its menu.</span>
+      {% elif drive.view == "products" %}<b>Products</b><span class="dr-hint">What the team marked as its deliverables, wherever they are.</span>
+      {% elif drive.q %}<b>Search: “{{ drive.q }}”</b>
+      {% else %}<a href="{{ drive_base }}/">{{ drive.team.name }}'s Drive</a>{% for f in drive.path %}<span class="dr-sep">›</span>{% if forloop.last %}<b>{{ f.name }}</b>{% else %}<a href="{{ drive_base }}/?folder={{ f.id }}">{{ f.name }}</a>{% endif %}{% endfor %}{% endif %}
+    </nav>
+    {% if drive_write and not drive.view and not drive.q %}<div class="dr-actions">
+      <button type="button" class="gm-pill-btn" data-dr-dialog="folder">{% icon "add" 18 %} Folder</button>
+      <button type="button" class="gm-pill-btn primary" data-dr-upload>{% icon "attach" 18 %} Upload</button>
+    </div>{% endif %}
+  </div>
+  {% if drive_write and not drive.view %}<form class="dr-upload" method="post" action="{{ drive_base }}/act/" enctype="multipart/form-data" data-dr-upload-form hidden>{% csrf_token %}
+    <input type="hidden" name="op" value="upload"><input type="hidden" name="folder" value="{{ drive.here.id|default:'' }}">
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <input type="file" name="files" multiple data-dr-files>
+  </form>{% endif %}
+  <table class="dr-table">
+    <thead><tr><th>Name</th><th class="dr-c-who">Last changed</th><th class="dr-c-size">Size</th><th class="dr-c-menu"><span class="visually-hidden">Actions</span></th></tr></thead>
+    <tbody>
+    {% for f in drive.folders %}<tr class="dr-row dr-folder">
+      <td><a href="{{ drive_base }}/?folder={{ f.id }}" class="dr-name">{% include "ops/mail/drive/_icon.html" with kind="folder" %}<span class="dr-label">{{ f.name }}</span></a></td>
+      <td class="dr-c-who">{% if f.created_by %}{{ f.created_by.name }}{% endif %}</td><td class="dr-c-size">—</td>
+      <td class="dr-c-menu">{% if drive_write %}{% include "ops/mail/drive/_row_menu.html" with obj=f kind="folder" %}{% endif %}</td>
+    </tr>{% endfor %}
+    {% for f in drive.files %}<tr class="dr-row">
+      <td><a href="{{ drive_base }}/f/{{ f.id }}/" class="dr-name">{% include "ops/mail/drive/_icon.html" with kind="file" name=f.name %}<span class="dr-label">{{ f.name }}
+        {% if f.product %}<span class="dr-badge dr-product" title="Marked as a product (a deliverable)">{% icon "star" 14 %} Product</span>{% endif %}
+        {% if f.n_versions > 1 %}<span class="dr-badge" title="{{ f.n_versions }} versions">v{{ f.n_versions }}</span>{% endif %}</span></a>
+        {% if drive.view == "products" or drive.q %}<small class="dr-where">{% if f.folder %}in {{ f.folder.name }}{% else %}in the Drive's top{% endif %}</small>{% endif %}</td>
+      <td class="dr-c-who">{% if f.latest.author %}{{ f.latest.author.name }}, {% endif %}{{ f.shown|date:"j M H:i" }}</td>
+      <td class="dr-c-size">{{ f.latest.size|filesizeformat }}</td>
+      <td class="dr-c-menu">{% if drive_write %}{% include "ops/mail/drive/_row_menu.html" with obj=f kind="file" %}{% endif %}</td>
+    </tr>{% endfor %}
+    {% if not drive.folders and not drive.files %}<tr><td colspan="4" class="dr-empty">
+      {% if drive.view == "trash" %}The Trash is empty.{% elif drive.view == "products" %}No products yet. Open a file and choose <b>Mark as a product</b> for the deliverables your team hands in.{% elif drive.q %}Nothing matches.{% elif drive_write %}Nothing here yet. <b>Upload</b> files, or drop them on this page.{% else %}Nothing here yet.{% endif %}
+    </td></tr>{% endif %}
+    </tbody>
+  </table>
+  {% if drive_write %}<div class="dr-dropzone" data-dr-dropzone hidden><div>{% icon "attach" 36 %}<b>Drop to upload</b><span>to {% if drive.here %}{{ drive.here.name }}{% else %}{{ drive.team.name }}'s Drive{% endif %}</span></div></div>{% endif %}
+</div>
+{% if drive_write %}{% include "ops/mail/drive/_dialogs.html" with here=drive.here %}{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'ops/drive.js' %}"></script>{% endblock %}

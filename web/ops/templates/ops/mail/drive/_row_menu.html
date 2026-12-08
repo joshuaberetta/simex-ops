@@ -1,0 +1,11 @@
+{% load ops %}<div class="dr-rowmenu">
+  <button type="button" class="gm-icon-btn sm" data-dr-menu aria-haspopup="true" aria-expanded="false" aria-label="Actions for {{ obj.name }}">{% icon "more" 20 %}</button>
+  <div class="dr-menu" hidden>
+    {% if obj.deleted_at %}<form method="post" action="{{ drive_base }}/act/">{% csrf_token %}<input type="hidden" name="op" value="restore"><input type="hidden" name="kind" value="{{ kind }}"><input type="hidden" name="id" value="{{ obj.id }}"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button>{% icon "restore" 18 %} Put back</button></form>
+    {% else %}
+    <button type="button" data-dr-dialog="rename" data-kind="{{ kind }}" data-id="{{ obj.id }}" data-name="{{ obj.name }}">{% icon "edit" 18 %} Rename</button>
+    {% if kind == "file" %}<form method="post" action="{{ drive_base }}/act/">{% csrf_token %}<input type="hidden" name="op" value="product"><input type="hidden" name="kind" value="file"><input type="hidden" name="id" value="{{ obj.id }}"><input type="hidden" name="on" value="{% if obj.product %}0{% else %}1{% endif %}"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button>{% icon "star" 18 %} {% if obj.product %}Not a product{% else %}Mark as a product{% endif %}</button></form>{% endif %}
+    <form method="post" action="{{ drive_base }}/act/">{% csrf_token %}<input type="hidden" name="op" value="trash"><input type="hidden" name="kind" value="{{ kind }}"><input type="hidden" name="id" value="{{ obj.id }}"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="danger">{% icon "trash" 18 %} Delete</button></form>
+    {% endif %}
+  </div>
+</div>

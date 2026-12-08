@@ -1,0 +1,175 @@
+"""The teams' Drive (ops/drive.py) in SIMEX Mail: <mailbox base>/drive/ (the team inbox's, a
+member's own and the team leader's are the same Drive; ExCon reads a team's at
+/inbox/as/<team>/drive/), and ExCon's list of every team's Drive and products (/drive/)."""
+
+import re
+
+from django.contrib import messages
+from django.http import Http404, HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import content_disposition_header
+from django.views.decorators.http import require_POST
+
+from . import drive, richtext
+from .access import excon_required
+from .models import DriveFile, DriveFolder, DriveVersion, Team
+from .views_inbox import _ctx, mailbox_view, track
+
+
+def _team(v):
+    team = drive.team_of(v)
+    if team is None or not drive.enabled():
+        raise Http404
+    return team
+
+
+def _folder(team, fid):
+    try:
+        return drive.folder_of(team, fid)
+    except drive.DriveError:
+        raise Http404
+
+
+def _page_ctx(v, **extra):
+    c = _ctx(v, folder="", **extra)
+    c["drive_write"], c["drive_comment"] = drive.can_write(v), drive.can_comment(v)
+    c["drive_base"] = f"{v.base}/drive"
+    for tabs in ("leader_tabs", "member_tabs"):  # the tab bar: Drive on, not the mailbox
+        if c.get(tabs):
+            c[tabs] = {**c[tabs], "current": "drive"}
+    return c
+
+
+@mailbox_view
+def page(request, v):
+    team = _team(v)
+    view = request.GET.get("view", "")
+    view = view if view in ("trash", "products") else ""
+    q = (request.GET.get("q") or "").strip()[:100]
+    folder = None if view or q else _folder(team, request.GET.get("folder"))
+    folders, files = drive.listing(team, folder, trash=view == "trash", products=view == "products", q=q)
+    for f in files:
+        f.shown = drive.when(v, f.latest.created_at, f.latest.sim_at) if f.latest else f.updated_at
+    c = _page_ctx(v, drive={"team": team, "here": folder, "path": drive.path(folder), "view": view, "q": q,
+                            "folders": folders, "files": files, "usage": drive.usage(team)})
+    return render(request, "ops/mail/drive/page.html", c)
+
+
+@mailbox_view
+def file_page(request, v, fid):
+    team = _team(v)
+    f = get_object_or_404(DriveFile.objects.select_related("folder", "created_by", "product_by"), pk=fid, team=team)
+    versions = list(f.versions.select_related("author").defer("data"))
+    for d in versions:
+        d.shown = drive.when(v, d.created_at, d.sim_at)
+    moves = DriveFolder.objects.filter(team=team, deleted_at__isnull=True).order_by("name")
+    c = _page_ctx(v, drive={"team": team, "file": f, "path": drive.path(f.folder), "versions": versions,
+                            "comments": drive.comments(v, f), "folders": moves})
+    return render(request, "ops/mail/drive/file.html", c)
+
+
+@mailbox_view
+def download(request, v, vid):
+    team = _team(v)
+    d = get_object_or_404(DriveVersion.objects.select_related("file"), pk=vid, file__team=team)
+    name = re.sub(r"[\r\n]+", " ", d.file.name if d.id == d.file.current().id else d.filename)
+    from . import blobstore
+    from .views_inbox import prefetching
+    if not prefetching(request):
+        track(v, "drive_download", [], file=d.file_id, version=d.id)
+    direct = blobstore.redirect(request, d, name)
+    if direct is not None:
+        return direct
+    data = d.content()
+    if data is None:
+        raise Http404
+    shown = richtext.image_type(data) if request.GET.get("inline") else None
+    resp = HttpResponse(data, content_type=shown or "application/octet-stream")
+    resp["Content-Disposition"] = content_disposition_header(not shown, name)
+    resp["X-Content-Type-Options"] = "nosniff"
+    resp["Content-Security-Policy"] = "default-src 'none'; sandbox"
+    resp["Cache-Control"] = "private, max-age=86400"  # a version never changes
+    return resp
+
+
+@mailbox_view
+@require_POST
+def act(request, v):
+    """Every change to the Drive, from its pages' forms; back to where it was done."""
+    team = _team(v)
+    if not drive.can_write(v):
+        raise Http404
+    P = request.POST
+    op = P.get("op", "")
+    back = P.get("next", "")
+    if not back.startswith(f"{v.base}/drive/"):
+        back = f"{v.base}/drive/"
+    try:
+        if op == "folder":
+            parent = _folder(team, P.get("folder"))
+            new = drive.new_folder(v, parent, P.get("name"))
+            track(v, "drive_folder", [], folder=new.id)
+            back = f"{v.base}/drive/?folder={new.id}"
+        elif op == "upload":
+            folder = _folder(team, P.get("folder"))
+            target = get_object_or_404(DriveFile, pk=P["file"], team=team) if P.get("file") else None
+            ups = [(f.name, f.content_type, f.read()) for f in request.FILES.getlist("files")]
+            if not ups:
+                raise drive.DriveError("Choose a file to upload.")
+            done = drive.upload(v, target.folder if target else folder, ups, P.get("note", ""), target=target)
+            track(v, "drive_upload", [], files=[f.id for f, _ in done], new=sum(1 for _, n in done if n))
+            versions = [f.name for f, n in done if not n]
+            messages.success(request, f"Uploaded {len(done)} file{'s' if len(done) != 1 else ''}"
+                             + (f" (a new version of {', '.join(versions)})" if versions else "") + ".")
+        elif op in ("rename", "trash", "restore", "move", "product"):
+            kind = P.get("kind", "file")
+            obj = get_object_or_404(DriveFolder if kind == "folder" else DriveFile, pk=P.get("id"), team=team)
+            if op == "rename":
+                drive.rename(v, obj, P.get("name"))
+            elif op == "trash":
+                drive.trash(v, obj)
+                messages.success(request, f"“{obj.name}” is in the Trash.")
+            elif op == "restore":
+                drive.trash(v, obj, back=True)
+                messages.success(request, f"“{obj.name}” is back.")
+            elif op == "move" and kind == "file":
+                drive.move(v, obj, _folder(team, P.get("folder")))
+            elif op == "product" and kind == "file":
+                drive.set_product(v, obj, P.get("on") == "1")
+                messages.success(request, f"“{obj.name}” is {'marked as a product' if obj.product else 'no longer a product'}.")
+            track(v, f"drive_{op}", [], kind=kind, id=obj.id)
+        else:
+            raise Http404
+    except drive.DriveError as e:
+        messages.error(request, str(e))
+    return redirect(back)
+
+
+# --- ExCon ----------------------------------------------------------------------------------------
+
+@excon_required
+def excon_list(request):
+    """Every team's Drive at a glance, and the products the teams marked."""
+    rows = []
+    for t in Team.objects.order_by("is_test", "name"):
+        u = drive.usage(t)
+        rows.append({"team": t, **u})
+    products = (DriveFile.objects.filter(product=True, deleted_at__isnull=True).select_related("team", "product_by", "folder")
+                .order_by("team__name", "-product_at"))
+    return render(request, "ops/drive_excon.html", {"tab": "inboxes", "rows": rows, "products": products})
+
+
+@excon_required
+@require_POST
+def excon_comment(request, fid):
+    """ExCon's comment on a team's file: for ExCon, or shown to the team too."""
+    f = get_object_or_404(DriveFile, pk=fid)
+
+    class _V:  # what drive.comment needs of a viewer
+        user = request.user
+    try:
+        drive.comment(_V, f, request.POST.get("body"), request.POST.get("team_sees") == "1")
+        messages.success(request, "Comment added.")
+    except drive.DriveError as e:
+        messages.error(request, str(e))
+    return redirect(f"/inbox/as/{f.team_id}/drive/f/{f.id}/")

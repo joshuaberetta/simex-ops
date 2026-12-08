@@ -517,6 +517,15 @@ Teams coordinate by chat as much as by email. **SIMEX Messenger** keeps that cha
 - **Releasing content during the exercise:** a page, news post or report can wait for a time (`release: {"at": ...}`) or for an inject (`release: {"serial": "3-14"}`). It appears on the site by itself once that time has passed, or once that inject has been delivered live to a team.
 - **A site's page** (click it on the Websites page): the password, the host (one of the app's `WEB_HOSTS`, with its DNS pointing at the app), the front page, the switch, and every page with whether it is on the site now. Delete a site there too.
 
+### 5.18 Drive: each team's products and shared files
+Every team has a **Drive** in SIMEX Mail (the **Drive** tab, or **Drive** in the app drawer), shared by its members and its leader: folders, files and every version of each, with who uploaded or changed what and when (members see the scenario's time). It is where a team keeps its **products**, the deliverables it hands in (situation reports, assessments, maps, plans), and its working files.
+- **Upload** (or drop files on the page) puts files in the folder open. A file with the same name as one already there becomes its **new version**; on a file's page, **Upload a new version** keeps the file's name whatever the upload is called, with a note of what changed. Older versions stay, and each can be downloaded.
+- **Mark as a product** (a file's page, or its menu) says the team hands it in. **Products** lists them wherever they are; ExCon sees them too.
+- **Rename**, **Move** (to another folder) and **Delete** (to the **Trash**, from where **Put back** restores it).
+- **ExCon** reads every team's Drive read-only: **Team inboxes → Drive** (`/drive/`) lists each team's files, versions and products, and opens a team's Drive (`/inbox/as/<team>/drive/`). On a file's page ExCon **comments** on the current version: for ExCon only, or with **Show it to the team too**, which the team then sees on that file.
+- Drive files are in the **Files** lists (source *Drive*, 5.17) and SIMEX AI reads them like the files teams send by mail (document readings, the AI-written estimate). Teams never see each other's Drive. What participants do there (upload, rename, move, delete, products, downloads) is in their activity, for the debrief.
+- **Start afresh** and **Clear mailboxes** (a team, every mailbox) empty the Drive; backups keep it. **Settings → the teams' Drive** turns it off (on by default).
+
 ## 6. After the exercise
 In this order:
 1. **Disarm** and wait for the last answers; **Pause**, and turn off AI personas and SIMEX AI's readings you no longer need (Settings → AI analysis) so nothing more is sent or read; **Download backup** and make a **Database dump** (3.8) for the analysis.

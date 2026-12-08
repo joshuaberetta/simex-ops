@@ -23,7 +23,7 @@ WHO = ("desk", "leader", "excon")
 INJECT_KINDS = ("live", "test", "oneoff", "followup")
 DIRECTIONS = {"to_persona": "Team → persona", "from_persona": "Persona → team", "internal": "Within the team",
               "to_team": "Team → team", "inject": "Inject document"}
-SOURCES = {"mail": "SIMEX Mail", "email": "Email", "chat": "Messenger"}
+SOURCES = {"mail": "SIMEX Mail", "email": "Email", "chat": "Messenger", "drive": "Drive"}
 TYPES = {"pdf": "PDF", "word": "Word", "excel": "Excel", "slides": "Slides", "image": "Picture", "text": "Text",
          "other": "Other"}
 GROUPS = {"team": "Team", "conversation": "Conversation", "sender": "Sender", "inject": "Inject", "file": "File",
@@ -442,6 +442,12 @@ def visible(who, team, src, fid):
         from .models import PostAttachment
         a = PostAttachment.objects.select_related("post__room").filter(pk=fid).first()
         if not a or (who == "leader" and team.id not in (a.post.room.teams or [])):
+            return None
+        return a
+    if src == "d":  # a team's Drive (ops/drive.py)
+        from .models import DriveVersion
+        a = DriveVersion.objects.select_related("file").filter(pk=fid, file__deleted_at__isnull=True).first()
+        if not a or (who == "leader" and a.file.team_id != team.id):
             return None
         return a
     return None

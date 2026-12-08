@@ -903,6 +903,7 @@ class DocumentAnalysis(models.Model):
     response_file = models.ForeignKey(ResponseAttachment, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     response = models.ForeignKey(Response, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")  # its covering message
     post_file = models.ForeignKey("PostAttachment", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")  # SIMEX Messenger
+    drive_version = models.ForeignKey("DriveVersion", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")  # the team's Drive
     inject = models.ForeignKey(Inject, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     sent_at = models.DateTimeField(default=timezone.now)  # when the team first sent it
     status = models.CharField(max_length=10, default="queued")  # queued | done | failed | skipped (not readable)
@@ -928,12 +929,13 @@ class DocumentAnalysis(models.Model):
 
     def file(self):
         """A stored copy of the file (any of the team's: the first one may have been cleared)."""
-        if self.mail_file_id and self.mail_file and self.mail_file.data is not None:
-            return self.mail_file
-        if self.response_file_id and self.response_file and self.response_file.data is not None:
-            return self.response_file
-        return (MailAttachment.objects.filter(sha256=self.sha256).first()
-                or ResponseAttachment.objects.filter(sha256=self.sha256).first())
+        for f in (self.mail_file if self.mail_file_id else None, self.response_file if self.response_file_id else None,
+                  self.drive_version if self.drive_version_id else None):
+            if f is not None and f.has_file:
+                return f
+        return (MailAttachment.objects.filter(HAS_FILE, sha256=self.sha256).first()
+                or ResponseAttachment.objects.filter(HAS_FILE, sha256=self.sha256).first()
+                or DriveVersion.objects.filter(HAS_FILE, sha256=self.sha256, file__team_id=self.team_id).first())
 
 
 class AiReport(models.Model):
@@ -1739,3 +1741,72 @@ class WebMenuItem(models.Model):
 
     class Meta:
         ordering = ["site", "menu", "order"]
+
+
+
+# --- the teams' Drive (ops/drive.py): products and working files, per team ---------------------------
+
+class DriveFolder(models.Model):
+    """A folder of a team's Drive. In the trash (deleted_at) with everything in it."""
+    team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name="+")
+    parent = models.ForeignKey("self", null=True, blank=True, on_delete=models.CASCADE, related_name="children")
+    name = models.CharField(max_length=200)
+    created_by = models.ForeignKey(Person, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    created_at = models.DateTimeField(default=timezone.now)
+    deleted_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["name", "id"]
+
+
+class DriveFile(models.Model):
+    """A file of a team's Drive: its versions (DriveVersion, the newest is the file), who made and
+    changed it, whether the team calls it a product (a deliverable: ExCon's and the reports' list)."""
+    team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name="+")
+    folder = models.ForeignKey(DriveFolder, null=True, blank=True, on_delete=models.CASCADE, related_name="files")
+    name = models.CharField(max_length=300)
+    created_by = models.ForeignKey(Person, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    created_at = models.DateTimeField(default=timezone.now)
+    updated_by = models.ForeignKey(Person, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    updated_at = models.DateTimeField(default=timezone.now)
+    deleted_at = models.DateTimeField(null=True, blank=True)
+    product = models.BooleanField(default=False)
+    product_at = models.DateTimeField(null=True, blank=True)
+    product_by = models.ForeignKey(Person, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+
+    class Meta:
+        ordering = ["name", "id"]
+
+    def current(self):
+        return self.versions.order_by("-id").first()
+
+
+class DriveVersion(FileContent):
+    """One version of a Drive file: its bytes (blob store), who uploaded it and when."""
+    file = models.ForeignKey(DriveFile, on_delete=models.CASCADE, related_name="versions")
+    filename = models.CharField(max_length=300)
+    content_type = models.CharField(max_length=120, default="application/octet-stream")
+    size = models.IntegerField(default=0)
+    data = models.BinaryField(null=True, blank=True)
+    sha256 = models.CharField(max_length=64, blank=True, default="", db_index=True)
+    author = models.ForeignKey(Person, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    created_at = models.DateTimeField(default=timezone.now)
+    sim_at = models.DateTimeField(null=True, blank=True)  # the simulation clock's time (ops/simclock.py)
+    note = models.CharField(max_length=300, blank=True, default="")
+
+    class Meta:
+        ordering = ["-id"]
+
+
+class DriveComment(models.Model):
+    """ExCon's (or a mentor's) comment on a Drive file: for ExCon only, or shown to the team too."""
+    file = models.ForeignKey(DriveFile, on_delete=models.CASCADE, related_name="comments")
+    version = models.ForeignKey(DriveVersion, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    author_name = models.CharField(max_length=150, default="")
+    team_sees = models.BooleanField(default=False)
+    body = models.TextField()
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["created_at", "id"]

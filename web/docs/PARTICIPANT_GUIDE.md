@@ -59,6 +59,12 @@ SIMEX Mail is your team's mailbox for the exercise. Everything here is **exercis
 - **Reminders:** with alerts on, you get a notification a few minutes before each event on your calendars, and a message at the bottom of SIMEX Mail if it is open. **Upcoming** at the bottom of the left side shows your next events (click the arrow to fold it). The red number on the Calendar tile counts invitations to answer and events about to start.
 - **Create event** (the calendar icon at the top of a conversation) starts an event from that conversation, with the people in it as guests.
 
+## Drive (your team's files)
+The **Drive** tab is your team's shared space for files: everyone in your team and your team leader see the same Drive. Keep your team's products there (situation reports, assessments, maps, plans) and the working files you share.
+- **Upload** files, or drop them on the page. Make **folders** with **New**. A file with the same name as one already there becomes its new version: the older versions stay, on the file's page.
+- On a file's page: **Download**, **Upload a new version** (with a note of what changed), **Mark as a product** when it is something your team hands in, **Rename**, **Move**, **Delete** (it goes to the **Trash**, where **Put back** restores it).
+- ExCon can read your team's Drive and may comment on a file: you see their comments on that file's page.
+
 ## Messenger (chat)
 If ExCon has turned it on, **Messenger** is in the app drawer (the grid of nine dots). Chat with your team, your team leader and the people you deal with in the exercise here, not on WhatsApp or Signal.
 - **Your team's room** has everyone in your team and your team leader. The **pencil** starts a chat with one person, or a **group** with several (give it a name). The people in the exercise (ministries, agencies...) are there too.

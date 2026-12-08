@@ -2019,6 +2019,7 @@ def settings_page(request):
         conf.put("team_to_team", "1" if P.get("team_to_team") == "1" else "0")
         conf.put("personal_mailboxes", "1" if P.get("personal_mailboxes") == "1" else "0")
         conf.put("offline_mail", "1" if P.get("offline_mail") == "1" else "0")
+        conf.put("drive_enabled", "1" if P.get("drive_enabled") == "1" else "0")
         conf.put("subject_inject_code", "1" if P.get("subject_inject_code") == "1" else "0")
         conf.put("desk_injects", "1" if P.get("desk_injects") == "1" else "0")
         for k in ("chat_enabled", "chat_direct", "chat_groups", "chat_personas", "chat_push_preview"):  # SIMEX Messenger

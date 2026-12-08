@@ -93,6 +93,7 @@
   <a href="/inbox/notes/" class="{% if lt.current == 'notes' %}on{% endif %}" title="Your notes on your team's mail, with SIMEX AI's assessment of each email">{% icon "comment" 20 %} Notes</a>
   <a href="/inbox/files/" class="{% if lt.current == 'files' %}on{% endif %}" title="Every file sent in your team's mail and chats">{% icon "attach" 20 %} Files</a>
   <a href="/inbox/calendar/" class="{% if lt.current == 'calendar' %}on{% endif %}">{% icon "event" 20 %} Calendar</a>
+  {% if drive_on %}<a href="/inbox/drive/" class="{% if '/drive/' in request.path %}on{% endif %}" title="Your team's shared files and products">{% icon "attach" 20 %} Drive</a>{% endif %}
   {% if lt.roleplay %}<a href="/inbox/rp/" class="{% if lt.current == 'roleplay' %}on{% endif %}">{% icon "label" 20 %} My role plays</a>{% endif %}
 </nav>
 {% endwith %}{% elif desk_tabs %}{% with dt=desk_tabs %}
@@ -117,6 +118,7 @@
   <a href="/inbox/" class="{% if mt.current == 'team' %}on{% endif %}">{% icon "inbox" 20 %} {{ mt.team.name }} inbox<span class="gm-tab-n" data-tab-teambox>{% if mt.team_unread and mt.current != 'team' %}{{ mt.team_unread }}{% endif %}</span></a>
   <a href="/inbox/me/" class="{% if mt.current == 'me' %}on{% endif %}">{% icon "inbox" 20 %} My mail<span class="gm-tab-n" data-tab-me>{% if mt.me_unread and mt.current != 'me' %}{{ mt.me_unread }}{% endif %}</span></a>
   <a href="/inbox/calendar/" class="{% if mt.current == 'calendar' %}on{% endif %}">{% icon "event" 20 %} Calendar</a>
+  {% if drive_on %}<a href="/inbox/drive/" class="{% if '/drive/' in request.path %}on{% endif %}" title="Your team's shared files and products">{% icon "attach" 20 %} Drive</a>{% endif %}
 </nav>
 {% endwith %}{% endif %}
 <div class="gm-alerts" id="gm-alerts" hidden>

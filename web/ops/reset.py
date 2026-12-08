@@ -60,6 +60,8 @@ def clear_team(team, scope="all", deliveries=False):
             cal_seed.clear(team)  # the meetings found in its mail, not applied
             n["grades"] = Grade.objects.filter(team=team).delete()[0] + AiGrade.objects.filter(team=team).delete()[0]
             DocumentAnalysis.objects.filter(team=team).delete()  # the readings of the files it sent
+            from . import drive
+            drive.clear(team)  # its Drive: folders, files and their versions
             from . import messenger
             messenger.clear(team)  # its chats in SIMEX Messenger
             from . import desk
@@ -123,6 +125,8 @@ def start_afresh(reschedule=True):
         Grade.objects.all().delete()
         AiGrade.objects.all().delete()
         DocumentAnalysis.objects.all().delete()
+        from . import drive
+        drive.clear()  # every team's Drive
         AiReport.objects.all().delete()
         ExerciseReport.objects.all().delete()
         TestRun.objects.all().delete()

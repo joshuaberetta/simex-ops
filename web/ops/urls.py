@@ -8,6 +8,7 @@ from . import views_calendar as cal
 from . import views_excon as x
 from . import views_files as fv
 from . import views_desk_board as dbx
+from . import views_drive as drv
 from . import views_desk_chat as chat
 from . import views_desk_injects as dinj
 from . import views_desk_npc as dnpc
@@ -48,6 +49,11 @@ mail_patterns = [
     path("calendar/save/", cal.save),
     path("calendar/delete/<int:eid>/", cal.delete),
     path("calendar/respond/", cal.respond),
+    # The team's Drive (views_drive.py): the same Drive from the team inbox, a member's own and the leader's
+    path("drive/", drv.page),
+    path("drive/f/<int:fid>/", drv.file_page),
+    path("drive/v/<int:vid>/", drv.download),
+    path("drive/act/", drv.act),
 ]
 # A team leader's read-only view of their team's inbox, of another team leader's mailbox
 # (/inbox/leaders/<team id>/) or of one of their members' own (/inbox/members/<person id>/):
@@ -248,6 +254,8 @@ urlpatterns = [
     path("inboxes/clear/", x.inbox_clear),
     path("notes/", nv.excon_notes),
     path("files/", fv.excon_files),
+    path("drive/", drv.excon_list),  # ExCon: every team's Drive and products
+    path("drive/comment/<int:fid>/", drv.excon_comment),
     path("chats/", msg.excon_list),
     path("chats/<int:rid>/", msg.excon_room),
     path("chats/<int:rid>/freeze/", msg.excon_freeze),

@@ -1,0 +1,18 @@
+<dialog class="gm-dialog" data-dr-dlg="folder">
+  <form method="post" action="{{ drive_base }}/act/">{% csrf_token %}
+    <input type="hidden" name="op" value="folder"><input type="hidden" name="folder" value="{{ here.id|default:'' }}">
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <h3>New folder</h3>
+    <label class="gm-dfield"><span>Name</span><input name="name" maxlength="200" required autocomplete="off" placeholder="e.g. Situation reports"></label>
+    <div class="gm-dactions"><button type="button" class="gm-text-btn" data-dr-close>Cancel</button><button class="gm-text-btn primary">Create</button></div>
+  </form>
+</dialog>
+<dialog class="gm-dialog" data-dr-dlg="rename">
+  <form method="post" action="{{ drive_base }}/act/">{% csrf_token %}
+    <input type="hidden" name="op" value="rename"><input type="hidden" name="kind"><input type="hidden" name="id">
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <h3>Rename</h3>
+    <label class="gm-dfield"><span>New name</span><input name="name" maxlength="200" required autocomplete="off"></label>
+    <div class="gm-dactions"><button type="button" class="gm-text-btn" data-dr-close>Cancel</button><button class="gm-text-btn primary">Rename</button></div>
+  </form>
+</dialog>

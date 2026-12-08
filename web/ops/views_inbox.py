@@ -432,7 +432,9 @@ member_by_address = addresses.member_by_address
 # (MailAction). Reading and downloading are Events (inbound.record_read).
 TRACKED = {"star", "unstar", "read", "unread", "archive", "unarchive", "trash", "restore", "label_add", "label_remove",
            "move", "discard", "label_create", "label_delete", "search", "filter", "draft", "send",
-           "cal_create", "cal_update", "cal_cancel", "cal_rsvp"}  # SIMEX Calendar (ops/calendar.py)
+           "cal_create", "cal_update", "cal_cancel", "cal_rsvp",  # SIMEX Calendar (ops/calendar.py)
+           "drive_upload", "drive_folder", "drive_rename", "drive_move", "drive_trash", "drive_restore",
+           "drive_product", "drive_download"}  # the team's Drive (ops/drive.py)
 
 
 def track(v, action, threads=(), **detail):
@@ -846,6 +848,8 @@ def apps(v, request):
     from . import messenger, roleplay
     member, lead, desk_p, rp = participant_of(user), leader_of(user), desk_of(user), rp_of(user)
     chat_on = messenger.enabled()
+    from . import drive
+    drive_on = drive.enabled()
 
     def tile(key, name, url, icon, n=0):
         return {"key": key, "name": name, "url": url, "icon": icon, "n": n}
@@ -856,6 +860,8 @@ def apps(v, request):
         if conf.flag("personal_mailboxes"):
             tiles.append(tile("me", "My mail", "/inbox/me/", "mail_me", _unread(member.team, member)))
         tiles.append(tile("calendar", "Calendar", "/inbox/calendar/", "calendar"))
+        if drive_on:
+            tiles.append(tile("drive", "Drive", "/inbox/drive/", "drive"))
         if chat_on:
             tiles.append(tile("chat", "Messenger", "/chat/", "chat", messenger.unread_count(member) or 0))
         tiles.append(tile("help", "Help", "/inbox/help/", "help"))
@@ -865,6 +871,8 @@ def apps(v, request):
                   tile("members", "Team members", "/inbox/members/", "people"),
                   tile("calendar", "Calendar", "/inbox/calendar/", "calendar"),
                   tile("dashboard", "Dashboard", "/inbox/dashboard/", "dashboard")]
+        if drive_on:
+            tiles.append(tile("drive", f"{lead.team.name} Drive", "/inbox/drive/", "drive"))
         if chat_on:
             tiles += [tile("chat", "Messenger", "/chat/", "chat", messenger.unread_count(lead) or 0),
                       tile("team_chat", f"{lead.team.name} chats", "/chat/team/", "chat_team")]
@@ -892,6 +900,8 @@ def apps(v, request):
         what = f"{v.owner.name}'s" if v.owner else f"{v.team.name}'s"
         tiles += [tile("viewed", f"{what} mail", v.base + "/", "mail_view"),
                   tile("viewed_cal", f"{what} calendar", v.base + "/calendar/", "calendar")]
+        if drive_on and v.team:
+            tiles.append(tile("viewed_drive", f"{v.team.name}'s Drive", f"/inbox/as/{v.team.id}/drive/", "drive"))
     if is_excon(user) and not (member or lead or desk_p or rp):
         tiles.append(tile("excon", "Back to ExCon", "/inboxes/" if v is not None and not v.desk else "/", "excon"))
     path = request.path
@@ -1046,6 +1056,8 @@ def _ctx(v, **extra):
                                        else "members" if v.member_box else "mail")
     elif v.person and not v.readonly:
         c["member_tabs"] = member_tabs(v.person, "me" if v.member_box else "team")
+    from . import drive
+    c["drive_on"] = drive.enabled() and drive.team_of(v) is not None  # the Drive tab
     c["simex_js"] = {"base": v.base, "readonly": v.readonly, "book": desk_groups(v) + contacts(v), "team": c["team"]["name"]
                      if v.desk else v.team.name, "desk": v.desk,
                      "maxMb": int(conf.get("max_upload_mb") or 10), "folder": c.get("folder", ""),
@@ -2108,7 +2120,7 @@ def push_subscribe(request, v):
 
 
 MAIL_ASSETS = ("ops/mail.css", "ops/apps.css", "ops/whatsnew.css", "ops/notify.js", "ops/rte.js", "ops/mail_offline.js",
-               "ops/mail.js", "ops/apps.js", "ops/whatsnew.js", "ops/icon-192.png")
+               "ops/mail.js", "ops/apps.js", "ops/whatsnew.js", "ops/icon-192.png", "ops/drive.css", "ops/drive.js")
 
 
 def service_worker(request):
