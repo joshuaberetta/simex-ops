@@ -1,0 +1,22 @@
+{% extends "ops/base.html" %}
+{% block title %}Websites · SIMEX ops{% endblock %}
+{% block body %}
+<h1><a href="/injects/" class="muted">Injects</a> / Websites</h1>
+<div class="card">
+  <p>The exercise's simulated websites (a government portal, news, a reports or data portal), each at <code>/web/&lt;key&gt;/</code> or on a host of its own. Anyone who enters a site's <b>password</b> can open it. ExCon can always open it, and also sees what isn't on the site yet, with a yellow bar saying why.</p>
+  <p>Sites are kept in the private exercise repository, never here. Export one as a <b>site bundle</b> (a .zip) and upload it. Uploading a site again makes it what the bundle says: pages, menus and files are replaced, and the password, host and on/off switch stay as they are.</p>
+  <form method="post" enctype="multipart/form-data" class="rowform">{% csrf_token %}
+    <input type="file" name="bundle" accept=".zip" required>
+    <button class="btn primary">Upload a site</button>
+  </form>
+</div>
+<table class="list">
+  <thead><tr><th>Site</th><th>Address</th><th>Content</th><th>Open to</th></tr></thead>
+  {% for s, st in sites %}
+  <tr><td><a href="/websites/{{ s.key }}/">{{ s.name }}</a><div class="small muted">{{ s.key }}{% if s.imported_at %} · imported {{ s.imported_at|date:"j M H:i" }}{% endif %}</div></td>
+    <td class="small"><a href="/web/{{ s.key }}/" target="_blank">{% if s.host %}{{ s.host }}{% else %}/web/{{ s.key }}/{% endif %}</a></td>
+    <td class="small">{{ st.pages }} page{{ st.pages|pluralize }} ({{ st.shown }} on the site), {{ st.files }} file{{ st.files|pluralize }} ({{ st.bytes|filesizeformat }})</td>
+    <td class="small">{% if not s.active %}<b>switched off</b>{% elif s.password %}anyone with the password{% else %}ExCon only (no password){% endif %}</td></tr>
+  {% empty %}<tr><td colspan="4" class="muted">No websites yet: upload a site bundle above.</td></tr>{% endfor %}
+</table>
+{% endblock %}

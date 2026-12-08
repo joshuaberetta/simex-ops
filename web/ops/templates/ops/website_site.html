@@ -1,0 +1,28 @@
+{% extends "ops/base.html" %}
+{% block title %}{{ site.name }} · Websites · SIMEX ops{% endblock %}
+{% block body %}
+<h1><a href="/injects/" class="muted">Injects</a> / <a href="/websites/" class="muted">Websites</a> / {{ site.name }}</h1>
+<div class="card">
+  <p><a href="/web/{{ site.key }}/" target="_blank">Open the site</a>{% if site.host %} at <b>{{ site.host }}</b>{% endif %}. {{ stats.pages }} page{{ stats.pages|pluralize }}{% for k, n in stats.kinds.items %}{% if forloop.first %} ({% else %}, {% endif %}{{ n }} {{ k }}{{ n|pluralize }}{% if forloop.last %}){% endif %}{% endfor %}, {{ stats.shown }} on the site now; {{ stats.menus }} menu entr{{ stats.menus|pluralize:"y,ies" }}; {{ stats.files }} file{{ stats.files|pluralize }} ({{ stats.bytes|filesizeformat }}).</p>
+  <form method="post" class="rowform">{% csrf_token %}
+    <label>Password <input name="password" value="{{ site.password }}" size="20" autocomplete="off" placeholder="none: ExCon only"></label>
+    <label>Host <select name="host"><option value="">None: /web/{{ site.key }}/</option>{% for h in WEB_HOSTS %}<option value="{{ h }}"{% if h == site.host %} selected{% endif %}>{{ h }}</option>{% endfor %}</select></label>
+    <label>Front page <select name="front">{% for p, t in choices %}<option value="{{ p }}"{% if p == site.front %} selected{% endif %}>{{ t|default:p }}</option>{% endfor %}</select></label>
+    <label class="chk"><input type="checkbox" name="active" value="1"{% if site.active %} checked{% endif %}> on</label>
+    <button class="btn primary">Save</button>
+  </form>
+  <p class="small muted">Changing the password signs everyone out of this site. A host must be in the app's <code>WEB_HOSTS</code> setting, with its DNS pointing at the app.{% if not WEB_HOSTS %} None are set.{% endif %} Switched off, the site is ExCon's only.</p>
+</div>
+<table class="list">
+  <thead><tr><th>Page</th><th>Address</th><th>On the site?</th></tr></thead>
+  {% for p, shown, why in rows %}
+  <tr><td><a href="/web/{{ site.key }}/{{ p.path }}" target="_blank">{{ p.title|default:"(no title)" }}</a> <span class="small muted">{{ p.kind }}</span></td>
+    <td class="small"><code>{{ p.path }}</code>{% if p.path == site.front %} · front page{% endif %}{% if p.meta.list %} · lists {{ p.meta.list.kind }}s{% endif %}</td>
+    <td class="small">{% if shown %}yes{% else %}<b>{{ why|default:"no" }}</b>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="3" class="muted">No pages.</td></tr>{% endfor %}
+</table>
+<form method="post" class="rowform card">{% csrf_token %}
+  <label>Delete this site and its files: type <code>{{ site.key }}</code> <input name="delete" size="14" autocomplete="off"></label>
+  <button class="btn">Delete</button>
+</form>
+{% endblock %}

@@ -1,165 +1,237 @@
+"""Scenario websites (ops/website.py, views_website.py), on a made-up site: no exercise content
+here (it lives in the private exercise repository)."""
+
 import io
-import tarfile
+import json
+import zipfile
+from datetime import timedelta
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client
+from django.utils import timezone
 
-from ops import conf, website
-from ops.models import WebFile, WebMenuItem, WebPage
+from ops import website
+from ops.models import Inject, Message, Site, WebFile, WebMenuItem, WebPage
 
-BASE = "https://example-sim.wordpress.com"
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 40
+PASSWORD = "open-sesame"
 
 
-def item(wp_id, kind, slug, title, body="", status="publish", parent=0, link=None, meta=""):
-    link = link if link is not None else f"{BASE}/{slug}/"
-    return f"""<item><title><![CDATA[{title}]]></title><link>{link}</link>
-<content:encoded><![CDATA[{body}]]></content:encoded><excerpt:encoded><![CDATA[]]></excerpt:encoded>
-<wp:post_id>{wp_id}</wp:post_id><wp:post_date_gmt>2017-05-28 10:00:00</wp:post_date_gmt>
-<wp:post_name><![CDATA[{slug}]]></wp:post_name><wp:status>{status}</wp:status><wp:post_parent>{parent}</wp:post_parent>
-<wp:menu_order>0</wp:menu_order><wp:post_type>{kind}</wp:post_type><wp:post_password></wp:post_password>{meta}</item>"""
-
-
-def postmeta(k, v):
-    return f"<wp:postmeta><wp:meta_key>{k}</wp:meta_key><wp:meta_value><![CDATA[{v}]]></wp:meta_value></wp:postmeta>"
-
-
-def nav(wp_id, order, obj, parent=0, title="", url="", kind="post_type", menu="primary"):
-    meta = (postmeta("_menu_item_type", kind) + postmeta("_menu_item_object_id", obj)
-            + postmeta("_menu_item_menu_item_parent", parent) + postmeta("_menu_item_url", url))
-    return f"""<item><title>{title}</title><wp:post_id>{wp_id}</wp:post_id><wp:status>publish</wp:status>
-<wp:post_parent>0</wp:post_parent><wp:menu_order>{order}</wp:menu_order><wp:post_type>nav_menu_item</wp:post_type>
-<category domain="nav_menu" nicename="{menu}"><![CDATA[x]]></category>{meta}</item>"""
-
-
-def export():
-    items = [
-        item(5, "page", "welcome", "Greetings!", "<p>Welcome to the Republic.</p>\nUse the search box.", link=f"{BASE}/",
-             meta=postmeta("_thumbnail_id", 34)),
-        item(2, "page", "government", "Government", f'Our <a href="{BASE}/welcome/government/treasury/">Treasury</a>.\n\nSecond paragraph\nwith a break.', parent=5,
-             link=f"{BASE}/welcome/government/"),
-        item(3, "page", "treasury", "Ministry of the Treasury",
-             f'[caption id="attachment_34" align="alignright" width="203"]<img class="size-full wp-image-34" '
-             f'src="{BASE}/wp-content/uploads/2017/05/flag-300x200.png?w=300" alt="flag" width="203" height="150" /> '
-             f'Minister Titefist[/caption]Tariffs.<script>alert(1)</script><a href="javascript:alert(1)">x</a>'
-             f'<img src="x" onerror="alert(1)">', parent=2, link=f"{BASE}/welcome/government/treasury/"),
-        item(6, "page", "media", "Media", "All the latest news"),
-        item(7, "page", "kiwitaxi", "Kiwitaxi", '[gallery ids="34,99" type="rectangular"] Book a taxi to the airport.'),
-        item(8, "page", "secret-plan", "Secret plan", "Not yet", status="draft"),
-        item(662, "post", "visa-waiver", "UAE visa waiver", "Somabad: a protocol.", link=f"{BASE}/2017/05/28/visa-waiver/"),
-        item(663, "post", "floods", "Floods kill 41", "Draft news.", status="draft"),
-        f"""<item><title>flag</title><wp:post_id>34</wp:post_id><wp:post_type>attachment</wp:post_type><wp:status>inherit</wp:status>
-<wp:post_parent>0</wp:post_parent><wp:attachment_url>{BASE}/wp-content/uploads/2017/05/flag.png</wp:attachment_url></item>""",
-        nav(16, 1, 2, title="Government"), nav(17, 2, 3, parent=16), nav(18, 3, 8), nav(19, 4, 6),
-        nav(20, 0, 20, title="Facebook", url="http://www.facebook.com", kind="custom", menu="social-media"),
+def pages():
+    soon = (timezone.localtime() + timedelta(hours=2)).strftime("%Y-%m-%dT%H:%M")
+    return [
+        {"path": "home/", "title": "Welcome to Testland", "format": "wp", "featured": "img/flag.png",
+         "body": "<p>Welcome.</p>\nUse the search box."},
+        {"path": "home/government/", "parent": "home/", "title": "Government", "format": "wp",
+         "body": 'Our <a href="/home/government/treasury/">Treasury</a>.\n\nSecond paragraph\nwith a break.'},
+        {"path": "home/government/treasury/", "parent": "home/government/", "title": "Ministry of Coins", "format": "wp",
+         "body": '[caption id="attachment_34" align="alignright" width="203"]<img src="/files/img/flag.png" alt="flag" '
+                 'width="203" /> The minister[/caption]Tariffs.<script>alert(1)</script><a href="javascript:alert(1)">x</a>'
+                 '<img src="x" onerror="alert(1)"><a href="https://example.org/">out</a>'},
+        {"path": "taxis/", "title": "Taxis", "format": "wp", "body": '[gallery files="img/flag.png,img/none.png"] Book a taxi to the airport.'},
+        {"path": "plans/", "title": "Secret plan", "status": "draft", "body": "<p>Not yet</p>"},
+        {"path": "news/", "title": "News", "body": "<p>The latest</p>", "meta": {"list": {"kind": "post"}}},
+        {"path": "2035/05/18/visa/", "kind": "post", "title": "Visa waiver signed", "date": "2035-05-18T09:00",
+         "body": "<p>A protocol.</p>"},
+        {"path": "2035/05/19/floods/", "kind": "post", "title": "Floods hit the valley", "date": "2035-05-19T09:00",
+         "body": "<p>Later news.</p>", "release": {"at": soon}},
+        {"path": "2035/05/20/aid/", "kind": "post", "title": "Aid flight lands", "date": "2035-05-20T09:00",
+         "body": "<p>With an inject.</p>", "release": {"serial": "3-14"}},
+        {"path": "reports/", "title": "Reports", "meta": {"list": {"kind": "report", "facets": ["source", "country"]}}},
+        {"path": "reports/sitrep-1/", "kind": "report", "title": "Situation report 1", "date": "2035-05-18",
+         "body": "<p>Flooding in the north.</p>",
+         "meta": {"tags": {"source": "Relief Office", "country": ["Testland"], "format": "Situation Report"},
+                  "details": [["Published", "18 May 2035"]],
+                  "files": [{"file": "docs/sitrep-1.pdf", "name": "Situation report 1 (PDF)"}]}},
+        {"path": "reports/map-1/", "kind": "report", "title": "Flood extent map", "date": "2035-05-19",
+         "meta": {"tags": {"source": "Mapping Unit", "country": ["Testland", "Neighbourland"]}}},
+        {"path": "data/population/", "kind": "dataset", "title": "Population by district",
+         "meta": {"tags": {"source": "Statistics Bureau"},
+                  "files": [{"file": "data/population.csv", "format": "CSV", "description": "2034 census"}]}},
     ]
-    return f"""<?xml version="1.0" encoding="UTF-8" ?>
-<rss version="2.0" xmlns:excerpt="http://wordpress.org/export/1.2/excerpt/" xmlns:content="http://purl.org/rss/1.0/modules/content/"
- xmlns:wp="http://wordpress.org/export/1.2/"><channel><title>KlanndeWeb</title><link>{BASE}</link>
-<description>All Klannde websites</description><wp:wxr_version>1.2</wp:wxr_version><wp:base_blog_url>{BASE}</wp:base_blog_url>
-<wp:author><wp:author_login>someone</wp:author_login><wp:author_email>someone@example.org</wp:author_email></wp:author>
-{''.join(items)}</channel></rss>""".encode()
 
 
-def media():
+def bundle(key="testweb", name="TestWeb", css="", **extra):
+    site = {"format": website.FORMAT, "key": key, "name": name, "tagline": "All Testland sites", "front": "home/",
+            "theme": "portal", "css": "site.css" if css else "",
+            "menus": {"primary": [{"title": "Government", "page": "home/government/",
+                                   "children": [{"page": "home/government/treasury/"}, {"page": "plans/"}]},
+                                  {"page": "news/"}, {"title": "Bad", "url": "javascript:alert(1)"}],
+                      "social": [{"title": "Facebook", "url": "https://www.facebook.com"}]},
+            "pages": pages(), **extra}
     buf = io.BytesIO()
-    with tarfile.open(fileobj=buf, mode="w") as t:
-        for name, data in (("2017/05/flag.png", PNG), ("../evil.txt", b"x"), ("2017/06/report.pdf", b"%PDF-1.4")):
-            info = tarfile.TarInfo(name)
-            info.size = len(data)
-            t.addfile(info, io.BytesIO(data))
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("site.json", json.dumps(site))
+        z.writestr("files/img/flag.png", PNG)
+        z.writestr("files/docs/sitrep-1.pdf", b"%PDF-1.4")
+        z.writestr("files/data/population.csv", b"district,people\nNorth,100\n")
+        z.writestr("files/../evil.txt", b"x")
+        if css:
+            z.writestr("site.css", css)
     buf.seek(0)
     return buf
 
 
-def load():
-    n = website.apply(website.read(export()), media())
-    conf.put("web_password", "klanndestan2026")
+def load(**kw):
+    b, z, files = website.read_bundle(bundle(**kw))
+    n = website.apply(b, z, files)
+    Site.objects.filter(key=b["key"]).update(password=PASSWORD)
     return n
 
 
-def visitor():
-    c = Client()
-    r = c.post("/web/enter/", {"password": "klanndestan2026", "next": "/web/kiwitaxi/"})
-    assert r.status_code == 302 and r["Location"] == "/web/kiwitaxi/"
+def visitor(base="/web/testweb/", **headers):
+    c = Client(**headers)
+    r = c.post(f"{base}enter/", {"password": PASSWORD, "next": f"{base}taxis/"})
+    assert r.status_code == 302 and r["Location"] == f"{base}taxis/", r
     return c
 
 
-def test_import_keeps_the_site_and_its_addresses():
+def test_a_bundle_becomes_the_site():
     n = load()
-    assert n["pages"] == 6 and n["posts"] == 2 and n["drafts"] == 2 and n["files_new"] == 2 and n["menus"] == 5
-    assert WebFile.objects.get(path="2017/05/flag.png").wp_id == 34
+    assert n["pages"] == 13 and n["files_new"] == 3 and n["unreleased"] == 3 and n["menus"] == 5
+    site = Site.objects.get(key="testweb")
+    assert site.front == "home/" and site.name == "TestWeb"
     assert not WebFile.objects.filter(path__contains="evil").exists()
-    paths = dict(WebPage.objects.values_list("wp_id", "path"))
-    assert paths[5] == "welcome/" and paths[3] == "welcome/government/treasury/"
-    assert paths[662] == "2017/05/28/visa-waiver/" and paths[8] == "secret-plan/"
-    assert conf.get("web_front") == "welcome/" and conf.get("web_posts") == "media/" and conf.get("web_title") == "KlanndeWeb"
-    t = WebPage.objects.get(wp_id=3)
+    t = WebPage.objects.get(path="home/government/treasury/")
+    assert t.parent.path == "home/government/"
     assert '<figure class="wp-caption alignright" style="max-width: 203px"><img' in t.html
-    assert 'src="/web/files/2017/05/flag.png"' in t.html and "Minister Titefist</figcaption>" in t.html
-    assert "script" not in t.html and "javascript" not in t.html and "onerror" not in t.html and 'src="x"' not in t.html
-    g = WebPage.objects.get(wp_id=2)
-    assert 'href="/web/welcome/government/treasury/"' in g.html and "target" not in g.html
+    assert 'src="/__site__/files/img/flag.png"' in t.html and "The minister</figcaption>" in t.html
+    for bad in ("script", "javascript", "onerror", 'src="x"'):
+        assert bad not in t.html
+    assert 'href="https://example.org/" target="_blank"' in t.html
+    g = WebPage.objects.get(path="home/government/")
+    assert 'href="/__site__/home/government/treasury/"' in g.html and "target" not in g.html
     assert "<p>Second paragraph<br>\nwith a break.</p>" in g.html
-    assert 'class="gallery gallery-rectangular"' in WebPage.objects.get(wp_id=7).html
-    assert WebPage.objects.get(wp_id=5).featured.path == "2017/05/flag.png"
-    assert "someone" not in str(list(WebPage.objects.values_list("source", "html")))
-    # importing again replaces, and frees paths that moved
-    assert website.apply(website.read(export()))["removed"] == 0
-    assert WebPage.objects.count() == 8 and WebMenuItem.objects.count() == 5
+    gallery = WebPage.objects.get(path="taxis/").html
+    assert 'class="gallery gallery-default"' in gallery and "none.png" not in gallery
+    assert not WebMenuItem.objects.filter(url__contains="javascript").exists()
+    # uploading again replaces pages and menus, keeps unchanged files and the password
+    WebFile.objects.filter(path="docs/sitrep-1.pdf").update(title="kept")
+    n = load()
+    assert n["files_new"] == 0 and WebPage.objects.count() == 13 and WebMenuItem.objects.count() == 5
+    assert WebFile.objects.get(path="docs/sitrep-1.pdf").title == "kept"
 
 
-def test_the_site_needs_its_password():
+def test_bad_bundles_are_refused():
+    def refused(data):
+        try:
+            website.read_bundle(io.BytesIO(data))
+        except website.SiteError as e:
+            return str(e)
+        return None
+
+    assert "zip" in refused(b"not a zip")
+    for site, why in (({"format": "other"}, "bundle"), ({"format": website.FORMAT, "key": "Bad Key", "name": "x"}, "key"),
+                      ({"format": website.FORMAT, "key": "k", "name": "x", "pages": [{"path": "../x/"}]}, "path"),
+                      ({"format": website.FORMAT, "key": "k", "name": "x", "pages": [{"path": "a/"}, {"path": "a"}]}, "two")):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("site.json", json.dumps(site))
+        assert why in refused(buf.getvalue()), site
+
+
+def test_a_site_needs_its_password():
     load()
     anon = Client()
-    for url in ("/web/", "/web/kiwitaxi/", "/web/files/2017/05/flag.png", "/web/?s=taxi"):
+    for url in ("/web/testweb/", "/web/testweb/taxis/", "/web/testweb/files/img/flag.png", "/web/testweb/?s=taxi"):
         r = anon.get(url)
-        assert r.status_code == 302 and r["Location"].startswith("/web/enter/"), url
-    r = anon.post("/web/enter/", {"password": "wrong"})
+        assert r.status_code == 302 and r["Location"].startswith("/web/testweb/enter/"), url
+    r = anon.post("/web/testweb/enter/", {"password": "wrong"})
     assert r.status_code == 403 and b"right" in r.content
+    assert anon.get("/web/").status_code == 302  # one site: straight to it
     c = visitor()
-    page = c.get("/web/").content.decode()
-    assert "Greetings!" in page and "Welcome to the Republic." in page and "Ministry of the Treasury" in page
-    assert "Secret plan" not in page  # the menu leaves out unpublished pages
-    assert 'href="http://www.facebook.com"' in page and "Source code" in page
-    assert c.get("/web/welcome/").status_code == 302  # the front page lives at /web/
-    assert c.get("/web/files/2017/05/flag.png")["Content-Type"] == "image/png"
-    # changing the password signs everyone out of the site
-    conf.put("web_password", "another")
-    assert c.get("/web/").status_code == 302
-    conf.put("web_password", "")
-    r = anon.get("/web/enter/")
-    assert b"open yet" in r.content
+    page = c.get("/web/testweb/").content.decode()
+    assert "Welcome to Testland" in page and "<p>Welcome.</p>" in page and "Ministry of Coins" in page
+    assert 'href="/web/testweb/home/government/treasury/"' in page and "__site__" not in page
+    assert "Secret plan" not in page  # the menu leaves out what isn't on the site
+    assert 'href="https://www.facebook.com"' in page and "Source code" in page
+    assert c.get("/web/testweb/home/").status_code == 302  # the front page lives at the site's root
+    assert c.get("/web/testweb/files/img/flag.png")["Content-Type"] == "image/png"
+    # another site has its own password
+    load(key="otherweb", name="Other")
+    assert c.get("/web/otherweb/").status_code == 302
+    # a new password signs everyone out of that site
+    Site.objects.filter(key="testweb").update(password="another")
+    assert c.get("/web/testweb/").status_code == 302
+    Site.objects.filter(key="testweb").update(password="")
+    assert b"open yet" in anon.get("/web/testweb/enter/").content
+    Site.objects.filter(key="otherweb").update(active=False)
+    assert anon.get("/web/otherweb/").status_code == 404
 
 
-def test_pages_posts_and_search():
+def test_releases_listings_reports_and_search():
     load()
     c = visitor()
-    assert c.get("/web/secret-plan/").status_code == 404  # a draft is not on the site
-    assert c.get("/web/2017/05/28/visa-waiver/").status_code == 200
-    media_page = c.get("/web/media/").content.decode()
-    assert "UAE visa waiver" in media_page and "Floods kill 41" not in media_page
-    r = c.get("/web/government/treasury/")  # an old address: the page with that slug
-    assert r.status_code == 302 and r["Location"] == "/web/welcome/government/treasury/"
-    found = c.get("/web/?s=taxi airport").content.decode()
-    assert "Kiwitaxi</a></h2>" in found and found.count('class="kw-post-summary"') == 1
-    assert 'class="kw-post-summary"' not in c.get("/web/?s=secret").content.decode()
+    assert c.get("/web/testweb/plans/").status_code == 404  # a draft is not on the site
+    news = c.get("/web/testweb/news/").content.decode()
+    assert "Visa waiver signed" in news and "Floods hit" not in news and "Aid flight" not in news
+    WebPage.objects.filter(path="2035/05/19/floods/").update(release_at=timezone.now() - timedelta(minutes=1))
+    inj = Inject.objects.create(mel_id="3-14")
+    assert "Aid flight" not in c.get("/web/testweb/news/").content.decode()
+    Message.objects.create(inject=inj, kind="live", idem_key="w1", from_addr="x", status="sent")
+    news = c.get("/web/testweb/news/").content.decode()
+    assert "Floods hit" in news and "Aid flight" in news
+    reports = c.get("/web/testweb/reports/").content.decode()
+    assert "Situation report 1" in reports and "Flood extent map" in reports and "Relief Office (1)" in reports
+    narrowed = c.get("/web/testweb/reports/?country=Neighbourland").content.decode()
+    assert "Flood extent map" in narrowed and "Situation report 1</a>" not in narrowed
+    rep = c.get("/web/testweb/reports/sitrep-1/").content.decode()
+    assert "Situation report 1 (PDF)" in rep and 'href="/web/testweb/files/docs/sitrep-1.pdf"' in rep
+    assert "Relief Office" in rep and "18 May 2035" in rep
+    ds = c.get("/web/testweb/data/population/").content.decode()
+    assert "Data and resources" in ds and "2034 census" in ds and ">CSV<" in ds
+    r = c.get("/web/testweb/government/treasury/")  # an old address: the page with that last segment
+    assert r.status_code == 302 and r["Location"] == "/web/testweb/home/government/treasury/"
+    found = c.get("/web/testweb/?s=taxi airport").content.decode()
+    assert "Taxis</a></h2>" in found and found.count('class="kw-post-summary') == 1
+    assert 'class="kw-post-summary' not in c.get("/web/testweb/?s=secret").content.decode()
 
 
-def test_excon_previews_and_imports(excon):
+def test_a_site_on_its_own_host(settings):
+    settings.WEB_HOSTS = ["web.example.test"]
+    settings.ALLOWED_HOSTS = [*settings.ALLOWED_HOSTS, "web.example.test"]
     load()
-    assert excon.get("/web/secret-plan/").status_code == 200
-    assert b"not on the site" in excon.get("/web/secret-plan/").content
-    page = excon.get("/website/").content.decode()
-    assert "Secret plan" in page and "klanndestan2026" in page
-    WebPage.objects.all().delete()
-    r = excon.post("/website/", {"xml": SimpleUploadedFile("site.xml", export()),
-                                 "media": SimpleUploadedFile("media.tar", media().read())})
-    assert r.status_code == 302 and WebPage.objects.count() == 8
-    excon.post("/website/", {"password": "new-one", "web_front": "kiwitaxi/", "web_posts": "media/", "web_title": "KW"})
-    assert conf.get("web_password") == "new-one" and conf.get("web_front") == "kiwitaxi/"
-    r = excon.post("/website/", {"xml": SimpleUploadedFile("site.xml", b"<html>not wxr</html>")})
-    assert r.status_code == 302 and WebPage.objects.count() == 8
+    Site.objects.filter(key="testweb").update(host="web.example.test")
+    Site.objects.get(key="testweb").save()  # forgets the cached hosts
+    c = visitor(base="/", HTTP_HOST="web.example.test")
+    page = c.get("/").content.decode()
+    assert "Welcome to Testland" in page and 'href="/home/government/treasury/"' in page
+    assert c.get("/files/img/flag.png").status_code == 200
+    assert c.get("/injects/").status_code == 404  # nothing of SIMEX ops there
+    r = Client().get("/web/testweb/news/?page=2")
+    assert r.status_code == 302 and r["Location"] == "http://web.example.test/news/?page=2"
+
+
+def test_a_bundles_css_stays_on_the_site():
+    load(css='@import url("https://evil.test/x.css"); body { background: url(/files/img/flag.png) } '
+             '.x { background: url(https://evil.test/t.gif) } .y { width: expression(alert(1)) } </style><script>')
+    css = Site.objects.get(key="testweb").css
+    assert "evil" not in css and "@import" not in css and "expression" not in css and "<" not in css
+    assert 'url("/__site__/files/img/flag.png")' in css
+    assert 'url("/web/testweb/files/img/flag.png")' in visitor().get("/web/testweb/").content.decode()
+
+
+def test_excon_previews_uploads_and_manages(excon):
+    load()
+    r = excon.get("/web/testweb/plans/")
+    assert r.status_code == 200 and b"Draft: not on the site" in r.content
+    assert b"released with inject 3-14" in excon.get("/web/testweb/2035/05/20/aid/").content
+    assert b"TestWeb" in excon.get("/websites/").content
+    page = excon.get("/websites/testweb/").content.decode()
+    assert "Secret plan" in page and PASSWORD in page
+    r = excon.post("/websites/", {"bundle": SimpleUploadedFile("other.zip", bundle(key="third", name="Third").read())})
+    assert r.status_code == 302 and r["Location"] == "/websites/third/" and Site.objects.filter(key="third").exists()
+    r = excon.post("/websites/", {"bundle": SimpleUploadedFile("bad.zip", b"nope")})
+    assert r.status_code == 302 and r["Location"] == "/websites/"
+    excon.post("/websites/testweb/", {"password": "new-one", "front": "taxis/", "active": "1", "host": ""})
+    s = Site.objects.get(key="testweb")
+    assert s.password == "new-one" and s.front == "taxis/" and s.active
+    excon.post("/websites/testweb/", {"password": "x", "host": "not.allowed.test", "active": "1"})
+    assert Site.objects.get(key="testweb").host == ""
+    excon.post("/websites/third/", {"delete": "wrong"})
+    assert Site.objects.filter(key="third").exists()
+    excon.post("/websites/third/", {"delete": "third"})
+    assert not Site.objects.filter(key="third").exists() and not WebPage.objects.filter(site__key="third").exists()
 
 
 def test_autop_like_wordpress():

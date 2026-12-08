@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>{{ site.title }}</title>
+<title>{{ site.name }}</title>
 <link rel="stylesheet" href="{% static 'ops/website.css' %}">
 </head>
 <body class="kw-gate">
 <main class="kw-gate-box">
-  <h1>{{ site.title }}</h1>
+  <h1>{{ site.name }}</h1>
   {% if closed %}
   <p>This site isn't open yet.</p>
   {% else %}

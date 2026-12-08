@@ -1,167 +1,160 @@
-"""The scenario website: a clone of the exercise's old WordPress.com site (KlanndeWeb), served at
-/web/ behind a shared password (views_website.py) so it can live beside SIMEX Mail.
+"""Scenario websites: the exercise's simulated sites (a government portal, a news site, a reports
+portal, a data portal), each a Site with its pages (WebPage), files (WebFile) and menus
+(WebMenuItem), served by views_website.py at /web/<key>/ or at the root of its own host, behind
+the site's password.
 
-It is loaded from WordPress's own exports (wp-admin → Tools → Export): the content file (WXR,
-an RSS/XML file of every page, post, menu entry and attachment) and the media library (a tar or
-zip of wp-content/uploads). read() parses the XML, apply() stores it: WebFile per file, WebPage per
-page or post (published or not: only published ones are on the site), WebMenuItem per menu entry.
-Re-importing replaces the pages and menus with the export's and adds or updates files.
+The content never lives in this repository: it is exercise material, kept in the private exercise
+repository, which exports each site as a bundle (a zip, format FORMAT) that ExCon uploads on Injects
+→ Websites. read_bundle() checks it, apply() makes the site what the bundle says (pages, menus and
+files replaced; the password, host and switch kept). A bundle is
 
-WordPress's "classic" content is stored without paragraphs and with shortcodes; render() does what
-WordPress does on display (captions, galleries, wpautop's paragraphs and line breaks), points the
-site's own links and uploads at /web/, and cleans the result from an allowlist (the export is
-untrusted input: it is served on the same site as SIMEX Mail). Nothing about the export's authors
-(names, emails) is kept."""
+    site.json   {"format": "simex-site/1", "key", "name", "tagline", "theme", "front", "css",
+                 "menus": {"primary": [{"title", "page" | "url", "children": [...]}], ...},
+                 "pages": [{"path", "kind", "title", "status", "format", "body", "date",
+                            "featured", "excerpt", "order", "parent", "release": {"at", "serial"},
+                            "meta": {...}}]}
+    files/...   every file the pages use, by path
+
+Pages' links and pictures are site-relative ("/welcome/", "/files/2017/05/flag.jpg"); they are
+stored as "/__site__/..." and given the site's address when shown (display()). format "wp" is
+WordPress's classic text (from a site converted from a WordPress export): render() does what
+WordPress does on display (captions, galleries, wpautop's paragraphs). Every page is cleaned from
+an allowlist: a bundle is untrusted input, served beside SIMEX Mail.
+
+A page's meta (all optional):
+    tags     {"source": "OCHA", "country": ["Epeigonia"], ...}  facets, shown on the page
+    details  [["Published", "19 May 2035"], ...]                 shown beside the text
+    files    [{"file": "reports/sitrep-3.pdf", "name", "format", "description"}]  attachments, a dataset's resources
+    list     {"kind": "report", "facets": ["source", "country"], "per_page": 20}  makes it a listing page
+
+A page is on the site while its status is publish, its release time has passed and the inject
+release_serial (a MEL serial) has been delivered live; ExCon sees everything, marked."""
 
 import hashlib
 import html as htmlmod
-import io
+import json
 import mimetypes
 import posixpath
 import re
-import tarfile
 import zipfile
-from datetime import datetime, timezone as dt_timezone
+from datetime import datetime
+from datetime import timezone as dt_timezone
 from html.parser import HTMLParser
-from xml.etree import ElementTree as ET
+from zoneinfo import ZoneInfo
 
+from django.conf import settings
+from django.core.cache import cache
 from django.db import transaction
-from django.db.models import Count, F, Q, Sum, Value
-from django.db.models.functions import Concat
+from django.db.models import Count, Q, Sum
 from django.utils import timezone
 
-from . import conf
-from .models import WebFile, WebMenuItem, WebPage
+from .models import Message, Site, WebFile, WebMenuItem, WebPage
 
-NS = {"wp": "http://wordpress.org/export/1.2/", "content": "http://purl.org/rss/1.0/modules/content/",
-      "excerpt": "http://wordpress.org/export/1.2/excerpt/"}
-KINDS = {"page", "post"}
-MAX_XML = 50 * 1024 * 1024
-MAX_FILE = 60 * 1024 * 1024  # one file of the media export
-MAX_MEDIA = 1024 * 1024 * 1024  # all of them
-POSTS_SLUGS = ("media", "news", "blog")  # the posts page, when ExCon hasn't chosen one
+FORMAT = "simex-site/1"
+KINDS = ("page", "post", "report", "dataset")
+FORMATS = ("html", "wp")
+THEMES = {"portal": "Portal (a header menu and a dark title band)", "news": "News", "reports": "Reports",
+          "data": "Data portal"}
+MAX_BUNDLE = 1024 * 1024 * 1024
+MAX_FILE = 100 * 1024 * 1024
+MAX_JSON = 50 * 1024 * 1024
+SITE = "/__site__/"  # how a stored page refers to its own site
+RESERVED = ("files/", "enter/", "leave/", "__site__/")
 
 
-class WebImportError(Exception):
+class SiteError(Exception):
     pass
 
 
-# ---------------------------------------------------------------------------- reading the export
-
-def _t(el, tag):
-    return (el.findtext(tag, namespaces=NS) or "").strip()
-
-
-def _when(value):
-    try:
-        return timezone.make_aware(datetime.strptime(value, "%Y-%m-%d %H:%M:%S"), dt_timezone.utc)
-    except (ValueError, TypeError):
-        return None
-
-
-def read(data):
-    """The site in a WordPress export (WXR) as plain data: {title, tagline, base, items, menus,
-    attachments}. Raises WebImportError if it isn't one."""
-    if len(data) > MAX_XML:
-        raise WebImportError("the file is too large for a WordPress export")
-    if b"<!DOCTYPE" in data[:4096] or b"<!ENTITY" in data[:65536]:
-        raise WebImportError("the file declares entities: not a WordPress export")
-    try:
-        root = ET.fromstring(data)
-    except ET.ParseError as e:
-        raise WebImportError(f"not readable XML ({e})")
-    ch = root.find("channel")
-    if ch is None or ch.find("wp:wxr_version", NS) is None:
-        raise WebImportError("not a WordPress export (no WXR channel)")
-    base = (_t(ch, "wp:base_blog_url") or _t(ch, "link")).rstrip("/")
-    site = {"title": _t(ch, "title"), "tagline": _t(ch, "description"), "base": base,
-            "items": [], "menus": [], "attachments": []}
-    for it in ch.findall("item"):
-        kind = _t(it, "wp:post_type")
-        meta = {_t(m, "wp:meta_key"): (m.findtext("wp:meta_value", namespaces=NS) or "") for m in it.findall("wp:postmeta", NS)}
-        try:
-            wp_id = int(_t(it, "wp:post_id"))
-            parent = int(_t(it, "wp:post_parent") or 0)
-            order = int(_t(it, "wp:menu_order") or 0)
-        except ValueError:
-            continue
-        if kind in KINDS:
-            thumb = meta.get("_thumbnail_id", "")
-            site["items"].append({
-                "wp_id": wp_id, "kind": kind, "status": _t(it, "wp:status") or "draft", "slug": _t(it, "wp:post_name"),
-                "title": htmlmod.unescape(_t(it, "title")), "source": it.findtext("content:encoded", namespaces=NS) or "",
-                "excerpt": it.findtext("excerpt:encoded", namespaces=NS) or "", "parent": parent, "order": order,
-                "link": _t(it, "link"), "published_at": _when(_t(it, "wp:post_date_gmt")) or _when(_t(it, "wp:post_date")),
-                "modified_at": _when(_t(it, "wp:post_modified_gmt")), "featured": int(thumb) if thumb.isdigit() else None,
-                "password": bool(_t(it, "wp:post_password"))})
-        elif kind == "nav_menu_item":
-            menu = next((c.get("nicename") for c in it.findall("category") if c.get("domain") == "nav_menu"), "")
-            obj = meta.get("_menu_item_object_id", "")
-            par = meta.get("_menu_item_menu_item_parent", "0")
-            site["menus"].append({
-                "wp_id": wp_id, "menu": menu, "title": htmlmod.unescape(_t(it, "title")), "order": order,
-                "type": meta.get("_menu_item_type", ""), "object": meta.get("_menu_item_object", ""),
-                "object_id": int(obj) if obj.isdigit() else None, "url": meta.get("_menu_item_url", ""),
-                "parent": int(par) if par.isdigit() else 0})
-        elif kind == "attachment":
-            url = _t(it, "wp:attachment_url")
-            site["attachments"].append({"wp_id": wp_id, "title": htmlmod.unescape(_t(it, "title")),
-                                        "path": upload_path(url, base), "url": url})
-    return site
-
-
-def upload_path(url, base=""):
-    """The path of an upload under wp-content/uploads ("2017/05/flag.jpg") from any of the URLs
-    WordPress.com gives it, or ""."""
-    m = re.search(r"(?:/wp-content/uploads/|\.files\.wordpress\.com/|/files/)(\d{4}/\d{2}/[^?#\"'\s<>]+)", url or "")
-    return safe_path(m.group(1)) if m else ""
-
+# ---------------------------------------------------------------------------- bundles
 
 def safe_path(p):
     p = posixpath.normpath((p or "").replace("\\", "/")).lstrip("/") if p else ""
-    if not p or p == "." or p.startswith("..") or "/../" in p or len(p) > 300 or not re.match(r"^[\w./ ()%+,~-]+$", p):
+    if not p or p == "." or p.startswith("..") or "/../" in p or len(p) > 300 or not re.match(r"^[\w./ ()%+,~@-]+$", p):
         return ""
     return p
 
 
-def media_files(fileobj):
-    """(path, bytes) for each file of a media export (tar or zip), paths as under uploads/."""
-    head = fileobj.read(4)
-    fileobj.seek(0)
-    total = 0
-    if head.startswith(b"PK"):
-        with zipfile.ZipFile(fileobj) as z:
-            for info in z.infolist():
-                if info.is_dir() or info.file_size > MAX_FILE:
-                    continue
-                total += info.file_size
-                if total > MAX_MEDIA:
-                    raise WebImportError("the media export is too large")
-                p = _media_path(info.filename)
-                if p:
-                    yield p, z.read(info)
-        return
+def page_path(p):
+    """A page's path as stored: "welcome/government/" ("" for none)."""
+    p = safe_path((p or "").strip("/"))
+    return p + "/" if p and not p.startswith(RESERVED) else ""
+
+
+def _when(value, tz=True):
+    if not value:
+        return None
     try:
-        tf = tarfile.open(fileobj=fileobj, mode="r:*")
-    except tarfile.TarError:
-        raise WebImportError("the media file is neither a tar nor a zip")
-    with tf:
-        for member in tf:
-            if not member.isreg() or member.size > MAX_FILE:
-                continue
-            total += member.size
-            if total > MAX_MEDIA:
-                raise WebImportError("the media export is too large")
-            p = _media_path(member.name)
-            f = tf.extractfile(member) if p else None
-            if f:
-                yield p, f.read()
+        d = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if timezone.is_naive(d):  # a time without its zone is the exercise's
+        d = d.replace(tzinfo=ZoneInfo(settings.TIME_ZONE))
+    return d.astimezone(dt_timezone.utc)
 
 
-def _media_path(name):
-    name = name.replace("\\", "/")
-    m = re.search(r"(\d{4}/\d{2}/[^/]+)$", name)  # exports put uploads at the root or under wp-content/uploads/
-    return safe_path(m.group(1)) if m else ""
+def read_bundle(fileobj):
+    """The bundle in a zip, checked: (site, {path: zip member name}). Raises SiteError."""
+    try:
+        z = zipfile.ZipFile(fileobj)
+    except (zipfile.BadZipFile, OSError):
+        raise SiteError("not a zip file")
+    infos = {i.filename: i for i in z.infolist() if not i.is_dir()}
+    if "site.json" not in infos or infos["site.json"].file_size > MAX_JSON:
+        raise SiteError("no site.json in the bundle")
+    if sum(i.file_size for i in infos.values()) > MAX_BUNDLE:
+        raise SiteError("the bundle is too large")
+    try:
+        site = json.loads(z.read("site.json"))
+    except ValueError as e:
+        raise SiteError(f"site.json is not JSON ({e})")
+    if not isinstance(site, dict) or site.get("format") != FORMAT:
+        raise SiteError(f"site.json is not a {FORMAT} bundle")
+    key = str(site.get("key") or "")
+    if not re.match(r"^[a-z0-9][a-z0-9-]{0,39}$", key):
+        raise SiteError("the site's key must be lower-case letters, digits and dashes")
+    if not str(site.get("name") or "").strip():
+        raise SiteError("the site has no name")
+    files = {}
+    for name, info in infos.items():
+        if name.startswith("files/") and info.file_size <= MAX_FILE:
+            p = safe_path(name[len("files/"):])
+            if p:
+                files[p] = name
+    pages, seen = [], set()
+    for i, pg in enumerate(site.get("pages") or []):
+        if not isinstance(pg, dict):
+            raise SiteError(f"page {i + 1} is not an object")
+        path = page_path(pg.get("path"))
+        if not path:
+            raise SiteError(f"page {i + 1} ({pg.get('title', '')!r}) has no usable path")
+        if path in seen:
+            raise SiteError(f"two pages at {path}")
+        seen.add(path)
+        kind = pg.get("kind") or "page"
+        fmt = pg.get("format") or "html"
+        if kind not in KINDS or fmt not in FORMATS:
+            raise SiteError(f"{path}: kind must be one of {', '.join(KINDS)} and format html or wp")
+        meta = pg.get("meta") or {}
+        if not isinstance(meta, dict):
+            raise SiteError(f"{path}: meta must be an object")
+        rel = pg.get("release") or {}
+        pages.append({
+            "path": path, "kind": kind, "format": fmt, "title": str(pg.get("title") or "")[:300],
+            "status": "publish" if (pg.get("status") or "publish") == "publish" else "draft",
+            "body": str(pg.get("body") or ""), "date": _when(pg.get("date")), "excerpt": str(pg.get("excerpt") or ""),
+            "featured": safe_path(pg.get("featured") or ""), "order": int(pg.get("order") or 0),
+            "parent": page_path(pg.get("parent")), "release_at": _when(rel.get("at")) if isinstance(rel, dict) else None,
+            "serial": str(rel.get("serial") or "")[:40] if isinstance(rel, dict) else "", "meta": meta})
+    css = ""
+    if site.get("css"):
+        name = str(site["css"])
+        if name in infos and infos[name].file_size < 1024 * 1024:
+            css = z.read(name).decode("utf-8", "replace")
+    out = {"key": key, "name": str(site["name"])[:200], "tagline": str(site.get("tagline") or "")[:300],
+           "theme": site.get("theme") if site.get("theme") in THEMES else "portal",
+           "front": page_path(site.get("front")), "css": css, "menus": site.get("menus") or {}, "pages": pages}
+    return out, z, files
 
 
 def content_type(path):
@@ -169,117 +162,75 @@ def content_type(path):
     return "application/octet-stream" if t in ("image/svg+xml", "text/html", "application/xhtml+xml") else t
 
 
-# ---------------------------------------------------------------------------- storing it
-
 @transaction.atomic
-def apply(site, media=None):
-    """Store an export read by read(), with the media export's files (an open tar or zip) if
-    given. Pages, posts and menus become the export's; files are added or updated, never removed.
-    Returns counts."""
-    n = {"files": 0, "files_new": 0, "pages": 0, "posts": 0, "drafts": 0, "menus": 0, "removed": 0}
-    if media is not None:
-        for path, data in media_files(media):
-            digest = hashlib.sha256(data).hexdigest()
-            f = WebFile.objects.filter(path=path).defer("data").first()
-            if f is None:
-                WebFile(path=path, title=posixpath.basename(path), content_type=content_type(path),
-                        size=len(data), data=data).save()  # FileContent: into the blob store
-                n["files_new"] += 1
-            elif f.sha256 != digest:
-                f.data, f.sha256, f.size, f.content_type = data, "", len(data), content_type(path)
-                f.save()
-            n["files"] += 1
-    by_path = dict(WebFile.objects.values_list("path", "id"))
-    WebFile.objects.filter(wp_id__isnull=False).update(wp_id=None)
-    for a in site["attachments"]:
-        if a["path"] in by_path:
-            WebFile.objects.filter(id=by_path[a["path"]]).update(wp_id=a["wp_id"], title=a["title"][:300])
+def apply(bundle, z, files):
+    """Make the site what the bundle says: pages, menus and files replaced (a file whose bytes
+    are unchanged is kept as it is). The site's password, host and switch stay. Returns counts."""
+    site = Site.objects.filter(key=bundle["key"]).first() or Site(key=bundle["key"])
+    site.name, site.tagline, site.theme = bundle["name"], bundle["tagline"], bundle["theme"]
+    site.css, site.imported_at = clean_css(bundle["css"]), timezone.now()
+    site.save()
+    n = {"site": site, "pages": 0, "unreleased": 0, "files": 0, "files_new": 0, "files_removed": 0, "menus": 0}
+    have = {f.path: f for f in WebFile.objects.filter(site=site).only("id", "path", "sha256")}
+    for path, member in files.items():
+        data = z.read(member)
+        digest = hashlib.sha256(data).hexdigest()
+        f = have.get(path)
+        if f is None:
+            WebFile(site=site, path=path, title=posixpath.basename(path), content_type=content_type(path),
+                    size=len(data), data=data).save()  # FileContent: into the blob store
+            n["files_new"] += 1
+        elif f.sha256 != digest:
+            f = WebFile.objects.defer("data").get(id=f.id)
+            f.data, f.sha256, f.size, f.content_type = data, "", len(data), content_type(path)
+            f.save()
+        n["files"] += 1
+    gone = [f.id for p, f in have.items() if p not in files]
+    n["files_removed"] = len(gone)
+    WebFile.objects.filter(id__in=gone).delete()
+    fids = dict(WebFile.objects.filter(site=site).values_list("path", "id"))
 
-    items = {i["wp_id"]: i for i in site["items"]}
-    paths = _paths(items, site["base"])
-    keep = set(items)
-    n["removed"] = WebPage.objects.exclude(wp_id__in=keep).count()
-    WebMenuItem.objects.all().delete()
-    WebPage.objects.exclude(wp_id__in=keep).delete()
-    WebPage.objects.update(path=_tmp_path())  # paths move: free them before saving the new ones
-    files = {f.wp_id: f for f in WebFile.objects.filter(wp_id__isnull=False).only("id", "wp_id", "path")}
+    WebMenuItem.objects.filter(site=site).delete()
+    WebPage.objects.filter(site=site).delete()
     pages = {}
-    for wp_id, i in items.items():
-        p, _ = WebPage.objects.update_or_create(wp_id=wp_id, defaults=dict(
-            kind=i["kind"], status=i["status"] if not i["password"] else "private", slug=i["slug"][:200],
-            path=paths[wp_id], title=i["title"][:300], source=i["source"], menu_order=i["order"],
-            featured_id=files[i["featured"]].id if i["featured"] in files else None,
-            published_at=i["published_at"], modified_at=i["modified_at"], parent=None))
-        pages[wp_id] = p
-        n["posts" if i["kind"] == "post" else "pages"] += 1
-        n["drafts"] += i["status"] != "publish"
-    for wp_id, i in items.items():
-        if i["parent"] in pages:
-            WebPage.objects.filter(id=pages[wp_id].id).update(parent=pages[i["parent"]])
-    rerender(site["base"])
+    for pg in bundle["pages"]:
+        pages[pg["path"]] = WebPage.objects.create(
+            site=site, path=pg["path"], kind=pg["kind"], format=pg["format"], status=pg["status"], title=pg["title"],
+            source=pg["body"], excerpt=pg["excerpt"], menu_order=pg["order"], featured_id=fids.get(pg["featured"]),
+            published_at=pg["date"], release_at=pg["release_at"], release_serial=pg["serial"], meta=pg["meta"])
+        n["pages"] += 1
+        n["unreleased"] += pg["status"] != "publish" or bool(pg["release_at"] or pg["serial"])
+    for pg in bundle["pages"]:
+        if pg["parent"] in pages:
+            WebPage.objects.filter(id=pages[pg["path"]].id).update(parent=pages[pg["parent"]])
+    rerender(site)
 
-    menus = {}
-    for m in sorted(site["menus"], key=lambda m: (m["parent"] != 0, m["order"])):
-        page = pages.get(m["object_id"]) if m["type"] == "post_type" else None
-        menus[m["wp_id"]] = WebMenuItem.objects.create(
-            wp_id=m["wp_id"], menu=m["menu"][:60], title=m["title"][:300], page=page,
-            url="" if page else m["url"][:500], order=m["order"])
-    for m in site["menus"]:
-        if m["parent"] in menus and m["wp_id"] in menus:
-            WebMenuItem.objects.filter(id=menus[m["wp_id"]].id).update(parent=menus[m["parent"]])
-    n["menus"] = len(menus)
+    def menu(name, entries, parent=None):
+        for i, e in enumerate(entries if isinstance(entries, list) else []):
+            if not isinstance(e, dict):
+                continue
+            page = pages.get(page_path(e.get("page"))) if e.get("page") else None
+            url = "" if page else _url(str(e.get("url") or "")) or ""
+            if not page and not url:
+                continue
+            item = WebMenuItem.objects.create(site=site, menu=name, title=str(e.get("title") or "")[:300], page=page,
+                                              url=url[:500], parent=parent, order=i)
+            n["menus"] += 1
+            menu(name, e.get("children") or [], item)
 
-    conf.put("web_title", site["title"] or conf.get("web_title"))
-    conf.put("web_tagline", site["tagline"])
-    conf.put("web_base", site["base"])
-    front = next((i["wp_id"] for i in items.values()
-                  if i["kind"] == "page" and i["link"].rstrip("/") == site["base"]), None)
-    if front and not WebPage.objects.filter(path=conf.get("web_front"), kind="page").exists():
-        conf.put("web_front", paths[front])
-    if not WebPage.objects.filter(path=conf.get("web_posts"), kind="page").exists():
-        guess = WebPage.objects.filter(kind="page", slug__in=POSTS_SLUGS, status="publish").first()
-        conf.put("web_posts", guess.path if guess else "")
+    for name, entries in (bundle["menus"] if isinstance(bundle["menus"], dict) else {}).items():
+        if re.match(r"^[a-z0-9_-]{1,40}$", str(name)):
+            menu(str(name), entries)
+    site.front = bundle["front"] if bundle["front"] in pages else (site.front if site.front in pages else next(iter(pages), ""))
+    site.save()
     return n
 
 
-def _tmp_path():
-    return Concat(Value("~old-"), F("wp_id"), output_field=WebPage._meta.get_field("path"))
-
-
-def _paths(items, base):
-    """Each page's or post's URL path under /web/: as WordPress had it (from its link), else the
-    parents' slugs; p/<id>/ for one with no slug (a draft)."""
-    out, seen = {}, set()
-
-    def tree(wp_id, depth=0):
-        i = items[wp_id]
-        parent = items.get(i["parent"])
-        head = tree(i["parent"], depth + 1) if parent and parent["kind"] == "page" and depth < 20 else ""
-        return f"{head}{i['slug']}/" if i["slug"] else ""
-
-    for wp_id, i in items.items():
-        link = i["link"]
-        p = ""
-        if i["status"] == "publish" and base and link.startswith(base + "/") and "?" not in link:
-            p = safe_path(link[len(base) + 1:].strip("/"))
-            p = p + "/" if p else ""
-        if not p and i["slug"]:
-            p = tree(wp_id) if i["kind"] == "page" else (
-                f"{i['published_at']:%Y/%m/%d}/{i['slug']}/" if i["published_at"] else f"{i['slug']}/")
-        if not p or p in seen or p.startswith(("files/", "enter/", "leave/", "~")):
-            p = f"p/{wp_id}/"
-        seen.add(p)
-        out[wp_id] = p
-    return out
-
-
-def rerender(base=None):
-    """Render every page's html, text and excerpt from its source again."""
-    base = conf.get("web_base") if base is None else base
-    files = Resolver()
-    ids = {p.wp_id: p.path for p in WebPage.objects.only("wp_id", "path")}
-    for p in WebPage.objects.only("id", "source", "excerpt"):
-        h = render(p.source, base, files, ids)
+def rerender(site):
+    """Every page of the site rendered again from its source."""
+    files = set(WebFile.objects.filter(site=site).values_list("path", flat=True))
+    for p in WebPage.objects.filter(site=site).only("id", "source", "format", "excerpt"):
+        h = render(p.source, p.format, files)
         text = to_text(h)
         excerpt = to_text(clean(p.excerpt)) if p.excerpt.strip() else _words(text, 55)
         WebPage.objects.filter(id=p.id).update(html=h, text=text, excerpt=excerpt)
@@ -290,62 +241,42 @@ def _words(text, n):
     return " ".join(words[:n]) + (" …" if len(words) > n else "")
 
 
+def clean_css(css):
+    """A bundle's stylesheet without anything that reaches outside the site: no @import, no
+    url() but its own files (written url(/files/...)), no old IE expressions; never closes the
+    style element."""
+    css = re.sub(r"/\*.*?\*/", "", css or "", flags=re.S)[:200_000]
+    css = re.sub(r"@import[^;]*;?", "", css, flags=re.I)
+    css = re.sub(r"(?i)expression\s*\(|behavior\s*:|-moz-binding|javascript:", "", css)
+
+    def url(m):
+        target = m.group(2).strip()
+        p = safe_path(target[len("/files/"):]) if target.startswith("/files/") else ""
+        return f'url("{SITE}files/{p}")' if p else "none"
+
+    css = re.sub(r"""url\(\s*(['"]?)([^'")]*)\1\s*\)""", url, css, flags=re.I)
+    return css.replace("<", "\\3c ")
+
+
 # ---------------------------------------------------------------------------- rendering
 
-class Resolver:
-    """Uploads by path and by attachment id, for links and galleries."""
-
-    def __init__(self):
-        rows = list(WebFile.objects.values_list("path", "wp_id"))
-        self.paths = {p for p, _ in rows}
-        self.ids = {i: p for p, i in rows if i}
-
-    def path(self, p):
-        """The stored file for an upload path, also for WordPress's resized copies (-300x200)."""
-        if p in self.paths:
-            return p
-        orig = re.sub(r"-\d+x\d+(\.\w+)$", r"\1", p)
-        if orig in self.paths:
-            return orig
-        return p
-
-
-def render(source, base, files=None, ids=None):
-    """Safe HTML for the site from a page's WordPress content."""
-    files = files or Resolver()
-    ids = ids or {}
+def render(source, fmt="html", files=()):
+    """Safe HTML for a page: site-relative links and pictures to /__site__/, WordPress's display
+    for format wp."""
     t = source or ""
-    host = re.escape(re.sub(r"^https?://", "", base or "").rstrip("/"))
-    if host:
-        name = re.escape(host.split(".")[0])
+    if fmt == "wp":
+        blocks = []
 
-        def upload(m):
-            p = safe_path(m.group(1))
-            return f"/web/files/{files.path(p)}" if p else m.group(0)
+        def hold(h):
+            blocks.append(h)
+            return f'\n\n<div data-wpsc="{len(blocks) - 1}"></div>\n\n'
 
-        t = re.sub(rf"(?:https?:)?//(?:{host}/(?:wp-content/uploads|files)|{name}\.files\.wordpress\.com)/(\d{{4}}/\d{{2}}/[^\"'\s?#<>\]]+)(?:\?[^\"'\s<>\]]*)?",
-                   upload, t)
-
-        def page_link(m):
-            q = m.group(2) or ""
-            pid = re.search(r"(?:^|[?&;])(?:p|page_id)=(\d+)", htmlmod.unescape(q))
-            if pid and int(pid.group(1)) in ids:
-                return f"/web/{ids[int(pid.group(1))]}"
-            return "/web/" + (m.group(1) or "") + q
-
-        t = re.sub(rf"(?:https?:)?//{host}/?([^\"'\s<>?#]*)(\?[^\"'\s<>#]*)?", page_link, t)
-    blocks = []
-
-    def hold(html):
-        blocks.append(html)
-        return f'\n\n<div data-wpsc="{len(blocks) - 1}"></div>\n\n'
-
-    t = re.sub(r"\[caption([^\]]*)\](.*?)\[/caption\]", lambda m: hold(_caption(m.group(1), m.group(2))), t, flags=re.S)
-    t = re.sub(r"\[gallery([^\]]*)\]", lambda m: hold(_gallery(m.group(1), files)), t)
-    t = re.sub(r"^\s*(https?://(?:www\.)?(?:youtube\.com/watch\?v=|youtu\.be/)[\w-]+\S*)\s*$",
-               lambda m: hold(f'<p><a href="{htmlmod.escape(m.group(1))}">{htmlmod.escape(m.group(1))}</a></p>'), t, flags=re.M)
-    t = autop(t)
-    t = re.sub(r'<div data-wpsc="(\d+)"></div>', lambda m: blocks[int(m.group(1))], t)
+        t = re.sub(r"\[caption([^\]]*)\](.*?)\[/caption\]", lambda m: hold(_caption(m.group(1), m.group(2))), t, flags=re.S)
+        t = re.sub(r"\[gallery([^\]]*)\]", lambda m: hold(_gallery(m.group(1), files)), t)
+        t = re.sub(r"^\s*(https?://(?:www\.)?(?:youtube\.com/watch\?v=|youtu\.be/)[\w-]+\S*)\s*$",
+                   lambda m: hold(f'<p><a href="{htmlmod.escape(m.group(1))}">{htmlmod.escape(m.group(1))}</a></p>'), t, flags=re.M)
+        t = autop(t)
+        t = re.sub(r'<div data-wpsc="(\d+)"></div>', lambda m: blocks[int(m.group(1))], t)
     return clean(t)
 
 
@@ -364,13 +295,13 @@ def _caption(attrs, inner):
 
 
 def _gallery(attrs, files):
+    """[gallery files="2017/05/a.jpg,2017/05/b.jpg" type="rectangular"]"""
     a = _attrs(attrs)
     kind = a.get("type", "") if re.match(r"^\w+$", a.get("type", "")) else ""
     cells = []
-    for i in re.findall(r"\d+", a.get("ids", "")):
-        p = files.ids.get(int(i))
-        if p:
-            url = htmlmod.escape(f"/web/files/{p}")
+    for p in (safe_path(x.strip()) for x in a.get("files", "").split(",")):
+        if p and (not files or p in files):
+            url = htmlmod.escape(f"/files/{p}")
             cells.append(f'<figure class="gallery-item"><a href="{url}"><img src="{url}" alt=""></a></figure>')
     return f'<div class="gallery gallery-{kind or "default"}">{"".join(cells)}</div>' if cells else ""
 
@@ -452,10 +383,16 @@ def _style(value):
 
 
 def _url(value, image=False):
+    """A link or picture kept: the web, or the site's own pages and files (site-relative, "/x",
+    stored as /__site__/x); else None."""
     v = (value or "").strip()
     low = re.sub(r"[\s\x00-\x1f]+", "", v).lower()
-    if low.startswith(("http://", "https://")) or (low.startswith("/web/") and "//" not in low[1:]):
+    if low.startswith(("http://", "https://")):
         return v
+    if low.startswith(SITE):
+        return v
+    if v.startswith("/") and not v.startswith("//") and "\\" not in v:
+        return SITE + v[1:]
     if not image and (low.startswith(("mailto:", "tel:")) or re.match(r"^#[\w-]*$", v)):
         return v
     return None
@@ -494,7 +431,7 @@ class _Cleaner(HTMLParser):
             if not any(k == "src" for k, _ in kept):
                 return
             kept.append(("loading", "lazy"))
-        if tag == "a" and any(k == "href" and not v.startswith(("/web/", "#")) for k, v in kept):
+        if tag == "a" and any(k == "href" and not v.startswith((SITE, "#")) for k, v in kept):
             kept += [("target", "_blank"), ("rel", "noopener noreferrer")]
         self.out.append(f"<{tag}" + "".join(f' {k}="{htmlmod.escape(v, quote=True)}"' for k, v in kept) + ">")
         if tag not in VOID:
@@ -538,65 +475,132 @@ def to_text(cleaned):
     return re.sub(r"[ \t]+", " ", re.sub(r"\s*\n\s*", "\n", t)).strip()
 
 
+
 # ---------------------------------------------------------------------------- the site
 
-def page_url(page):
-    if page.kind == "page" and page.path == conf.get("web_front"):
-        return "/web/"
-    return f"/web/{page.path}"
+def base_of(site, request):
+    """The site's address as this request reaches it: "/" on its own host, else /web/<key>/."""
+    return "/" if getattr(request, "web_site_key", "") == site.key else f"/web/{site.key}/"
 
 
-def menu(name="primary", excon=False):
-    """The menu's entries as a tree: [{title, url, children}], leaving out unpublished pages."""
-    items = list(WebMenuItem.objects.filter(menu=name).select_related("page").order_by("order"))
+def display(html, base):
+    return (html or "").replace(f'="{SITE}', f'="{base}').replace(f'"{SITE}', f'"{base}')
+
+
+def page_url(page, base, site=None):
+    site = site or page.site
+    return base if page.path == site.front else f"{base}{page.path}"
+
+
+def released_serials():
+    """MEL serials of the injects delivered live: what a page released with a serial waits for."""
+    return set(Message.objects.filter(kind="live", status="sent", inject__isnull=False)
+               .values_list("inject__mel_id", flat=True).distinct())
+
+
+def visible(site, excon=False):
+    qs = WebPage.objects.filter(site=site)
+    if excon:
+        return qs
+    return qs.filter(status="publish").filter(Q(release_at__isnull=True) | Q(release_at__lte=timezone.now())).filter(
+        Q(release_serial="") | Q(release_serial__in=released_serials()))
+
+
+def why_hidden(page):
+    """For ExCon: why a page isn't on the site, or ""."""
+    if page.status != "publish":
+        return "Draft: not on the site"
+    out = []
+    if page.release_at and page.release_at > timezone.now():
+        out.append(f"released at {timezone.localtime(page.release_at):%-d %b %H:%M}")
+    if page.release_serial and page.release_serial not in released_serials():
+        out.append(f"released with inject {page.release_serial}")
+    return ("Not on the site yet: " + " and ".join(out)) if out else ""
+
+
+def menu(site, name, base, excon=False):
+    """A menu's entries as a tree [{title, url, children}], leaving out pages not on the site."""
+    shown = set(visible(site, excon).values_list("id", flat=True))
     nodes = {}
-    for m in items:
-        if m.page and m.page.status != "publish" and not excon:
+    for m in WebMenuItem.objects.filter(site=site, menu=name).select_related("page").order_by("order"):
+        if m.page_id and m.page_id not in shown:
             continue
-        url = page_url(m.page) if m.page else m.url
-        if not url:
-            continue
+        url = page_url(m.page, base, site) if m.page else m.url
         nodes[m.id] = {"title": m.title or (m.page.title if m.page else url), "url": url, "children": [],
-                       "parent": m.parent_id, "page": m.page_id}
+                       "parent": m.parent_id, "local": bool(m.page_id)}
     roots = []
     for n in nodes.values():
         (nodes[n["parent"]]["children"] if n["parent"] in nodes else roots).append(n)
     return roots
 
 
-def menus():
-    """The site's menus' slugs: (primary, social), as the export named them."""
-    names = list(WebMenuItem.objects.values_list("menu", flat=True).distinct())
-    primary = next((n for n in names if "primary" in n or "main" in n or "header" in n), names[0] if names else "")
-    social = next((n for n in names if "social" in n and n != primary), "")
-    return primary, social
+def tag_values(value):
+    if isinstance(value, list):
+        return [str(v) for v in value if str(v).strip()]
+    return [str(value)] if value not in (None, "") else []
 
 
-def guess(path, excon=False):
-    """The page an old address meant (WordPress redirects a page moved under another parent or a
-    post whose date changed): the one page or post with the address's last slug, or None."""
+def listing(site, spec, params, excon=False):
+    """A listing page's items: {items, facets: [{key, label, values: [(value, count, on)]}], chosen}."""
+    kind = spec.get("kind") if spec.get("kind") in KINDS else "post"
+    qs = visible(site, excon).filter(kind=kind).select_related("featured").defer("source", "html")
+    items = list(qs.order_by("-published_at", "title"))
+    keys = [k for k in spec.get("facets") or [] if isinstance(k, str)][:6]
+    chosen = {k: params.get(k) for k in keys if params.get(k)}
+    q = (params.get("q") or "").strip().lower()
+
+    def tags(p):
+        return (p.meta or {}).get("tags") or {}
+
+    def match(p, skip=None):
+        t = tags(p)
+        if q and q not in f"{p.title}\n{p.text}".lower():
+            return False
+        return all(v in tag_values(t.get(k)) for k, v in chosen.items() if k != skip)
+
+    facets = []
+    for k in keys:
+        counts = {}
+        for p in items:
+            if match(p, skip=k):
+                for v in tag_values(tags(p).get(k)):
+                    counts[v] = counts.get(v, 0) + 1
+        facets.append({"key": k, "label": k.replace("_", " ").capitalize(),
+                       "values": [(v, c, chosen.get(k) == v) for v, c in sorted(counts.items(), key=lambda x: (-x[1], x[0]))]})
+    return {"kind": kind, "items": [p for p in items if match(p)], "facets": facets, "chosen": chosen, "q": q}
+
+
+def guess(site, path, excon=False):
+    """The page an old address meant (a page moved under another parent): the one page with the
+    address's last segment, or None."""
     slug = path.strip("/").rsplit("/", 1)[-1]
     if not slug:
         return None
-    qs = WebPage.objects.filter(slug=slug)
-    if not excon:
-        qs = qs.filter(status="publish")
-    found = list(qs[:2])
+    found = [p for p in visible(site, excon).filter(path__endswith=f"/{slug}/")[:2]]
+    found += list(visible(site, excon).filter(path=f"{slug}/")[:1])
     return found[0] if len(found) == 1 else None
 
 
-def search(q, excon=False):
-    qs = WebPage.objects.defer("source", "html")
-    if not excon:
-        qs = qs.filter(status="publish")
+def search(site, q, excon=False):
+    qs = visible(site, excon).defer("source", "html")
     for word in q.split()[:8]:
         qs = qs.filter(Q(title__icontains=word) | Q(text__icontains=word))
-    return list(qs.order_by("-kind", "title")[:100])
+    return list(qs.order_by("title")[:100])
 
 
-def stats():
-    pages = dict(WebPage.objects.values_list("kind").annotate(n=Count("id")).values_list("kind", "n"))
-    return {"pages": pages.get("page", 0), "posts": pages.get("post", 0),
-            "unpublished": WebPage.objects.exclude(status="publish").count(),
-            "files": WebFile.objects.count(), "bytes": WebFile.objects.aggregate(s=Sum("size"))["s"] or 0,
-            "menus": WebMenuItem.objects.count()}
+def hosts():
+    """{host: site key} for the sites on hosts of their own (settings.WEB_HOSTS), cached."""
+    m = cache.get("web-hosts")
+    if m is None:
+        allowed = set(getattr(settings, "WEB_HOSTS", []))
+        m = {h: k for h, k in Site.objects.exclude(host="").values_list("host", "key") if h in allowed}
+        cache.set("web-hosts", m, 60)
+    return m
+
+
+def stats(site):
+    kinds = dict(WebPage.objects.filter(site=site).values_list("kind").annotate(n=Count("id")).values_list("kind", "n"))
+    return {"kinds": kinds, "pages": sum(kinds.values()),
+            "shown": visible(site).count(), "files": WebFile.objects.filter(site=site).count(),
+            "bytes": WebFile.objects.filter(site=site).aggregate(s=Sum("size"))["s"] or 0,
+            "menus": WebMenuItem.objects.filter(site=site).count()}

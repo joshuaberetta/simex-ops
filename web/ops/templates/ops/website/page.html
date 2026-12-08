@@ -2,23 +2,42 @@
 {% block main %}
 {% if page %}
 <article class="kw-entry kw-{{ page.kind }}">
-  {% if page.kind == "post" %}<p class="kw-meta">{{ page.published_at|date:"F j, Y" }}</p>{% endif %}
-  <div class="kw-content">{{ page.html|safe }}</div>
+  {% if page.kind != "page" and page.published_at %}<p class="kw-meta">{{ page.published_at|date:"F j, Y" }}</p>{% endif %}
+  <div class="kw-content">{{ html|safe }}</div>
+  {% if attached %}
+  <section class="kw-files">
+    <h2>{% if page.kind == "dataset" %}Data and resources{% else %}Attachments{% endif %}</h2>
+    <ul>{% for a in attached %}
+      <li><a href="{{ base }}files/{{ a.file.path }}" class="kw-file"><span class="kw-format">{{ a.format }}</span> {{ a.name }}</a> <span class="kw-size">{{ a.file.size|filesizeformat }}</span>{% if a.description %}<p>{{ a.description }}</p>{% endif %}</li>
+    {% endfor %}</ul>
+  </section>
+  {% endif %}
 </article>
 {% else %}
 <p>Nothing here yet.</p>
 {% endif %}
-{% if posts is not None %}
-<div class="kw-posts">
-  {% for p in posts %}
-  <article class="kw-post-summary">
-    {% if p.featured %}<a href="/web/{{ p.path }}" class="kw-thumb"><img src="{{ p.featured.url }}" alt="" loading="lazy"></a>{% endif %}
-    <h2><a href="/web/{{ p.path }}">{{ p.title }}</a></h2>
-    <p class="kw-meta">{{ p.published_at|date:"F j, Y" }}{% if p.status != "publish" %} · <b>{{ p.status }}</b>{% endif %}</p>
-    <p>{{ p.excerpt }} <a href="/web/{{ p.path }}" class="kw-more">Continue reading<span class="kw-sr"> {{ p.title }}</span></a></p>
-  </article>
-  {% empty %}<p>No news yet.</p>{% endfor %}
-  {% if posts.has_other_pages %}<nav class="kw-pager">{% if posts.has_next %}<a href="?page={{ posts.next_page_number }}">← Older posts</a>{% endif %}{% if posts.has_previous %}<a href="?page={{ posts.previous_page_number }}">Newer posts →</a>{% endif %}</nav>{% endif %}
+{% if listing %}
+<div class="kw-listing">
+  {% if listing.facets %}
+  <form class="kw-filter" method="get">
+    <input type="search" name="q" value="{{ listing.q }}" placeholder="Filter …" aria-label="Filter">
+    {% for f in listing.facets %}{% if f.values %}
+    <label>{{ f.label }} <select name="{{ f.key }}"><option value="">All</option>{% for v, c, on in f.values %}<option value="{{ v }}"{% if on %} selected{% endif %}>{{ v }} ({{ c }})</option>{% endfor %}</select></label>
+    {% endif %}{% endfor %}
+    <button>Filter</button>{% if listing.chosen or listing.q %} <a href="?">Clear</a>{% endif %}
+  </form>
+  <p class="kw-count">{{ items.paginator.count }} result{{ items.paginator.count|pluralize }}</p>
+  {% endif %}
+  {% for p in items %}{% include "ops/website/_summary.html" with more=True %}{% empty %}<p>Nothing yet.</p>{% endfor %}
+  {% if items.has_other_pages %}<nav class="kw-pager">{% if items.has_next %}<a href="?{% for k, v in listing.chosen.items %}{{ k }}={{ v|urlencode }}&amp;{% endfor %}q={{ listing.q|urlencode }}&amp;page={{ items.next_page_number }}">← Older</a>{% endif %}{% if items.has_previous %}<a href="?{% for k, v in listing.chosen.items %}{{ k }}={{ v|urlencode }}&amp;{% endfor %}q={{ listing.q|urlencode }}&amp;page={{ items.previous_page_number }}">Newer →</a>{% endif %}</nav>{% endif %}
 </div>
+{% endif %}
+{% endblock %}
+{% block side %}
+{% if tags or details %}
+<dl class="kw-details">
+  {% for label, value in details %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}
+  {% for label, values in tags %}<dt>{{ label }}</dt><dd>{{ values|join:", " }}</dd>{% endfor %}
+</dl>
 {% endif %}
 {% endblock %}

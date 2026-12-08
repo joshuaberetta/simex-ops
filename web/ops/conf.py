@@ -69,14 +69,6 @@ DEFAULTS = {
     "chat_edit_minutes": "15",
     "chat_push_preview": "0",  # the start of the text in pushes (else who and where only)
     "chat_npc": "1",  # AI personas answer in Messenger too (within npc_enabled and npc_scope)
-    # The scenario website (ops/website.py, /web/): a clone of the old WordPress site, behind a
-    # shared password (empty: closed to all but ExCon). Set on ExCon's Website page and by its import.
-    "web_password": "",
-    "web_title": "",
-    "web_tagline": "",
-    "web_base": "",  # the WordPress site's address, whose links and uploads point at /web/
-    "web_front": "",  # the front page's path
-    "web_posts": "",  # the page listing the news posts
     "reset_at": "",  # Settings → Start afresh (ops/reset.py): received email from before it is not synced back
 }
 CHANNEL_MODES = {"email": "Email (Resend)", "inapp": "SIMEX Mail (in-app inboxes)", "per_inject": "Per inject"}

@@ -64,14 +64,21 @@ team_patterns = [
     path("calendar/events/", cal.events),
 ]
 
+# A scenario website's pages (views_website.py), under /web/<key>/ or at its own host's root.
+site_patterns = [
+    path("enter/", web.enter),
+    path("leave/", web.leave),
+    path("files/<path:path>", web.file),
+    path("", web.page),
+    path("<path:path>", web.page),
+]
+
 urlpatterns = [
     path("", p.home),
-    # The scenario website (views_website.py): behind its own shared password, not a login.
-    path("web/enter/", web.enter),
-    path("web/leave/", web.leave),
-    path("web/files/<path:path>", web.file),
-    path("web/", web.page),
-    path("web/<path:path>", web.page),
+    # Scenario websites (views_website.py): each behind its own shared password, not a login;
+    # on a host of its own, the same views at its root (urls_site.py).
+    path("web/", web.index),
+    path("web/<slug:key>/", include(site_patterns)),
     path("healthz", p.healthz),
     path("login/", p.ThrottledLogin.as_view()),
     path("logout/", p.SignOut.as_view()),
@@ -196,7 +203,8 @@ urlpatterns = [
     path("attachments/<int:aid>/", x.attachment_get),
     path("attachments/<int:aid>/delete/", x.attachment_delete),
     path("library/", sg.library),
-    path("website/", web.admin),  # ExCon's page for the scenario website (ops/website.py)
+    path("websites/", web.admin),  # ExCon's page for the scenario websites (ops/website.py)
+    path("websites/<str:key>/", web.admin_site),
     path("library/<int:did>/", sg.library_doc),
     path("library/<int:did>/text/", sg.library_text),
     path("suggestions/", sg.excon_suggestion),

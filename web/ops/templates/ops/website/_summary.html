@@ -1,0 +1,6 @@
+<article class="kw-post-summary kw-summary-{{ p.kind }}">
+  {% if p.featured %}<a href="{{ base }}{{ p.path }}" class="kw-thumb"><img src="{{ base }}files/{{ p.featured.path }}" alt="" loading="lazy"></a>{% endif %}
+  <h2><a href="{{ base }}{{ p.path }}">{{ p.title|default:"(no title)" }}</a></h2>
+  {% if p.kind != "page" %}<p class="kw-meta">{% if p.published_at %}{{ p.published_at|date:"F j, Y" }}{% endif %}{% if p.byline %}{% if p.published_at %} · {% endif %}{{ p.byline }}{% endif %}</p>{% endif %}
+  <p>{{ p.excerpt }}{% if more %} <a href="{{ base }}{{ p.path }}" class="kw-more">Continue reading<span class="kw-sr"> {{ p.title }}</span></a>{% endif %}</p>
+</article>

@@ -37,6 +37,11 @@ domains:
   - domain: mail.simex.kobolabs.dev
     type: ALIAS
     zone: kobolabs.dev
+  # The exercise's simulated websites on a host of their own (same app; WEB_HOSTS below; a site
+  # takes it on Injects → Websites). Under simex.kobolabs.dev, so a site's password session is shared.
+  - domain: web.simex.kobolabs.dev
+    type: ALIAS
+    zone: kobolabs.dev
 envs:
   - { key: DATABASE_URL, scope: RUN_TIME, type: SECRET }
   - { key: SECRET_KEY, scope: RUN_AND_BUILD_TIME, type: SECRET }
@@ -56,6 +61,7 @@ envs:
   - { key: APP_USERNAME, scope: RUN_TIME, value: "undac" }
   - { key: PUBLIC_URL, scope: RUN_TIME, value: "https://ops.simex.kobolabs.dev" }
   - { key: MAIL_URL, scope: RUN_TIME, value: "https://mail.simex.kobolabs.dev" }
+  - { key: WEB_HOSTS, scope: RUN_TIME, value: "web.simex.kobolabs.dev" }
   - { key: MAIL_DOMAIN, scope: RUN_TIME, value: "simex.kobolabs.dev" }
   - { key: EXERCISE_TZ, scope: RUN_TIME, value: "Africa/Nairobi" }
 ingress:  # as DigitalOcean has it (everything to the web component)

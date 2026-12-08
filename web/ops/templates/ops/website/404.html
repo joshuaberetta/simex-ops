@@ -1,7 +1,7 @@
 {% extends "ops/website/base.html" %}
 {% block main %}
 <p>It looks like nothing was found at this location. Maybe try a search?</p>
-<form class="kw-search-big" action="/web/" method="get" role="search">
+<form class="kw-search-big" action="{{ base }}" method="get" role="search">
   <input type="search" name="s" placeholder="Search …" aria-label="Search for"><button>Search</button>
 </form>
 {% endblock %}

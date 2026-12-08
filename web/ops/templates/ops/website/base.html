@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>{% if title %}{{ title }} – {% endif %}{{ site.title }}</title>
+<title>{% if title %}{{ title }} – {% endif %}{{ site.name }}</title>
 <link rel="stylesheet" href="{% static 'ops/website.css' %}">
+{% if site_css %}<style>{{ site_css|safe }}</style>{% endif %}
 <script src="{% static 'ops/website.js' %}" defer></script>
 </head>
-<body class="{% block bodyclass %}{% endblock %}">
-{% if excon %}<div class="kw-excon">ExCon view: <a href="/website/">Website settings</a>{% if page and page.status != 'publish' %} · <b>{{ page.status|capfirst }}: not on the site</b>{% endif %}</div>{% endif %}
+<body class="kw-theme-{{ site.theme }} kw-site-{{ site.key }}{% block bodyclass %}{% endblock %}">
+{% if excon %}<div class="kw-excon">ExCon view: <a href="/websites/{{ site.key }}/">{{ site.name }} settings</a>{% if hidden %} · <b>{{ hidden }}</b>{% endif %}</div>{% endif %}
 <header class="kw-header">
-  <div class="kw-brand"><a href="/web/">{{ site.title }}</a></div>
+  <div class="kw-brand"><a href="{{ base }}">{{ site.name }}</a></div>
   <button class="kw-menu-toggle" type="button" aria-expanded="false" aria-controls="kw-nav">Menu</button>
   <nav class="kw-nav" id="kw-nav" aria-label="Primary">
     <ul>{% for n in nav %}{% include "ops/website/_menu_item.html" with n=n %}{% endfor %}</ul>
@@ -20,7 +21,7 @@
     <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.2 15.2 22 22" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
     <span class="kw-sr">Search</span>
   </button>
-  <form class="kw-search" id="kw-search" action="/web/" method="get" role="search" hidden>
+  <form class="kw-search" id="kw-search" action="{{ base }}" method="get" role="search" hidden>
     <label class="kw-sr" for="kw-s">Search for:</label>
     <input id="kw-s" type="search" name="s" value="{{ q }}" placeholder="Search …">
     <button>Search</button>
@@ -29,17 +30,17 @@
 {% block hero %}
 <div class="kw-hero{% if hero %} has-image{% endif %}">
   {% if hero %}<div class="kw-hero-image" style="background-image: url('{{ hero }}')"></div>{% endif %}
-  <div class="kw-hero-inner"><h1>{{ title|default:site.title }}</h1></div>
+  <div class="kw-hero-inner"><h1>{{ title|default:site.name }}</h1></div>
 </div>
 {% endblock %}
 <div class="kw-body">
   <main class="kw-main">{% block main %}{% endblock %}</main>
-  <aside class="kw-side" aria-label="Sidebar"></aside>
+  <aside class="kw-side" aria-label="Sidebar">{% block side %}{% endblock %}</aside>
 </div>
 <footer class="kw-footer">
-  {% if social %}<ul class="kw-social">{% for n in social %}<li><a href="{{ n.url }}" target="_blank" rel="noopener noreferrer">{{ n.title }}</a></li>{% endfor %}</ul>{% endif %}
-  <p>{{ site.title }}{% if site.tagline %} · {{ site.tagline }}{% endif %}</p>
-  <div class="kw-small">{% if not excon %}<form action="/web/leave/" method="post" class="kw-leave">{% csrf_token %}<button>Leave the site</button></form> · {% endif %}<a href="{{ SOURCE_URL }}">Source code</a> (AGPL-3.0)</div>
+  {% if social %}<ul class="kw-social">{% for n in social %}<li><a href="{{ n.url }}"{% if not n.local %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ n.title }}</a></li>{% endfor %}</ul>{% endif %}
+  <p>{{ site.name }}{% if site.tagline %} · {{ site.tagline }}{% endif %}</p>
+  <div class="kw-small">{% if not excon %}<form action="{{ base }}leave/" method="post" class="kw-leave">{% csrf_token %}<button>Leave the site</button></form> · {% endif %}<a href="{{ SOURCE_URL }}">Source code</a> (AGPL-3.0)</div>
 </footer>
 </body>
 </html>

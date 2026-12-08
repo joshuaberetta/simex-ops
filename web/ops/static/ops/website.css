@@ -1,6 +1,6 @@
-/* The scenario website (/web/, ops/website.py): after the WordPress.com theme the old site used
-   (a white header with the site's name and menu, a black hero with the page's title over its
-   featured image, the text beside an empty side column). */
+/* Scenario websites (/web/<key>/, ops/website.py). The "portal" theme: a white header with the
+   site's name and menu, a dark band with the page's title over its featured picture, the text
+   beside a side column; other themes and a bundle's own stylesheet adjust it (at the end). */
 :root { --kw-blue: #3a6bb5; --kw-ink: #222; --kw-muted: #777; --kw-line: #e6e6e6; --kw-pad: clamp(16px, 7vw, 143px); }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -116,8 +116,35 @@ figure.wp-caption img { display: block; }
   .kw-search input { min-width: 0; flex: 1; }
   .kw-body { display: block; }
   .kw-main { padding: 32px 16px; }
-  .kw-side { display: none; }
+  .kw-side:not(:has(.kw-details)) { display: none; }
   .kw-hero { min-height: 160px; }
   .kw-hero-inner { padding: 32px 16px; }
   .alignleft, .alignright { float: none; margin: 1em 0; }
 }
+
+/* reports, datasets and listings */
+.kw-side:has(.kw-details) { padding: 60px 32px; }
+.kw-details { margin: 0; font-size: 15px; }
+.kw-details dt { font-weight: 700; color: var(--kw-muted); text-transform: uppercase; font-size: 12px; letter-spacing: .05em; margin-top: 1em; }
+.kw-details dd { margin: .2em 0 0; }
+.kw-files { margin-top: 2em; clear: both; }
+.kw-files h2 { font-size: 20px; font-weight: 700; }
+.kw-files ul { list-style: none; padding: 0; margin: 0; }
+.kw-files li { padding: .8em 0; border-top: 1px solid var(--kw-line); }
+.kw-files li p { margin: .3em 0 0; color: #555; font-size: 15px; }
+.kw-file { font-weight: 700; }
+.kw-format { display: inline-block; min-width: 46px; text-align: center; font-size: 11px; font-weight: 700; color: #fff; background: var(--kw-blue); padding: 2px 6px; margin-right: 6px; border-radius: 2px; }
+.kw-size { color: var(--kw-muted); font-size: 13px; }
+.kw-listing { margin-top: 2em; }
+.kw-filter { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; padding: 14px; background: #f6f6f6; border: 1px solid var(--kw-line); }
+.kw-filter label { display: flex; flex-direction: column; font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--kw-muted); }
+.kw-filter select, .kw-filter input { font: inherit; font-size: 15px; padding: 6px 8px; border: 1px solid #ccc; max-width: 240px; }
+.kw-filter button { font: inherit; font-weight: 700; padding: 7px 14px; border: 0; background: var(--kw-blue); color: #fff; cursor: pointer; }
+.kw-count { color: var(--kw-muted); font-size: 14px; }
+
+/* themes: the portal is the default above; a bundle's own stylesheet does the rest */
+.kw-theme-news .kw-hero { min-height: 140px; }
+.kw-theme-reports .kw-hero, .kw-theme-data .kw-hero { background: var(--kw-blue); min-height: 120px; }
+.kw-theme-reports .kw-hero-image, .kw-theme-data .kw-hero-image { display: none; }
+.kw-theme-reports .kw-body, .kw-theme-data .kw-body { grid-template-columns: minmax(0, 1fr) 28%; }
+@media (max-width: 960px) { .kw-side:has(.kw-details) { display: block; padding: 0 16px 32px; border: 0; } }

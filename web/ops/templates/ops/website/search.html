@@ -1,14 +1,9 @@
 {% extends "ops/website/base.html" %}
 {% block main %}
-<form class="kw-search-big" action="/web/" method="get" role="search">
+<form class="kw-search-big" action="{{ base }}" method="get" role="search">
   <input type="search" name="s" value="{{ q }}" placeholder="Search …" aria-label="Search for"><button>Search</button>
 </form>
-{% for p in results %}
-<article class="kw-post-summary">
-  <h2><a href="/web/{{ p.path }}">{{ p.title|default:"(no title)" }}</a></h2>
-  {% if p.kind == "post" %}<p class="kw-meta">{{ p.published_at|date:"F j, Y" }}</p>{% endif %}
-  <p>{{ p.excerpt }}{% if p.status != "publish" %} <b>({{ p.status }})</b>{% endif %}</p>
-</article>
+{% for p in results %}{% include "ops/website/_summary.html" %}
 {% empty %}
 <p>{% if q %}Sorry, but nothing matched your search terms. Please try again with some different keywords.{% else %}Type what you are looking for.{% endif %}</p>
 {% endfor %}

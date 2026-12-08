@@ -1,4 +1,4 @@
-// The scenario website (/web/): the search box, the menu on phones and the sub-menus' buttons.
+// Scenario websites (/web/<key>/): the search box, the menu on phones and the sub-menus' buttons.
 (function () {
   function toggle(btn, target, cls) {
     var open = btn.getAttribute("aria-expanded") !== "true";

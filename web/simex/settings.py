@@ -33,6 +33,12 @@ MAIL_HOST = _hostname(MAIL_URL) if MAIL_URL else ""
 _host = _hostname(PUBLIC_URL)
 ALLOWED_HOSTS = [h for h in env("ALLOWED_HOSTS", f"{_host},{MAIL_HOST},localhost,127.0.0.1,testserver").split(",") if h]
 CSRF_TRUSTED_ORIGINS = [u for u in (PUBLIC_URL.rstrip("/"), MAIL_URL) if u]
+# Scenario websites on hosts of their own (ops/website.py, Site.host; middleware.SiteHost), served by
+# this same app: each must be a subdomain of the parent domain the session is shared on, so a site's
+# password sticks there too.
+WEB_HOSTS = [h.strip().lower() for h in (env("WEB_HOSTS") or "").split(",") if h.strip()]
+ALLOWED_HOSTS += [h for h in WEB_HOSTS if h not in ALLOWED_HOSTS]
+CSRF_TRUSTED_ORIGINS += [f"{'https' if PRODUCTION else 'http'}://{h}" for h in WEB_HOSTS]
 
 # The ExCon superuser created by `manage.py seed_simex` (and on every start in Docker).
 APP_USERNAME = env("APP_USERNAME", "undac")
@@ -91,6 +97,7 @@ MIDDLEWARE = [
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
+    "ops.middleware.SiteHost",
     "ops.middleware.MailHost",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",

@@ -17,11 +17,11 @@ EVERYONE = {PARTICIPANT, LEADER, DESK, RP, EXCON}
 SHOWN = 8  # notes listed in the drawer (the newest)
 
 ENTRIES = [
-    {"key": "2026-12-website", "date": date(2026, 12, 8), "who": {EXCON},
-     "title": "The scenario website, in SIMEX ops",
-     "body": "**Injects → Website** loads the old WordPress site from its exports and runs it at **/web/**, behind "
-             "a password you give the participants. It has the same pages, addresses, menus, pictures, news and search. "
-             "WordPress's drafts come in too, unpublished, and only ExCon can preview them."},
+    {"key": "2026-12-websites", "date": date(2026, 12, 9), "who": {EXCON},
+     "title": "The exercise's websites, in SIMEX ops",
+     "body": "**Injects → Websites** runs the exercise's simulated websites (a government portal, news, reports or "
+             "data sites), each behind a password you give the participants. Upload a site bundle exported from the "
+             "exercise repository. Pages can wait for a time or an inject, and only ExCon sees them before that."},
     {"key": "2026-12-offline-mail", "date": date(2026, 12, 8), "who": MAIL | {EXCON},
      "title": "SIMEX Mail and Messenger work offline",
      "body": "What you open in SIMEX Mail is kept on your device, with the newest conversations of each list, so "
