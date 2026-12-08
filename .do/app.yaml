@@ -49,7 +49,7 @@ envs:
   # and `python manage.py blobs migrate` (console of the web component) moves the files there.
   - { key: SPACES_KEY, scope: RUN_TIME, type: SECRET }
   - { key: SPACES_SECRET, scope: RUN_TIME, type: SECRET }
-  - { key: BLOB_STORE, scope: RUN_TIME, value: "db" }
+  - { key: BLOB_STORE, scope: RUN_TIME, value: "s3" }
   - { key: SPACES_BUCKET, scope: RUN_TIME, value: "simex-ops-files" }
   - { key: SPACES_REGION, scope: RUN_TIME, value: "fra1" }
   - { key: BLOB_REDIRECT, scope: RUN_TIME, value: "0" }  # 1: downloads straight from Spaces, once files are there
@@ -58,6 +58,10 @@ envs:
   - { key: MAIL_URL, scope: RUN_TIME, value: "https://mail.simex.kobolabs.dev" }
   - { key: MAIL_DOMAIN, scope: RUN_TIME, value: "simex.kobolabs.dev" }
   - { key: EXERCISE_TZ, scope: RUN_TIME, value: "Africa/Nairobi" }
+ingress:  # as DigitalOcean has it (everything to the web component)
+  rules:
+    - match: { path: { prefix: / } }
+      component: { name: web }
 services:
   - name: web
     github: { repo: joshuaberetta/simex-ops, branch: main, deploy_on_push: true }
