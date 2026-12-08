@@ -90,3 +90,45 @@ def test_settings_save_offline(excon):
     assert conf.get("offline_mail") == "0" and conf.get("offline_prefetch") == "200"
     excon.post("/settings/", {"footer": "x", "offline_mail": "1", "offline_prefetch": "5", "max_upload_mb": "10"})
     assert conf.get("offline_mail") == "1" and conf.get("offline_prefetch") == "5"
+
+
+# --- SIMEX Messenger offline (templates/ops/chat/sw.js, messenger.js) ---------------------------------
+
+def mx_config(page):
+    html = page.content.decode()
+    tag = '<script id="mx-config" type="application/json">'
+    start = html.index(tag) + len(tag)
+    return json.loads(html[start:html.index("</script>", start)])
+
+
+def test_messenger_offline_for_members_and_leaders_only(excon):
+    from ops.tests.test_leaders import leader
+    from ops.tests.test_messenger import on
+    on()
+    pa = participant("a")
+    cfg = mx_config(pa.get("/chat/"))
+    assert cfg["offline"] and cfg["uid"] == pa.person.user_id
+    assert b"data-net" in pa.get("/chat/").content and b"data-sheet" in pa.get("/chat/").content
+    tl = leader("a")
+    assert mx_config(tl.get("/chat/"))["offline"] and not mx_config(tl.get("/chat/team/"))["offline"]  # read-only: never kept
+    conf.put("offline_mail", "0")
+    assert not mx_config(pa.get("/chat/"))["offline"]
+
+
+def test_messenger_service_worker_keeps_the_app(client):
+    body = client.get("/chat/sw.js").content.decode()
+    assert "/static/ops/messenger.js" in body and "{{" not in body
+    assert "simex-chat-pages" in body and '"hello"' in body and '"clear"' in body
+
+
+def test_messenger_resend_is_one_post(excon):
+    from ops.tests.test_messenger import on
+    on()
+    pa = participant("a")
+    pa.get("/chat/")
+    rid = pa.get("/chat/rooms/", headers=FETCH).json()["rooms"][0]["id"]
+    for _ in range(2):  # the outbox sending again after a lost answer
+        r = pa.post(f"/chat/r/{rid}/send/", {"body": "Offline hello", "client_key": "k" * 32}, headers=FETCH)
+        assert r.status_code == 200
+    from ops.models import Post
+    assert Post.objects.filter(body="Offline hello").count() == 1

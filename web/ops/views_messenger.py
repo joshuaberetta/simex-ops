@@ -76,7 +76,9 @@ def _config(request, v, room_id=None):
             "team": v.team.name if v.team else "", "canGroup": bool(not v.readonly and not v.desk and
                                                                     (v.leader or conf.flag("chat_groups"))),
             "mailUrl": "/inbox/desk/" if v.desk else "/inbox/", "sw": "/chat/sw.js",
-            "sections": dict(messenger_desk.SECTIONS) if v.desk else {}}
+            "sections": dict(messenger_desk.SECTIONS) if v.desk else {},
+            # Offline (chat/sw.js, messenger.js): this login's chats kept on the device, an outbox.
+            "uid": request.user.id, "offline": conf.flag("offline_mail") and not v.readonly and not v.desk}
 
 
 def _page(request, v, room_id=None):

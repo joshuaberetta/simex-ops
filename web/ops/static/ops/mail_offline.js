@@ -232,18 +232,32 @@
   }
   setTimeout(saveAhead, 2500);  // after the page has settled
 
+  // Messenger's messages still to go on this device (messenger.js), asked about on sign-out too.
+  const chatWaiting = () => new Promise((resolve) => {
+    if (!indexedDB.databases) { resolve(0); return; }
+    indexedDB.databases().then((list) => {
+      if (!list.some((d) => d.name === "simex-chat-offline")) { resolve(0); return; }
+      const r = indexedDB.open("simex-chat-offline");
+      r.onsuccess = () => { const d = r.result; if (!d.objectStoreNames.contains("outbox")) { d.close(); resolve(0); return; }
+        const q = d.transaction("outbox").objectStore("outbox").count();
+        q.onsuccess = () => { d.close(); resolve(q.result); }; q.onerror = () => { d.close(); resolve(0); }; };
+      r.onerror = () => resolve(0);
+    }).catch(() => resolve(0));
+  });
   // Signing out clears this device: the pages kept and the Outbox (asked first if anything waits).
   document.addEventListener("submit", async (e) => {
     const out = e.target;
     if (!out.matches || !out.matches('form[action="/logout/"]') || out.dataset.offlineDone) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    const waiting = (await all().catch(() => [])).filter((i) => i.kind === "send" || i.kind === "draft").length;
-    if (waiting && !confirm(`${waiting} message${waiting === 1 ? "" : "s"} in your Outbox ${waiting === 1 ? "hasn't" : "haven't"} been sent. Sign out anyway? ${waiting === 1 ? "It" : "They"} will be deleted from this device.`)) return;
+    const waiting = (await all().catch(() => [])).filter((i) => i.kind === "send" || i.kind === "draft").length + await chatWaiting();
+    if (waiting && !confirm(`${waiting} message${waiting === 1 ? "" : "s"} on this device (SIMEX Mail's Outbox, Messenger) ${waiting === 1 ? "hasn't" : "haven't"} been sent yet. Sign out anyway? ${waiting === 1 ? "It" : "They"} will be deleted from this device.`)) return;
     await Promise.race([(async () => {
       await tell({ type: "clear" });
-      for (const k of await caches.keys()) if (k.startsWith("simex-mail-pages")) await caches.delete(k);
+      // Messenger's copy too (messenger.js): signing out here signs out of both.
+      for (const k of await caches.keys()) if (k.startsWith("simex-mail-pages") || k.startsWith("simex-chat-pages")) await caches.delete(k);
       if (dbp) (await dbp).close();
-      await new Promise((r) => { const d = indexedDB.deleteDatabase(DB); d.onsuccess = d.onerror = d.onblocked = r; });
+      for (const name of [DB, "simex-chat-offline"]) await new Promise((r) => { const d = indexedDB.deleteDatabase(name); d.onsuccess = d.onerror = d.onblocked = r; });
+      Object.keys(localStorage).filter((k) => k.startsWith("simex-chat-draft:")).forEach((k) => localStorage.removeItem(k));
     })().catch(() => null), new Promise((r) => setTimeout(r, 2500))]);
     out.dataset.offlineDone = "1";
     out.requestSubmit ? out.requestSubmit() : out.submit();

@@ -15,9 +15,14 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#0f7b5f">
 <script>
-(function () {  // the home-screen app on iPhone: size to what is visible (the keyboard included)
-  var fit = function () { document.documentElement.style.setProperty("--app-h", (window.visualViewport ? window.visualViewport.height : window.innerHeight) + "px"); };
-  fit(); (window.visualViewport || window).addEventListener("resize", fit);
+(function () {  // size to what is visible, the keyboard included (iPhone: the page must not scroll under it)
+  var vv = window.visualViewport, root = document.documentElement;
+  var fit = function () {
+    root.style.setProperty("--app-h", (vv ? vv.height : window.innerHeight) + "px");
+    root.style.setProperty("--app-top", (vv ? vv.offsetTop : 0) + "px");
+    if (window.scrollY) window.scrollTo(0, 0);
+  };
+  fit(); (vv || window).addEventListener("resize", fit); if (vv) vv.addEventListener("scroll", fit);
 })();
 </script>
 </head>
@@ -42,6 +47,7 @@
   <button type="button" class="mx-pill primary" data-alerts-on>Turn on alerts</button>
   <button type="button" class="mx-pill" data-alerts-later>Not now</button>
 </div>
+<div class="mx-net" data-net role="status" hidden>{% icon "cloud_off" 18 %}<span>You're offline. Chats show what's saved on this device; messages you send go as soon as you're back online.</span></div>
 <div class="mx-body">
   <aside class="mx-list" data-list>
     <div class="mx-list-head">
@@ -57,7 +63,8 @@
       <button type="button" class="mx-icon-btn mx-back" data-back aria-label="Back to the chats">{% icon "back" 22 %}</button>
       <span class="mx-av" data-room-av></span>
       <button type="button" class="mx-room-title" data-info><b data-room-name></b><small data-room-sub></small></button>
-      <button type="button" class="mx-icon-btn" data-info title="Chat info" aria-label="Chat info">{% icon "info" 22 %}</button>
+      <span class="mx-room-net" data-room-net>Waiting for network…</span>
+      <button type="button" class="mx-icon-btn" data-info title="Chat info" aria-label="Chat info">{% icon "more" 22 %}</button>
     </div>
     {% if cv.desk %}<div class="mx-deskbar" data-deskbar>
       <span class="mx-deskstate" data-deskstate></span>
@@ -67,6 +74,7 @@
       <button type="button" class="mx-pill sm" data-desk-act="watch" title="Hear of what happens in this chat">Follow</button>
     </div>{% endif %}
     <div class="mx-posts" data-posts role="log" aria-live="polite"></div>
+    <button type="button" class="mx-down" data-down hidden aria-label="Go to the latest messages">{% icon "drop" 22 %}<b data-down-n></b></button>
     <div class="mx-typing" data-typing></div>
     {% if not cv.readonly %}<form class="mx-compose" data-compose>
       <div class="mx-replying" data-replying hidden><span><b data-replying-name></b><span data-replying-text></span></span><button type="button" class="mx-icon-btn sm" data-reply-cancel aria-label="Cancel the reply">{% icon "close" 18 %}</button></div>
@@ -75,8 +83,10 @@
       <div class="mx-mention" data-mention hidden></div>
       <div class="mx-row">
         {% if cv.desk %}<select class="mx-as" data-as aria-label="Write as" title="Write as this persona"></select>{% endif %}
-        <label class="mx-icon-btn" title="Attach files or a photo" aria-label="Attach">{% icon "attach" 22 %}<input type="file" multiple hidden data-file></label>
-        <textarea rows="1" placeholder="Message" data-text aria-label="Message" enterkeyhint="send"></textarea>
+        <div class="mx-field">
+          <label class="mx-icon-btn mx-attach" title="Attach files or a photo" aria-label="Attach">{% icon "attach" 22 %}<input type="file" multiple hidden data-file></label>
+          <textarea rows="1" placeholder="Message" data-text aria-label="Message" enterkeyhint="send"></textarea>
+        </div>
         <button class="mx-send" data-send aria-label="Send">{% icon "send" 22 %}</button>
       </div>
       <div class="mx-frozen" data-frozen hidden>ExCon has frozen this chat: nobody can write in it.</div>
@@ -113,6 +123,7 @@
     <div class="mx-dactions"><button class="mx-pill primary" value="ok">OK</button></div>
   </form>
 </dialog>
+<div class="mx-sheet" data-sheet hidden><div class="mx-sheet-in" role="menu" aria-label="Message"><div class="mx-sheet-emoji" data-sheet-emoji></div><div class="mx-sheet-acts" data-sheet-acts></div></div></div>
 <div class="mx-snack" data-snack hidden></div>
 {{ cfg|json_script:"mx-config" }}
 <script src="{% static 'ops/messenger.js' %}"></script>

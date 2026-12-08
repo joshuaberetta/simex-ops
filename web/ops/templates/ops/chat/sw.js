@@ -1,8 +1,17 @@
-// SIMEX Messenger's service worker (scope /chat/): its pushes, and the app's own files kept on
-// the device (they are versioned by name, so the cache follows each release). Pages and data always
-// come from the network: a chat is only as fresh as the server.
+// SIMEX Messenger's service worker (scope /chat/, views_messenger.service_worker): its pushes, the
+// app's own files (versioned by name in production: a new release, a new cache), and, so the app
+// opens with no connection, the app's page and the files and photos seen in it, kept per login
+// (the page says who, "hello"; wiped for another login or on sign-out). The chats themselves are
+// kept by the page (messenger.js, IndexedDB), never here. Never the read-only views (/chat/team/,
+// /chat/desk/), never for a login that isn't offline-enabled.
 const CACHE = "simex-messenger-{{ version }}";
+const PAGES = "simex-chat-pages";  // + "-" + user id
+const META = "simex-chat-meta";
 const ASSETS = [{% for a in assets %}"{{ a|escapejs }}"{% if not forloop.last %}, {% endif %}{% endfor %}];
+const SHELL = /^\/chat\/(r\/\d+\/)?$/;  // the app's page (a room's address is the same app)
+const FILE = /^\/chat\/f\/\d+\/$/;
+const NAV_WAIT = 4000;
+const MAX_KEPT = 300;
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).catch(() => null).then(() => self.skipWaiting()));
@@ -12,16 +21,90 @@ self.addEventListener("activate", (e) => e.waitUntil((async () => {
   await self.clients.claim();
 })()));
 
+let state = null;
+async function getState() {
+  if (state) return state;
+  try { const r = await (await caches.open(META)).match("/chat/__offline__"); state = r ? await r.json() : {}; } catch (e) { state = {}; }
+  return state;
+}
+async function setState(s) {
+  state = s;
+  await (await caches.open(META)).put("/chat/__offline__", new Response(JSON.stringify(s), { headers: { "Content-Type": "application/json" } }));
+}
+async function wipe() { for (const k of await caches.keys()) if (k.startsWith(PAGES)) await caches.delete(k); }
+const kept = (uid) => caches.open(`${PAGES}-${uid}`);
+async function keep(uid, key, resp) {
+  const c = await kept(uid);
+  await c.put(key, resp);
+  const keys = await c.keys();
+  for (const k of keys.slice(0, Math.max(0, keys.length - MAX_KEPT))) await c.delete(k);
+}
+
+async function shell(e) {  // network first; the page kept when it fails or is too slow
+  const st = await getState();
+  const net = fetch(e.request).then(async (r) => {
+    if (st.uid && st.offline && r.status === 200 && r.type === "basic") await keep(st.uid, "/chat/", r.clone());
+    return r;
+  });
+  if (!st.uid || !st.offline) return net;
+  let timer;
+  const slow = new Promise((resolve) => { timer = setTimeout(resolve, NAV_WAIT); });
+  const copy = async () => (await kept(st.uid)).match("/chat/");
+  try {
+    const first = await Promise.race([net, slow.then(() => "slow")]);
+    if (first !== "slow") return first;
+    const hit = await copy();
+    if (hit) { e.waitUntil(net.catch(() => null)); return hit; }
+    return await net;
+  } catch (err) {
+    const hit = await copy();
+    if (hit) return hit;
+    return new Response("<!doctype html><meta name=viewport content='width=device-width'><title>Offline</title>" +
+      "<p style='font:16px system-ui;padding:24px'>You're offline, and Messenger hasn't been opened on this device yet. Try again once you're connected.</p>",
+      { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } });
+  } finally { clearTimeout(timer); }
+}
+
+async function file(e) {  // a file or photo seen in a chat: kept, to open again offline
+  const st = await getState();
+  if (!st.uid || !st.offline) return fetch(e.request);
+  const c = await kept(st.uid);
+  const hit = await c.match(e.request.url);
+  if (hit) return hit;  // a posted file never changes
+  const r = await fetch(e.request);
+  if (r.status === 200 && Number(r.headers.get("Content-Length") || 0) < 8 * 1024 * 1024) e.waitUntil(keep(st.uid, e.request.url, r.clone()).catch(() => null));
+  return r;
+}
+
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
-  if (e.request.method !== "GET" || url.origin !== self.location.origin || !ASSETS.includes(url.pathname)) return;
-  // Served from the device at once, refreshed behind (in production the names are hashed, so a
-  // cached file is never stale; in development the refresh keeps it current).
-  e.respondWith(caches.open(CACHE).then(async (c) => {
-    const hit = await c.match(e.request);
-    const fresh = fetch(e.request).then((r) => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => hit);
-    return hit || fresh;
-  }));
+  if (e.request.method !== "GET" || url.origin !== self.location.origin) return;
+  if (ASSETS.includes(url.pathname)) {
+    // Served from the device at once, refreshed behind (in production the names are hashed, so a
+    // cached file is never stale; in development the refresh keeps it current).
+    e.respondWith(caches.open(CACHE).then(async (c) => {
+      const hit = await c.match(e.request, { ignoreSearch: true });
+      const fresh = fetch(e.request).then((r) => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => hit);
+      return hit || fresh;
+    }));
+  } else if (e.request.mode === "navigate" && SHELL.test(url.pathname)) {
+    e.respondWith(shell(e));
+  } else if (FILE.test(url.pathname)) {
+    e.respondWith(file(e).catch(() => new Response("", { status: 503 })));
+  }
+});
+
+self.addEventListener("message", (e) => {
+  const d = e.data || {};
+  if (d.type === "hello") {
+    e.waitUntil((async () => {
+      const st = await getState();
+      if (String(st.uid || "") !== String(d.uid || "")) await wipe();  // another login: nothing of the last one
+      await setState({ uid: d.uid || null, offline: !!d.offline });
+    })());
+  } else if (d.type === "clear") {
+    e.waitUntil((async () => { await wipe(); await setState({}); })());
+  }
 });
 
 self.addEventListener("push", (e) => {

@@ -2,6 +2,10 @@
 // posts, the composer, and a poll of the server's change feed by cursor (a 204 when nothing changed):
 // every 2 s with a room open and the page in view, 6 s otherwise, 30 s hidden; a push wakes it.
 // Text is never inserted as HTML: posts are built with textContent and a few safe inline formats.
+// Offline (CFG.offline): the rooms and each room's latest posts are kept on this device (IndexedDB,
+// per login), shown at once and then brought up to date; what is sent waits in an outbox (files
+// too) until the server has it, under its client key (sent once, messenger.post); chat/sw.js keeps
+// the app's page so it opens with no connection. Signing out wipes it all.
 (function () {
   "use strict";
   const CFG = JSON.parse(document.getElementById("mx-config").textContent);
@@ -12,7 +16,9 @@
   const H = { "X-CSRFToken": csrf(), "X-Requested-With": "fetch" };
 
   async function get(url) {
-    const r = await fetch(url, { headers: H, credentials: "same-origin" });
+    let r;
+    try { r = await fetch(url, { headers: H, credentials: "same-origin" }); } catch (e) { setOnline(false); throw e; }
+    setOnline(true);
     if (r.status === 204) return null;
     if (r.status === 401) { location.href = "/login/?next=" + encodeURIComponent(location.pathname); return null; }
     const j = await r.json().catch(() => ({}));
@@ -40,6 +46,67 @@
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
   const initial = (name) => ((name || "?").replace(/^[^A-Za-z0-9]+/, "")[0] || "?").toUpperCase();
   const avatar = (name, colour, small) => { const a = el("span", "mx-av" + (small ? " sm" : ""), initial(name)); a.style.background = colour || "#5f6368"; return a; };
+  // --- this device's copy (IndexedDB): "kv" (rooms, posts:<room>) and "outbox" ---------------------
+  const OFF = !!CFG.offline && !!CFG.uid && "indexedDB" in window;
+  const DBN = "simex-chat-offline";
+  let dbp = null;
+  const db = () => dbp || (dbp = new Promise((resolve, reject) => {
+    const r = indexedDB.open(DBN, 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore("kv"); r.result.createObjectStore("outbox", { keyPath: "key" }); };
+    r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error);
+  }));
+  const idb = async (store, mode, fn) => {
+    const d = await db();
+    return new Promise((resolve, reject) => {
+      const t = d.transaction(store, mode), q = fn(t.objectStore(store));
+      t.oncomplete = () => resolve(q && q.result); t.onerror = t.onabort = () => reject(t.error);
+    });
+  };
+  const kv = {
+    get: async (k) => { if (!OFF) return null; try { const v = await idb("kv", "readonly", (st) => st.get(k)); return v && v.uid === CFG.uid ? v.val : null; } catch (e) { return null; } },
+    put: (k, val) => (OFF ? idb("kv", "readwrite", (st) => st.put({ uid: CFG.uid, val }, k)).catch(() => null) : null),
+  };
+  const outboxAll = async () => (OFF ? (await idb("outbox", "readonly", (st) => st.getAll()).catch(() => []) || [])
+    .filter((i) => i.uid === CFG.uid).sort((a, b) => a.at - b.at) : []);
+  const outboxPut = (item) => (OFF ? idb("outbox", "readwrite", (st) => st.put({ ...item, uid: CFG.uid })).catch(() => null) : null);
+  const outboxDel = (key) => (OFF ? idb("outbox", "readwrite", (st) => st.delete(key)).catch(() => null) : null);
+  // What waits in the other app's outbox on this device (SIMEX Mail's or Messenger's), asked about on sign-out.
+  const waitingIn = (name, store) => new Promise((resolve) => {
+    if (!indexedDB.databases) { resolve(0); return; }
+    indexedDB.databases().then((list) => {
+      if (!list.some((d) => d.name === name)) { resolve(0); return; }
+      const r = indexedDB.open(name);
+      r.onsuccess = () => { const d = r.result; if (!d.objectStoreNames.contains(store)) { d.close(); resolve(0); return; }
+        const q = d.transaction(store).objectStore(store).getAll();
+        q.onsuccess = () => { d.close(); resolve(q.result.filter((i) => i.kind === undefined || i.kind === "send" || i.kind === "draft").length); };
+        q.onerror = () => { d.close(); resolve(0); }; };
+      r.onerror = () => resolve(0);
+    }).catch(() => resolve(0));
+  });
+  const offlineErr = (e) => e instanceof TypeError || /Failed to fetch|NetworkError|Load failed/i.test(e && e.message || "");
+  let online = navigator.onLine;
+  function paintNet() {
+    document.body.classList.toggle("mx-offline", !online);
+    const n = $("[data-net]");
+    if (n) n.hidden = online;
+  }
+  const setOnline = (v) => { if (online !== v) { online = v; paintNet(); if (v) setTimeout(() => flushOutbox(), 0); } };
+
+  const ICONS = {
+    reply: "M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z",
+    react: "M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z",
+    edit: "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z",
+    trash: "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z",
+    copy: "M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z",
+  };
+  const svg = (name, n = 18) => {
+    const x = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    x.setAttribute("viewBox", "0 0 24 24"); x.setAttribute("width", n); x.setAttribute("height", n); x.setAttribute("aria-hidden", "true");
+    x.classList.add("ic");
+    const d = document.createElementNS("http://www.w3.org/2000/svg", "path"); d.setAttribute("d", ICONS[name]); x.appendChild(d);
+    return x;
+  };
+  const phone = () => matchMedia("(max-width: 760px)").matches;
   const size = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : n > 1024 ? Math.round(n / 1024) + " KB" : n + " B";
 
   // *bold*, _italic_, `code`, links and @mentions, from text (never HTML).
@@ -123,6 +190,7 @@
       : (b.pinned - a.pinned) || ((b.last ? b.last.id : 0) - (a.last ? a.last.id : 0)));
     paintRooms();
     badge();
+    if (OFF && cursor) kv.put("rooms", rooms);
   }
   function badge() {
     const n = CFG.desk ? rooms.filter((r) => r.section === "attention").length : rooms.filter((r) => r.unread && !r.muted).length;
@@ -138,10 +206,33 @@
     body.classList.add("mx-in-room");
     roomEl.hidden = false; placeholder.hidden = true;
     postsEl.textContent = ""; posts = new Map(); replyTo = null; cancelEdit(); paintReply();
+    loadDraft(id);
     paintRooms();
+    const kept = await kv.get("posts:" + id);
+    if (kept && open === id) await paintChat(id, kept, true);
     let j;
-    try { j = await get(`${BASE}/r/${id}/posts/`); } catch (e) { snack(e.message); return; }
+    try { j = await get(`${BASE}/r/${id}/posts/`); } catch (e) {
+      if (!(kept && offlineErr(e))) snack(offlineErr(e) ? "You're offline, and this chat isn't saved on this device yet." : e.message);
+      return;
+    }
     if (!j || open !== id) return;
+    if (kept) { postsEl.textContent = ""; posts = new Map(); }
+    await paintChat(id, j, false);
+    kv.put("posts:" + id, { room: j.room, posts: j.posts.slice(-KEEP), more: j.more || j.posts.length > KEEP });
+  }
+  const KEEP = 80;  // posts of a room kept on the device
+  let saveT = null;
+  function saveRoom() {  // the open room as it is now (new posts from the poll), a moment later
+    if (!OFF || !open || !openRoom) return;
+    clearTimeout(saveT);
+    const id = open;
+    saveT = setTimeout(() => {
+      if (open !== id) return;
+      const list = Array.from(posts.values()).map((x) => x.data).filter((p) => !p.pending).sort((a, b) => a.id - b.id);
+      kv.put("posts:" + id, { room: openRoom, posts: list.slice(-KEEP), more: more || list.length > KEEP });
+    }, 800);
+  }
+  async function paintChat(id, j, fromDevice) {
     openRoom = j.room; members = j.room.members; more = j.more;
     names = Object.fromEntries(members.map((m) => [m.key, m.name]));
     const head = $(".mx-room-head");
@@ -160,9 +251,10 @@
     }
     if (CFG.desk) paintDesk(j.room);
     for (const p of j.posts) addPost(p);
+    for (const item of await outboxAll()) if (item.room === id && open === id) showPending(item);  // still to go
     scrollEnd(true);
-    markRead();
-    if (form && matchMedia("(pointer: fine)").matches) $("[data-text]").focus();
+    if (!fromDevice) markRead();
+    if (form && matchMedia("(pointer: fine)").matches && document.activeElement !== $("[data-text]")) $("[data-text]").focus();
   }
   function paintDesk(room) {
     const sel = $("[data-as]");
@@ -215,7 +307,7 @@
   }
   function renderPost(p) {
     if (p.kind === "system") { const s = el("div", "mx-sys", p.body); s.id = "p" + p.id; return s; }
-    const w = el("div", "mx-post" + (p.mine ? " mine" : "") + (p.deleted ? " deleted" : "") + (p.npc ? " npc" : "") +
+    const w = el("div", "mx-post" + (p.mine ? " mine" : "") + (p.deleted ? " deleted" : "") + (p.npc ? " npc" : "") + (p.pending ? " pending" : "") +
                  (p.by && p.by.startsWith("p:") ? " persona" : ""));
     w.id = "p" + p.id;
     w.dataset.id = p.id;
@@ -233,7 +325,7 @@
     if (p.deleted && !p.body) b.appendChild(el("div", "mx-text mx-gone", "This message was deleted"));
     else {
       if (p.deleted) b.appendChild(el("div", "mx-gone-tag", `Deleted by ${p.deleted_by || "its author"}${p.deleted_at ? " · " + p.deleted_at : ""}`));
-      if (p.body) b.appendChild(rich(el("div", "mx-text"), p.body, p.mentions));
+      if (p.body) b.appendChild(rich(el("div", "mx-text" + (/^(\p{Extended_Pictographic}\uFE0F?){1,3}$/u.test(p.body.trim()) ? " jumbo" : "")), p.body, p.mentions));
       for (const f of p.files || []) {
         if (f.image) {
           const a = el("a", "mx-img"); a.href = f.url + "?inline=1"; a.target = "_blank"; a.rel = "noopener";
@@ -263,23 +355,74 @@
       b.appendChild(r);
     }
     w.appendChild(b);
-    b.addEventListener("click", (e) => {  // a phone: tap a message for reply, react, edit, delete
-      if (e.target.closest("a, button") || !matchMedia("(max-width: 760px)").matches) return;
-      $$(".mx-post.tools-on").forEach((x) => { if (x !== w) x.classList.remove("tools-on"); });
-      w.classList.toggle("tools-on");
-    });
-    if (!CFG.readonly && !p.deleted && !p.pending && openRoom && openRoom.canPost) {
+    if (!grouped) w.classList.add("first");
+    const acts = actions(p);
+    if (acts.length) {
+      // A laptop: icons beside the message on hover. A phone: tap it for a sheet of actions, or swipe it right to reply.
       const tools = el("div", "mx-tools");
-      const btn = (label, title, fn) => { const x = el("button", "mx-tool", label); x.type = "button"; x.title = title; x.setAttribute("aria-label", title); x.onclick = fn; tools.appendChild(x); };
-      btn("↩", "Reply", () => { replyTo = p; paintReply(); $("[data-text]").focus(); });
-      if (!CFG.desk) {
-        btn("☺", "React", () => reactMenu(p, tools));
-        if (p.mine && Date.now() - p.ms < CFG.editMinutes * 60000) btn("✎", "Edit", () => startEdit(p));
-        if (p.mine) btn("🗑", "Delete for everyone", () => del(p));
+      for (const a of acts.filter((x) => x.icon !== "copy")) {
+        const x = el("button", "mx-tool"); x.type = "button"; x.title = a.label; x.setAttribute("aria-label", a.label);
+        x.appendChild(svg(a.icon));
+        x.onclick = (e) => { e.stopPropagation(); if (a.icon === "react") reactMenu(p, tools); else a.run(); };
+        tools.appendChild(x);
       }
       w.appendChild(tools);
+      b.addEventListener("click", (e) => {
+        if (e.target.closest("a, button") || !phone() || String(window.getSelection() || "")) return;
+        openSheet(p, acts);
+      });
+      if (acts.some((a) => a.icon === "reply")) swipeToReply(w, b, p);
     }
     return w;
+  }
+  function actions(p) {
+    if (CFG.readonly || p.deleted || p.pending || !openRoom) return [];
+    const out = [];
+    if (openRoom.canPost) out.push({ icon: "reply", label: "Reply", run: () => { replyTo = p; paintReply(); $("[data-text]").focus(); } });
+    if (p.body && navigator.clipboard) out.push({ icon: "copy", label: "Copy", run: () => navigator.clipboard.writeText(p.body).then(() => snack("Copied")).catch(() => null) });
+    if (!CFG.desk && openRoom.canPost) {
+      out.push({ icon: "react", label: "React", run: null });
+      if (p.mine && Date.now() - p.ms < CFG.editMinutes * 60000) out.push({ icon: "edit", label: "Edit", run: () => startEdit(p) });
+      if (p.mine) out.push({ icon: "trash", label: "Delete for everyone", run: () => del(p), danger: true });
+    }
+    return out;
+  }
+  // The phone's sheet: a row of reactions, then the actions, over a dimmed chat.
+  const sheet = $("[data-sheet]");
+  function openSheet(p, acts) {
+    const emo = $("[data-sheet-emoji]", sheet), list = $("[data-sheet-acts]", sheet);
+    emo.textContent = ""; list.textContent = "";
+    emo.hidden = !acts.some((a) => a.icon === "react");
+    for (const e of CFG.emoji) {
+      const x = el("button", e === p.my_reaction ? "on" : "", e); x.type = "button"; x.setAttribute("aria-label", "React " + e);
+      x.onclick = async () => { closeSheet(); try { const j = await post(`${BASE}/p/${p.id}/react/`, { emoji: e }); addPost(j.post); } catch (err) { snack(err.message); } };
+      emo.appendChild(x);
+    }
+    for (const a of acts.filter((x) => x.icon !== "react")) {
+      const x = el("button", a.danger ? "danger" : ""); x.type = "button"; x.setAttribute("role", "menuitem");
+      x.appendChild(svg(a.icon, 20)); x.appendChild(el("span", "", a.label));
+      x.onclick = () => { closeSheet(); a.run(); };
+      list.appendChild(x);
+    }
+    sheet.hidden = false;
+    requestAnimationFrame(() => sheet.classList.add("on"));
+  }
+  function closeSheet() { sheet.classList.remove("on"); setTimeout(() => { sheet.hidden = true; }, 160); }
+  sheet.addEventListener("click", (e) => { if (e.target === sheet) closeSheet(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !sheet.hidden) closeSheet(); });
+  function swipeToReply(w, b, p) {
+    let x0 = null, y0 = 0, dx = 0;
+    b.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; }, { passive: true });
+    b.addEventListener("touchmove", (e) => {
+      if (x0 === null) return;
+      dx = e.touches[0].clientX - x0;
+      if (Math.abs(e.touches[0].clientY - y0) > 24 && dx < 24) { x0 = null; b.style.transform = ""; return; }  // scrolling
+      if (dx > 0) { b.style.transform = `translateX(${Math.min(dx, 72)}px)`; w.classList.toggle("swiping", dx > 56); }
+    }, { passive: true });
+    b.addEventListener("touchend", () => {
+      if (x0 !== null && dx > 56) { replyTo = p; paintReply(); $("[data-text]").focus(); if (navigator.vibrate) navigator.vibrate(10); }
+      x0 = null; b.style.transform = ""; w.classList.toggle("swiping", false);
+    });
   }
   function reactMenu(p, anchor) {
     const old = $(".mx-emoji"); if (old) old.remove();
@@ -305,10 +448,20 @@
     editing = null;
     const e = $("[data-editing]"); if (e) e.hidden = true;
   }
+  const down = $("[data-down]");
+  let missed = 0;
   function scrollEnd(force) {
     const near = postsEl.scrollHeight - postsEl.scrollTop - postsEl.clientHeight < 160;
-    if (force || near) postsEl.scrollTop = postsEl.scrollHeight;
+    if (force || near) { postsEl.scrollTop = postsEl.scrollHeight; missed = 0; } else missed += 1;
+    paintDown();
   }
+  function paintDown() {  // the round button back to the latest, with how many came meanwhile
+    const away = postsEl.scrollHeight - postsEl.scrollTop - postsEl.clientHeight > 240;
+    if (!away) missed = 0;
+    down.hidden = !away;
+    $("[data-down-n]", down).textContent = missed ? String(missed) : "";
+  }
+  down.onclick = () => { postsEl.scrollTo({ top: postsEl.scrollHeight, behavior: "smooth" }); missed = 0; paintDown(); };
   postsEl.addEventListener("scroll", async () => {
     if (postsEl.scrollTop < 80 && more && !loadingOlder && open) {
       loadingOlder = true;
@@ -323,6 +476,7 @@
       loadingOlder = false;
     }
     if (postsEl.scrollHeight - postsEl.scrollTop - postsEl.clientHeight < 40) markRead();
+    paintDown();
   });
   let readSent = 0;
   function markRead() {
@@ -338,7 +492,26 @@
   // --- composing ------------------------------------------------------------------------------
   const form = $("[data-compose]");
   const text = $("[data-text]");
-  function grow() { if (!text) return; text.style.height = "auto"; text.style.height = Math.min(text.scrollHeight, 160) + "px"; }
+  // What is being written, per room, kept on this device (as messaging apps do).
+  const draftKey = (id) => `simex-chat-draft:${CFG.uid}:${id}`;
+  let draftT = null;
+  function saveDraft() {
+    if (!text || !open || CFG.readonly) return;
+    const id = open, v = text.value;
+    clearTimeout(draftT);
+    draftT = setTimeout(() => { if (v.trim()) localStorage.setItem(draftKey(id), v); else localStorage.removeItem(draftKey(id)); }, 300);
+  }
+  function loadDraft(id) {
+    if (!text) return;
+    text.value = editing ? text.value : (localStorage.getItem(draftKey(id)) || "");
+    grow(); paintSend();
+  }
+  function paintSend() { const b = $("[data-send]"); if (b && text) b.classList.toggle("ready", !!(text.value.trim() || files.length)); }
+  function grow() {
+    if (!text) return;
+    text.style.height = "auto"; text.style.height = Math.min(text.scrollHeight, 160) + "px";
+    roomEl.style.setProperty("--mx-compose-h", form.offsetHeight + "px");  // the button back to the latest sits above it
+  }
   function paintReply() {
     const r = $("[data-replying]"); if (!r) return;
     r.hidden = !replyTo;
@@ -353,35 +526,59 @@
       c.appendChild(x); a.appendChild(c);
     });
   }
-  // The outbox: a message is kept here (and in localStorage) until the server has it, under its
-  // client key, so a flaky phone connection never loses or doubles one.
+  // The outbox: a message is kept on this device (IndexedDB, files too; localStorage before, and
+  // where IndexedDB isn't there) until the server has it, under its client key, so a flaky or
+  // missing connection never loses or doubles one.
   const OUTBOX = "simex-chat-outbox";
-  const outbox = () => { try { return JSON.parse(localStorage.getItem(OUTBOX) || "[]"); } catch (e) { return []; } };
-  const saveOutbox = (o) => localStorage.setItem(OUTBOX, JSON.stringify(o.slice(-50)));
-  async function deliver(item, fileList) {
+  const lsOutbox = () => { try { return JSON.parse(localStorage.getItem(OUTBOX) || "[]"); } catch (e) { return []; } };
+  const outbox = async () => (OFF ? outboxAll() : lsOutbox());
+  async function keepItem(item) { if (OFF) await outboxPut(item); else if (!(item.files || []).length) localStorage.setItem(OUTBOX, JSON.stringify(lsOutbox().concat([item]).slice(-50))); }
+  async function dropItem(key) { if (OFF) await outboxDel(key); localStorage.setItem(OUTBOX, JSON.stringify(lsOutbox().filter((x) => x.key !== key))); }
+  if (OFF && lsOutbox().length) { lsOutbox().forEach((i) => outboxPut({ at: Date.now(), ...i })); localStorage.removeItem(OUTBOX); }  // the old outbox, moved
+  async function deliver(item) {
     const fd = new FormData();
     fd.append("body", item.body); fd.append("client_key", item.key);
     if (item.reply) fd.append("reply_to", item.reply);
     (item.mentions || []).forEach((k) => fd.append("mentions", k));
     if (item.persona) fd.append("persona", item.persona);
-    (fileList || []).forEach((f) => fd.append("files", f, f.name));
-    const j = await post(`${BASE}/r/${item.room}/send/`, fd);
-    saveOutbox(outbox().filter((x) => x.key !== item.key));
+    (item.files || []).forEach((f) => fd.append("files", f, f.name || "file"));
+    let j;
+    try { j = await post(`${BASE}/r/${item.room}/send/`, fd); } catch (e) { if (offlineErr(e)) setOnline(false); throw e; }
+    setOnline(true);
+    await dropItem(item.key);
     return j.post;
   }
+  function showPending(item, failed) {
+    let tmp = document.querySelector(`.mx-post[data-key="${item.key}"]`);
+    const node = renderPost({ id: 0, kind: "text", by: CFG.desk ? "p:" + item.persona : CFG.me.key, name: CFG.me.name, mine: true, pending: true,
+                              failed, body: item.body, files: (item.files || []).map((f) => ({ name: f.name || "file", size: f.size })),
+                              t: "", day: "", ms: item.at || Date.now(), reactions: {} });
+    node.dataset.key = item.key;
+    if (failed) node.title = "Not sent: " + failed;
+    if (tmp) tmp.replaceWith(node); else postsEl.appendChild(node);
+    return node;
+  }
+  const fatal = (e) => /not in this chat|frozen|Write something|MB in all/.test(e.message);
+  let flushing = false;
   async function flushOutbox() {
-    for (const item of outbox()) {
-      try {
-        const p = await deliver(item);
-        if (item.room === open) { const tmp = document.querySelector(`[data-key="${item.key}"]`); if (tmp) tmp.remove(); addPost(p); }
-      } catch (e) {
-        if (/not in this chat|frozen|Write something/.test(e.message)) saveOutbox(outbox().filter((x) => x.key !== item.key));
-        break;
+    if (flushing) return;
+    flushing = true;
+    try {
+      for (const item of await outbox()) {
+        try {
+          const p = await deliver(item);
+          const tmp = document.querySelector(`.mx-post[data-key="${item.key}"]`);
+          if (tmp) tmp.remove();
+          if (item.room === open) { addPost(p); scrollEnd(false); saveRoom(); }
+        } catch (e) {
+          if (fatal(e)) { await dropItem(item.key); const tmp = document.querySelector(`.mx-post[data-key="${item.key}"]`); if (tmp) showPending(item, e.message); snack("Not sent: " + e.message); continue; }
+          break;  // still offline: the rest waits, in order
+        }
       }
-    }
+    } finally { flushing = false; }
   }
   if (form) {
-    text.addEventListener("input", () => { grow(); typingPing(); mentionMenu(); });
+    text.addEventListener("input", () => { grow(); typingPing(); mentionMenu(); saveDraft(); paintSend(); });
     text.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey && matchMedia("(pointer: fine)").matches) { e.preventDefault(); form.requestSubmit(); }
       if (e.key === "Escape") { replyTo = null; paintReply(); cancelEdit(); }
@@ -390,7 +587,7 @@
       const max = CFG.maxMb * 1048576;
       for (const f of e.target.files) files.push(f);
       if (files.reduce((n, f) => n + f.size, 0) > max) { snack(`Files can be ${CFG.maxMb} MB in all.`); files = files.slice(0, -e.target.files.length); }
-      e.target.value = ""; paintFiles();
+      e.target.value = ""; paintFiles(); paintSend();
     });
     $("[data-reply-cancel]").onclick = () => { replyTo = null; paintReply(); };
     $("[data-edit-cancel]").onclick = () => { cancelEdit(); text.value = ""; grow(); };
@@ -403,21 +600,20 @@
         cancelEdit(); text.value = ""; grow(); return;
       }
       const item = { key: (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)).replace(/-/g, "").slice(0, 32),
-                     room: open, body: bodyText, reply: replyTo ? replyTo.id : null, persona: CFG.desk ? ($("[data-as]") || {}).value : undefined, mentions: pickedMentions.filter((k) => bodyText.includes("@[" + k + "]")) };
-      const sending = files.slice();
-      const tmp = renderPost({ id: 0, kind: "text", by: CFG.desk ? "p:" + item.persona : CFG.me.key, name: CFG.me.name, mine: true, pending: true, body: bodyText,
-                               files: sending.map((f) => ({ name: f.name, size: f.size })), t: "", day: "", ms: Date.now(), reactions: {} });
-      tmp.dataset.key = item.key; postsEl.appendChild(tmp); scrollEnd(true);
-      text.value = ""; grow(); files = []; paintFiles(); replyTo = null; paintReply(); pickedMentions = [];
-      if (!sending.length) saveOutbox(outbox().concat([item]));
+                     room: open, body: bodyText, reply: replyTo ? replyTo.id : null, persona: CFG.desk ? ($("[data-as]") || {}).value : undefined,
+                     mentions: pickedMentions.filter((k) => bodyText.includes("@[" + k + "]")), files: files.slice(), at: Date.now() };
+      const tmp = showPending(item); scrollEnd(true);
+      text.value = ""; grow(); files = []; paintFiles(); paintSend(); replyTo = null; paintReply(); pickedMentions = []; saveDraft();
+      await keepItem(item);
+      if (flushing) return;  // the outbox is sending: this one goes after the others, in order
       try {
-        const p = await deliver(item, sending);
-        tmp.remove(); addPost(p); scrollEnd(true);
+        const p = await deliver(item);
+        tmp.remove(); addPost(p); scrollEnd(true); saveRoom();
         if (CFG.desk && openRoom) { openRoom.section = "rest"; paintDesk(openRoom); refreshRooms(); }
       } catch (err) {
-        const t = $(".mx-tick", tmp); if (t) t.textContent = "!";
-        snack(sending.length ? err.message : "Not sent yet: it goes when the connection is back.");
-        if (/not in this chat|frozen/.test(err.message)) saveOutbox(outbox().filter((x) => x.key !== item.key));
+        if (fatal(err)) { await dropItem(item.key); showPending(item, err.message); snack(err.message); return; }
+        if (!OFF && item.files.length) { showPending(item, err.message); snack(err.message); return; }
+        snack(OFF || !item.files.length ? "You're offline: it goes as soon as the connection is back." : err.message);
       }
     });
   }
@@ -576,9 +772,16 @@
 
   // --- the poll ------------------------------------------------------------------------------
   async function refreshRooms() {
-    const j = await get(`${BASE}/rooms/`);
+    let j;
+    try { j = await get(`${BASE}/rooms/`); } catch (e) {
+      if (!offlineErr(e)) throw e;
+      const kept = await kv.get("rooms");  // offline: the rooms as this device last saw them
+      if (kept && !rooms.length) { rooms = []; mergeRooms(kept); }
+      return;
+    }
     if (!j) return;
     rooms = []; mergeRooms(j.rooms);
+    kv.put("rooms", j.rooms);
     if (!cursor) cursor = j.c;
   }
   let polling = false, timer = null;
@@ -587,6 +790,7 @@
     polling = true;
     clearTimeout(timer);
     try {
+      if (!cursor) { await refreshRooms(); if (!cursor) throw new Error("offline"); }  // started offline: the list first
       const j = await get(`${BASE.replace(/\/$/, "")}/poll/?c=${cursor}${open ? "&r=" + open : ""}`);
       if (j) {
         cursor = j.c;
@@ -600,7 +804,7 @@
         }
         if (j.seen) for (const [id, n] of Object.entries(j.seen)) { const x = posts.get(Number(id)); if (x && x.data.mine && x.data.seen !== n) { x.data.seen = n; addPost(x.data); } }
         $("[data-typing]").textContent = (j.typing || []).length ? `${j.typing.join(", ")} ${j.typing.length > 1 ? "are" : "is"} typing…` : "";
-        if (open && (j.posts || []).length) markRead();
+        if (open && (j.posts || []).length) { markRead(); saveRoom(); }
       } else if ($("[data-typing]").textContent) {
         $("[data-typing]").textContent = "";
       }
@@ -610,7 +814,8 @@
     timer = setTimeout(poll, gap);
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { poll(); markRead(); flushOutbox(); } });
-  window.addEventListener("online", () => { flushOutbox(); poll(); });
+  window.addEventListener("online", () => { setOnline(true); flushOutbox(); poll(); });
+  window.addEventListener("offline", () => setOnline(false));
   let ctx = null;
   function chime() {
     if (!document.hidden || CFG.readonly) return;
@@ -684,9 +889,34 @@
   }
 
   // --- start ---------------------------------------------------------------------------------
+  // A room's address opens it (the page kept offline may be another room's: the address says which).
+  const here = Number((location.pathname.match(/\/r\/(\d+)\/$/) || [])[1]) || CFG.room;
+  paintNet();
   refreshRooms().then(() => {
-    if (CFG.room) openChat(CFG.room, false);
+    if (here) openChat(here, false);
     flushOutbox();
     poll();
   }).catch((e) => snack(e.message));
+  if (OFF) {
+    swReady.then((reg) => { const w = navigator.serviceWorker.controller || (reg && (reg.active || reg.waiting || reg.installing)); if (w) w.postMessage({ type: "hello", uid: CFG.uid, offline: true }); });
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => null);
+    // Signing out wipes this device's copy: the chats, the outbox (asked first if anything waits), the page kept.
+    document.addEventListener("submit", async (e) => {
+      const out = e.target;
+      if (!out.matches || !out.matches("form.mx-signout") || out.dataset.offlineDone) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      const waiting = (await outboxAll()).length + await waitingIn("simex-mail-offline", "outbox");
+      if (waiting && !confirm(`${waiting} message${waiting === 1 ? "" : "s"} on this device (Messenger, SIMEX Mail's Outbox) ${waiting === 1 ? "hasn't" : "haven't"} been sent yet. Sign out anyway? ${waiting === 1 ? "It" : "They"} will be deleted from this device.`)) return;
+      await Promise.race([(async () => {
+        const reg = await swReady; const w = navigator.serviceWorker.controller || (reg && reg.active); if (w) w.postMessage({ type: "clear" });
+        // SIMEX Mail's copy too (mail_offline.js): signing out here signs out of both.
+        for (const k of await caches.keys()) if (k.startsWith("simex-chat-pages") || k.startsWith("simex-mail-pages")) await caches.delete(k);
+        if (dbp) (await dbp).close();
+        for (const name of [DBN, "simex-mail-offline"]) await new Promise((r) => { const d = indexedDB.deleteDatabase(name); d.onsuccess = d.onerror = d.onblocked = r; });
+        Object.keys(localStorage).filter((k) => k.startsWith("simex-chat-draft:")).forEach((k) => localStorage.removeItem(k));
+      })().catch(() => null), new Promise((r) => setTimeout(r, 2500))]);
+      out.dataset.offlineDone = "1";
+      out.requestSubmit ? out.requestSubmit() : out.submit();
+    }, true);
+  }
 })();

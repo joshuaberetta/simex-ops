@@ -62,8 +62,9 @@ SIMEX Mail is your team's mailbox for the exercise. Everything here is **exercis
 ## Messenger (chat)
 If ExCon has turned it on, **Messenger** is in the app drawer (the grid of nine dots). Chat with your team, your team leader and the people you deal with in the exercise here, not on WhatsApp or Signal.
 - **Your team's room** has everyone in your team and your team leader. The **pencil** starts a chat with one person, or a **group** with several (give it a name). The people in the exercise (ministries, agencies...) are there too.
-- Tap a message (or hover it on a computer) to **reply** to it, **react**, **edit** it (for a few minutes) or **delete** it. Type `@` to mention someone in a group. The paperclip sends files and photos. One ✓ is sent; ✓✓ means read (blue: everyone has read it).
+- Tap a message on a phone (or hover it on a computer) to **reply** to it, **react**, **copy**, **edit** it (for a few minutes) or **delete** it. On a phone you can also swipe a message to the right to reply. Type `@` to mention someone in a group. The paperclip sends files and photos. One ✓ is sent; ✓✓ means read (blue: everyone has read it).
 - **On a phone:** open Messenger, tap **Share**, then **Add to Home Screen**. It becomes an app of its own beside SIMEX Mail. Open it from there and tap **Turn on alerts**.
+- **No connection?** Messenger still opens on a device you've used it on, with your chats and their latest messages. Write as usual: a clock 🕓 shows the message is waiting, and it goes by itself when you're back online.
 - **ExCon can read everything sent in Messenger**, including edited and deleted messages, and your team leader can read your team's chats.
 
 ## What's new
