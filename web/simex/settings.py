@@ -2,6 +2,7 @@
 everything ExCon changes during the exercise lives in the database (ops.conf)."""
 
 import os
+import re
 from pathlib import Path
 
 import dj_database_url
@@ -66,6 +67,11 @@ VAPID_SUBJECT = env("VAPID_SUBJECT", f"mailto:excon@{MAIL_DOMAIN}")
 # "db" (in the database, as before; the default until a store is set).
 BLOB_STORE = env("BLOB_STORE", "db")
 BLOB_ROOT = env("BLOB_ROOT", str(BASE_DIR / "blobs"))
+# The folder of this instance's files in the store. Two instances sharing a bucket need their own
+# (the sweep deletes whatever this instance's database doesn't hold): e.g. blobs-nbo27.
+BLOB_PREFIX = env("BLOB_PREFIX", "blobs")
+if not re.match(r"^[a-z0-9][a-z0-9._-]{0,62}$", BLOB_PREFIX):
+    raise SystemExit("BLOB_PREFIX: lower-case letters, digits, dots, dashes and underscores.")
 SPACES_KEY = env("SPACES_KEY")
 SPACES_SECRET = env("SPACES_SECRET")
 SPACES_BUCKET = env("SPACES_BUCKET", "")

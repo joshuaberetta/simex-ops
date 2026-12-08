@@ -1,5 +1,6 @@
 """Clearing test traffic before the exercise goes live: one team's (or every team's) mailboxes
-(Team inboxes → Clear mailboxes) and the whole exercise's activity (Settings → Start afresh)."""
+(Team inboxes → Clear mailboxes) and the whole exercise's activity (Settings → Start afresh); and,
+after an exercise, the whole app for the next one (Settings → New exercise)."""
 
 from django.db import transaction
 from django.db.models import Q
@@ -135,4 +136,44 @@ def start_afresh(reschedule=True):
             sent.filter(send_at__isnull=True).update(status="draft", attempt=0, sent_at=None, last_error=None)
         # Received email from before now must not come back with the next Sync (inbound.sync).
         conf.put("reset_at", now.isoformat())
+    return n
+
+
+def new_exercise(keep_settings=True, user=""):
+    """A clean app for the next exercise (Settings → New exercise; manage.py new_exercise): every
+    row of every model in the backup deleted, so teams, people and their logins, personas,
+    injects, role plays, the Library, websites, mail, chats, reports and the audit trail go; only
+    ExCon's own logins stay (with what they have seen of What's new), and the Settings if
+    keep_settings (else they go back to their defaults). Files' bytes in the blob store go with
+    the scheduler's sweep, after its grace period, so a backup taken just before can still be
+    restored. Live sending ends disarmed. Take a backup first. Returns a dict of counts."""
+    from django.contrib.auth import get_user_model
+    from django.contrib.auth.models import Group
+    from django.core.cache import cache
+
+    from . import backup, reqcache
+    from . import models as m
+    from .access import is_excon
+
+    User = get_user_model()
+    keep = [u.id for u in User.objects.filter(is_active=True) if is_excon(u)]
+    skip = {Group, User, m.Blob} | ({m.Setting} if keep_settings else set())
+    with transaction.atomic():
+        n = {"teams": m.Team.objects.count(), "people": m.Person.objects.count(), "injects": Inject.objects.count(),
+             "senders": m.Sender.objects.count(), "mails": Mail.objects.count(), "sites": m.Site.objects.count(),
+             "logins": User.objects.exclude(id__in=keep).count(), "kept": len(keep)}
+        for model in reversed(backup.MODELS):
+            if model in skip:
+                continue
+            qs = model.objects.all()
+            if model is m.WhatsNewSeen:
+                qs = qs.exclude(user_id__in=keep)
+            qs.delete()
+        User.objects.exclude(id__in=keep).delete()
+        reqcache.clear()
+        conf.put("live_armed", "0")
+        conf.put("reset_at", timezone.now().isoformat())
+        m.audit("new_exercise", ", ".join(f"{v} {k}" for k, v in n.items()), user)
+    reqcache.clear()
+    cache.clear()  # cached hosts, versions and presence of the old exercise
     return n

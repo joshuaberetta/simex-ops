@@ -179,6 +179,17 @@
     <button class="btn small danger">Start afresh</button>
   </form>
 </div>
+<div class="card danger-zone" id="new-exercise">
+  <h3>New exercise</h3>
+  <p class="small">After an exercise, to run the next one on this app: deletes <b>everything</b> but ExCon's own logins. That means the teams, the people and their logins (with their personal emails), personas, injects and their documents, role plays, the Library, the websites, all mail, chats, calendars, replies, grades, AI analyses, reports, notifications and the audit trail.
+  The Settings stay unless you tick the box below. Live sending ends disarmed. The files' bytes are deleted from the file store a week later, so a backup taken just before can still be restored.
+  <b>Download a backup and a database dump first, and run the debrief on them</b>: this can't be undone. To run two exercises at the same time, deploy a second instance instead (README, "Another exercise at the same time").</p>
+  <form method="post" action="/settings/new-exercise/" class="form">{% csrf_token %}
+    <label class="check"><input type="checkbox" name="reset_settings" value="1"> Put the Settings back to their defaults too (delivery channel, addresses, the clock, AI, role-play days...)</label>
+    <label>Type <b>NEW EXERCISE</b> <input name="confirm" autocomplete="off"></label>
+    <button class="btn small danger">Clear for a new exercise</button>
+  </form>
+</div>
 <div class="card">
   <h3>Email (Resend)</h3>
   <p class="small">Mailer: <b>{{ mailer_name }}</b>{% if not resend_configured %} (no RESEND_API_KEY: email-channel injects are logged, not sent){% endif %}. Domain: <b>{{ MAIL_DOMAIN }}</b>.</p>

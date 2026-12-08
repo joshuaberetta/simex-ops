@@ -54,6 +54,23 @@ AI analysis (`ops/ai.py`, Dashboard tab, manual 5.7): `AI_PROVIDER` = `anthropic
 
 Before a live exercise: `python manage.py preflight` (on the web component's console) is a read-only check of settings, teams and logins, the scheduler and every unsent inject, as OK / CHECK / ERROR lines.
 
+## One exercise after another
+
+One instance runs one exercise at a time: settings, teams, personas, injects, the clock and the scheduler are all global. Between two exercises, reuse it:
+
+1. After the exercise: Settings → **Download backup** and **Database dump**, and run the debrief on a local copy (`docs/DEBRIEF.md`). Keep both files somewhere private.
+2. Settings → **New exercise** (or `python manage.py new_exercise`): everything goes but ExCon's own logins, and the Settings unless you tick the box. Participants' names, personal emails and sign-ins go with it. Files' bytes leave the store with the sweep a week later.
+3. Load the next exercise from the private exercise repository: MEL, personas, roster, role plays, Library, websites.
+
+## Another exercise at the same time
+
+Two exercises on the same days, or one that must be kept apart: deploy a second instance of the same code, never two exercises in one.
+
+- **App:** a copy of `../.do/app.yaml` with its own `name` (e.g. `simex-ops-nbo27`) and domains (e.g. `ops.nbo27.simex.kobolabs.dev` as PRIMARY, `mail.nbo27...` and `web.nbo27...` as ALIAS), and `PUBLIC_URL`, `MAIL_URL`, `WEB_HOSTS` and `MAIL_DOMAIN` to match. Keep the mail host under the same parent as the ops host so the session is shared. Personas receive replies at `MAIL_DOMAIN`: give the instance its own (a Resend domain with its own MX record and webhook), or replies go to the first instance.
+- **Database:** a new database and user on the existing cluster (`doctl databases db create`, `doctl databases user create`), its URL as the new app's `DATABASE_URL`, and the new app in the cluster's trusted sources.
+- **Files:** the same Spaces bucket is fine with **its own `BLOB_PREFIX`** (e.g. `blobs-nbo27`). Never share a prefix: each instance's sweep deletes whatever its own database doesn't hold.
+- **Secrets:** `render_spec.py --new` asks for them (a new `SECRET_KEY`, `APP_PASSWORD` and `VAPID_PRIVATE_KEY`; the Resend, Anthropic and Spaces keys can be the same). `doctl apps create --spec .do/app.rendered.yaml`, then delete the rendered file.
+
 ## Layout
 
 `simex/` settings and URLs · `ops/models.py` · `ops/conf.py` settings kept in the database · `ops/importer.py`, `render.py`, `mailer.py` (ported) · `ops/documents.py` zip of inject documents · `ops/legacy_import.py` backup from the first app · `ops/delivery.py` scheduler and delivery for both channels · `ops/inbound.py` email webhook, in-app responses, engagement · `ops/views_excon.py` ExCon tabs · `ops/views_inbox.py` the participant mail client (also mounted read-only at `/inbox/as/<team>/`) · `ops/mail_filters.py` the lists' filter views (unread, starred, files, not replied; the persona desk's personas, teams, state, owner, wait), in the URL only · `ops/views_leader.py` team leaders' views · `ops/desk.py` the persona desk (`desk_ai.py`: what needs an answer; `desk_board.py`, `views_desk_board.py`: the Assign tab; `views_desk_injects.py`: the Injects tab) · `ops/signin.py` QR sign-in · `ops/push.py` Web Push · `ops/ai.py`, `views_ai.py`, `checks.py` Claude analysis, drafts and inject checks · `ops/ai_docs.py`, `docscan.py` reading the documents teams send · `ops/npc.py`, `views_npc.py` AI personas · `ops/suggest.py`, `kb.py`, `views_suggest.py` Suggest a reply and the Library (`suggest_leader.py`: the team leaders' own) · `ops/desk_chat.py`, `views_desk_chat.py` ChatSIMEX · `ops/calendar.py`, `views_calendar.py` SIMEX Calendar (`cal_seed.py`, `views_cal_seed.py`: Meetings in the mail) · `ops/report.py`, `views_report.py` reports · `ops/website.py`, `views_website.py` the exercise's simulated websites (content from site bundles of the private exercise repo, never here) · `ops/notices.py` ExCon notifications · `ops/templates/ops/mail/` participant templates, `ops/static/ops/mail.{css,js}` · `ops/tests/`.

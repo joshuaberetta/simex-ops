@@ -165,3 +165,23 @@ def test_the_scheduler_moves_files_a_few_at_a_time(excon, settings):
     assert Attachment.objects.filter(data__isnull=False).count() == 1
     assert blobstore.migrate(batch=2, limit=2, log=lambda m: None) == (1, 0)
     assert blobstore.migrate(batch=2, limit=2, log=lambda m: None) == (0, 0)  # all moved: the scheduler stops asking
+
+
+def test_instances_sharing_a_store_keep_to_their_own_folder(excon, settings):
+    """Two instances on one bucket: each writes, lists and sweeps only its BLOB_PREFIX."""
+    blobstore._stores.clear()
+    inj = Inject.objects.create(mel_id="9-97", subject="x", body="y")
+    settings.BLOB_PREFIX = "blobs-other"
+    other = Attachment.objects.create(inject=inj, filename="other.pdf", data=PDF + b"other", size=1)
+    other_key = blobstore.key_of(other.blob.sha256)
+    assert other_key.startswith("blobs-other/") and blobstore.store().exists(other_key)
+    settings.BLOB_PREFIX = "blobs"
+    assert not any(k.startswith("blobs-other/") for k in blobstore.store().keys())
+    # this instance forgets the file: its sweep deletes its own copy, never the other folder's
+    mine = Attachment.objects.create(inject=inj, filename="mine.pdf", data=PDF + b"other", size=1)
+    mine_key = blobstore.key_of(mine.blob.sha256)
+    assert mine_key.startswith("blobs/") and mine_key != other_key
+    Attachment.objects.all().delete()
+    Blob.objects.update(created_at=timezone.now() - timedelta(days=8))
+    blobstore.sweep()
+    assert not blobstore.store().exists(mine_key) and blobstore.store().exists(other_key)

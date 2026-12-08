@@ -535,7 +535,7 @@ In this order:
 - **Check and edit:** open each report. Every section has **Edit** (Markdown: `**bold**`, `- ` list items, `> ` quotes) and **Reset to SIMEX AI's**; edited sections are marked. **Write it again** redoes one report from the same figures and replaces your edits to it (write ExCon's again after editing the team reports, so it reads your text). If a write-up fails, the figures are still there.
 - **Print:** **Print** on a report, or on the compile **Print the team reports** / **Print all**, opens a printable page: use the browser's Print → Save as PDF. Each report starts on a new page. Give each team only its own report; the ExCon report is not for participants.
 
-### 6.2 Clearing mailboxes and starting afresh
+### 6.2 Clearing mailboxes, starting afresh and a new exercise
 **One team, or all teams, after a test: Team inboxes → Clear mailboxes.** Pick the team (or **All teams**) and the mailboxes, type `CLEAR`:
 - **Every mailbox** deletes everything in the team inbox, the team leader's mailbox and each member's own (received, sent, drafts, labels, and what was done in them), the team's replies on the Replies tab with their AI analysis, the readings of the documents it sent, the persona answers to them, the team's grades, the persona desk's copies of its mail and its calendars (5.14).
 - **Members' own mailboxes only** empties just the members' My mail and their own calendars; the team inbox, its calendar and its replies stay.
@@ -543,7 +543,9 @@ In this order:
 
 **Before going live: Settings → Start afresh.** Type `START AFRESH`. For every team it deletes every mailbox (team inboxes, leaders', members' own, the persona desk) and every calendar, replies, persona answers, grades, AI analyses (documents' too), the exercise summary and reports, test runs, notifications, role-play progress (every sitting pending again at its imported time, slips undone) and every delivery in the Log with its read and download figures: the Dashboard, Replies and Log start from zero. Injects, documents, rubrics, personas, people, logins (and login emails), settings and the audit trail stay, and live sending stays armed or disarmed as it was. With **Put injects already sent back on the schedule** (ticked), injects sent, failed or overdue during testing are scheduled again at their send time (those whose time has passed go overdue: send them by hand or change their time). Received email from before the reset is never synced back.
 
-Neither can be undone: download a backup first.
+**After an exercise, for the next one: Settings → New exercise.** Type `NEW EXERCISE`. It deletes everything but ExCon's own logins: the teams, the people and their logins (with their personal emails and sign-ins), personas, injects and their documents, rubrics, role plays, the Library, the websites, all mail, chats, calendars, replies, grades, AI analyses, reports, notifications and the audit trail. The Settings stay unless you tick **Put the Settings back to their defaults too**. Live sending ends disarmed. Before you do it, download a backup and a database dump, and run the debrief on them: afterwards nothing of the exercise is left but those files. The files' bytes leave the file store a week later, so that backup can still be restored in the meantime. To run two exercises at the same time, deploy a second instance instead (see the README).
+
+None of these can be undone: download a backup first.
 
 ---
 

@@ -18,7 +18,10 @@ from pathlib import Path
 
 from django.conf import settings
 
-KEY_PREFIX = "blobs"
+def prefix():
+    """This instance's folder in the store (settings.BLOB_PREFIX, default "blobs"): instances
+    sharing a bucket never see, nor sweep, each other's files."""
+    return getattr(settings, "BLOB_PREFIX", "") or "blobs"
 
 
 def backend():
@@ -30,7 +33,7 @@ def enabled():
 
 
 def key_of(sha):
-    return f"{KEY_PREFIX}/{sha[:2]}/{sha}"
+    return f"{prefix()}/{sha[:2]}/{sha}"
 
 
 # --- the stores -----------------------------------------------------------------------------------
@@ -68,11 +71,11 @@ class LocalStore:
             pass
 
     def keys(self):
-        base = self.root / KEY_PREFIX
+        base = self.root / prefix()
         if base.exists():
             for p in base.glob("*/*"):
                 if not p.name.startswith("."):
-                    yield f"{KEY_PREFIX}/{p.parent.name}/{p.name}"
+                    yield f"{prefix()}/{p.parent.name}/{p.name}"
 
 
 class S3Store:
@@ -118,7 +121,7 @@ class S3Store:
         self.client.delete_object(Bucket=self.bucket, Key=key)
 
     def keys(self):
-        for page in self.client.get_paginator("list_objects_v2").paginate(Bucket=self.bucket, Prefix=KEY_PREFIX + "/"):
+        for page in self.client.get_paginator("list_objects_v2").paginate(Bucket=self.bucket, Prefix=prefix() + "/"):
             for o in page.get("Contents", []):
                 yield o["Key"]
 

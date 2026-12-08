@@ -330,6 +330,7 @@ urlpatterns = [
     path("settings/domain/", x.settings_domain),
     path("settings/backup/", x.settings_backup),
     path("settings/afresh/", x.settings_afresh),
+    path("settings/new-exercise/", x.settings_new_exercise),
     path("settings/restore/", x.settings_restore),
     path("settings/dump/", x.settings_dump),
 ]

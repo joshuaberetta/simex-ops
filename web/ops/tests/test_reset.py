@@ -93,3 +93,38 @@ def test_forms_are_on_the_pages(excon):
     assert 'action="/settings/afresh/"' in excon.get("/settings/").content.decode()
     page = excon.get("/inboxes/").content.decode()
     assert 'value="members"' in page and '<option value="all">All teams</option>' in page
+
+
+def test_new_exercise_keeps_only_excons_logins(excon):
+    from django.contrib.auth import get_user_model
+    from django.core.management import call_command
+
+    from ops.models import Audit, Blob, Person, Sender, Setting, WhatsNewSeen
+    _activity(excon)
+    conf.put("channel_mode", "inapp")
+    excon_user = get_user_model().objects.get(username="undac")
+    WhatsNewSeen.objects.create(user=excon_user, key="x")
+    assert Person.objects.exists() and Sender.objects.exists() and conf.flag("live_armed")
+    r = excon.post("/settings/new-exercise/", {"confirm": "not quite"})
+    assert Team.objects.exists()  # nothing without the words
+    r = excon.post("/settings/new-exercise/", {"confirm": "new exercise"})
+    assert r.status_code == 302
+    for model in (Team, Person, Sender, Inject, Mail, Message, Response, MailAction, Event):
+        assert not model.objects.exists(), model
+    assert list(get_user_model().objects.values_list("username", flat=True)) == ["undac"]
+    assert excon.get("/settings/").status_code == 200  # still signed in
+    assert conf.get("channel_mode") == "inapp" and not conf.flag("live_armed")
+    assert WhatsNewSeen.objects.filter(user=excon_user).exists()
+    assert list(Audit.objects.values_list("action", flat=True)) == ["new_exercise"]
+    # the settings too, from a terminal
+    call_command("new_exercise", "--yes", "--reset-settings", verbosity=0)
+    assert conf.get("channel_mode") == conf.DEFAULTS["channel_mode"]
+    assert not Setting.objects.exclude(key__in=["live_armed", "reset_at"]).exists()
+    assert get_user_model().objects.filter(username="undac").exists()
+
+
+def test_a_participant_cannot_start_a_new_exercise(excon):
+    _activity(excon)
+    pa = participant("a", "Jane2")
+    assert pa.post("/settings/new-exercise/", {"confirm": "NEW EXERCISE"}).status_code == 403
+    assert Team.objects.exists()

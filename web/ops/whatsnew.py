@@ -17,6 +17,10 @@ EVERYONE = {PARTICIPANT, LEADER, DESK, RP, EXCON}
 SHOWN = 8  # notes listed in the drawer (the newest)
 
 ENTRIES = [
+    {"key": "2026-12-new-exercise", "date": date(2026, 12, 9), "who": {EXCON},
+     "title": "A clean app for the next exercise",
+     "body": "**Settings → New exercise** deletes everything but ExCon's own logins (the Settings too, if you ask), "
+             "so the next exercise starts from nothing on the same app. Download a backup and a database dump first."},
     {"key": "2026-12-websites", "date": date(2026, 12, 9), "who": {EXCON},
      "title": "The exercise's websites, in SIMEX ops",
      "body": "**Injects → Websites** runs the exercise's simulated websites (a government portal, news, reports or "

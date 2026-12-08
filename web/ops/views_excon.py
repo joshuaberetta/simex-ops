@@ -1384,6 +1384,24 @@ def settings_afresh(request):
     return redirect("/settings/#afresh")
 
 
+@excon_required
+@require_POST
+def settings_new_exercise(request):
+    """After an exercise, for the next one: everything but ExCon's logins (and the Settings,
+    unless asked) deleted (reset.new_exercise)."""
+    if (request.POST.get("confirm") or "").strip().upper() != "NEW EXERCISE":
+        messages.error(request, "Type NEW EXERCISE to clear the app for the next exercise.")
+        return redirect("/settings/#new-exercise")
+    if Inject.objects.filter(status="sending").exists():
+        messages.error(request, "An inject is being sent; try again when it has finished.")
+        return redirect("/settings/#new-exercise")
+    n = reset.new_exercise(keep_settings=request.POST.get("reset_settings") != "1", user=_u(request))
+    messages.success(request, f"Ready for a new exercise: {n['teams']} teams, {n['people']} people ({n['logins']} logins), "
+                              f"{n['senders']} personas, {n['injects']} injects, {n['mails']} mails and {n['sites']} websites "
+                              f"deleted; {n['kept']} ExCon login{'s' if n['kept'] != 1 else ''} kept. Live sending is disarmed.")
+    return redirect("/settings/#new-exercise")
+
+
 # --- test runs -----------------------------------------------------------------------------------
 
 @excon_required
