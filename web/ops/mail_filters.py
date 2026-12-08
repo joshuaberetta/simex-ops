@@ -17,6 +17,10 @@ from . import desk
 # Every mailbox's quick filters: key, label, what a row needs (views_inbox.conversations' rows).
 GENERAL = [("unread", "Unread"), ("starred", "Starred"), ("files", "Has files"), ("unanswered", "Not replied")]
 GENERAL_KEYS = [k for k, _ in GENERAL]
+# A member's own mailbox also filters by what the whole team did (ops/answered.py): a teammate may
+# have answered from the team's address or their own.
+TEAM = [("answered", "Answered by the team"), ("nobody", "Nobody answered yet")]
+TEAM_KEYS = [k for k, _ in TEAM]
 
 # The persona desk's conversation states (desk.states), any of them (OR).
 STATES = [("attention", "Needs attention"), ("waiting", "A team is waiting"), ("urgent", "Urgent (SIMEX AI)"),
@@ -56,7 +60,8 @@ class Filters:
 
     def __init__(self, v, GET, folder=""):
         self.v, self.folder = v, folder
-        self.general = [k for k in GENERAL_KEYS if k in GET.getlist("f")]
+        self.choices = GENERAL + (TEAM if v.member_box and not v.desk else [])
+        self.general = [k for k, _ in self.choices if k in GET.getlist("f")]
         self.personas, self.teams, self.states = [], [], []
         self.own, self.wait, self.kind, self.recent = "", None, "", None
         self.dir = ""
@@ -170,8 +175,8 @@ class Filters:
         panel's choices and the active filters as removable chips. rows: the unfiltered rows."""
         now = timezone.now()
         chips = []
-        for key, name in GENERAL:
-            if key == "unanswered" and self.folder in ("sent", "drafts"):
+        for key, name in self.choices:
+            if key in ("unanswered", "answered", "nobody") and self.folder in ("sent", "drafts"):
                 continue
             if key == "unread" and self.folder == "drafts":
                 continue
@@ -257,6 +262,10 @@ def _general(key, r):
         return r["has_files"]
     if key == "unanswered":
         return bool(r.get("awaiting"))
+    if key == "answered":
+        return (r.get("team_answer") or {}).get("state") == "answered"
+    if key == "nobody":
+        return (r.get("team_answer") or {}).get("state") == "waiting"
     return True
 
 

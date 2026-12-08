@@ -1119,3 +1119,20 @@ a.gm-label.gm-injectchip:hover { background: #f3e8fd; }
   .gm-offline { flex-wrap: wrap; justify-content: flex-end; margin: 0 8px 8px; padding: 10px 12px; gap: 8px; }
   .gm-offline > span { flex: 1 1 calc(100% - 32px); }
 }
+
+/* Who in the team answered (ops/answered.py), team mail in a member's own mailbox, someone writing. */
+.gm-label.gm-teammail { background: transparent; color: #3c5fa8; border: 1px solid #c6d5f3; line-height: 16px; font-size: 11px; }
+.gm-ans { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; line-height: 18px; color: #146c2e;
+  background: #e6f4ea; border-radius: 4px; padding: 0 6px 0 4px; margin-right: 4px; white-space: nowrap; vertical-align: 1px;
+  max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+.gm-ans svg { width: 14px; height: 14px; flex: none; }
+.gm-ans span { overflow: hidden; text-overflow: ellipsis; }
+.gm-answered-bar { display: flex; align-items: center; gap: 8px; margin: 0 0 10px 52px; padding: 8px 12px; border-radius: 10px;
+  background: #e6f4ea; color: #0d652d; font-size: 14px; }
+.gm-answered-bar.waiting { background: #fef7e0; color: #7a4f01; }
+.gm-answered-bar .gm-simdate { margin-left: 6px; }
+.gm-writing { display: flex; align-items: center; gap: 6px; margin: 0 0 10px 52px; color: #0b57d0; font-size: 13px; }
+.gm-writing[hidden] { display: none; }
+.gm-msg.team-copy { background: #f8fafd; }
+.gm-msg.team-copy .gm-label.gm-teammail { margin-left: 6px; }
+@media (max-width: 760px) { .gm-answered-bar, .gm-writing { margin-left: 0; } }

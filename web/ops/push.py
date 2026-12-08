@@ -64,7 +64,10 @@ def _webpush(info, data):
 
 def payload(mail):
     # A member's own mailbox is at /inbox/me/; a leader's, like the team inbox, at /inbox/; the persona desk's at /inbox/desk/.
-    base = "/inbox/desk" if not mail.team_id else "/inbox/me" if mail.owner_id and not mail.owner.is_leader else "/inbox"
+    # Single mailbox (Settings, ops/answered.py): members open the team's mail in their own, same conversation.
+    from .answered import single_mailbox
+    base = "/inbox/desk" if not mail.team_id else "/inbox/me" if (mail.owner_id and not mail.owner.is_leader) or \
+        (not mail.owner_id and single_mailbox()) else "/inbox"
     return {"title": mail.from_name or mail.from_addr or "New message", "body": mail.subject or "(no subject)",
             "url": f"{base}/t/{mail.thread}/", "tag": f"mail-{mail.id}"}
 

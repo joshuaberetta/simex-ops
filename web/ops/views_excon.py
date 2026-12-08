@@ -2018,6 +2018,7 @@ def settings_page(request):
             conf.put(k, v if k == "footer" else v.strip())
         conf.put("team_to_team", "1" if P.get("team_to_team") == "1" else "0")
         conf.put("personal_mailboxes", "1" if P.get("personal_mailboxes") == "1" else "0")
+        conf.put("team_inbox", "0" if P.get("single_mailbox") == "1" else "1")
         conf.put("offline_mail", "1" if P.get("offline_mail") == "1" else "0")
         conf.put("drive_enabled", "1" if P.get("drive_enabled") == "1" else "0")
         conf.put("subject_inject_code", "1" if P.get("subject_inject_code") == "1" else "0")

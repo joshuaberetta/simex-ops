@@ -7,7 +7,7 @@ The Django version of SIMEX ops, **the app in production at https://ops.humex.or
 | | FastAPI app | Django app |
 |---|---|---|
 | Delivery | Email via Resend | Email via Resend (default) or **in-app** (SIMEX Mail), for all injects or per inject (Settings → Delivery channel); follow-ups in the same thread |
-| Participants | Email addresses only | Logins (one per person, also as a QR code on the login slip), each in a team; a shared **team mailbox** ("SIMEX Mail", a familiar webmail layout) and, with Settings → Personal mailboxes (on by default), each member's own mailbox (My mail) with a copy of all team mail; optional team roles (e.g. Deputy Team Leader) for the figures |
+| Participants | Email addresses only | Logins (one per person, also as a QR code on the login slip), each in a team; a shared **team mailbox** ("SIMEX Mail", a familiar webmail layout) and, with Settings → Personal mailboxes (on by default), each member's own mailbox (My mail) with a copy of all team mail, or with Settings → One mailbox per member only My mail; who in the team answered each conversation, and who is writing (`ops/answered.py`); optional team roles (e.g. Deputy Team Leader) for the figures |
 | Replies | Resend inbound webhook, matched by reply token or a guess | In-app replies matched **exactly**; email as before |
 | ExCon view of teams | — | **View as team** (read-only, nothing marked read) |
 | Team leaders | — | One per team, from ExCon (role `tl`, never a participant): in SIMEX Mail, their own mailbox as the team leader persona, their team's inbox read-only with Claude's reading of each reply, and the team's Dashboard (`ops/views_leader.py`); guide [`docs/LEADER_GUIDE.md`](docs/LEADER_GUIDE.md) |

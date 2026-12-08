@@ -32,6 +32,8 @@ You only ever see your own team's inbox. The other teams are independent of your
 - "Likely / possibly AI-assisted" is SIMEX AI's estimate from the text and the time taken to write it. Short messages and non-native English make it unreliable: a reason to look closer, never proof. Don't confront a participant on it alone. Participants never see any of this.
 
 ## Notes beside the mail
+In the team inbox and your members' mailboxes, a conversation someone in the team answered shows who, when and from which address (the team's or their own), on its row and at the top; in a member's mailbox their teammates' answers are shown in the conversation too. If ExCon gives each member **one mailbox** (Settings), members only see their own; your view of the team inbox doesn't change.
+
 In your mailbox, the team inbox and your members' mailboxes, a **Notes** panel sits on the right of each conversation (the comment button at the top right shows or hides it), like comments in the margin of a document:
 - **SIMEX AI** first: a summary of the conversation so far and what is still open, then, level with each email your team (or you) wrote, a verdict (Good, Fair, Poor), a short comment (*no body text, unprofessional subject line*) and the issues it saw. It is read again when a new email arrives. A hint to guide your feedback, never a grade.
 - **Your notes**: click the comment button on an email (or **Add a note**) to write one, also in the read-only team inbox. Only you and ExCon read them; your team never does. Edit or delete them on the note.

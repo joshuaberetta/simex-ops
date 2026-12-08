@@ -21,6 +21,11 @@ DEFAULTS = {
     # Each team member also has their own mailbox (besides the team's shared inbox), which gets a
     # copy of the team's mail, and members and their leader write to each other there.
     "personal_mailboxes": "1",
+    # With personal mailboxes, whether members also see the team's shared inbox. Off ("single
+    # mailbox"): members have only their own mailbox, which gets a copy of the team's mail anyway
+    # (marked Team) and shows what teammates answered; the team inbox still gets everything, for
+    # the leader, the desk, ExCon, SIMEX AI and the figures (ops/answered.py).
+    "team_inbox": "1",
     # SIMEX Mail addresses of the teams and members' own mailboxes (ops/addresses.py; Senders tab):
     # empty = the defaults, <team>@teams.<MAIL_DOMAIN> and <name>@<team>.teams.<MAIL_DOMAIN>.
     "addr_team_local": "",

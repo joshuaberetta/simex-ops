@@ -38,20 +38,25 @@
     {% if in_inbox %}<span class="gm-label">Inbox</span>{% endif %}
     {% for l in thread_labels %}<span class="gm-label"{% if l.colour %} style="background: {{ l.colour }}; color: {{ l.fg }}"{% endif %}>{{ l.name }}{% if not readonly %}<button type="button" class="gm-label-x" data-unlabel="{{ l.id }}" title="Remove this label" aria-label="Remove label {{ l.name }}">×</button>{% endif %}</span>{% endfor %}
     {% if desk_chips %}{% for p in desk_chips.personas %}<span class="gm-label gm-persona" style="background: {{ p.colour }}; color: {{ p.fg }}" title="{{ p.addr }}">{{ p.name }}</span>{% endfor %}{% for t in desk_chips.teams %}<span class="gm-label gm-teamchip">{{ t }}</span>{% endfor %}{% endif %}
+    {% if team_mail %}<span class="gm-label gm-teammail" title="The team inbox has this conversation: everyone in {{ team.name }} has it">Team</span>{% endif %}
     {% if mails.0.is_test %}<span class="gm-label test">Test</span>{% endif %}</h2>
+  {% if team_answer.state == 'answered' %}<div class="gm-answered-bar">{% icon "reply" 18 %}<span>Answered by <b>{{ team_answer.by }}</b>{% if team_answer.own %} from {% if team_answer.you %}your{% else %}their{% endif %} own address{% else %} from the team's address{% endif %} · {% msgdate team_answer.mail %}{% if team_answer.n > 1 %} · {{ team_answer.n }} answers since the last message received{% endif %}</span></div>
+  {% elif team_answer.state == 'waiting' %}<div class="gm-answered-bar waiting">{% icon "clock" 18 %}<span>Nobody in {{ team.name }} has answered the latest message yet.</span></div>{% endif %}
+  <div class="gm-writing" data-writing{% if not writers %} hidden{% endif %}>{% icon "edit" 16 %}<span data-writing-names>{% if writers %}{{ writers|join:", " }} {% if writers|length > 1 %}are{% else %}is{% endif %} writing an answer…{% endif %}</span></div>
   {% for e in cal_events %}<a class="gm-cal-made{% if e.cancelled %} cancelled{% endif %}" href="{{ e.url }}">{% icon "event" 18 %} On the calendar{% if e.seeded %} (from the mail){% endif %}: <b>{{ e.title }}</b> · {{ e.when }}{% if e.cancelled %} · cancelled{% endif %}</a>{% endfor %}
   {% if v.desk %}<div class="gm-presence" data-presence hidden></div>
   {% if desk_state %}{% include "ops/mail/_desk_bar.html" with st=desk_state c=desk_conv %}{% endif %}
   {% if desk_state.last_in %}{% include "ops/suggest/_panel.html" with url="/inbox/desk/suggest/" mode="desk" thread=thread %}{% endif %}{% endif %}
   {% if leader_suggest %}{% include "ops/suggest/_panel.html" with url="/inbox/leader/suggest/" mode="leader" thread=thread %}{% endif %}
   {% for m in mails %}
-  <article id="msg-{{ m.id }}" class="gm-msg {% if forloop.last %}open{% else %}closed{% endif %}{% if m.desk_chip %} desk-{{ m.folder }}{% endif %}" data-msg="{{ m.id }}"{% if m.desk_chip %} style="--persona: {{ m.desk_chip.colour }}"{% endif %}>
+  <article id="msg-{{ m.id }}" class="gm-msg {% if forloop.last %}open{% else %}closed{% endif %}{% if m.desk_chip %} desk-{{ m.folder }}{% endif %}{% if m.team_copy %} team-copy{% endif %}" data-msg="{{ m.id }}"{% if m.desk_chip %} style="--persona: {{ m.desk_chip.colour }}"{% endif %}>
     <div class="gm-avatar" style="background: {% if m.desk_chip and m.folder == 'sent' %}{{ m.desk_chip.colour }}{% else %}{{ m.from_name|default:m.from_addr|avatar_colour }}{% endif %}">{{ m.from_name|default:m.from_addr|initial }}</div>
     <div class="gm-msg-main">
       <div class="gm-msg-head" data-toggle-msg>
         <div class="gm-msg-who">
           <span class="gm-msg-name">{{ m.from_name|default:m.from_addr }}</span>
           <span class="gm-msg-addr">&lt;{{ m.from_addr }}&gt;</span>
+          {% if m.team_copy %}<span class="gm-label gm-teammail" title="Sent by a teammate: it is in the team inbox's Sent, not in your own mailbox">A teammate's answer</span>{% endif %}
           {% if m.desk_chip %}<span class="gm-label gm-persona" style="background: {{ m.desk_chip.colour }}; color: {{ m.desk_chip.fg }}">{% if m.folder == 'inbox' %}to {% endif %}{{ m.desk_chip.name }}</span>{% endif %}{% if m.desk_by %}<span class="gm-desk-by">{% if m.desk_inject %}<a href="/inbox/desk/injects/{{ m.desk_inject }}/" title="The inject: what it says, who gets it, where it went">{{ m.desk_by }} {{ m.message.inject.mel_id }}</a>{% else %}{{ m.desk_by }}{% endif %}</span>{% endif %}
           <div class="gm-msg-to">
             <span class="gm-closed-only gm-msg-snip">{{ m.body|snippet:120 }}</span>
@@ -76,8 +81,8 @@
           {% if m.note.meter %}{% include "ops/mail/_ai_meter.html" with ai=m.note.meter %}{% endif %}
           {% if m.attached %}<span class="gm-att">{% icon "attach" 18 %}</span>{% endif %}
           <span class="gm-msg-date">{% msgdate m %}</span>
-          {% if notes %}<button type="button" class="gm-icon-btn nt-msg-btn{% if m.nt %} has{% endif %}" data-nt-add="{{ m.id }}" title="{% if m.nt %}Notes on this email{% else %}Add a note on this email{% endif %}" aria-label="Notes on this email">{% icon "comment" 18 %}{% if m.nt %}<span>{{ m.nt }}</span>{% endif %}</button>{% endif %}
-          <button type="button" class="gm-star sm{% if m.starred %} on{% endif %}" data-star-mail="{{ m.id }}" aria-label="Star" {% if readonly %}disabled{% endif %}>{% if m.starred %}{% icon "star" 20 %}{% else %}{% icon "star_border" 20 %}{% endif %}</button>
+          {% if notes and not m.team_copy %}<button type="button" class="gm-icon-btn nt-msg-btn{% if m.nt %} has{% endif %}" data-nt-add="{{ m.id }}" title="{% if m.nt %}Notes on this email{% else %}Add a note on this email{% endif %}" aria-label="Notes on this email">{% icon "comment" 18 %}{% if m.nt %}<span>{{ m.nt }}</span>{% endif %}</button>{% endif %}
+          {% if not m.team_copy %}<button type="button" class="gm-star sm{% if m.starred %} on{% endif %}" data-star-mail="{{ m.id }}" aria-label="Star" {% if readonly %}disabled{% endif %}>{% if m.starred %}{% icon "star" 20 %}{% else %}{% icon "star_border" 20 %}{% endif %}</button>{% endif %}
           {% if not readonly %}
           {% if can_reply %}<button type="button" class="gm-icon-btn gm-open-only" data-reply="{{ m.id }}" title="Reply" aria-label="Reply">{% icon "reply" %}</button>{% endif %}
           <button type="button" class="gm-icon-btn gm-open-only" data-forward="{{ m.id }}" title="Forward" aria-label="Forward">{% icon "forward" %}</button>
@@ -96,13 +101,13 @@
           </div>{% endwith %}{% endif %}
         {% if m.banner %}<div class="gm-banner">{{ m.banner }}</div>{% endif %}
         {% if m.cal %}{% include "ops/mail/_invite_card.html" with c=m.cal %}{% endif %}
-        <div class="gm-text{% if m.html %} rich{% endif %}">{{ m|richbody:base }}</div>
+        <div class="gm-text{% if m.html %} rich{% endif %}">{% if m.file_base %}{{ m|richbody:m.file_base }}{% else %}{{ m|richbody:base }}{% endif %}</div>
         {% if m.footer %}<div class="gm-footer">{{ m.footer|mailbody }}</div>{% endif %}
         {% if m.attached %}
         <div class="gm-files">
           <div class="gm-files-head">{{ m.attached|length }} attachment{{ m.attached|length|pluralize }}</div>
           {% for a in m.attached %}
-          <a class="gm-file" href="{{ base }}/file/{{ a.id }}/" download title="Download {{ a.filename }}">
+          <a class="gm-file" href="{{ m.file_base|default:base }}/file/{{ a.id }}/" download title="Download {{ a.filename }}">
             <span class="gm-file-icon {{ a.filename|file_kind }}">{{ a.filename|file_kind|upper }}</span>
             <span class="gm-file-name">{{ a.filename }}</span>
             <span class="gm-file-size">{{ a.size|kb }}</span>

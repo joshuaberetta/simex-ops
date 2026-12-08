@@ -40,8 +40,8 @@ from django.utils.http import content_disposition_header
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from . import (addresses, conf, delivery, desk, desk_ai, inbound, mail_filters, push, render as rnd, richtext, signin, simclock,
-               suggest_leader)
+from . import (addresses, answered, conf, delivery, desk, desk_ai, inbound, mail_filters, push, render as rnd, richtext, signin,
+               simclock, suggest_leader)
 from .access import desk_of, is_excon, leader_of, login_required_any, participant_of, rp_of
 from .models import (CalendarEvent, Mail, MailAction, MailAttachment, MailLabel, MessageAttachment, Person, PushSubscription, Response,
                      Sender, Team, ThreadLabel, audit)
@@ -139,6 +139,8 @@ def home(request):
         return redirect("/login/")
     if is_excon(request.user):
         return redirect("/injects/")
+    if participant_of(request.user) and not leader_of(request.user) and answered.single_mailbox():
+        return redirect("/inbox/me/")
     if participant_of(request.user) or leader_of(request.user):
         return redirect("/inbox/")
     if desk_of(request.user):
@@ -267,6 +269,11 @@ def peer_teams(leader):
             .exclude(pk=leader.team_id).distinct())
 
 
+# The team inbox's pages that move to a member's own mailbox in single-mailbox mode (the rest,
+# its files, sends and calendar, keep working where they are: queued offline posts, old links).
+SINGLE_MOVES = ("inbox", "thread_view", "guide")
+
+
 def mailbox_view(view):
     @login_required_any
     def wrapper(request, *args, as_team=None, box="", pid=None, **kwargs):
@@ -279,6 +286,10 @@ def mailbox_view(view):
                 return redirect("/inboxes/")  # ExCon: choose a team to view as
         if box == "me" and not conf.flag("personal_mailboxes") and participant_of(request.user):
             return redirect("/inbox/")
+        if (as_team is None and not box and request.method == "GET" and view.__name__ in SINGLE_MOVES
+                and answered.single_mailbox() and participant_of(request.user) and not leader_of(request.user)):
+            # Single mailbox (Settings): a member's mail is their own mailbox; old links to the team inbox go there.
+            return redirect("/inbox/me" + request.get_full_path()[len("/inbox"):])
         v = Viewer(request, as_team, box, pid)
         # The persona desk's Inbox in sections (default) or, like any email, newest first: each
         # login's choice, kept in its session (?order=newest | sections).
@@ -698,6 +709,11 @@ def conversations(v, folder, q="", filters=None):
         flags = ai_flags(v.team, {t: threads[t] for t in order})
         for r in rows:
             r["ai"] = flags.get(r["thread"])
+    if answered.applies(v) and folder != "drafts":  # who in the team answered (ops/answered.py)
+        states = answered.for_threads(v.team, order, v.owner if v.member_box else v.person)
+        for r in rows:
+            r["team_answer"] = states.get(r["thread"])
+            r["team_mail"] = v.member_box and r["thread"] in states  # the team inbox has it too
     if v.desk and folder not in ("drafts", "trash"):  # what still needs an answer (desk.states)
         sts = desk.states(order, v.user)
         here = desk.on_now(order, v.user.id)
@@ -855,7 +871,15 @@ def apps(v, request):
         return {"key": key, "name": name, "url": url, "icon": icon, "n": n}
 
     tiles = []
-    if member:
+    if member and answered.single_mailbox():  # one mailbox: their own (the team's mail comes there too)
+        tiles += [tile("me", "Mail", "/inbox/me/", "mail", _unread(member.team, member)),
+                  tile("calendar", "Calendar", "/inbox/me/calendar/", "calendar")]
+        if drive_on:
+            tiles.append(tile("drive", "Drive", "/inbox/me/drive/", "drive"))
+        if chat_on:
+            tiles.append(tile("chat", "Messenger", "/chat/", "chat", messenger.unread_count(member) or 0))
+        tiles.append(tile("help", "Help", "/inbox/me/help/", "help"))
+    elif member:
         tiles.append(tile("mail", f"{member.team.name} inbox", "/inbox/", "mail", _unread(member.team, None)))
         if conf.flag("personal_mailboxes"):
             tiles.append(tile("me", "My mail", "/inbox/me/", "mail_me", _unread(member.team, member)))
@@ -967,7 +991,7 @@ def leader_tabs(leader, current):
 
 def member_tabs(person, current):
     """A member's tab bar (with personal mailboxes on): the team inbox and their own mailbox."""
-    if not conf.flag("personal_mailboxes"):
+    if not conf.flag("personal_mailboxes") or answered.single_mailbox():
         return None
     return {"current": current, "team": person.team, "team_unread": _unread(person.team, None),
             "me_unread": _unread(person.team, person)}
@@ -1009,8 +1033,10 @@ def box_theme(v=None, kind="", title="", sub=""):
                 title, sub = "Team leader mailbox", f"{team} · Exercise Control"
         elif v.readonly:
             kind, title, sub = "excon", "ExCon view", f"{what} · read-only"
+        elif v.member_box and answered.single_mailbox():
+            kind, title, sub = "me", "My mail", f"{v.owner.name} · {team}: your mail and the team's (marked Team)"
         elif v.member_box:
-            kind, title, sub = "me", "My mail", f"{v.owner.name} · your own, in {team}"
+            kind, title, sub = "me", "My mail", f"{v.owner.name} · your own, and a copy of {team}'s mail (marked Team)"
         else:
             kind, title, sub = "team", f"{team} inbox", f"Shared by everyone in {team}"
     search = {"team": title, "me": "My mail", "leader": "mail", "desk": "the desk", "excon": "mail"}.get(kind, "mail")
@@ -1259,6 +1285,15 @@ def thread_view(request, v, thread):
     cards = calendar.cards(v, mails)  # SIMEX Calendar: the invitation cards
     for m in mails:
         m.cal = cards.get(m.id)
+    # Who in the team answered (ops/answered.py) and, in a member's own mailbox, what the rest of
+    # the team sent in this conversation from the team inbox, read-only beside their own mail.
+    team_answer = team_mail = None
+    if answered.applies(v):
+        team_answer = answered.for_threads(v.team, [thread], v.owner if v.member_box else v.person).get(thread)
+        team_mail = v.member_box and team_answer is not None
+        extra = answered.team_answers(v, thread) if team_mail and folder != "trash" else []
+        if extra:
+            mails = sorted(mails + extra, key=lambda m: (m.created_at, m.id))
     memo = {}
     thread_js = {"subject": subject, "thread": thread, "last": last.id,
                  "reply": [k for k in reply_to if k], "replyAll": [k for k in reply_all if k],
@@ -1273,10 +1308,12 @@ def thread_view(request, v, thread):
                                       else [_key_for_sender(m, memo)] if m.folder == "inbox"
                                       else list(m.recipients.get("to", [])),
                                       **({"as": m.desk_as} if v.desk else {})} for m in mails},
+                 "writing": f"{v.base}/t/{thread}/writing/" if answered.applies(v) else "",
                  **desk_js}
     return render(request, "ops/mail/thread.html", _ctx(
         v, folder=folder, fq=flt.qs, mails=mails, subject=subject, thread=thread, prev_t=prev_t, next_t=next_t,
         pos=i + 1, total=len(keys), last=last, thread_js=thread_js, can_reply=can_reply, notes=notes,
+        team_answer=team_answer, team_mail=team_mail, writers=answered.writers(v, thread),
         cal_events=calendar.thread_events(v, mails), cal_create=not v.readonly and not v.peer,
         desk_chips=desk_chips(mails, {}, dict(Team.objects.values_list("id", "name"))) if v.desk else None,
         desk_state=desk_state, desk_npc=_desk_npc(desk_state, v),
@@ -1285,9 +1322,19 @@ def thread_view(request, v, thread):
         leader_suggest=v.leader_box and can_reply and suggest_leader.enabled()
         and bool({m.author_id for m in mails if m.folder == "inbox"} & _member_ids(v.team)),
         next_waiting=_next_waiting(rows, thread) if v.desk else None,
-        in_inbox=any(m.folder == "inbox" and not m.archived for m in mails), starred=any(m.starred for m in mails),
+        in_inbox=any(m.folder == "inbox" and not m.archived for m in mails), starred=any(m.starred for m in mails if not getattr(m, "team_copy", False)),
         thread_labels=[_label_dict(tl.label) for tl in ThreadLabel.objects.filter(label__in=v.labels(), thread=thread)
                        .select_related("label").order_by("label__name")]))
+
+
+@mailbox_view
+def writing(request, v, thread):
+    """Someone is writing (ops/answered.py): POST on=1 / 0 as the reply opens, every 20 seconds
+    while it is open and as it closes; GET (and the POST's answer) the others writing an answer
+    in this conversation now. Read-only views only GET."""
+    if request.method == "POST":
+        answered.writing(v, thread, request.POST.get("on") != "0")
+    return JsonResponse({"writers": answered.writers(v, thread)})
 
 
 def _desk_npc(st, v):

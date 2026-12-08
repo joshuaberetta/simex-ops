@@ -1014,7 +1014,8 @@ def _row_box(row):
     if row.team_id is None:
         return "desk", "/inbox/desk", "real"
     if row.owner_id is None:
-        return "team", "/inbox", sim
+        from .answered import single_mailbox
+        return "team", "/inbox/me" if single_mailbox() else "/inbox", sim
     if row.owner.is_leader:
         return "leader", "/inbox", "real"
     return "member", "/inbox/me" if conf.flag("personal_mailboxes") else "/inbox", sim

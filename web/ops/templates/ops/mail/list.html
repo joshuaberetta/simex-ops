@@ -69,6 +69,8 @@
       <span class="gm-subj">
         <span class="gm-line1">
         {% if r.replied %}<span class="gm-replied" title="Replied" aria-label="Replied">{% icon "reply" 16 %}</span>{% endif %}
+        {% if r.team_mail %}<span class="gm-label gm-teammail" title="Team mail: the team inbox has this conversation, everyone in {{ team.name }} has it">Team</span>{% endif %}
+        {% with a=r.team_answer %}{% if a.state == 'answered' %}<span class="gm-ans" title="Answered by {{ a.by }}{% if a.own %} from {% if a.you %}your{% else %}their{% endif %} own address{% else %} from the team's address{% endif %}{% if a.n > 1 %} ({{ a.n }} answers since the last message received){% endif %}">{% icon "reply" 14 %}<span>{% if a.you %}You{% else %}{{ a.by }}{% endif %}</span></span>{% endif %}{% endwith %}
         {% if folder != 'inbox' and m.folder == 'inbox' and not m.archived %}<span class="gm-label">Inbox</span>{% endif %}
         {% for l in r.labels %}<span class="gm-label"{% if l.colour %} style="background: {{ l.colour }}; color: {{ l.fg }}"{% endif %}>{{ l.name }}</span>{% endfor %}
         {% if r.invite %}<span class="gm-label gm-invite">{% icon "event" 14 %}Invitation</span>{% endif %}

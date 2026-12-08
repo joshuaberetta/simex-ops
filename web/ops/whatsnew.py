@@ -17,6 +17,13 @@ EVERYONE = {PARTICIPANT, LEADER, DESK, RP, EXCON}
 SHOWN = 8  # notes listed in the drawer (the newest)
 
 ENTRIES = [
+    {"key": "2026-12-who-answered", "date": date(2026, 12, 9), "who": {PARTICIPANT, LEADER, EXCON},
+     "title": "See who in your team answered",
+     "body": "A conversation someone in your team answered shows who on its row and at the top, and whether they "
+             "wrote from the team's address or their own. In **My mail** a teammate's answer is in the conversation too, "
+             "team mail is marked **Team**, and the filters **Answered by the team** and **Nobody answered yet** find "
+             "what still needs an answer. When a teammate is writing an answer you see their name. ExCon can now give "
+             "each member **one mailbox** (Settings): My mail only, with the team's mail in it."},
     {"key": "2026-12-drive", "date": date(2026, 12, 9), "who": {PARTICIPANT, LEADER, EXCON},
      "title": "Drive: your team's shared files and products",
      "body": "The **Drive** tab is your team's shared space: folders, files and every version of each, with who changed "

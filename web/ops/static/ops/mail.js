@@ -713,6 +713,29 @@
     }
   }
 
+  // A team's mailbox (ops/answered.py): a teammate writing an answer in this conversation now; and
+  // this reply, open with something in it, tells the others.
+  const wr = tdata && tdata.writing && $("[data-writing]");
+  if (wr) {
+    const rbox = $(".gm-inline-reply");
+    const show = (names) => {
+      wr.hidden = !names.length;
+      $("[data-writing-names]", wr).textContent = names.length ? `${names.join(", ")} ${names.length > 1 ? "are" : "is"} writing an answer…` : "";
+    };
+    let was = false;
+    const tick = async () => {
+      if (document.hidden || !navigator.onLine) return;
+      const on = !CFG.readonly && !!(rbox && !rbox.hidden && inline && !inline.empty());
+      try {
+        const r = on || was ? await post(tdata.writing, { on: on ? "1" : "0" }) : await fetch(tdata.writing, { credentials: "same-origin" });
+        was = on;
+        if (r.ok) show(((await r.json()).writers) || []);
+      } catch (e) { /* offline: next time */ }
+    };
+    setInterval(tick, 20000);
+    if (rbox) rbox.addEventListener("input", () => { if (!was) tick(); });
+  }
+
   // --- keyboard shortcuts ---------------------------------------------------------------------------
   document.addEventListener("keydown", (e) => {
     const t = e.target;

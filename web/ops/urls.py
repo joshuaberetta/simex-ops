@@ -32,6 +32,7 @@ mail_patterns = [
     path("", p.inbox),
     path("t/<str:thread>/", p.thread_view),
     path("t/<str:thread>/notes/", nv.thread_notes),  # notes beside the conversation (ops/mail_notes.py)
+    path("t/<str:thread>/writing/", p.writing),  # someone is writing an answer (ops/answered.py)
     path("action/", p.action),
     path("star/<int:mid>/", p.star_mail),
     path("draft/", p.draft_save),
@@ -63,6 +64,7 @@ team_patterns = [
     path("", p.inbox),
     path("t/<str:thread>/", p.thread_view),
     path("t/<str:thread>/notes/", nv.thread_notes),
+    path("t/<str:thread>/writing/", p.writing),
     path("poll/", p.poll),
     path("file/<int:fid>/", p.mail_file),
     path("help/", p.guide),

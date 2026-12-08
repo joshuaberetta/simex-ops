@@ -139,6 +139,16 @@ DATABASES = {"default": dj_database_url.parse(env("DATABASE_URL", f"sqlite:///{B
                                               conn_max_age=60)}
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+# "default" is each process's own memory; "shared" is seen by every gunicorn worker of the
+# container (small files in its temp directory): who is writing an answer (ops/answered.py).
+import tempfile  # noqa: E402
+CACHES = {
+    "default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"},
+    "shared": {"BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
+               "LOCATION": env("SHARED_CACHE_DIR", os.path.join(tempfile.gettempdir(), "simex-shared-cache")),
+               "OPTIONS": {"MAX_ENTRIES": 2000}},
+}
+
 AUTH_PASSWORD_VALIDATORS = []  # exercise accounts; passwords are generated
 LOGIN_URL = "/login/"
 LOGIN_REDIRECT_URL = "/"
