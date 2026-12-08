@@ -20,6 +20,7 @@ from . import views_report as rp
 from . import views_roleplay as rpx
 from . import views_rp as rpp
 from . import views_suggest as sg
+from . import views_website as web
 
 # The participant mail client, mounted on a mailbox: /inbox/ for the logged-in member (their
 # team's inbox) or team leader (their own mailbox), /inbox/me/ for a member's own mailbox,
@@ -65,6 +66,12 @@ team_patterns = [
 
 urlpatterns = [
     path("", p.home),
+    # The scenario website (views_website.py): behind its own shared password, not a login.
+    path("web/enter/", web.enter),
+    path("web/leave/", web.leave),
+    path("web/files/<path:path>", web.file),
+    path("web/", web.page),
+    path("web/<path:path>", web.page),
     path("healthz", p.healthz),
     path("login/", p.ThrottledLogin.as_view()),
     path("logout/", p.SignOut.as_view()),
@@ -189,6 +196,7 @@ urlpatterns = [
     path("attachments/<int:aid>/", x.attachment_get),
     path("attachments/<int:aid>/delete/", x.attachment_delete),
     path("library/", sg.library),
+    path("website/", web.admin),  # ExCon's page for the scenario website (ops/website.py)
     path("library/<int:did>/", sg.library_doc),
     path("library/<int:did>/text/", sg.library_text),
     path("suggestions/", sg.excon_suggestion),

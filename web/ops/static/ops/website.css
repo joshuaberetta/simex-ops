@@ -1,0 +1,123 @@
+/* The scenario website (/web/, ops/website.py): after the WordPress.com theme the old site used
+   (a white header with the site's name and menu, a black hero with the page's title over its
+   featured image, the text beside an empty side column). */
+:root { --kw-blue: #3a6bb5; --kw-ink: #222; --kw-muted: #777; --kw-line: #e6e6e6; --kw-pad: clamp(16px, 7vw, 143px); }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--kw-ink); background: #fff; font: 17px/1.65 Lato, "Helvetica Neue", Helvetica, Arial, sans-serif; }
+a { color: var(--kw-blue); }
+img { max-width: 100%; height: auto; }
+.kw-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.kw-excon { background: #fff7d6; border-bottom: 1px solid #ead98c; padding: 6px var(--kw-pad); font-size: 14px; }
+
+/* header */
+.kw-header { position: relative; display: flex; align-items: stretch; min-height: 120px; border-top: 3px solid #f1f1f1;
+  border-bottom: 1px solid var(--kw-line); padding: 0 var(--kw-pad); background: #fff; gap: 0; }
+.kw-brand { display: flex; align-items: center; padding-right: 22px; border-right: 1px solid var(--kw-line); margin-right: 8px; }
+.kw-brand a { color: var(--kw-blue); text-decoration: none; text-transform: uppercase; font-size: 29px; letter-spacing: .01em; }
+.kw-nav { flex: 1; display: flex; align-items: center; }
+.kw-nav ul { list-style: none; margin: 0; padding: 0; }
+.kw-nav > ul { display: flex; flex-wrap: wrap; }
+.kw-nav li { position: relative; display: flex; align-items: center; }
+.kw-nav > ul > li + li::before { content: ""; width: 1px; height: 26px; background: var(--kw-line); }
+.kw-nav a { display: block; padding: 10px 20px; color: var(--kw-ink); font-weight: 700; font-size: 15px; text-decoration: none; }
+.kw-nav a:hover, .kw-nav a:focus { color: var(--kw-blue); }
+.kw-nav .has-children > a { padding-right: 4px; }
+.kw-sub-toggle { border: 0; background: none; color: var(--kw-blue); padding: 6px 14px 6px 4px; cursor: pointer; }
+.kw-sub { display: none; position: absolute; top: 100%; left: 0; z-index: 20; min-width: 230px; background: #fff;
+  border: 1px solid var(--kw-line); box-shadow: 0 6px 18px rgba(0,0,0,.08); padding: 6px 0 !important; }
+.kw-sub li { display: block; }
+.kw-sub a { font-weight: 400; padding: 7px 18px; }
+.kw-sub .kw-sub { top: 0; left: 100%; }
+.kw-sub .kw-sub-toggle { position: absolute; right: 0; top: 4px; transform: rotate(-90deg); }
+@media (hover: hover) and (min-width: 961px) { .kw-nav li:hover > .kw-sub, .kw-nav li:focus-within > .kw-sub { display: block; } }
+.kw-nav li.open > .kw-sub { display: block; }
+.kw-search-toggle { align-self: center; width: 82px; height: 84px; border: 1px solid var(--kw-line); background: #fff; color: var(--kw-blue); cursor: pointer; }
+.kw-search { position: absolute; right: var(--kw-pad); top: 100%; z-index: 30; display: flex; gap: 6px; padding: 12px; background: #fff;
+  border: 1px solid var(--kw-line); box-shadow: 0 6px 18px rgba(0,0,0,.1); }
+.kw-search[hidden] { display: none; }
+.kw-search input, .kw-search-big input { font: inherit; padding: 8px 12px; border: 1px solid #ccc; min-width: 260px; }
+.kw-search button, .kw-search-big button, .kw-gate button { font: inherit; font-weight: 700; padding: 8px 16px; border: 0; background: var(--kw-blue); color: #fff; cursor: pointer; }
+.kw-menu-toggle { display: none; }
+
+/* hero */
+.kw-hero { position: relative; background: #000; color: #fff; min-height: 222px; display: flex; align-items: center; overflow: hidden; }
+.kw-hero-image { position: absolute; inset: 0; background: center / contain no-repeat; }
+.kw-hero-inner { position: relative; padding: 40px var(--kw-pad); width: 100%; }
+.kw-hero h1 { margin: 0; font-size: clamp(30px, 3.6vw, 54px); line-height: 1.15; font-weight: 400; text-shadow: 0 1px 8px rgba(0,0,0,.55); }
+
+/* body */
+.kw-body { display: grid; grid-template-columns: minmax(0, 1fr) 30%; border-bottom: 1px solid var(--kw-line); }
+.kw-main { padding: 60px 80px 60px var(--kw-pad); min-width: 0; }
+.kw-side { border-left: 1px solid var(--kw-line); }
+.kw-content { overflow-wrap: break-word; }
+.kw-content::after { content: ""; display: table; clear: both; }
+.kw-content table { border-collapse: collapse; max-width: 100%; margin: 1em 0; }
+.kw-content td, .kw-content th { border: 1px solid var(--kw-line); padding: 6px 10px; vertical-align: top; }
+.kw-content h1, .kw-content h2, .kw-content h3 { line-height: 1.25; }
+.kw-content blockquote { margin: 1.2em 0; padding-left: 1em; border-left: 3px solid var(--kw-line); color: #555; }
+.alignleft { float: left; margin: .3em 1.5em 1em 0; }
+.alignright { float: right; margin: .3em 0 1em 1.5em; }
+.aligncenter { display: block; margin-left: auto; margin-right: auto; }
+figure.wp-caption { margin: 0 0 1.2em; max-width: 100%; }
+figure.wp-caption.aligncenter { margin-left: auto; margin-right: auto; }
+figure.wp-caption img { display: block; }
+.wp-caption-text { font-size: 14px; color: var(--kw-muted); padding-top: 6px; font-style: italic; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin: 1.2em 0; clear: both; }
+.gallery-item { margin: 0; }
+.gallery-item img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.gallery-slideshow { grid-template-columns: 1fr; }
+.gallery-slideshow .gallery-item img { aspect-ratio: auto; object-fit: contain; background: #000; max-height: 70vh; }
+.kw-meta { color: var(--kw-muted); font-size: 14px; text-transform: uppercase; letter-spacing: .04em; margin: 0 0 1em; }
+.kw-posts { margin-top: 2em; }
+.kw-post-summary { padding: 1.4em 0; border-top: 1px solid var(--kw-line); }
+.kw-post-summary::after { content: ""; display: table; clear: both; }
+.kw-post-summary h2 { margin: 0 0 .3em; font-size: 26px; line-height: 1.25; font-weight: 400; }
+.kw-post-summary h2 a { color: var(--kw-ink); text-decoration: none; }
+.kw-thumb img { float: right; width: 220px; max-width: 40%; margin: 0 0 1em 1.5em; }
+.kw-more { white-space: nowrap; }
+.kw-pager { display: flex; justify-content: space-between; padding-top: 1em; border-top: 1px solid var(--kw-line); }
+.kw-search-big { display: flex; gap: 6px; margin-bottom: 2em; }
+
+/* footer */
+.kw-footer { padding: 40px var(--kw-pad); color: var(--kw-muted); font-size: 14px; }
+.kw-footer p { margin: .3em 0; }
+.kw-social { list-style: none; display: flex; flex-wrap: wrap; gap: 18px; padding: 0; margin: 0 0 1em; }
+.kw-small { font-size: 13px; color: var(--kw-muted); }
+.kw-small a { color: inherit; }
+.kw-leave { display: inline; }
+.kw-leave button { border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; padding: 0; cursor: pointer; }
+
+/* the password page */
+.kw-gate { display: grid; place-items: center; min-height: 100vh; background: #000; }
+.kw-gate-box { background: #fff; padding: 36px 40px; width: min(420px, 92vw); border-top: 4px solid var(--kw-blue); }
+.kw-gate h1 { margin: 0 0 .4em; color: var(--kw-blue); text-transform: uppercase; font-weight: 400; font-size: 28px; }
+.kw-gate label { display: block; font-weight: 700; font-size: 14px; margin: 1em 0 .3em; }
+.kw-gate input[type=password] { width: 100%; font: inherit; padding: 9px 12px; border: 1px solid #bbb; }
+.kw-gate button { margin-top: 1em; width: 100%; }
+.kw-error { color: #a00; margin: .6em 0 0; }
+
+@media (max-width: 960px) {
+  .kw-header { flex-wrap: wrap; min-height: 0; padding: 14px 16px; align-items: center; }
+  .kw-brand { border: 0; flex: 1; padding: 0; margin: 0; }
+  .kw-brand a { font-size: 23px; }
+  .kw-menu-toggle { display: block; order: 2; font: inherit; font-weight: 700; border: 1px solid var(--kw-line); background: #fff; padding: 8px 14px; cursor: pointer; }
+  .kw-search-toggle { order: 3; width: 46px; height: 46px; margin-left: 8px; }
+  .kw-nav { order: 4; flex-basis: 100%; display: none; }
+  .kw-nav.open { display: block; }
+  .kw-nav > ul { display: block; padding-top: 10px; }
+  .kw-nav li { flex-wrap: wrap; }
+  .kw-nav > ul > li + li::before { display: none; }
+  .kw-nav a { flex: 1; padding: 10px 4px; border-top: 1px solid var(--kw-line); }
+  .kw-sub-toggle { border-top: 1px solid var(--kw-line); padding: 12px 14px; }
+  .kw-sub, .kw-sub .kw-sub { position: static; flex-basis: 100%; box-shadow: none; border: 0; padding-left: 16px !important; }
+  .kw-sub .kw-sub-toggle { position: static; transform: none; }
+  .kw-search { left: 16px; right: 16px; }
+  .kw-search input { min-width: 0; flex: 1; }
+  .kw-body { display: block; }
+  .kw-main { padding: 32px 16px; }
+  .kw-side { display: none; }
+  .kw-hero { min-height: 160px; }
+  .kw-hero-inner { padding: 32px 16px; }
+  .alignleft, .alignright { float: none; margin: 1em 0; }
+}

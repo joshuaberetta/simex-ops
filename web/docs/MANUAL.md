@@ -29,7 +29,7 @@ The tabs come in two groups: what you use while the exercise runs (**Injects**, 
 
 | Tab | What it is for |
 |---|---|
-| **Injects** | The schedule, grouped by day (click a day to fold it; each shows its count, time span, statuses, files and how many need attention). Filter by day, status or **Needs attention**; open an inject to edit, preview, test or send it; change the channel in bulk. Import from the MEL is here too, **Draft with AI** (5.8) and the **Library** of the participants' documents for suggested replies (5.12). |
+| **Injects** | The schedule, grouped by day (click a day to fold it; each shows its count, time span, statuses, files and how many need attention). Filter by day, status or **Needs attention**; open an inject to edit, preview, test or send it; change the channel in bulk. Import from the MEL is here too, **Draft with AI** (5.8), the **Library** of the participants' documents for suggested replies (5.12) and the scenario **Website** (5.18). |
 | **Replies** | Everything participants sent: team summary, inject × team grid, **Read / opens & clicks**, the inbox, and grading. |
 | **Team inboxes** | Each team's mailbox at a glance (received, unread, sent, last sign-in), **View as team**, the team leader's and each member's own mailbox, **Open the persona desk** (5.10), **Notes on the mail** (5.15), and **Clear mailboxes** after testing (6.2). |
 | **Compose** | Write as any persona (but the team leader persona) to teams, team members or team leaders, now, without making an inject: the persona desk's **Write as a persona** on these screens (5.3), with what was sent from here and the desk below. **Invite to a meeting** puts a meeting on a persona's calendar with invitations to the teams, members or leaders ticked (5.14). |
@@ -509,6 +509,13 @@ Teams coordinate by chat as much as by email. **SIMEX Messenger** keeps that cha
 - ExCon and team leaders also see SIMEX AI's reading of each document the team sent, and can filter by it (*Likely AI-assisted*). The desk never sees it.
 - Each subject opens its conversation. Pictures can be viewed in the page; everything else downloads. Downloading here never counts as the team opening a file.
 - **CSV** exports the list; ExCon's **Zip** downloads the files listed, a folder per team (up to 500 MB), streamed as it is made.
+
+### 5.18 The scenario website
+**Injects → Website** (`/website/`) runs the scenario's own website, a copy of the old WordPress site (KlanndeWeb), at **/web/** (`https://ops.simex.kobolabs.dev/web/`, also on the SIMEX Mail address). It has the same pages, addresses, menus, pictures and documents, the news page and a search box. Most pages aren't in the menu, so participants find them by searching.
+- **Who can open it:** anyone who enters the site's **password**, which they need only once per browser. Give it to the participants with their logins. Changing the password signs everyone out of the site. With no password set, only ExCon can open it. ExCon always can, without the password, and also sees the pages and news that aren't published, with a yellow bar saying so.
+- **Loading it:** in WordPress, go to **Tools → Export**. **Export all** gives the content (an .xml file), and **Export media library** gives the files (a .tar or .zip). Upload both on the Website page. Importing again replaces the pages, posts and menus with the export's, and adds or updates files. The export's authors (names, email addresses) aren't kept. An old address of a page that has moved (WordPress's own redirect) still opens it.
+- **Front page and News page:** the import works out the front page (the page at the site's own address) and guesses the news page (*Media*). Change either, or the site's name, on the Website page.
+- WordPress's drafts (for example news stories written for later in the exercise) come in as *draft*: they aren't on the site, and only ExCon can preview them.
 
 ## 6. After the exercise
 In this order:

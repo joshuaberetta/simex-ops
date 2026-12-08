@@ -1,0 +1,28 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{{ site.title }}</title>
+<link rel="stylesheet" href="{% static 'ops/website.css' %}">
+</head>
+<body class="kw-gate">
+<main class="kw-gate-box">
+  <h1>{{ site.title }}</h1>
+  {% if closed %}
+  <p>This site isn't open yet.</p>
+  {% else %}
+  <p>This site is protected. Enter the password to view it.</p>
+  <form method="post">{% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <label for="kw-pw">Password</label>
+    <input id="kw-pw" type="password" name="password" autocomplete="current-password" required autofocus>
+    {% if error %}<p class="kw-error" role="alert">{{ error }}</p>{% endif %}
+    <button>Enter</button>
+  </form>
+  {% endif %}
+  <p class="kw-small"><a href="{{ SOURCE_URL }}">Source code</a> (AGPL-3.0)</p>
+</main>
+</body>
+</html>

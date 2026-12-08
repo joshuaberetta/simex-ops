@@ -1628,3 +1628,71 @@ class RoomChange(models.Model):
     key = models.CharField(max_length=130, blank=True, default="")  # typing, read: who
     name = models.CharField(max_length=200, blank=True, default="")
     at = models.DateTimeField(default=timezone.now)
+
+
+class WebFile(FileContent):
+    """A file of the scenario website (ops/website.py): an image or document from the WordPress
+    media export, served behind the site's password at /web/files/<path>; its bytes in the blob
+    store like every FileContent."""
+    path = models.CharField(max_length=300, unique=True)  # as in the export, e.g. 2017/05/flag.jpg
+    wp_id = models.IntegerField(null=True, blank=True, unique=True)  # the WordPress attachment's id
+    title = models.CharField(max_length=300, blank=True, default="")
+    content_type = models.CharField(max_length=120, blank=True, default="")
+    size = models.IntegerField(default=0)
+    sha256 = models.CharField(max_length=64, blank=True, default="")
+    data = models.BinaryField(null=True, blank=True)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["path"]
+
+    def __str__(self):
+        return self.path
+
+    @property
+    def url(self):
+        return f"/web/files/{self.path}"
+
+
+class WebPage(models.Model):
+    """A page or news post of the scenario website (ops/website.py, the clone of the exercise's
+    old WordPress site), imported from its WordPress export: `source` as WordPress kept it, `html`
+    rendered from it (paragraphs, captions, galleries, links to /web/), cleaned from an allowlist,
+    `text` for the site's search. Only `publish` ones are on the site; ExCon previews the rest."""
+    wp_id = models.IntegerField(unique=True)
+    kind = models.CharField(max_length=8, default="page")  # page | post
+    status = models.CharField(max_length=12, default="publish")  # publish | draft | private | pending | future
+    slug = models.CharField(max_length=200, blank=True, default="")
+    path = models.CharField(max_length=500, unique=True)  # under /web/, e.g. "welcome/government/" ("" never)
+    title = models.CharField(max_length=300, blank=True, default="")
+    source = models.TextField(blank=True, default="")
+    html = models.TextField(blank=True, default="")
+    text = models.TextField(blank=True, default="")
+    excerpt = models.TextField(blank=True, default="")
+    parent = models.ForeignKey("self", null=True, blank=True, on_delete=models.SET_NULL, related_name="children")
+    menu_order = models.IntegerField(default=0)
+    featured = models.ForeignKey(WebFile, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    published_at = models.DateTimeField(null=True, blank=True)
+    modified_at = models.DateTimeField(null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["kind", "path"]
+
+    def __str__(self):
+        return self.title or self.path
+
+
+class WebMenuItem(models.Model):
+    """An entry of one of the website's menus (primary: the header's navigation; social: the
+    footer's links), from the WordPress export: a page of the site or a URL."""
+    wp_id = models.IntegerField(unique=True)
+    menu = models.CharField(max_length=60)  # the WordPress menu's slug (primary, social-media)
+    title = models.CharField(max_length=300, blank=True, default="")  # empty: the page's title
+    page = models.ForeignKey(WebPage, null=True, blank=True, on_delete=models.CASCADE, related_name="+")
+    url = models.CharField(max_length=500, blank=True, default="")
+    parent = models.ForeignKey("self", null=True, blank=True, on_delete=models.CASCADE, related_name="children")
+    order = models.IntegerField(default=0)
+
+    class Meta:
+        ordering = ["menu", "order"]
