@@ -83,7 +83,7 @@
           <span class="gm-msg-date">{% msgdate m %}</span>
           {% if notes and not m.team_copy %}<button type="button" class="gm-icon-btn nt-msg-btn{% if m.nt %} has{% endif %}" data-nt-add="{{ m.id }}" title="{% if m.nt %}Notes on this email{% else %}Add a note on this email{% endif %}" aria-label="Notes on this email">{% icon "comment" 18 %}{% if m.nt %}<span>{{ m.nt }}</span>{% endif %}</button>{% endif %}
           {% if not m.team_copy %}<button type="button" class="gm-star sm{% if m.starred %} on{% endif %}" data-star-mail="{{ m.id }}" aria-label="Star" {% if readonly %}disabled{% endif %}>{% if m.starred %}{% icon "star" 20 %}{% else %}{% icon "star_border" 20 %}{% endif %}</button>{% endif %}
-          {% if not readonly %}
+          {% if not readonly and not m.team_copy %}{# a teammate's answer is the team inbox's, not this mailbox's: reply to the conversation instead #}
           {% if can_reply %}<button type="button" class="gm-icon-btn gm-open-only" data-reply="{{ m.id }}" title="Reply" aria-label="Reply">{% icon "reply" %}</button>{% endif %}
           <button type="button" class="gm-icon-btn gm-open-only" data-forward="{{ m.id }}" title="Forward" aria-label="Forward">{% icon "forward" %}</button>
           {% endif %}

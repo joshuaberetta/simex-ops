@@ -5,7 +5,7 @@ from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from . import ai, conf, days
+from . import ai, conf, days, simclock
 from .access import excon_required
 from .models import DayReport, ExerciseDay, audit
 from .views_excon import _u
@@ -19,6 +19,9 @@ def _ai():
 def page(request):
     days.expire()
     if request.method == "POST":
+        # The clock reads its time from its anchor through the days' hours (sim_pause_closed): changing
+        # them would move it back or forward at once, so it keeps the time it reads now.
+        before = simclock.now()
         errors = days.save_lines(request.POST.get("days", ""))
         if errors:
             for e in errors:
@@ -27,6 +30,8 @@ def page(request):
                                                      "rows": days.summary_rows(), **_ai()})
         conf.put("days_enabled", "1" if request.POST.get("days_enabled") == "1" else "0")
         conf.put("sim_pause_closed", "1" if request.POST.get("sim_pause_closed") == "1" else "0")
+        if before:
+            simclock.set_clock(before, enabled_=conf.flag("sim_enabled"))
         audit("days_save", f"{len(days.all_days())} day(s)", _u(request))
         messages.success(request, "Exercise days saved.")
         return redirect("/days/")

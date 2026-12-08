@@ -241,7 +241,7 @@ def team_figures(team, s, e):
     events = CalendarEvent.objects.filter(starts_at__gte=s, starts_at__lt=e, attendees__team=team).exclude(
         status="cancelled").distinct()
     drive = DriveVersion.objects.filter(file__team=team, created_at__gte=s, created_at__lt=e)
-    signed_in = LoginEvent.objects.filter(person__in=people, kind="signin", at__gte=s, at__lt=e) \
+    signed_in = LoginEvent.objects.filter(person__in=people.filter(role="member"), kind="signin", at__gte=s, at__lt=e) \
         .values("person").distinct().count()
     actions = MailAction.objects.filter(team=team, at__gte=s, at__lt=e).count()
     from .models import Post

@@ -143,7 +143,9 @@ def act(request, v):
                     drive.set_product(v, obj, P.get("on") == "1")
                 if "for" in P:  # the learning activity and output it is the product for (ops/learning.py)
                     from . import learning
-                    learning.link_product(obj, P.get("for") if obj.product else "")
+                    pick = P.get("for") or ""  # only what the file page offers this team (learning.choices_for)
+                    ok = pick in {val for val, _ in learning.choices_for(team)}
+                    learning.link_product(obj, pick if obj.product and ok else "")
                 elif not obj.product and obj.activity_id:
                     from . import learning
                     learning.link_product(obj, "")

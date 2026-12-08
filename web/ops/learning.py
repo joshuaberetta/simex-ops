@@ -234,8 +234,11 @@ def by_objective(team, include_people=False):
         for g in Grade.objects.filter(team=team, inject_id__in=inj):
             crit = {str(c.id): c.max_points for c in RubricCriterion.objects.filter(inject_id=g.inject_id)}
             for cid, pts in (g.scores or {}).items():
-                if cid in crit and pts is not None:
-                    got += float(pts)
+                if cid in crit and pts not in (None, ""):  # as Grade.total: an empty score is no score
+                    try:
+                        got += float(pts)
+                    except (TypeError, ValueError):
+                        continue
                     top += crit[cid]
         rs = [f.rating for f in fb if f.rating]
         out.append({"code": o.code, "objective": o.title, "area": o.area.name if o.area else None,

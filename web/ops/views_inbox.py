@@ -715,7 +715,7 @@ def conversations(v, folder, q="", filters=None):
         for r in rows:
             r["ai"] = flags.get(r["thread"])
     if answered.applies(v) and folder != "drafts":  # who in the team answered (ops/answered.py)
-        states = answered.for_threads(v.team, order, v.owner if v.member_box else v.person)
+        states = answered.for_threads(v.team, order, v.owner if v.member_box and not v.readonly else v.person)
         for r in rows:
             r["team_answer"] = states.get(r["thread"])
             r["team_mail"] = v.member_box and r["thread"] in states  # the team inbox has it too
@@ -1310,7 +1310,7 @@ def thread_view(request, v, thread):
     # the team sent in this conversation from the team inbox, read-only beside their own mail.
     team_answer = team_mail = None
     if answered.applies(v):
-        team_answer = answered.for_threads(v.team, [thread], v.owner if v.member_box else v.person).get(thread)
+        team_answer = answered.for_threads(v.team, [thread], v.owner if v.member_box and not v.readonly else v.person).get(thread)
         team_mail = v.member_box and team_answer is not None
         extra = answered.team_answers(v, thread) if team_mail and folder != "trash" else []
         if extra:
@@ -2242,7 +2242,9 @@ def mail_file(request, fid, as_team=None, box="", pid=None):
     team_view = leader and mail.team_id == leader.team_id and (mail.owner_id is None or not mail.owner.is_leader)
     peer = leader and mail.owner_id and peer_teams(leader).filter(pk=mail.team_id).first()
     peer_view = peer and mail.owner_id == getattr(peer.leader(), "id", None)  # another leader's mailbox, read-only
-    if not (mine or team_view or peer_view or is_excon(request.user) or desk_of(request.user)):
+    trainer = trainer_of(request.user)  # a team trainer reads their own team's mailboxes (ops/trainers.py)
+    trainer_view = trainer and mail.team_id == trainer.team_id
+    if not (mine or team_view or peer_view or trainer_view or is_excon(request.user) or desk_of(request.user)):
         raise Http404
     from . import blobstore
     direct = blobstore.redirect(request, a, re.sub(r"[\r\n]+", " ", a.filename))

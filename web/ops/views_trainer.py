@@ -60,7 +60,8 @@ def attend(request):
     except ValueError as e:
         messages.error(request, str(e))
     audit("attendance", f"{team.name} {P.get('status')}", request.user.get_username())
-    return redirect(P.get("next") or "/inbox/trainer/")
+    nxt = P.get("next") or ""
+    return redirect(nxt if nxt.startswith("/inbox/trainer/") else "/inbox/trainer/")  # never off the site
 
 
 @trainer_required
