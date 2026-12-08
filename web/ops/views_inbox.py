@@ -1709,8 +1709,8 @@ def _send_desk(request, v, P, to, cc, bcc, subject, body, files, parent, fwd, fa
             continue  # an image in its text: in rich[1] if still in the forward's
         if a.attachment_id:
             docs.append(a.attachment)
-        elif a.data is not None:
-            uploads.append((a.filename, a.content_type, bytes(a.data)))
+        elif a.has_file:
+            uploads.append((a.filename, a.content_type, a.content()))
     try:
         msgs, errors = desk.send(v.person, request.user.get_username(), P.get("from"), entries, subject, body,
                                  uploads, docs, parent, body_html=rich[0], copies=copies)
@@ -1787,7 +1787,7 @@ def _send(request, v, P, to, cc, bcc, subject, body, files, parent, fwd, rich=("
     if fwd:  # forwarded attachments travel with the message (as references, not copies)
         for a in fwd.files.filter(cid=""):
             MailAttachment.objects.create(mail=sent, attachment=a.attachment, filename=a.filename, size=a.size,
-                                          content_type=a.content_type, data=a.data)
+                                          content_type=a.content_type, **a.file_fields())
     # What the team sees: written from a member's own mailbox to a persona, the team inbox's Sent has it too.
     team_copy = sent
     if personas and v.member_box:
@@ -1861,9 +1861,10 @@ def _send_as_leader(request, v, P, to, cc, bcc, subject, body, files, parent, fw
                                          content_type=f.content_type or "application/octet-stream", data=f.read())
     delivery.save_files(m, rich[1])
     for a in (fwd.files.filter(cid="") if fwd else []):
-        if not a.attachment_id and a.data is not None:
-            MessageAttachment.objects.create(message=m, filename=a.filename, size=a.size, content_type=a.content_type,
-                                             data=a.data)
+        if not a.attachment_id and a.has_file:
+            f = a.file_fields()
+            f.pop("sha256", None)  # MessageAttachment keeps none
+            MessageAttachment.objects.create(message=m, filename=a.filename, size=a.size, content_type=a.content_type, **f)
     recipients = {"to": [e["key"] for e in to], "cc": [e["key"] for e in cc]}
     if to_team:
         delivery.deliver([m], respect_pause=False)  # like any participant's mail, not held by Pause

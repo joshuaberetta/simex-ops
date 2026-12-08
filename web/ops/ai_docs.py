@@ -21,7 +21,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from . import ai, conf, docscan, notices
-from .models import DocumentAnalysis, MailAttachment, Response, ResponseAttachment, file_hash
+from .models import HAS_FILE, DocumentAnalysis, MailAttachment, Response, ResponseAttachment, file_hash
 
 log = logging.getLogger("simex.ai")
 
@@ -46,7 +46,7 @@ def team_files():
     """(team id, sha256, values) of every stored file a team sent: what members and leaders
     attached in SIMEX Mail (their Sent copy; never a forwarded inject document) and the files of
     emails teams sent in."""
-    mail = (MailAttachment.objects.filter(data__isnull=False, attachment__isnull=True, cid="", mail__folder="sent",
+    mail = (MailAttachment.objects.filter(HAS_FILE, attachment__isnull=True, cid="", mail__folder="sent",
                                           mail__team__isnull=False, mail__author__role__in=AUTHORS,
                                           mail__author__team__isnull=False)
             .exclude(sha256="").order_by("id")
@@ -57,7 +57,7 @@ def team_files():
             "mail_file_id": f["id"], "filename": f["filename"], "content_type": f["content_type"], "size": f["size"],
             "person_id": f["mail__author_id"], "sent_at": f["mail__created_at"], "inject_id": f["mail__inject_id"],
             "kind": "test" if f["mail__author__team__is_test"] else "live"}
-    email = (ResponseAttachment.objects.filter(data__isnull=False, response__team__isnull=False, response__fetched=True)
+    email = (ResponseAttachment.objects.filter(HAS_FILE, response__team__isnull=False, response__fetched=True)
              .exclude(response__status="ignored").exclude(sha256="").order_by("id")
              .values("id", "sha256", "filename", "content_type", "size", "response_id", "response__team_id",
                      "response__person_id", "response__received_at", "response__inject_id", "response__kind"))
@@ -272,7 +272,7 @@ def analyse(d):
     """Read one file; stores and returns its DocumentAnalysis."""
     d.attempts += 1
     f = d.file()
-    data = f.content() if isinstance(f, MailAttachment) else (bytes(f.data) if f and f.data is not None else None)
+    data = f.content() if f is not None else None
     if data is None:
         d.status, d.error = "skipped", "The file is no longer stored."
         d.save()

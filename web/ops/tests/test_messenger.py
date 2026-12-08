@@ -171,7 +171,7 @@ def test_members_see_scenario_time_files_and_clearing(excon):
     assert "map.png" in [r["filename"] for _, rows, _ in lf.context["groups"] for r in rows]
     assert la.get(f"/inbox/files/c/{fid}/").status_code == 200
     data = backup.export()
-    assert any(o["model"] == "ops.post" for o in data["objects"])
+    assert any(o.get("model") == "ops.post" for o in data["objects"])
     reset.clear_team(Team.objects.get(code="a"), scope="members")
     assert not Room.objects.filter(kind="direct").exists()
     assert pa.get("/chat/rooms/", **F).status_code == 200

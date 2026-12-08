@@ -716,7 +716,7 @@ def test_import_backup_from_email_app(excon):
     assert r.status_code == 302
     inj = Inject.objects.get(mel_id="1-15")
     team = Team.objects.get(code="a")
-    assert team.name == "Team Alpha" and inj.team_ids == [team.id] and inj.attachments.get().data == b"%PDF"
+    assert team.name == "Team Alpha" and inj.team_ids == [team.id] and inj.attachments.get().content() == b"%PDF"
     assert inj.send_at.isoformat() == "2026-11-23T06:00:00+00:00" and inj.expects_reply
     crit = RubricCriterion.objects.get(inject=inj)
     assert Grade.objects.get(inject=inj, team=team).scores == {str(crit.id): 2}
@@ -807,7 +807,7 @@ def test_attachments_zip_is_matched_in_the_background(excon):
     # Uploading again replaces rather than duplicates.
     excon.post("/import/attachments/", {"file": _zip({"1-15 Plan.pdf": b"%PDF-2"})})
     atts = list(Inject.objects.get(mel_id="1-15").attachments.all())
-    assert len(atts) == 1 and bytes(atts[0].data) == b"%PDF-2"
+    assert len(atts) == 1 and atts[0].content() == b"%PDF-2"
 
 
 def test_attachments_zip_rejects_bad_files_and_a_second_upload(excon):

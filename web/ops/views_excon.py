@@ -392,7 +392,7 @@ def inject_duplicate(request, iid):
         copy.save()
         for a in inj.attachments.all():
             Attachment.objects.create(inject=copy, filename=a.filename, content_type=a.content_type, size=a.size,
-                                      data=a.data)
+                                      **a.file_fields())
         for c in inj.rubric.all():
             RubricCriterion.objects.create(inject=copy, label=c.label, description=c.description,
                                            max_points=c.max_points, sort=c.sort, critical=c.critical)
@@ -454,7 +454,10 @@ def _download(data, filename, content_type="application/octet-stream"):
 @excon_required
 def attachment_get(request, aid):
     a = get_object_or_404(Attachment, pk=aid)
-    return _download(a.data, a.filename, a.content_type)
+    data = a.content()
+    if data is None:
+        raise Http404
+    return _download(data, a.filename, a.content_type)
 
 
 @excon_required
@@ -1750,7 +1753,8 @@ def reply_answer(request, rid):
 
 FILE_SOURCES = {"a": Attachment, "m": MailAttachment, "r": ResponseAttachment, "x": MessageAttachment}
 IMAGE_EXT = (".png", ".jpg", ".jpeg", ".gif", ".webp")
-STORED = {"m": Q(data__isnull=False) | Q(attachment__isnull=False), "r": Q(data__isnull=False)}
+STORED = {"m": Q(data__isnull=False) | Q(blob__isnull=False) | Q(attachment__isnull=False),
+          "r": Q(data__isnull=False) | Q(blob__isnull=False)}
 
 
 def _with_stored(src, qs):
@@ -1780,10 +1784,10 @@ def _file(src, fid):
     if not model:
         raise Http404
     a = get_object_or_404(model, pk=fid)
-    data = a.content() if src == "m" else a.data
+    data = a.content()
     if data is None:
         raise Http404
-    return a, bytes(data)
+    return a, data
 
 
 def _image_type(data):
@@ -1823,9 +1827,10 @@ def file_view(request, src, fid):
 @excon_required
 def response_attachment(request, aid):
     a = get_object_or_404(ResponseAttachment, pk=aid)
-    if a.data is None:
+    data = a.content()
+    if data is None:
         raise Http404
-    return _download(a.data, a.filename)
+    return _download(data, a.filename)
 
 
 @excon_required

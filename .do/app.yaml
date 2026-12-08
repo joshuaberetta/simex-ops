@@ -45,6 +45,13 @@ envs:
   - { key: RESEND_WEBHOOK_SECRET, scope: RUN_TIME, type: SECRET }
   - { key: ANTHROPIC_API_KEY, scope: RUN_TIME, type: SECRET }
   - { key: VAPID_PRIVATE_KEY, scope: RUN_TIME, type: SECRET }
+  # Files' bytes (web/ops/blobstore.py): "db" until the Spaces bucket and its key exist; then "s3",
+  # and `python manage.py blobs migrate` (console of the web component) moves the files there.
+  - { key: SPACES_KEY, scope: RUN_TIME, type: SECRET }
+  - { key: SPACES_SECRET, scope: RUN_TIME, type: SECRET }
+  - { key: BLOB_STORE, scope: RUN_TIME, value: "db" }
+  - { key: SPACES_BUCKET, scope: RUN_TIME, value: "simex-ops-files" }
+  - { key: SPACES_REGION, scope: RUN_TIME, value: "fra1" }
   - { key: APP_USERNAME, scope: RUN_TIME, value: "undac" }
   - { key: PUBLIC_URL, scope: RUN_TIME, value: "https://ops.simex.kobolabs.dev" }
   - { key: MAIL_URL, scope: RUN_TIME, value: "https://mail.simex.kobolabs.dev" }

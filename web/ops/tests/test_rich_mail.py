@@ -33,7 +33,7 @@ def test_a_member_writes_with_formatting_and_an_image(excon):
     assert "script" not in sent.html and "evil" not in sent.html and "blob:" not in sent.html
     assert sent.body == "We need the road status today.\n\n[image: map]"  # the text, for search and SIMEX AI
     f = sent.files.get()
-    assert (f.cid, f.content_type, bytes(f.data)) == ("img-1", "image/png", PNG) and not sent.attached
+    assert (f.cid, f.content_type, f.content()) == ("img-1", "image/png", PNG) and not sent.attached
     # The desk's copy has it too.
     box = Mail.objects.get(team=None, folder="inbox")
     assert box.html == sent.html and box.files.get().cid == "img-1"

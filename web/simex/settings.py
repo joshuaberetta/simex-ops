@@ -56,6 +56,16 @@ VAPID_SUBJECT = env("VAPID_SUBJECT", f"mailto:excon@{MAIL_DOMAIN}")
 
 # Claude analysis of replies (optional, ops/ai.py): "anthropic" (ANTHROPIC_API_KEY), "bedrock"
 # (AWS credentials: AWS_BEARER_TOKEN_BEDROCK, or a profile / SSO session locally) or "off".
+# Files' bytes (ops/blobstore.py): "s3" (DO Spaces, the SPACES_* below), "local" (BLOB_ROOT) or
+# "db" (in the database, as before; the default until a store is set).
+BLOB_STORE = env("BLOB_STORE", "db")
+BLOB_ROOT = env("BLOB_ROOT", str(BASE_DIR / "blobs"))
+SPACES_KEY = env("SPACES_KEY")
+SPACES_SECRET = env("SPACES_SECRET")
+SPACES_BUCKET = env("SPACES_BUCKET", "")
+SPACES_REGION = env("SPACES_REGION", "fra1")
+SPACES_ENDPOINT = env("SPACES_ENDPOINT", "")
+
 ANTHROPIC_API_KEY = env("ANTHROPIC_API_KEY")
 AI_PROVIDER = env("AI_PROVIDER") or ("anthropic" if ANTHROPIC_API_KEY else
                                      "bedrock" if env("AWS_BEARER_TOKEN_BEDROCK") else "off")

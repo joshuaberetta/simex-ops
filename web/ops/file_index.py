@@ -147,7 +147,7 @@ def _mail_url(m, ctx):
 
 
 def _mail_rows(ctx, f):
-    qs = (MailAttachment.objects.filter(cid="").filter(Q(data__isnull=False) | Q(attachment__isnull=False))
+    qs = (MailAttachment.objects.filter(cid="").filter(Q(data__isnull=False) | Q(blob__isnull=False) | Q(attachment__isnull=False))
           .exclude(mail__folder="drafts").filter(mail__trashed_at__isnull=True)
           .select_related("mail", "mail__author", "mail__owner", "mail__message", "mail__inject").defer("data", "mail__body",
                                                                                                          "mail__html"))
@@ -235,7 +235,7 @@ def _email_rows(ctx, f):
             url = ""
         yield {
             "group_key": ("r", a.id), "src": "r", "fid": a.id, "source": "email", "filename": a.filename,
-            "content_type": a.content_type, "size": a.size, "sha": a.sha256, "stored": a.data is not None,
+            "content_type": a.content_type, "size": a.size, "sha": a.sha256, "stored": a.has_file,
             "type": file_type(a.filename, a.content_type), "team_id": r.team_id, "direction": "to_persona",
             "sender": _person_label(p, ctx) or r.from_name or r.from_addr,
             "sender_key": (f"l:{p.id}" if p.role == "tl" else f"m:{p.id}") if p else "", "colour": "",
@@ -430,7 +430,7 @@ def visible(who, team, src, fid):
         return a
     if src == "r":
         a = ResponseAttachment.objects.select_related("response").filter(pk=fid).first()
-        if not a or a.data is None or not a.response.team_id or (who == "leader" and a.response.team_id != team.id):
+        if not a or not a.has_file or not a.response.team_id or (who == "leader" and a.response.team_id != team.id):
             return None
         return a
     if src == "x":
@@ -448,11 +448,7 @@ def visible(who, team, src, fid):
 
 
 def content(src, a):
-    if src == "m":
-        return a.content()
-    if src == "c":
-        return a.content()
-    return bytes(a.data) if a.data is not None else None
+    return a.content()
 
 
 def export_csv(found, who):

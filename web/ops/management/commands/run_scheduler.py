@@ -15,7 +15,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.db import close_old_connections, connection
 
-from ops import ai, calendar, delivery, desk, inbound, messenger_desk, npc, roleplay
+from ops import ai, blobstore, calendar, delivery, desk, inbound, messenger_desk, npc, roleplay
 
 log = logging.getLogger("simex.scheduler")
 AI_IDLE_SECONDS = 15
@@ -78,6 +78,7 @@ class Command(BaseCommand):
             threading.Thread(target=ai_loop, args=(stop,), daemon=True, name="ai").start()
         threading.Thread(target=inbound_loop, args=(stop,), daemon=True, name="inbound").start()
         log.info("scheduler started (tick %ss)", settings.TICK_SECONDS)
+        swept = time.time()  # the first sweep a while after a start, not with every deploy
         while not stop["now"]:
             close_old_connections()
             try:
@@ -100,4 +101,12 @@ class Command(BaseCommand):
                 calendar.tick()  # SIMEX Calendar's reminders, persona meetings nobody has
             except Exception:
                 log.exception("calendar tick failed")
+            if time.time() - swept > 6 * 3600 and blobstore.enabled():  # files nothing holds any more (a week on)
+                swept = time.time()
+                try:
+                    n = blobstore.sweep(grace_days=7)
+                    if n:
+                        log.info("blob sweep: %s deleted", n)
+                except Exception:
+                    log.exception("blob sweep failed")
             time.sleep(settings.TICK_SECONDS)

@@ -306,7 +306,10 @@ def file_delete(request, fid):
 
 
 def file_response(f):
-    resp = HttpResponse(bytes(f.data), content_type="application/octet-stream")  # download only
+    data = f.content()
+    if data is None:
+        raise Http404
+    resp = HttpResponse(data, content_type="application/octet-stream")  # download only
     resp["Content-Disposition"] = content_disposition_header(True, re.sub(r"[\r\n]+", " ", f.filename))
     resp["X-Content-Type-Options"] = "nosniff"
     return resp

@@ -207,12 +207,82 @@ class Inject(models.Model):
         return conf.channel_for(self)
 
 
-class Attachment(models.Model):
+def file_hash(data):
+    import hashlib
+    return hashlib.sha256(bytes(data)).hexdigest()
+
+
+class Blob(models.Model):
+    """A file's bytes, kept once by their sha256 in the blob store (ops/blobstore.py: DO Spaces,
+    or a local directory), however many rows hold that file (every copy of a Mail shares one)."""
+    sha256 = models.CharField(max_length=64, unique=True)
+    size = models.BigIntegerField(default=0)
+    created_at = models.DateTimeField(default=timezone.now)
+
+
+# Rows that have their own bytes, in the database or the blob store (FileContent): for filters.
+HAS_FILE = models.Q(data__isnull=False) | models.Q(blob__isnull=False)
+
+
+class FileContent(models.Model):
+    """A row holding a file: its bytes in the blob store (blob) or, before `manage.py blobs
+    migrate` and wherever the store is "db" (settings.BLOB_STORE), in data. Saving with data
+    puts it in the store (once per sha256); content() reads either. Copy a file with
+    file_fields(), never data=other.data (that is None once in the store)."""
+    blob = models.ForeignKey(Blob, null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        abstract = True
+
+    def save(self, *args, **kwargs):
+        if self.data is not None:
+            from . import blobstore
+            raw = bytes(self.data)
+            if hasattr(self, "sha256") and not self.sha256:
+                self.sha256 = file_hash(raw)
+            if blobstore.enabled():
+                self.blob, self.data = blobstore.put(raw), None
+                if hasattr(self, "sha256"):
+                    self.sha256 = self.blob.sha256
+                if kwargs.get("update_fields") is not None:
+                    kwargs["update_fields"] = list({*kwargs["update_fields"], "data", "blob",
+                                                    *(["sha256"] if hasattr(self, "sha256") else [])})
+        if self.blob_id and hasattr(self, "sha256") and not self.sha256:  # a copy made with file_fields()
+            self.sha256 = self.blob.sha256
+        super().save(*args, **kwargs)
+
+    def content(self):
+        """The file's bytes, or None (not kept: too large, or gone from the store)."""
+        if self.blob_id:
+            from . import blobstore
+            return blobstore.read(self.blob)
+        if self.data is not None:
+            return bytes(self.data)
+        linked = getattr(self, "attachment", None)  # a link to an inject document, no copy
+        return linked.content() if linked is not None else None
+
+    @property
+    def has_file(self):
+        if self.blob_id is not None:
+            return True
+        if "data" in self.get_deferred_fields():  # a list's row: ask, don't load the bytes
+            return type(self).objects.filter(pk=self.pk, data__isnull=False).exists()
+        return self.data is not None
+
+    def file_fields(self):
+        """What a copy of this file needs (no bytes read or written again)."""
+        out = {"data": self.data, "blob": self.blob}
+        if hasattr(self, "sha256"):
+            out["sha256"] = self.sha256
+        return out
+
+
+class Attachment(FileContent):
     inject = models.ForeignKey(Inject, on_delete=models.CASCADE, related_name="attachments")
     filename = models.CharField(max_length=300)
     content_type = models.CharField(max_length=120, default="application/octet-stream")
     size = models.IntegerField(default=0)
-    data = models.BinaryField()
+    data = models.BinaryField(null=True, blank=True)
     created_at = models.DateTimeField(default=timezone.now)
 
     class Meta:
@@ -312,14 +382,14 @@ class Message(models.Model):
         ordering = ["-id"]
 
 
-class MessageAttachment(models.Model):
+class MessageAttachment(FileContent):
     """A file ExCon attached to an answer (kind reply) by uploading it: its own copy, sent by
     email or put on the in-app Mail. Inject documents go in Message.attachment_ids instead."""
     message = models.ForeignKey(Message, on_delete=models.CASCADE, related_name="files")
     filename = models.CharField(max_length=300)
     content_type = models.CharField(max_length=120, default="application/octet-stream")
     size = models.IntegerField(default=0)
-    data = models.BinaryField()
+    data = models.BinaryField(null=True, blank=True)
     cid = models.CharField(max_length=80, blank=True, default="")  # an image in the text (body_html)
 
 
@@ -648,12 +718,7 @@ class PushSubscription(models.Model):
     app = models.CharField(max_length=8, default="mail")  # mail (SIMEX Mail, role plays) | chat (SIMEX Messenger)
 
 
-def file_hash(data):
-    import hashlib
-    return hashlib.sha256(bytes(data)).hexdigest()
-
-
-class MailAttachment(models.Model):
+class MailAttachment(FileContent):
     """A file on a Mail: either a link to an inject Attachment (no copy) or its own data."""
     mail = models.ForeignKey(Mail, on_delete=models.CASCADE, related_name="files")
     attachment = models.ForeignKey(Attachment, null=True, blank=True, on_delete=models.SET_NULL)
@@ -663,16 +728,6 @@ class MailAttachment(models.Model):
     data = models.BinaryField(null=True, blank=True)
     sha256 = models.CharField(max_length=64, blank=True, default="", db_index=True)  # of its own data (ops/ai_docs.py)
     cid = models.CharField(max_length=80, blank=True, default="")  # an image in the text (Mail.html), not listed
-
-    def save(self, *args, **kwargs):
-        if self.data is not None and not self.sha256:
-            self.sha256 = file_hash(self.data)
-        super().save(*args, **kwargs)
-
-    def content(self):
-        if self.data is not None:
-            return bytes(self.data)
-        return bytes(self.attachment.data) if self.attachment else None
 
 
 class Response(models.Model):
@@ -706,18 +761,13 @@ class Response(models.Model):
         ordering = ["received_at", "id"]
 
 
-class ResponseAttachment(models.Model):
+class ResponseAttachment(FileContent):
     response = models.ForeignKey(Response, on_delete=models.CASCADE, related_name="attachments")
     filename = models.CharField(max_length=300)
     content_type = models.CharField(max_length=120, default="application/octet-stream")
     size = models.IntegerField(default=0)
     data = models.BinaryField(null=True, blank=True)
     sha256 = models.CharField(max_length=64, blank=True, default="", db_index=True)
-
-    def save(self, *args, **kwargs):
-        if self.data is not None and not self.sha256:
-            self.sha256 = file_hash(self.data)
-        super().save(*args, **kwargs)
 
 
 class RubricCriterion(models.Model):
@@ -1179,12 +1229,12 @@ class RolePlaySlot(models.Model):
         return self.start + timedelta(minutes=self.minutes or 0) if self.start else None
 
 
-class RolePlayFile(models.Model):
+class RolePlayFile(FileContent):
     play = models.ForeignKey(RolePlay, on_delete=models.CASCADE, related_name="files")
     filename = models.CharField(max_length=300)
     content_type = models.CharField(max_length=120, default="application/octet-stream")
     size = models.IntegerField(default=0)
-    data = models.BinaryField()
+    data = models.BinaryField(null=True, blank=True)
     created_at = models.DateTimeField(default=timezone.now)
 
     class Meta:
@@ -1558,7 +1608,7 @@ class PostReaction(models.Model):
         unique_together = [("post", "key")]
 
 
-class PostAttachment(models.Model):
+class PostAttachment(FileContent):
     post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="files")
     attachment = models.ForeignKey(Attachment, null=True, blank=True, on_delete=models.SET_NULL)  # an inject document
     filename = models.CharField(max_length=300)
@@ -1566,16 +1616,6 @@ class PostAttachment(models.Model):
     size = models.IntegerField(default=0)
     data = models.BinaryField(null=True, blank=True)
     sha256 = models.CharField(max_length=64, blank=True, default="", db_index=True)
-
-    def save(self, *args, **kwargs):
-        if self.data is not None and not self.sha256:
-            self.sha256 = file_hash(self.data)
-        super().save(*args, **kwargs)
-
-    def content(self):
-        if self.data is not None:
-            return bytes(self.data)
-        return bytes(self.attachment.data) if self.attachment else None
 
 
 class RoomChange(models.Model):

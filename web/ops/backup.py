@@ -1,6 +1,10 @@
 """Whole-database backup as one JSON file (Django serialization; binary data base64), and
-a full restore. Includes user accounts, so participant logins survive a restore."""
+a full restore. Includes user accounts, so participant logins survive a restore. Files in the
+blob store (ops/blobstore.py) travel too: after each Blob row its bytes, as an entry of their own
+({"blob": sha256, "b64": ...}, with files=True, the default), written back to the store on restore
+(a backup without them restores the rows; their files are then wherever the store still has them)."""
 
+import base64
 import json
 
 from django.contrib.auth import get_user_model
@@ -13,7 +17,7 @@ from . import models as m
 
 FORMAT = "simex-inbox-backup-1"
 # Dependency order for loading; deleted in reverse.
-MODELS = [Group, get_user_model(), m.Setting, m.Team, m.TeamRole, m.Person, m.Sender, m.Inject, m.Attachment, m.TestRun,
+MODELS = [Group, get_user_model(), m.Setting, m.Team, m.TeamRole, m.Person, m.Sender, m.Inject, m.Blob, m.Attachment, m.TestRun,
           m.TestRunItem, m.Message, m.MessageAttachment, m.Event, m.Mail, m.MailAttachment, m.MailNote, m.ThreadReview, m.MailReview, m.MailLabel, m.ThreadLabel, m.Response, m.ResponseAttachment, m.RubricCriterion,
           m.Grade, m.ImportBatch, m.Audit, m.ReplyAnalysis, m.AiGrade, m.AiReport, m.InjectDraft, m.AiCall,
           m.ExerciseReport, m.Report, m.MailAction, m.NpcProfile, m.NpcReply, m.NpcSandbox,
@@ -32,18 +36,25 @@ BATCH, FILE_BATCH = 500, 5
 FILE_MODELS = {m.Attachment, m.MessageAttachment, m.MailAttachment, m.ResponseAttachment, m.RolePlayFile, m.PostAttachment}
 
 
-def export_stream():
+def export_stream(files=True):
     """The backup as chunks of JSON text, the same file as export() gives."""
+    from . import blobstore
     yield json.dumps({"format": FORMAT, "exported_at": timezone.now().isoformat()})[:-1] + ', "objects": ['
     first = True
     for model in MODELS:
-        size = FILE_BATCH if model in FILE_MODELS else BATCH
+        size = FILE_BATCH if model in FILE_MODELS or model is m.Blob else BATCH
         pks = list(model.objects.order_by("pk").values_list("pk", flat=True))
         for i in range(0, len(pks), size):
             text = serializers.serialize("json", model.objects.filter(pk__in=pks[i:i + size]).order_by("pk"))[1:-1]
             if text.strip():
                 yield ("" if first else ", ") + text
                 first = False
+            if model is m.Blob and files:  # the bytes, from the store
+                for blob in m.Blob.objects.filter(pk__in=pks[i:i + size]).order_by("pk"):
+                    raw = blobstore.read(blob)
+                    if raw is not None:
+                        yield ("" if first else ", ") + json.dumps({"blob": blob.sha256, "b64": base64.b64encode(raw).decode()})
+                        first = False
     yield "]}"
 
 
@@ -58,8 +69,17 @@ def restore(data):
     defaults; fields an older one had are ignored."""
     if data.get("format") != FORMAT:
         raise ValueError("Not a simex-inbox backup file.")
+    from . import blobstore
     objs = data.get("objects") or []
     counts = {}
+    # The files' bytes first, into the store (content-addressed: writing one already there is nothing).
+    for i, o in enumerate(objs):
+        if isinstance(o, dict) and "blob" in o and "model" not in o:
+            if blobstore.enabled():
+                blobstore.write_raw(o["blob"], base64.b64decode(o["b64"]))
+            counts["blob files"] = counts.get("blob files", 0) + 1
+            objs[i] = None
+    objs[:] = [o for o in objs if o is not None]
     with transaction.atomic():
         # Message.response and Response.message point at each other: break the cycle first.
         m.Message.objects.update(response=None)

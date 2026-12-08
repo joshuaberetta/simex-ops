@@ -147,7 +147,7 @@ def _files(desk_mail, mail=None, m=None, response=None):
     if mail is not None:
         for a in mail.files.all():
             MailAttachment.objects.create(mail=desk_mail, attachment=a.attachment, filename=a.filename, size=a.size,
-                                          content_type=a.content_type, data=a.data, cid=a.cid)
+                                          content_type=a.content_type, cid=a.cid, **a.file_fields())
     if m is not None:
         from .models import Attachment
         for a in Attachment.objects.filter(id__in=m.attachment_ids or []):
@@ -155,12 +155,12 @@ def _files(desk_mail, mail=None, m=None, response=None):
                                           content_type=a.content_type, size=a.size)
         for f in m.files.all():
             MailAttachment.objects.create(mail=desk_mail, filename=f.filename, content_type=f.content_type,
-                                          size=f.size, data=f.data, cid=f.cid)
+                                          size=f.size, cid=f.cid, **f.file_fields())
     if response is not None:
         for a in response.attachments.all():
-            if a.data is not None:  # too large to keep: on the Replies tab only as a name
+            if a.has_file:  # too large to keep: on the Replies tab only as a name
                 MailAttachment.objects.create(mail=desk_mail, filename=a.filename, content_type=a.content_type,
-                                              size=a.size, data=a.data)
+                                              size=a.size, **a.file_fields())
 
 
 def on_delivered(m, mail=None):

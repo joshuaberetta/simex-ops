@@ -9,7 +9,9 @@ from django.core.management import call_command  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
-def _setup(db, settings):
+def _setup(db, settings, tmp_path):
+    # Files go to the blob store (ops/blobstore.py), a directory of the test's own here.
+    settings.BLOB_STORE, settings.BLOB_ROOT = "local", str(tmp_path / "blobs")
     settings.RESEND_WEBHOOK_SECRET = "whsec_dGVzdC1zZWNyZXQtMTIzNDU2"
     settings.STORAGES = {"staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}}
     from ops import mailer

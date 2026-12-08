@@ -162,4 +162,4 @@ def inject_file(request, iid, aid):
     if not enabled():
         raise Http404
     a = get_object_or_404(Attachment, pk=aid, inject_id=iid)
-    return _download(a.data, a.filename, a.content_type)
+    return _download(a.content(), a.filename, a.content_type)

@@ -707,8 +707,10 @@ def email_reply(r):
     from .models import audit
     parts = []
     for a in r.attachments.all()[:10]:
-        if a.data and (a.filename.lower().endswith(".ics") or "calendar" in (a.content_type or "").lower()):
-            parts.append(bytes(a.data))
+        if a.has_file and (a.filename.lower().endswith(".ics") or "calendar" in (a.content_type or "").lower()):
+            raw = a.content()
+            if raw:
+                parts.append(raw)
     if r.text and "BEGIN:VCALENDAR" in r.text.upper():
         parts.append(r.text)
     n = 0

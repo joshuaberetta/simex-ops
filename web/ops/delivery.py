@@ -104,7 +104,7 @@ def copy_mail(src, **over):
     mail = Mail.objects.create(**{**{f: getattr(src, f) for f in COPIED}, "team_id": src.team_id, **over})
     for a in src.files.all():
         MailAttachment.objects.create(mail=mail, attachment=a.attachment, filename=a.filename, size=a.size,
-                                      content_type=a.content_type, data=a.data, sha256=a.sha256, cid=a.cid)
+                                      content_type=a.content_type, cid=a.cid, **a.file_fields())
     return mail
 
 
@@ -126,7 +126,7 @@ def _attach(mail, m):
                                       size=a.size)
     for f in m.files.all():  # files ExCon uploaded to an answer: the Mail gets its own copy
         MailAttachment.objects.create(mail=mail, filename=f.filename, content_type=f.content_type, size=f.size,
-                                      data=f.data, cid=f.cid)
+                                      cid=f.cid, **f.file_fields())
 
 
 def deliver_personal(m, people, to_label, cc_label="", recipients=None):

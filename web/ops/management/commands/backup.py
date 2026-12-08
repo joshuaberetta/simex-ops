@@ -13,11 +13,13 @@ class Command(BaseCommand):
 
     def add_arguments(self, p):
         p.add_argument("file", help="Output file, or - for stdout")
+        p.add_argument("--no-files", action="store_true",
+                       help="Leave out the bytes of files in the blob store (rows only; the store keeps them)")
 
     def handle(self, *args, **opts):
         out = sys.stdout if opts["file"] == "-" else open(opts["file"], "w", encoding="utf-8")
         try:
-            for chunk in backup.export_stream():
+            for chunk in backup.export_stream(files=not opts["no_files"]):
                 out.write(chunk)
         finally:
             if out is not sys.stdout:
