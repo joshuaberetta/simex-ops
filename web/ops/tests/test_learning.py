@@ -155,3 +155,17 @@ def test_focal_point_on_the_desk_sees_the_board(excon):
     assert c.get("/learning/setup/").status_code == 403  # setup is ExCon's
     Sender.objects.filter(pk__in=Sender.objects.values("pk")[:1]).update(area=im)
     assert c.get(f"/learning/area/{im.id}/").context["av"]["personas"]
+
+
+def test_desk_defaults_follow_the_area(excon):
+    setup_exercise(excon)
+    im, _, _ = _setup()
+    from ops.models import DeskDefault
+    u = get_user_model().objects.create_user("desk.g", password="pw")
+    Person.objects.create(name="Gabi", role="desk", user=u)
+    im.focal_points.add(u)
+    s = Sender.objects.filter(active=True).first()
+    s.area = im
+    s.save()
+    r = excon.post(f"/learning/area/{im.id}/", {"op": "desk_defaults"})
+    assert r.status_code == 302 and DeskDefault.objects.get(sender=s, team=None).user == u

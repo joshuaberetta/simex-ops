@@ -105,6 +105,14 @@ def activity_act(request, aid):
 @focal_or_excon
 def area_page(request, area_id):
     area = get_object_or_404(ThematicArea, pk=area_id)
+    if request.method == "POST" and request.POST.get("op") == "desk_defaults" and is_excon(request.user):
+        n = learning.defaults_from_area(area, _u(request))
+        if n:
+            messages.success(request, f"The persona desk's default assignments: {n} persona{'s' if n != 1 else ''} of "
+                                      f"{area.name} to its focal point (Assign → Default assignments).")
+        else:
+            messages.error(request, "Nothing set: the area needs personas and a focal point with a desk or ExCon login.")
+        return redirect(f"/learning/area/{area.id}/")
     return render(request, "ops/learning/area.html", _ctx(request, area=area, av=learning.area_view(area)))
 
 

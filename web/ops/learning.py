@@ -471,3 +471,20 @@ def clear():
     ActivityTeam.objects.all().delete()
     LearningFeedback.objects.all().delete()
     Attendance.objects.all().delete()
+
+
+def defaults_from_area(area, set_by=""):
+    """The persona desk's default assignments follow the area: each of its personas' conversations
+    (all teams) go by default to the area's first focal point who can be given conversations (a
+    desk or ExCon login). Returns how many personas were set; existing all-team rules are replaced."""
+    from . import desk
+    from .models import DeskDefault
+    ok = {u.id for u in desk.assignee_users()}
+    to = next((u for u in area.focal_points.all() if u.id in ok), None)
+    if not to:
+        return 0
+    n = 0
+    for s in Sender.objects.filter(area=area, active=True):
+        DeskDefault.objects.update_or_create(sender=s, team=None, defaults={"user": to, "set_by": str(set_by)[:150]})
+        n += 1
+    return n

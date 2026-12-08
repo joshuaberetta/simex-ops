@@ -25,6 +25,8 @@
 </div>
 <div class="card"><h3>Personas</h3>
   {% for s in av.personas %}<div class="small">{{ s.display_name|default:s.local_part }} · <a href="/inbox/desk/?folder=a{{ s.id }}">its conversations on the persona desk</a></div>{% empty %}<p class="muted small">None yet (Setup).</p>{% endfor %}
+  {% if is_excon and av.personas %}<form method="post" class="inline">{% csrf_token %}<input type="hidden" name="op" value="desk_defaults">
+    <button class="btn small" data-confirm="Give these personas' conversations, for every team, to the area's focal point by default on the persona desk?">Desk defaults to the focal point</button></form>{% endif %}
 </div>
 </section>
 </div>
