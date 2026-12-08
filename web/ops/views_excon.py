@@ -996,7 +996,8 @@ def people_bulk(request):
         personal = row[4].lower() if len(row) > 4 else ""
         role = ("tl" if role_cell.lower() in ("tl", "team leader", "leader")
                 else "desk" if role_cell.lower() in ("desk", "persona desk")
-                else "rp" if role_cell.lower() in ("rp", "role player") else "member")
+                else "rp" if role_cell.lower() in ("rp", "role player")
+                else "trainer" if role_cell.lower() in ("trainer", "team trainer") else "member")
         team_role = role_cell if role == "member" and role_cell.lower() not in ("member", "team member") else ""
         bad = next((a for a in (email, personal) if a and not rnd.EMAIL.match(a)), None)
         if bad:

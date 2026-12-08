@@ -1,0 +1,26 @@
+/* A team trainer's page (templates/ops/trainer/, ops/trainers.py), on the role players' frame (rp.css). */
+.tr-flash { padding: 8px 12px; border-radius: 10px; background: #e6f4ea; color: #0d652d; }
+.tr-flash.error { background: #fce8e6; color: #a50e0e; }
+.tr-days { float: right; font-size: 14px; font-weight: 400; }
+.tr-days a { padding: 0 6px; }
+.tr-attend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+.tr-attend input { flex: 1; min-width: 140px; font: inherit; border: 1px solid #c4c7c5; border-radius: 8px; padding: 6px 10px; }
+.tr-meet.marked-attended { border-left: 4px solid #188038; }
+.tr-meet.marked-late { border-left: 4px solid #e37400; }
+.tr-meet.marked-missed { border-left: 4px solid #d93025; }
+.tr-meet.marked-excused { border-left: 4px solid #8e8e8e; }
+.rp-btn.tr-missed.primary { background: #d93025; border-color: #d93025; }
+.tr-form { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 14px; }
+.tr-form input, .tr-form select, .tr-form textarea { font: inherit; font-size: 16px; border: 1px solid #c4c7c5; border-radius: 10px; padding: 8px 10px; }
+.tr-form .rp-btn { align-self: flex-start; }
+.tr-fb { padding: 6px 0; border-top: 1px solid #eef0f2; }
+.tr-fb span { color: #747775; }
+.lc { display: inline-block; font-size: 12px; line-height: 18px; padding: 1px 8px; border-radius: 10px; background: #eef0f3; color: #4b5563; font-weight: 400; }
+.lc-prompted { background: #e8f0fe; color: #1a4fb4; }
+.lc-in_progress { background: #fef7e0; color: #7a4f01; }
+.lc-delivered { background: #e6f4ea; color: #146c2e; }
+.lc-assessed { background: #146c2e; color: #fff; }
+.lc.late { background: #fce8e6; color: #a50e0e; }
+.fb-rate { display: flex; gap: 6px; flex-wrap: wrap; }
+.fb-rate label { display: inline-flex; align-items: center; gap: 4px; border: 1px solid #c4c7c5; border-radius: 18px; padding: 6px 12px; cursor: pointer; }
+.fb-rate label:has(input:checked) { background: #1a73e8; color: #fff; border-color: #1a73e8; }

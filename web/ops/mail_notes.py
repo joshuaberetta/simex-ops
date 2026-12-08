@@ -69,6 +69,10 @@ def access(v):
         return Access("leader", ("leader",), v.user)
     if v.base.startswith("/inbox/as/") and is_excon(v.user):
         return Access("excon", ("leader", "excon"), v.user)
+    from .access import trainer_of
+    t = trainer_of(v.user) if v.user else None
+    if t and v.team and t.team_id == v.team.id and v.base.startswith("/inbox/as/"):
+        return Access("leader", ("leader",), v.user)  # a team trainer: the leader's notes, with the leader and ExCon
     return None
 
 

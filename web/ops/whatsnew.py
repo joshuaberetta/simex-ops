@@ -17,6 +17,12 @@ EVERYONE = {PARTICIPANT, LEADER, DESK, RP, EXCON}
 SHOWN = 8  # notes listed in the drawer (the newest)
 
 ENTRIES = [
+    {"key": "2026-12-trainers", "date": date(2026, 12, 9), "who": {EXCON},
+     "title": "Team trainers, attendance and mentor feedback",
+     "body": "Give a person the role **Team trainer** (People & logins) and their team: their login opens a trainer's "
+             "page in SIMEX Mail with the day's meetings (mark attendance; a missed one notifies you), the team's "
+             "learning activities and products, feedback and messages to the team or to you. Each team has a "
+             "**learning record** (Learning), and its end-of-exercise report a section by learning objective."},
     {"key": "2026-12-learning", "date": date(2026, 12, 9), "who": {EXCON},
      "title": "Learning: objectives, activities and thematic areas",
      "body": "The **Learning** tab follows each team through the learning activities: prompted, in progress, output "

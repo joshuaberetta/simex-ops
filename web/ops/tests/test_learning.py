@@ -169,3 +169,19 @@ def test_desk_defaults_follow_the_area(excon):
     s.save()
     r = excon.post(f"/learning/area/{im.id}/", {"op": "desk_defaults"})
     assert r.status_code == 302 and DeskDefault.objects.get(sender=s, team=None).user == u
+
+
+def test_team_record_and_report_section(excon):
+    setup_exercise(excon)
+    im, o, a = _setup()
+    ta = Team.objects.get(code="a")
+    learning.add_feedback(ta, None, 3, "Solid", activity=a)
+    pa = participant("a", "Jane")
+    learning.add_feedback(ta, None, 1, "Jane quiet", activity=a, person=pa.person)
+    page = excon.get(f"/learning/team/{ta.id}/")
+    assert page.status_code == 200 and b"Jane quiet" in page.content and b"Solid" in page.content
+    from ops import report
+    figs = report.learning_figures(ta)
+    assert figs["learning"][0]["code"] == "LO1" and "Jane quiet" not in str(figs)
+    secs = report.to_sections({"learning_objectives": [{"code": "LO1", "objective": "Sitrep", "assessment": "Met it."}]})
+    assert secs["learning"].startswith("**LO1 Sitrep**")

@@ -1,0 +1,27 @@
+{% extends "ops/base.html" %}{% load ops %}
+{% block title %}Trainers · Learning · SIMEX ops{% endblock %}
+{% block body %}
+<div class="bar">
+  <h1><a href="/learning/" class="muted">Learning</a> / Team trainers</h1>
+</div>
+<p class="small muted">Each team's trainer (People &amp; logins, role <i>Team trainer</i>, with a team) signs in to SIMEX Mail with a login slip like anyone else and opens their trainer's page: the day's meetings with the team's attendance, its learning activities and products, feedback, and messages to the team or to ExCon. They read their team's mailboxes, calendar and Drive read-only, never another team's.</p>
+<div class="cols">
+<section class="col-main">
+{% if missed %}<div class="card"><h3>Missed</h3>
+  {% for a in missed %}<div><b>{{ a.team.name }}</b> · {% if a.event %}{{ a.event.title }} · {{ a.event.starts_at|date:"D j M H:i" }}{% else %}role play {{ a.slot.play.key }} · {{ a.slot.start|date:"D j M H:i" }}{% endif %} <span class="muted small">· {{ a.author_name }}{% if a.note %}: {{ a.note }}{% endif %}</span></div>{% endfor %}
+</div>{% endif %}
+<div class="card"><h3>Attendance marked</h3>
+  <table class="grid"><thead><tr><th>Team</th><th>Meeting</th><th>When</th><th>Status</th><th>By</th></tr></thead>
+  <tbody>{% for a in marks %}<tr><td>{{ a.team.name }}</td><td>{% if a.event %}{{ a.event.title }}{% else %}Role play {{ a.slot.play.key }}{% endif %}</td>
+    <td class="small">{% if a.event %}{{ a.event.starts_at|date:"D j M H:i" }}{% else %}{{ a.slot.start|date:"D j M H:i" }}{% endif %}</td>
+    <td>{{ names|get:a.status }}{% if a.note %} <span class="muted small">{{ a.note }}</span>{% endif %}</td><td class="small">{{ a.author_name }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="muted">Nothing marked yet.</td></tr>{% endfor %}</tbody></table>
+</div>
+</section>
+<section class="col-side">
+<div class="card"><h3>Trainers</h3>
+  {% for p in trainers %}<div>{{ p.name }} · <b>{{ p.team.name|default:"no team" }}</b>{% if not p.active %} <span class="muted">(inactive)</span>{% endif %}</div>{% empty %}<p class="muted small">None yet: add them on People &amp; logins with the role Team trainer.</p>{% endfor %}
+</div>
+</section>
+</div>
+{% endblock %}

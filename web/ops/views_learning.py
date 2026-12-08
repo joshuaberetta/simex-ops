@@ -255,3 +255,20 @@ def feedback(request):
         request, teams=learning.teams() + learning.teams(test=True), acts=learning.activities(),
         objectives=LearningObjective.objects.filter(active=True), recent=recent,
         team_id=int(request.GET["team"]) if (request.GET.get("team") or "").isdigit() else None))
+
+
+@focal_or_excon
+def team_record(request, tid):
+    """A team's learning record: by objective (activities, products, grades' share, mentors'
+    ratings and comments), attendance, and the feedback on its members (private: ExCon's eyes)."""
+    from . import trainers
+    from .models import Attendance
+    team = get_object_or_404(Team, pk=tid)
+    people = list(LearningFeedback.objects.filter(team=team, person__isnull=False).select_related("person", "activity", "objective"))
+    for f in people:
+        f.rating_name = learning.RATING_NAMES.get(f.rating, "")
+    return render(request, "ops/learning/team.html", _ctx(
+        request, team=team, rows=learning.by_objective(team), attendance=trainers.attendance_figures(team),
+        marks=Attendance.objects.filter(team=team).select_related("event", "slot__play").order_by("-at"),
+        people_fb=people if is_excon(request.user) else [], all_teams=learning.teams(),
+        names=dict(trainers.STATUSES)))

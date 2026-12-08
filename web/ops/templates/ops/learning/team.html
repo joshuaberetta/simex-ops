@@ -1,0 +1,27 @@
+{% extends "ops/base.html" %}{% load ops %}
+{% block title %}{{ team.name }} · Learning · SIMEX ops{% endblock %}
+{% block body %}
+<div class="bar">
+  <h1><a href="/learning/" class="muted">Learning</a> / {{ team.name }}'s learning record</h1>
+  <span class="small">{% for t in all_teams %}{% if t.id != team.id %}<a href="/learning/team/{{ t.id }}/">{{ t.name }}</a>{% else %}<b>{{ t.name }}</b>{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %} · <a href="#" onclick="window.print(); return false">Print</a></span>
+</div>
+<p class="small muted">Computed now. The team's end-of-exercise report (Dashboard → Reports) has a section by learning objective written from these figures.</p>
+{% for r in rows %}
+<div class="card">
+  <h3>{{ r.code }} · {{ r.objective }}{% if r.area %} <span class="lchip">{{ r.area }}</span>{% endif %}</h3>
+  <table class="grid"><thead><tr><th>Activity</th><th>Status</th><th>Products</th></tr></thead>
+  <tbody>{% for a in r.activities %}<tr><td>{{ a.code }} · {{ a.title }}</td><td>{{ a.status }}{% if a.late %} <b class="err-text">late</b>{% endif %}</td><td class="small">{{ a.products|join:", "|default:"—" }}</td></tr>
+  {% empty %}<tr><td colspan="3" class="muted">No activity serves this objective.</td></tr>{% endfor %}</tbody></table>
+  <p class="small"><b>Grades:</b> {% if r.grade_share is not None %}{{ r.grade_share }}% of the points{% else %}none yet{% endif %} · <b>Mentors:</b> {% if r.mentor_rating %}{{ r.mentor_rating }}/4 ({{ r.mentor_ratings|join:", " }}){% else %}no rating yet{% endif %}</p>
+  {% for c in r.mentor_comments %}<blockquote class="small">{{ c }}</blockquote>{% endfor %}
+</div>
+{% empty %}<div class="card"><p class="muted">No learning objectives yet.</p></div>{% endfor %}
+<div class="card"><h3>Attendance</h3>
+  <p class="small">{{ attendance.attended }} attended · {{ attendance.late }} late · {{ attendance.missed }} missed · {{ attendance.excused }} excused</p>
+  {% for a in marks %}<div class="small">{{ names|get:a.status }} · {% if a.event %}{{ a.event.title }}, {{ a.event.starts_at|date:"D j M H:i" }}{% else %}role play {{ a.slot.play.key }}, {{ a.slot.start|date:"D j M H:i" }}{% endif %}{% if a.note %} · {{ a.note }}{% endif %} <span class="muted">({{ a.author_name }})</span></div>{% endfor %}
+</div>
+{% if people_fb %}<div class="card"><h3>On members (private)</h3>
+  <p class="small muted">For ExCon and the member's own debrief only: never in the team's report.</p>
+  {% for f in people_fb %}<div class="small"><b>{{ f.person.name }}</b>{% if f.activity %} · {{ f.activity.code }}{% elif f.objective %} · {{ f.objective.code }}{% endif %}{% if f.rating_name %} · {{ f.rating_name }}{% endif %} {{ f.comment }} <span class="muted">· {{ f.author_name }}</span></div>{% endfor %}
+</div>{% endif %}
+{% endblock %}

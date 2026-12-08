@@ -24,7 +24,7 @@
 {% if not b.acts %}<div class="card"><p>No learning activities yet. {% if is_excon %}Add them in <a href="/learning/setup/">Setup</a>, one by one or from a spreadsheet.{% endif %}</p></div>
 {% elif view == 'objectives' %}
 <div class="card"><table class="grid learning">
-  <thead><tr><th>Objective</th>{% for t in b.teams %}<th>{{ t.name }}</th>{% endfor %}</tr></thead>
+  <thead><tr><th>Objective</th>{% for t in b.teams %}<th><a href="/learning/team/{{ t.id }}/" title="{{ t.name }}'s learning record">{{ t.name }}</a></th>{% endfor %}</tr></thead>
   <tbody>
   {% for r in b.objectives %}
     <tr class="lo-row"><td><b>{{ r.objective.code }}</b> {{ r.objective.title }}{% if r.objective.area %} <span class="lchip" style="--c: {{ r.objective.area.colour|default:'#888' }}">{{ r.objective.area.name }}</span>{% endif %}</td>

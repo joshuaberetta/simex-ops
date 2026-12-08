@@ -20,6 +20,7 @@ from . import views_npc as npc
 from . import views_report as rp
 from . import views_days as dys
 from . import views_learning as lrn
+from . import views_trainer as trn
 from . import views_roleplay as rpx
 from . import views_rp as rpp
 from . import views_suggest as sg
@@ -155,6 +156,10 @@ urlpatterns = [
     path("inbox/desk/setup/", p.setup, {"box": "desk"}),
     path("inbox/desk/", include(mail_patterns), {"box": "desk"}),
     # A role player's (or a team leader's) role plays: their schedule, briefs and files.
+    path("inbox/trainer/", trn.home),  # a team trainer's page (ops/trainers.py)
+    path("inbox/trainer/attend/", trn.attend),
+    path("inbox/trainer/feedback/", trn.feedback),
+    path("inbox/trainer/message/", trn.message),
     path("inbox/rp/", rpp.home),
     path("inbox/rp/setup/", rpp.setup),
     path("inbox/rp/help/", rpp.briefing),
@@ -315,6 +320,8 @@ urlpatterns = [
     path("learning/a/<int:aid>/act/", lrn.activity_act),
     path("learning/area/<int:area_id>/", lrn.area_page),
     path("learning/feedback/", lrn.feedback),
+    path("learning/team/<int:tid>/", lrn.team_record),
+    path("learning/trainers/", trn.overview),
     path("learning/setup/", lrn.setup),
     path("learning/setup/save/", lrn.setup_save),
     path("learning/export.xlsx", lrn.export),

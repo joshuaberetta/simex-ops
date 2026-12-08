@@ -17,7 +17,8 @@ def _ai():
 
 def _parts(rep):
     """The sections to show: (key, title, Markdown, edited)."""
-    return [(k, title, rep.sections.get(k, ""), k in rep.edited) for k, title in report.section_list(rep)]
+    return [(k, title, rep.sections.get(k, ""), k in rep.edited) for k, title in report.section_list(rep)
+            if k != "learning" or (rep.figures or {}).get("learning") or rep.sections.get(k)]  # learning objectives, if any
 
 
 def _figures(rep, team_view):

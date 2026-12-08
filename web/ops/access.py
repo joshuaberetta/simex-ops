@@ -54,6 +54,31 @@ def rp_of(user):
     return person if person and person.active and person.role == "rp" else None
 
 
+def trainer_of(user):
+    """The team trainer (a Person, role trainer, with a team) behind a login, or None. ExCon, never
+    a participant: their pages are /inbox/trainer/ and their team's mailboxes read-only
+    (ops/trainers.py)."""
+    if not user.is_authenticated:
+        return None
+    person = getattr(user, "person", None)
+    return person if person and person.active and person.team_id and person.role == "trainer" else None
+
+
+def trainer_required(view):
+    """A team trainer's own pages (/inbox/trainer/)."""
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return redirect_to_login(request.get_full_path())
+        person = trainer_of(request.user)
+        if not person:
+            raise PermissionDenied("Team trainers only.")
+        request.trainer = person
+        return view(request, *args, **kwargs)
+    wrapper.trainer_only = True
+    return wrapper
+
+
 def role_player_of(user):
     """Who opens the role-play pages: a role player, or a team leader with role plays to play."""
     person = rp_of(user) or leader_of(user)

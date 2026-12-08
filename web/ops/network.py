@@ -29,11 +29,11 @@ from django.utils import timezone
 from . import render
 from .models import Mail, Message, NpcProfile, Person, Post, Response, Team
 
-LIVE_KINDS = ("live", "followup", "reply", "leader", "desk", "tl")
+LIVE_KINDS = ("live", "followup", "reply", "leader", "desk", "tl", "trainer")  # trainer: ops/trainers.py, from ExCon
 TEST_KINDS = ("test", "oneoff")
 INJECT_KINDS = ("live", "test", "oneoff", "followup")  # a team leader's copy of these isn't counted
 KIND = {"live": "inject", "test": "inject", "oneoff": "inject", "followup": "followup", "reply": "answer",
-        "desk": "answer", "tl": "answer", "leader": "leader"}
+        "desk": "answer", "tl": "answer", "leader": "leader", "trainer": "answer"}
 OVERLAP = timedelta(seconds=30)  # polls look back this far (a Message is stamped sent a moment after it's made)
 
 

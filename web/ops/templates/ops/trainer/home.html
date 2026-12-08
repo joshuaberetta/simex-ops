@@ -1,0 +1,91 @@
+{% load static ops %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trainer · {{ team.name }} · SIMEX</title>
+<link rel="stylesheet" href="{% static 'ops/rp.css' %}">
+<link rel="stylesheet" href="{% static 'ops/apps.css' %}">
+<link rel="stylesheet" href="{% static 'ops/whatsnew.css' %}">
+<link rel="stylesheet" href="{% static 'ops/trainer.css' %}">
+<link rel="manifest" href="/inbox/manifest.webmanifest">
+<meta name="theme-color" content="#1f2937">
+</head>
+<body data-rp data-vapid="{{ vapid }}">
+<header class="rp-top">
+  <a href="/inbox/trainer/" class="rp-brand">SIMEX <b>Trainer</b> · {{ team.name }}</a>
+  <span class="rp-me">{{ me.name }}</span>
+  {% include "ops/mail/_apps.html" %}
+  {% if whatsnew.notes %}<span class="rp-wn" data-wn-bell><button type="button" class="rp-bell" data-wn-toggle title="Notifications: what's new" aria-label="Notifications" aria-expanded="false">✨{% if whatsnew.new %}<span class="wn-dot" data-wn-dot></span>{% endif %}</button>
+    <div class="rp-wn-panel" data-wn-panel hidden>{% include "ops/_whatsnew.html" with url="/inbox/whatsnew/seen/" toggle="[data-wn-toggle]" %}</div></span>{% endif %}
+</header>
+<nav class="rp-tabs">
+  <a href="/inbox/trainer/" class="on">Today</a>
+  <a href="{{ root }}/">{{ team.name }} inbox</a>
+  <a href="{{ root }}/calendar/">Calendar</a>
+  <a href="{{ root }}/drive/">Drive</a>
+</nav>
+<main class="rp-main">
+{% for m in messages %}<p class="tr-flash {{ m.tags }}">{{ m }}</p>{% endfor %}
+
+<h2 class="rp-h">Meetings <small>{% if day == today %}today{% else %}{{ day|date:"l j F" }}{% endif %}</small>
+  <span class="tr-days"><a href="?day={{ prev|date:'Y-m-d' }}">‹</a>{% if day != today %} <a href="?">today</a>{% endif %} <a href="?day={{ next|date:'Y-m-d' }}">›</a></span></h2>
+{% for m in meetings %}
+<div class="rp-slot tr-meet{% if m.mark %} marked-{{ m.mark.status }}{% endif %}">
+  <div class="rp-when">{{ m.start|date:"H:i" }}{% if m.end and m.end != m.start %}–{{ m.end|date:"H:i" }}{% endif %}</div>
+  <div class="rp-what"><div class="rp-title">{{ m.title }}</div>{% if m.where %}<div class="rp-meta">{{ m.where }}</div>{% endif %}
+    {% if m.mark %}<div class="rp-meta">Marked <b>{{ m.mark_name }}</b> by {{ m.mark.author_name }}, {{ m.mark.at|date:"H:i" }}{% if m.mark.note %}: {{ m.mark.note }}{% endif %}</div>{% endif %}
+    <form method="post" action="/inbox/trainer/attend/" class="tr-attend">{% csrf_token %}
+      <input type="hidden" name="{% if m.kind == 'event' %}event{% else %}slot{% endif %}" value="{{ m.id }}">
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      {% for k, n in statuses %}<button class="rp-btn{% if m.mark.status == k %} primary{% endif %} tr-{{ k }}" name="status" value="{{ k }}">{{ n }}</button>{% endfor %}
+      <input name="note" placeholder="Note (optional)" value="">
+    </form>
+  </div>
+</div>
+{% empty %}<p class="rp-empty">No meetings on {{ team.name }}'s calendars or role plays {% if day == today %}today{% else %}that day{% endif %}.</p>{% endfor %}
+<p class="rp-meta">A meeting marked <b>Missed</b> tells ExCon at once. So far: {{ attendance.attended }} attended, {{ attendance.late }} late, {{ attendance.missed }} missed, {{ attendance.excused }} excused.</p>
+
+<h2 class="rp-h">Learning activities and products</h2>
+{% for x in activities %}
+<div class="rp-slot">
+  <div class="rp-what"><div class="rp-title">{{ x.a.code }} · {{ x.a.title }} <span class="lc lc-{{ x.status }}{% if x.late %} late{% endif %}">{{ x.name }}</span></div>
+    <div class="rp-meta">{% if x.outputs %}{% for o in x.outputs %}{% if o in x.done %}✓{% else %}○{% endif %} {{ o }}{% if not forloop.last %} · {% endif %}{% endfor %}{% else %}No output named{% endif %}{% if x.due %} · due {{ x.due|date:"D H:i" }}{% endif %}{% if x.answers %} · {{ x.answers }} answer{{ x.answers|pluralize }}{% endif %}</div>
+    {% if x.products %}<div class="rp-meta">{% for p in x.products %}<a href="{{ root }}/drive/f/{{ p.id }}/">{{ p.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</div>{% endif %}
+  </div>
+</div>
+{% empty %}<p class="rp-empty">No learning activities yet.</p>{% endfor %}
+
+<h2 class="rp-h" id="feedback">Feedback</h2>
+<form method="post" action="/inbox/trainer/feedback/" class="tr-form">{% csrf_token %}
+  <select name="activity"><option value="">On an activity…</option>{% for x in activities %}<option value="{{ x.a.id }}">{{ x.a.code }} · {{ x.a.title }}</option>{% endfor %}</select>
+  <select name="objective"><option value="">or an objective…</option>{% for o in objectives %}<option value="{{ o.id }}">{{ o.code }} · {{ o.title|truncatechars:60 }}</option>{% endfor %}</select>
+  <select name="person"><option value="">The whole team</option>{% for p in members %}<option value="{{ p.id }}">{{ p.name }} (private)</option>{% endfor %}</select>
+  <div class="fb-rate">{% for k, n in ratings %}<label><input type="radio" name="rating" value="{{ k }}"> {{ n }}</label>{% endfor %}</div>
+  <textarea name="comment" rows="3" placeholder="What you saw, against the objective"></textarea>
+  <button class="rp-btn primary">Save feedback</button>
+</form>
+{% for f in feedback %}<div class="rp-meta tr-fb"><b>{% if f.person %}{{ f.person.name }} (private){% else %}Team{% endif %}</b>{% if f.activity %} · {{ f.activity.code }}{% elif f.objective %} · {{ f.objective.code }}{% endif %}{% if f.rating_name %} · <b>{{ f.rating_name }}</b>{% endif %} {{ f.comment }} <span>· {{ f.author_name }}, {{ f.created_at|date:"D H:i" }}</span></div>{% endfor %}
+
+<h2 class="rp-h" id="message">Messages</h2>
+<form method="post" action="/inbox/trainer/message/" class="tr-form">{% csrf_token %}
+  <input type="hidden" name="to" value="team">
+  <input name="subject" placeholder="Subject" required>
+  <textarea name="body" rows="3" placeholder="To everyone in {{ team.name }}: in their inbox, from Team trainer ({{ me.name }})" required></textarea>
+  <button class="rp-btn primary">Send to {{ team.name }}</button>
+</form>
+<form method="post" action="/inbox/trainer/message/" class="tr-form">{% csrf_token %}
+  <input type="hidden" name="to" value="excon">
+  <textarea name="body" rows="2" placeholder="To ExCon: in their notifications" required></textarea>
+  <button class="rp-btn">Send to ExCon</button>
+</form>
+</main>
+<footer class="rp-foot">
+  <form method="post" action="/logout/">{% csrf_token %}<button class="rp-link">Sign out</button></form>
+  · Exercise Control: the team reads your messages, never this page.
+  · <a href="{{ SOURCE_URL }}" target="_blank" rel="noopener">Source code</a> (AGPL-3.0)
+</footer>
+<script src="{% static 'ops/apps.js' %}" defer></script>
+<script src="{% static 'ops/whatsnew.js' %}" defer></script>
+</body>
+</html>

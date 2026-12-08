@@ -1,6 +1,7 @@
 <nav class="seg">
   <a href="/learning/" class="{% if page == 'board' %}on{% endif %}">Board</a>
   {% for a in areas %}<a href="/learning/area/{{ a.id }}/" class="{% if area.id == a.id and page == 'area' %}on{% endif %}"{% if a.colour %} style="border-left: 4px solid {{ a.colour }}"{% endif %}>{{ a.name }}{% if a in my_areas %} ★{% endif %}</a>{% endfor %}
-  {% if is_excon %}<a href="/learning/feedback/" class="{% if page == 'feedback' %}on{% endif %}">Feedback</a>
+  {% if is_excon %}<a href="/learning/trainers/" class="{% if page == 'trainers' %}on{% endif %}">Trainers</a>
+  <a href="/learning/feedback/" class="{% if page == 'feedback' %}on{% endif %}">Feedback</a>
   <a href="/learning/setup/" class="{% if page == 'setup' %}on{% endif %}">Setup</a>{% endif %}
 </nav>

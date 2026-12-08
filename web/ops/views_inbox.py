@@ -42,7 +42,7 @@ from django.views.decorators.http import require_POST
 
 from . import (addresses, answered, conf, delivery, desk, desk_ai, inbound, mail_filters, push, render as rnd, richtext, signin,
                simclock, suggest_leader)
-from .access import desk_of, is_excon, leader_of, login_required_any, participant_of, rp_of
+from .access import desk_of, is_excon, leader_of, login_required_any, participant_of, rp_of, trainer_of
 from .models import (CalendarEvent, Mail, MailAction, MailAttachment, MailLabel, MessageAttachment, Person, PushSubscription, Response,
                      Sender, Team, ThreadLabel, audit)
 
@@ -147,6 +147,8 @@ def home(request):
         return redirect("/inbox/desk/")
     if rp_of(request.user):
         return redirect("/inbox/rp/")
+    if trainer_of(request.user):
+        return redirect("/inbox/trainer/")
     logout(request)
     messages.error(request, "This account has no team. Ask ExCon.")
     return redirect("/login/")
@@ -192,7 +194,8 @@ class Viewer:
                 raise Http404
             self.person, self.readonly, self.base = self.leader, True, f"/inbox/leaders/{self.team.id}"
         elif as_team is not None:
-            if not (is_excon(request.user) or self.desk_person):
+            trainer = trainer_of(request.user)  # a team trainer reads their own team only (ops/trainers.py)
+            if not (is_excon(request.user) or self.desk_person or (trainer and trainer.team_id == int(as_team))):
                 raise PermissionDenied
             self.team = get_object_or_404(Team, pk=as_team)
             self.readonly, self.person, self.leader, self.base = True, None, None, f"/inbox/as/{self.team.id}"
@@ -282,6 +285,8 @@ def mailbox_view(view):
                 return redirect("/inbox/desk/")
             if rp_of(request.user):
                 return redirect("/inbox/rp/")  # a role player has no mailbox: their role plays
+            if trainer_of(request.user):
+                return redirect("/inbox/trainer/")  # a team trainer: their page, and their team's mailboxes read-only
             if is_excon(request.user):
                 return redirect("/inboxes/")  # ExCon: choose a team to view as
         if box == "me" and not conf.flag("personal_mailboxes") and participant_of(request.user):
@@ -863,6 +868,7 @@ def apps(v, request):
         return []
     from . import messenger, roleplay
     member, lead, desk_p, rp = participant_of(user), leader_of(user), desk_of(user), rp_of(user)
+    trainer = trainer_of(user)
     chat_on = messenger.enabled()
     from . import drive
     drive_on = drive.enabled()
@@ -920,7 +926,14 @@ def apps(v, request):
         tiles.append(tile("help", "Help", "/inbox/desk/help/", "help"))
     elif rp:
         tiles += [tile("rp", "Role plays", "/inbox/rp/", "roleplay"), tile("help", "Briefing", "/inbox/rp/help/", "help")]
-    if v is not None and v.readonly and v.base.startswith("/inbox/as/"):  # ExCon or the desk viewing a team
+    elif trainer:  # a team trainer (ops/trainers.py): their page, their team's mailboxes, calendar and Drive read-only
+        root = f"/inbox/as/{trainer.team_id}"
+        tiles += [tile("trainer", "Trainer", "/inbox/trainer/", "people"),
+                  tile("viewed", f"{trainer.team.name} inbox", root + "/", "mail_view"),
+                  tile("viewed_cal", f"{trainer.team.name} calendar", root + "/calendar/", "calendar")]
+        if drive_on:
+            tiles.append(tile("viewed_drive", f"{trainer.team.name} Drive", root + "/drive/", "drive"))
+    if v is not None and v.readonly and v.base.startswith("/inbox/as/") and not trainer:  # ExCon or the desk viewing a team
         what = f"{v.owner.name}'s" if v.owner else f"{v.team.name}'s"
         tiles += [tile("viewed", f"{what} mail", v.base + "/", "mail_view"),
                   tile("viewed_cal", f"{what} calendar", v.base + "/calendar/", "calendar")]
