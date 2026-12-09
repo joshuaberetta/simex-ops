@@ -1,0 +1,5 @@
+{% load ops %}{% comment %}The account card's other logins (ops/accounts.py): switch with one click, add another, sign out of all. data-switch forms wipe this device's offline copies first (mail_offline.js) and carry its push endpoints (accounts.js).{% endcomment %}
+<div class="gm-acc-others">{% for o in other_logins %}
+  <form method="post" action="/login/switch/" data-switch>{% csrf_token %}<input type="hidden" name="to" value="{{ o.pk }}"><button class="gm-acc-row" title="Switch to {{ o.username }}"><span class="gm-avatar" style="background: {{ o.name|avatar_colour }}">{{ o.name|initial }}</span><span><b>{{ o.name }}</b><small>{{ o.what|default:o.username }}</small></span></button></form>{% endfor %}
+  <form method="post" action="/login/add/" data-switch>{% csrf_token %}<button class="gm-acc-row gm-acc-add"><span class="gm-avatar" aria-hidden="true">+</span><span><b>Add another login</b></span></button></form>
+</div>

@@ -62,6 +62,13 @@ button { font: inherit; }
 .js .sl-card[data-step="password"] .sl-only-username { display: none; }
 html:not(.js) h1.sl-only-password, html:not(.js) .sl-chip, html:not(.js) .sl-actions .sl-link { display: none; }
 
+/* Other logins signed in on this device (ops/accounts.py), under the form */
+.sl-card > .sl-remembered, .sl-card > .sl-hint { grid-column: -2; }
+.sl-remembered form { margin: 8px 0 0; }
+.sl-acc { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 20px;
+  background: #fff; cursor: pointer; font: inherit; text-align: left; }
+.sl-acc:hover { background: #f2f2f2; }
+
 @media (max-width: 840px) {
   .sl-card { grid-template-columns: 1fr; padding: 24px; min-height: 0; }
   .sl-form { padding-top: 24px; }

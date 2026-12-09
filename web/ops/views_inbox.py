@@ -72,6 +72,12 @@ class ThrottledLogin(LoginView):
     def get_template_names(self):
         return ["ops/mail/login.html" if getattr(self.request, "mail_host", False) else "ops/login.html"]
 
+    def get_context_data(self, **kwargs):
+        from . import accounts
+        # The other logins remembered in this browser: "Continue as", no password (ops/accounts.py).
+        return {**super().get_context_data(**kwargs), "remembered": accounts.others(self.request),
+                "adding": self.request.GET.get("add") == "1"}
+
     def _keys(self):
         ip = (self.request.META.get("HTTP_X_FORWARDED_FOR") or self.request.META.get("REMOTE_ADDR") or "").split(",")[0]
         user = (self.request.POST.get("username") or "").strip().lower()[:150]
@@ -101,9 +107,16 @@ SIGNED_OUT = "simex_signed_out"
 
 
 class SignOut(LogoutView):
+    """Sign out of this login (forgotten in this browser: ops/accounts.py) or, with all=1, of
+    every login remembered here."""
     next_page = "/login/"
 
     def post(self, request, *args, **kwargs):
+        from . import accounts
+        if request.POST.get("all") == "1":
+            accounts.sign_out_all(request)
+        elif request.user.is_authenticated:
+            accounts.forget(request, request.user.pk)
         resp = super().post(request, *args, **kwargs)
         resp.set_cookie(SIGNED_OUT, "1", max_age=365 * 24 * 3600, domain=settings.SESSION_COOKIE_DOMAIN,
                         secure=settings.SESSION_COOKIE_SECURE, httponly=True, samesite="Lax")
@@ -126,6 +139,8 @@ def signin_link(request, token):
                                     "on your slip, or ask ExCon for a new slip.")
         return redirect(home)
     if request.user != user:
+        from . import accounts
+        accounts.detach(request)  # the login signed in here stays remembered, one click away
         request.signin_method = "qr"
         login(request, user, backend=settings.AUTHENTICATION_BACKENDS[0])
         audit("signin_qr", user.username, user.username)
@@ -2198,7 +2213,7 @@ def push_subscribe(request, v):
 
 MAIL_ASSETS = ("ops/mail.css", "ops/apps.css", "ops/whatsnew.css", "ops/notify.js", "ops/rte.js", "ops/mail_offline.js",
                "ops/mail.js", "ops/apps.js", "ops/whatsnew.js", "ops/icon-192.png", "ops/drive.css", "ops/drive.js",
-               "ops/icons.svg")
+               "ops/icons.svg", "ops/accounts.js")
 
 
 def service_worker(request):

@@ -58,6 +58,10 @@
     </div>
     <p class="sl-hint" data-panel="forgot-password" hidden>ExCon can reset your password. Ask them for a new one.</p>
   </form>
+  {% if adding %}<p class="sl-hint sl-only-username">Sign in with another login. The one you were using stays on this device, one click away.</p>{% endif %}
+  {% if remembered %}<div class="sl-remembered sl-only-username"><p class="sl-hint">Or continue as a login already signed in on this device:</p>
+    {% for o in remembered %}<form method="post" action="/login/switch/">{% csrf_token %}<input type="hidden" name="to" value="{{ o.pk }}"><input type="hidden" name="next" value="{{ next }}"><button class="sl-acc"><span class="sl-chip-av" aria-hidden="true">{{ o.name|slice:":1" }}</span><span>{{ o.name }}{% if o.what %} · {{ o.what }}{% endif %}</span></button></form>{% endfor %}
+  </div>{% endif %}
 </main>
 <footer class="sl-foot">
   <span>English (United Kingdom)</span>

@@ -78,6 +78,8 @@
         <div class="gm-acc-mail">{% if leader_tabs %}Team leader (ExCon) · {{ leader_tabs.team.name }}{% elif desk_tabs or v.desk %}Persona desk (ExCon){% else %}{{ team.name }} · {{ my_address }}{% if me.team_role %}<br>{{ me.team_role.name }}{% endif %}{% endif %}</div>
         {% if readonly and not leader_tabs and not desk_tabs or v.desk and not me %}<a class="gm-pill-btn" href="/inboxes/">Back to ExCon</a>
         {% else %}<form method="post" action="/logout/">{% csrf_token %}<button class="gm-pill-btn">Sign out</button></form>{% endif %}
+        {% include "ops/mail/_accounts.html" %}
+        {% if other_logins %}<form method="post" action="/logout/" class="gm-acc-all">{% csrf_token %}<input type="hidden" name="all" value="1"><button class="gm-link-btn">Sign out of all logins</button></form>{% endif %}
       </div>
     </div>
   </div>
@@ -269,6 +271,7 @@
 <script src="{% static 'ops/mail.js' %}"></script>
 <script src="{% static 'ops/apps.js' %}"></script>
 <script src="{% static 'ops/whatsnew.js' %}"></script>
+<script src="{% static 'ops/accounts.js' %}" defer></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

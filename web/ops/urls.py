@@ -1,6 +1,7 @@
 from django.urls import include, path
 
 from . import mcp
+from . import views_accounts as acc
 from . import views_ai as a
 from . import views_cal_seed as cs
 from . import views_meetings as mt
@@ -101,6 +102,8 @@ urlpatterns = [
     path("web/", include(portal_patterns)),
     path("healthz", p.healthz),
     path("login/", p.ThrottledLogin.as_view()),
+    path("login/switch/", acc.switch),  # another login remembered in this browser (ops/accounts.py)
+    path("login/add/", acc.add),
     path("logout/", p.SignOut.as_view()),
     path("webhooks/resend", p.resend_webhook),
     path("inbox/sw.js", p.service_worker),

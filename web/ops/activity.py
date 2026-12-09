@@ -95,6 +95,7 @@ def device(ua):
 
 
 SIGNIN_TEXT = {"signin": "Signed in", "signout": "Signed out", "failed": "Failed sign-in (wrong password)"}
+SWITCH_TEXT = {"signin": "Switched to this login (already signed in on the device)", "signout": "Switched to another login"}
 ACTION_TEXT = {"star": "Starred", "unstar": "Unstarred", "read": "Marked read", "unread": "Marked unread",
                "archive": "Archived", "unarchive": "Moved back to the Inbox", "trash": "Deleted", "restore": "Restored",
                "label_add": "Labelled", "label_remove": "Removed a label from", "move": "Moved",
@@ -119,7 +120,10 @@ def timeline(person, limit=500, group=""):
     if group in ("", "signin"):
         for e in LoginEvent.objects.filter(person=person)[:limit]:
             how = {"qr": "with the QR code", "password": "with the password"}.get(e.method, "")
-            items.append({"at": e.at, "group": "signin", "text": " ".join(x for x in (SIGNIN_TEXT.get(e.kind, e.kind), how) if x),
+            text = " ".join(x for x in (SIGNIN_TEXT.get(e.kind, e.kind), how) if x)
+            if e.method == "switch":  # several logins in one browser (ops/accounts.py)
+                text = SWITCH_TEXT.get(e.kind, text)
+            items.append({"at": e.at, "group": "signin", "text": text,
                           "detail": " · ".join(x for x in (device(e.user_agent), "SIMEX Mail" if e.host == "mail" else "", e.ip) if x),
                           "warn": e.kind == "failed", "ua": e.user_agent})
     if group in ("", "mail"):
@@ -174,7 +178,7 @@ def devices(person):
 def summary(people):
     """{person id: {"signins": n, "failed": n since the last sign-in}} for People & logins."""
     out = {}
-    for e in LoginEvent.objects.filter(person__in=people).exclude(kind="signout").order_by("at").values("person_id", "kind"):
+    for e in LoginEvent.objects.filter(person__in=people).exclude(kind="signout").exclude(method="switch").order_by("at").values("person_id", "kind"):
         s = out.setdefault(e["person_id"], {"signins": 0, "failed": 0})
         if e["kind"] == "signin":
             s["signins"] += 1
