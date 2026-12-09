@@ -17,6 +17,12 @@ EVERYONE = {PARTICIPANT, LEADER, DESK, RP, EXCON}
 SHOWN = 8  # notes listed in the drawer (the newest)
 
 ENTRIES = [
+    {"key": "2026-12-assistant", "date": date(2026, 12, 9), "who": {PARTICIPANT, LEADER, EXCON},
+     "title": "The Assistant: your AI helper",
+     "body": "A new app in the app drawer (the grid at the top right): **Assistant**. Ask SimexOS AI anything, as you "
+             "would ChatGPT on a deployment: it searches the exercise's websites, reads the files you attach, your "
+             "team's Drive and your mail, and drafts documents you download as Word or save to your Drive. ExCon can "
+             "read the chats. (Shown once ExCon turns it on: Dashboard → Assistant.)"},
     {"key": "2026-12-web-looks", "date": date(2026, 12, 9), "who": {PARTICIPANT, LEADER, DESK, EXCON},
      "title": "The websites' new look",
      "body": "The government portal looks like a government site now (its sections as cards, where you are on every "

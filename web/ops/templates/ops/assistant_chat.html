@@ -1,0 +1,27 @@
+{% extends "ops/base.html" %}{% load static %}
+{% block title %}{{ c.title|default:"Assistant chat" }} · SimexOS{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'ops/assistant.css' %}">{% endblock %}
+{% block body %}
+<div class="bar">
+  <h1>{{ c.title|default:"New chat" }}</h1>
+  <a href="/assistants/chats/?person={{ c.person.id }}" class="btn">{{ c.person.name }}'s chats</a>
+</div>
+<p class="muted">{{ c.person.name }} ({{ c.team.name }}{% if c.person.role == 'tl' %}, team leader{% endif %}) · started {{ c.created_at|date:"D j M H:i" }}{% if c.hidden_at %} · <b>deleted by them</b> {{ c.hidden_at|date:"D j M H:i" }}{% endif %}. Read-only.</p>
+<div class="as-ro">
+{% for t in turns %}
+  <div class="as-q"><div class="as-bubble">{{ t.question }}{% if t.files %}<div class="as-qfiles">{% for f in t.files %}<a class="as-chip" href="/assistants/file/{{ f.id }}/">{{ f.name }}</a>{% endfor %}</div>{% endif %}</div>
+    <small class="muted">{{ t.obj.created_at|date:"D j M H:i" }}{% if t.obj.sim_at %} · scenario {{ t.obj.sim_at|date:"D j M H:i" }}{% endif %}</small></div>
+  <div class="as-a">
+    {% if t.trace %}<div class="as-steps">{% for s in t.trace %}<span>{{ s.label }}{% if s.detail %}: {{ s.detail }}{% endif %}</span>{% endfor %}</div>{% endif %}
+    <div class="as-md">{{ t.html|safe }}</div>
+    {% for d in t.documents %}<div class="as-doc"><div class="as-doc-head"><b>{{ d.title }}</b>
+      <a class="btn small" href="/assistants/turn/{{ t.id }}/doc/{{ d.id }}/">Word</a>
+      <a class="btn small" href="/assistants/turn/{{ t.id }}/doc/{{ d.id }}/?format=md">Markdown</a></div>
+      <div class="as-md as-doc-body">{{ d.html|safe }}</div></div>{% endfor %}
+    {% if t.sources %}<div class="as-sources">{% for s in t.sources %}{% if s.url %}<a class="as-chip" href="{{ s.url }}" target="_blank" rel="noopener">{{ s.title }}</a>{% else %}<span class="as-chip">{{ s.title }}</span>{% endif %}{% endfor %}</div>{% endif %}
+    {% if t.saved %}<p class="small muted">Saved to the team's Drive: {{ t.saved|length }} document{{ t.saved|length|pluralize }}.</p>{% endif %}
+    <p class="small muted">{{ t.status }}{% if t.error %}: {{ t.error }}{% endif %} · {{ t.obj.model }} · {{ t.obj.steps }} step{{ t.obj.steps|pluralize }} · ${{ t.obj.cost_usd|floatformat:3 }}</p>
+  </div>
+{% empty %}<p class="muted">No questions in this chat.</p>{% endfor %}
+</div>
+{% endblock %}

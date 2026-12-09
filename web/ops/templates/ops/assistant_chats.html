@@ -1,0 +1,24 @@
+{% extends "ops/base.html" %}
+{% block title %}Assistant chats · SimexOS{% endblock %}
+{% block body %}
+<div class="bar">
+  <h1>Assistant chats</h1>
+  <a href="/assistants/" class="btn">Figures and settings</a>
+</div>
+<p class="muted">Every chat with the Assistant, read-only, newest first{% if person %}: {{ person.name }}'s{% elif team %}: {{ team.name }}'s{% endif %}. Chats a participant deleted are kept here, marked.</p>
+<form class="filters" method="get">
+  <select name="team"><option value="">All teams</option>{% for t in all_teams %}<option value="{{ t.id }}"{% if team.id == t.id %} selected{% endif %}>{{ t.name }}</option>{% endfor %}</select>
+  {% if person %}<input type="hidden" name="person" value="{{ person.id }}">{% endif %}
+  <input name="q" value="{{ q }}" placeholder="Search the questions">
+  <button class="btn small">Filter</button>
+  {% if person or team or q %}<a href="/assistants/chats/" class="small">Clear</a>{% endif %}
+</form>
+<table class="list">
+  <thead><tr><th>Chat</th><th>Person</th><th>Team</th><th>Questions</th><th>Last</th></tr></thead>
+  <tbody>{% for c, n in rows %}
+  <tr><td><a href="/assistants/c/{{ c.id }}/"><b>{{ c.title|default:"New chat" }}</b></a>{% if c.hidden_at %} <span class="badge">deleted by them</span>{% endif %}</td>
+    <td><a href="?person={{ c.person.id }}">{{ c.person.name }}</a></td><td>{{ c.team.name }}</td><td>{{ n }}</td>
+    <td><small>{{ c.updated_at|date:"D j M H:i" }}</small></td></tr>
+  {% empty %}<tr><td colspan="5" class="muted">No chats{% if q or team or person %} match{% else %} yet{% endif %}.</td></tr>{% endfor %}</tbody>
+</table>
+{% endblock %}

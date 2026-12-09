@@ -405,6 +405,22 @@ def test_team_leader_gets_a_suggestion_from_what_they_may_see(excon):
     assert la.post("/inbox/leader/suggest/", {"thread": got.thread}).status_code == 400
 
 
+def test_leader_suggestion_scope_reads_the_team_inbox_and_own_mailbox(excon):
+    """The leader's scope is the team inbox (owner None) and their own mailbox, never a member's own
+    (owner__in=[None, x] would drop the team inbox)."""
+    from ops import suggest_leader
+    from ops.tests.test_leaders import setup_exercise
+    setup_exercise(excon)
+    ta = Team.objects.get(code="a")
+    la, pa = leader("a"), participant("a", "Amina")
+    inbox = Mail.objects.create(team=ta, owner=None, folder="inbox", subject="Team inbox Zorba", body="x")
+    own = Mail.objects.create(team=ta, owner=la.person, folder="inbox", subject="Leader's own", body="x")
+    member = Mail.objects.create(team=ta, owner=pa.person, folder="inbox", subject="Member's own", body="x")
+    ids = set(suggest_leader.Scope(la.person).mails().values_list("id", flat=True))
+    assert inbox.id in ids and own.id in ids and member.id not in ids
+    assert "Team inbox Zorba" in suggest_leader.tool_search(suggest_leader.Scope(la.person), "Zorba", "mail")
+
+
 def test_leader_suggestions_read_nothing_control_side():
     import pathlib
     import re

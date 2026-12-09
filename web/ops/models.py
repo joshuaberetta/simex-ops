@@ -1364,6 +1364,68 @@ class DeskChatTurn(models.Model):
         ordering = ["id"]
 
 
+class AssistantChat(models.Model):
+    """A chat with the Assistant (ops/assistant.py): a participant's (or a team leader's) own,
+    ChatGPT-style. ExCon reads every chat (/assistants/); nobody else does, the team's leader
+    included. Its answers are built only from what its person can see."""
+    person = models.ForeignKey(Person, on_delete=models.CASCADE, related_name="assistant_chats")
+    team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name="+")
+    title = models.CharField(max_length=200, blank=True, default="")  # from the first question, or renamed
+    created_at = models.DateTimeField(default=timezone.now)
+    updated_at = models.DateTimeField(default=timezone.now)
+    hidden_at = models.DateTimeField(null=True, blank=True)  # deleted by its person: gone from their list, ExCon keeps it
+
+    class Meta:
+        ordering = ["-updated_at", "-id"]
+
+
+class AssistantTurn(models.Model):
+    """One question in an AssistantChat and the answer, written in a thread of the web process
+    (answer grows as it streams). documents: the drafts it wrote [{id, title, body (Markdown)}];
+    sources: what it cited or opened; tools: {tool name: times used}; trace: the steps, for the
+    page while it runs."""
+    chat = models.ForeignKey(AssistantChat, on_delete=models.CASCADE, related_name="turns")
+    question = models.TextField()
+    status = models.CharField(max_length=10, default="running")  # running | done | failed | stopped
+    answer = models.TextField(blank=True, default="")
+    documents = models.JSONField(default=list, blank=True)
+    sources = models.JSONField(default=list, blank=True)
+    tools = models.JSONField(default=dict, blank=True)
+    trace = models.JSONField(default=list, blank=True)
+    saved = models.JSONField(default=list, blank=True)  # documents saved to the Drive: [{doc, file}]
+    model = models.CharField(max_length=120, blank=True, default="")
+    steps = models.IntegerField(default=0)
+    input_tokens = models.IntegerField(default=0)
+    output_tokens = models.IntegerField(default=0)
+    cost_usd = models.FloatField(default=0)
+    error = models.TextField(blank=True, null=True)
+    created_at = models.DateTimeField(default=timezone.now)
+    sim_at = models.DateTimeField(null=True, blank=True)  # the simulation clock's time (ops/simclock.py)
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["id"]
+
+
+class AssistantFile(FileContent):
+    """A file attached to a question in the Assistant: its bytes (blob store) and the text read
+    from it (ops/docscan.py), once."""
+    chat = models.ForeignKey(AssistantChat, on_delete=models.CASCADE, related_name="files")
+    turn = models.ForeignKey(AssistantTurn, null=True, blank=True, on_delete=models.SET_NULL, related_name="files")
+    filename = models.CharField(max_length=300)
+    content_type = models.CharField(max_length=120, default="application/octet-stream")
+    size = models.IntegerField(default=0)
+    data = models.BinaryField(null=True, blank=True)
+    sha256 = models.CharField(max_length=64, blank=True, default="", db_index=True)
+    kind = models.CharField(max_length=10, blank=True, default="")  # docscan: text | pdf | image | none
+    text = models.TextField(blank=True, default="")
+    note = models.CharField(max_length=300, blank=True, default="")
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["id"]
+
+
 class ReplySuggestion(models.Model):
     """Claude's suggested answer to a team's message to a persona, for the persona desk or ExCon:
     an answer the team may see and notes for the desk (sources, what the team has and hasn't

@@ -89,6 +89,20 @@ DEFAULTS = {
     # "TERM: meaning" per line (empty: glossary.DEFAULT).
     "practice_mode": "0",
     "glossary": "",
+    # The Assistant (ops/assistant.py, Dashboard → Assistant): the participants' ChatGPT-style app.
+    "assistant_enabled": "0",
+    "assistant_leaders": "1",  # team leaders have it too
+    "assistant_teams": "",  # team ids, comma-separated: "" every team
+    "assistant_web": "1",  # it searches the exercise's websites
+    "assistant_files": "1",  # files may be attached to questions
+    "assistant_drive": "1",  # it reads the team's Drive and the Library documents the team has
+    "assistant_mail": "1",  # it reads the mail its person can see
+    "assistant_model": "deep",  # fast | deep
+    "assistant_daily": "0",  # questions per person per day (0: no limit)
+    "assistant_daily_usd": "20",  # its own daily spending cap, within SimexOS AI's (ai_daily_usd)
+    "assistant_prompt": "",  # ExCon's instructions, after the built-in ones
+    "assistant_sites": "",
+    "assistant_ideas": "",  # the starter prompts on a new chat, one per line ("label | prompt"): "" the built-in ones  # site keys it searches: "" every site participants can open
     "reset_at": "",  # Settings → Start afresh (ops/reset.py): received email from before it is not synced back
 }
 CHANNEL_MODES = {"email": "Email (Resend)", "inapp": "SimexOS Mail (in-app inboxes)", "per_inject": "Per inject"}

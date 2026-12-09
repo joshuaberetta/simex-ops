@@ -117,6 +117,8 @@ def start_afresh(reschedule=True):
         from .models import ThreadReview
         ThreadReview.objects.all().delete()  # SimexOS AI's readings of conversations (notes went with their Mail)
         DeskChat.objects.all().delete()  # AI chat: the desk's chats with SimexOS AI
+        from . import assistant
+        assistant.clear()  # the participants' chats with the Assistant, and their files
         from . import messenger
         messenger.clear()  # every chat in SimexOS Messenger
         DeskWatch.objects.all().delete()  # who on the desk follows what

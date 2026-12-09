@@ -962,7 +962,7 @@
       await Promise.race([(async () => {
         const reg = await swReady; const w = navigator.serviceWorker.controller || (reg && reg.active); if (w) w.postMessage({ type: "clear" });
         // SimexOS Mail's copy too (mail_offline.js): signing out here signs out of both.
-        for (const k of await caches.keys()) if (k.startsWith("simex-chat-pages") || k.startsWith("simex-mail-pages")) await caches.delete(k);
+        for (const k of await caches.keys()) if (k.startsWith("simex-chat-pages") || k.startsWith("simex-mail-pages") || k.startsWith("simex-assistant-pages")) await caches.delete(k);
         if (dbp) (await dbp).close();
         for (const name of [DBN, "simex-mail-offline"]) await new Promise((r) => { const d = indexedDB.deleteDatabase(name); d.onsuccess = d.onerror = d.onblocked = r; });
         Object.keys(localStorage).filter((k) => k.startsWith("simex-chat-draft:")).forEach((k) => localStorage.removeItem(k));

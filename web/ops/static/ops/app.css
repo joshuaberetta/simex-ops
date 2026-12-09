@@ -208,6 +208,8 @@ body.login { display: grid; place-items: center; min-height: 100vh; padding: 20p
 .manual h3 { text-transform: none; letter-spacing: 0; color: var(--ink); font-size: 15px; margin-top: 18px; }
 .manual table { border-collapse: collapse; margin: 8px 0; } .manual td, .manual th { border: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
 .manual pre { background: #f3f4f6; padding: 8px 12px; border-radius: 5px; }
+.manual img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); margin: 6px 0; }
+.manual img[alt*="phone"] { max-width: 300px; }
 .manual li { margin-bottom: 3px; }
 .badge { background: #e8590c; color: #fff; border-radius: 999px; padding: 0 6px; font-size: 11px; font-weight: 700; line-height: 17px; margin-left: 6px; }
 .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 8px; background: #eef0f3; }

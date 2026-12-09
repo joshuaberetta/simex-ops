@@ -64,6 +64,12 @@
 {{ c.invitations_received }} invitation{{ c.invitations_received|pluralize }} received, {{ c.invitations_answered }} answered{% if c.median_minutes_to_answer is not None %} (median {{ c.median_minutes_to_answer|num }} min){% endif %}{% if c.invitations_unanswered %}, {{ c.invitations_unanswered }} left unanswered{% endif %}{% if c.declined %}, {{ c.declined }} declined{% endif %};
 {{ c.meetings_with_personas }} meeting{{ c.meetings_with_personas|pluralize }} with the scenario's organisations.</p>{% endif %}{% endwith %}
 
+{% with a=f.assistant %}{% if a %}<h4>The Assistant (SimexOS AI)</h4>
+<p class="small">{{ a.questions }} question{{ a.questions|pluralize }} in {{ a.chats }} chat{{ a.chats|pluralize }}, by {{ a.members_who_used_it }} of {{ a.members }} member{{ a.members|pluralize }}{% if a.leader_used_it %} and the team leader{% endif %};
+{{ a.web_searches }} web search{{ a.web_searches|pluralize:"es" }}, {{ a.files_attached }} file{{ a.files_attached|pluralize }} attached, {{ a.documents_drafted }} document{{ a.documents_drafted|pluralize }} drafted ({{ a.documents_saved_to_drive }} saved to the Drive);
+{{ a.messages_sent_within_2h_of_asking_it }} of your messages to the scenario's organisations were sent within two hours of their writer asking the Assistant.</p>
+{% if a.by_member %}<p class="small muted">{% for m in a.by_member %}{{ m.name }}: {{ m.questions }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}{% endif %}{% endwith %}
+
 {% if f.excon_ai_drafts %}<p class="small"><b>Drafted with AI by ExCon:</b> of the messages you received,
 {% if f.excon_ai_drafts.injects %}{{ f.excon_ai_drafts.injects }} inject{{ f.excon_ai_drafts.injects|pluralize }}{% endif %}{% if f.excon_ai_drafts|get:"follow-ups" %}, {{ f.excon_ai_drafts|get:"follow-ups" }} follow-up{{ f.excon_ai_drafts|get:"follow-ups"|pluralize }}{% endif %}{% if f.excon_ai_drafts.answers %}, {{ f.excon_ai_drafts.answers }} answer{{ f.excon_ai_drafts.answers|pluralize }}{% endif %} started as an AI draft that ExCon reviewed.</p>{% endif %}
 
@@ -93,6 +99,11 @@
   <tbody>{% for t in f.teams %}{% with c=t.calendar %}<tr><td><b>{{ t.team }}</b></td><td>{{ c.meetings_organised }}</td>
     <td>{{ c.invitations_received }} · {{ c.invitations_answered }}</td><td>{{ c.median_minutes_to_answer|default:"—" }}</td>
     <td>{{ c.invitations_unanswered }}</td><td>{{ c.meetings_with_personas }}</td></tr>{% endwith %}{% endfor %}</tbody>
+</table>{% endif %}
+{% if f.teams|any_assistant %}<table class="list small fig">
+  <thead><tr><th>Team</th><th>Assistant: questions</th><th>Members who used it</th><th>Web searches</th><th>Documents drafted · saved</th><th>Messages within 2 h of asking it</th></tr></thead>
+  <tbody>{% for t in f.teams %}{% with a=t.assistant %}<tr><td><b>{{ t.team }}</b></td>{% if a %}<td>{{ a.questions }}</td><td>{{ a.members_who_used_it }}/{{ a.members }}</td>
+    <td>{{ a.web_searches }}</td><td>{{ a.documents_drafted }} · {{ a.documents_saved_to_drive }}</td><td>{{ a.messages_sent_within_2h_of_asking_it }}</td>{% else %}<td colspan="5" class="muted">not used</td>{% endif %}</tr>{% endwith %}{% endfor %}</tbody>
 </table>{% endif %}
 {% if f.by_team_role %}<h4>By team role, all teams</h4>{% include "ops/_report_roles.html" with groups=f.by_team_role %}{% endif %}
 

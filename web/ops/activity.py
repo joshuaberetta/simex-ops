@@ -103,7 +103,7 @@ ACTION_TEXT = {"star": "Starred", "unstar": "Unstarred", "read": "Marked read", 
                "search": "Searched", "filter": "Filtered the list", "draft": "Saved a draft", "send": "Sent",
                "cal_create": "Added an event", "cal_update": "Changed an event", "cal_cancel": "Deleted an event",
                "cal_rsvp": "Answered an invitation"}
-GROUPS = {"signin": "Sign-ins", "mail": "In Mail", "read": "Reading", "sent": "Sent"}
+GROUPS = {"signin": "Sign-ins", "mail": "In Mail", "read": "Reading", "sent": "Sent", "assistant": "Assistant"}
 
 
 def _box(person, team_id, owner_id):
@@ -160,6 +160,18 @@ def timeline(person, limit=500, group=""):
         for m in Message.objects.filter(author=person).exclude(kind="login").order_by("-created_at")[:limit]:
             items.append({"at": m.created_at, "group": "sent", "text": f"Sent “{m.subject}”",
                           "detail": f"{m.kind} · {m.target or ''}".strip(" ·"), "link": f"/log/{m.id}/"})
+    if group in ("", "assistant"):  # questions to the Assistant (ops/assistant.py), ExCon's to read
+        from .models import AssistantTurn
+        for t in AssistantTurn.objects.filter(chat__person=person).select_related("chat").order_by("-id")[:limit]:
+            q = " ".join(t.question.split())
+            docs = len(t.documents or [])
+            detail = [f"{n} {k}" for k, n in (("web search" + ("es" if (t.tools or {}).get("search_web", 0) != 1 else ""),
+                                                (t.tools or {}).get("search_web", 0)),
+                                               ("document" + ("s" if docs != 1 else "") + " drafted", docs)) if n]
+            items.append({"at": t.created_at, "group": "assistant",
+                          "text": f"Asked the Assistant “{q[:120]}{'…' if len(q) > 120 else ''}”",
+                          "detail": " · ".join(detail + ([t.status] if t.status != "done" else [])),
+                          "link": f"/assistants/c/{t.chat_id}/"})
     items.sort(key=lambda i: i["at"], reverse=True)
     return items[:limit]
 

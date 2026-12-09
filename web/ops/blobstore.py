@@ -201,7 +201,7 @@ def write_raw(sha, data):
 
 def file_models():
     from . import models as m
-    return [m.Attachment, m.MessageAttachment, m.MailAttachment, m.ResponseAttachment, m.RolePlayFile, m.PostAttachment, m.WebFile, m.DriveVersion]
+    return [m.Attachment, m.MessageAttachment, m.MailAttachment, m.ResponseAttachment, m.RolePlayFile, m.PostAttachment, m.WebFile, m.DriveVersion, m.AssistantFile]
 
 
 def referenced():

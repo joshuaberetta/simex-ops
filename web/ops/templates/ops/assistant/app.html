@@ -1,0 +1,76 @@
+{% load static ops %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>SimexOS Assistant</title>
+<link rel="stylesheet" href="{% static 'ops/assistant.css' %}">
+<link rel="stylesheet" href="{% static 'ops/apps.css' %}">
+<link rel="stylesheet" href="{% static 'ops/whatsnew.css' %}">
+<meta name="theme-color" content="#4b3bbd">
+<link rel="manifest" href="/assistant/manifest.webmanifest">
+<link rel="apple-touch-icon" href="{% static 'ops/assistant-180.png' %}">
+<link rel="icon" href="{% static 'ops/assistant-192.png' %}">
+<meta name="apple-mobile-web-app-title" content="Assistant">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="csrf-token" content="{{ csrf_token }}">
+</head>
+<body class="as" data-as>
+<header class="as-top">
+  <button type="button" class="as-icon-btn as-menu" data-menu aria-label="Your chats" aria-expanded="false">{% icon "menu" 22 %}</button>
+  <a class="as-logo" href="/assistant/" aria-label="SimexOS Assistant">{% include "ops/mail/_app_icon.html" with icon="assistant" %}<span>SimexOS <b>Assistant</b></span></a>
+  <div class="as-who">{{ person.name }} · {{ team.name }}</div>
+  <div class="as-top-right">
+    {% if sim.on %}<div class="as-clock" title="{% if sim.both %}Simulation time (what the teams see){% else %}Date and time in the exercise scenario{% endif %}"><b>{{ sim.now|date:"H:i" }}</b><small>{{ sim.now|date:"D j M" }}</small></div>{% endif %}
+    {% if whatsnew.notes %}<div class="gm-dn" data-wn-bell>
+      <button type="button" class="as-icon-btn" data-wn-toggle title="What's new" aria-label="What's new" aria-expanded="false">{% icon "campaign" 22 %}{% if whatsnew.new %}<span class="wn-dot" data-wn-dot></span>{% endif %}</button>
+      <div class="gm-dn-panel" data-wn-panel hidden><div class="gm-dn-head"><b>What's new</b></div>
+        {% include "ops/_whatsnew.html" with url="/inbox/whatsnew/seen/" toggle="[data-wn-toggle]" %}</div>
+    </div>{% endif %}
+    {% include "ops/mail/_apps.html" %}
+    <form method="post" action="/logout/" class="as-signout">{% csrf_token %}<button class="as-icon-btn" title="Sign out" aria-label="Sign out">{% icon "logout" 22 %}</button></form>
+  </div>
+</header>
+<div class="as-net" data-net role="status" hidden>{% icon "cloud_off" 18 %}<span>You're offline. Your chats show what's saved on this device; ask again once you're back online.</span></div>
+<div class="as-body">
+  <aside class="as-side" data-side>
+    <button type="button" class="as-new" data-new>{% icon "edit" 18 %} New chat</button>
+    <ul class="as-chats" data-chats><li class="as-empty">Loading…</li></ul>
+    <p class="as-foot">The Assistant is part of the exercise: <b>ExCon can read your chats</b>, deleted ones too. Your team leader can't.
+      <a href="{{ mail_base }}/help/" target="_blank" rel="noopener">Help</a> · Open source (AGPL-3.0), <a href="{{ SOURCE_URL }}" target="_blank" rel="noopener">source code</a></p>
+  </aside>
+  <div class="as-scrim" data-scrim hidden></div>
+  <main class="as-main">
+    <div class="as-head" data-head hidden>
+      <h1 data-title></h1>
+      <button type="button" class="as-icon-btn sm" data-rename title="Rename" aria-label="Rename the chat">{% icon "edit" 18 %}</button>
+      <button type="button" class="as-icon-btn sm" data-delete title="Delete" aria-label="Delete the chat">{% icon "trash" 18 %}</button>
+    </div>
+    <div class="as-log" data-log role="log" aria-live="polite">
+      <div class="as-hello" data-hello>
+        <div class="as-hello-ic">{% include "ops/mail/_app_icon.html" with icon="assistant" %}</div>
+        <h2>How can I help, {{ first }}?</h2>
+        <p>Ask anything. I can {% if cfg.web %}search the exercise's websites, {% endif %}read your files{% if cfg.drive %}, your team's Drive{% endif %} and your mail, and draft documents for you.</p>
+        <div class="as-ideas" data-ideas>{% for i in cfg.ideas %}<button type="button" data-idea="{{ i.prompt }}">{{ i.label }}</button>{% endfor %}</div>
+      </div>
+    </div>
+    <form class="as-compose" data-compose>
+      <div class="as-off" data-off hidden></div>
+      <div class="as-attached" data-attached></div>
+      <div class="as-field">
+        {% if cfg.files %}<label class="as-icon-btn as-attach" title="Attach files (PDF, Word, Excel, PowerPoint, text, pictures)" aria-label="Attach files">{% icon "attach" 22 %}<input type="file" multiple hidden data-file accept="{{ cfg.types }}"></label>{% endif %}
+        <textarea rows="1" placeholder="Ask SimexOS AI" data-text aria-label="Your question" enterkeyhint="send"></textarea>
+        <button class="as-send" data-send aria-label="Send" title="Send">{% icon "send" 20 %}</button>
+        <button type="button" class="as-send as-stop" data-stop aria-label="Stop" title="Stop" hidden><span></span></button>
+      </div>
+      <p class="as-note">SimexOS AI can be wrong: check what matters. ExCon can read your chats.<span data-left></span></p>
+    </form>
+  </main>
+</div>
+<div class="as-snack" data-snack hidden></div>
+{{ cfg|json_script:"as-config" }}
+<script src="{% static 'ops/assistant.js' %}"></script>
+<script src="{% static 'ops/apps.js' %}"></script>
+<script src="{% static 'ops/whatsnew.js' %}"></script>
+</body>
+</html>

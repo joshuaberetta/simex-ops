@@ -30,6 +30,8 @@ def _gfm_lists(text):
 def _render(name, mtime):
     import markdown
     text = (DOCS / name).read_text(encoding="utf-8")
+    # Pictures are referenced as on GitHub (../ops/static/...), served by the app from /static/.
+    text = text.replace("](../ops/static/", "](/static/")
     return markdown.markdown(_gfm_lists(text), extensions=["tables", "fenced_code", "toc"])
 
 

@@ -1,0 +1,105 @@
+{% extends "ops/base.html" %}{% load ops %}
+{% block title %}Assistant · SimexOS{% endblock %}
+{% block head %}<style>
+.as-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 18px; }
+.as-kpi { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; box-shadow: var(--shadow); }
+.as-kpi b { display: block; font-size: 24px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.as-kpi span { font-size: 12px; color: var(--muted); }
+table.list td.n, table.list th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.as-prompt { font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+.as-builtin { white-space: pre-wrap; font-size: 12px; background: var(--subtle); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; max-height: 260px; overflow: auto; }
+.as-grid { display: flex; flex-wrap: wrap; gap: 4px 0; }
+</style>{% endblock %}
+{% block body %}
+<div class="bar">
+  <h1>Dashboard</h1>
+  <nav class="seg">
+    <a href="/dashboard/">Figures</a>
+    <a href="/dashboard/network/">Network</a>
+    <a href="/assistants/" class="on">Assistant</a>
+  </nav>
+  <form method="get" class="filters" style="margin:0">
+    <select name="team" onchange="this.form.submit()"><option value="">All teams</option>{% for t in all_teams %}<option value="{{ t.id }}"{% if team.id == t.id %} selected{% endif %}>{{ t.name }}</option>{% endfor %}</select>
+  </form>
+  <a href="/assistants/chats/{% if team %}?team={{ team.id }}{% endif %}" class="btn">Read the chats</a>
+  <span class="small muted">{% if cfg.assistant_enabled == '1' %}<span class="pill safe">On</span>{% else %}<span class="pill warn">Off</span>{% endif %}
+    about ${{ spent|floatformat:2 }} of ${{ cfg.assistant_daily_usd }} today</span>
+</div>
+<p class="small muted">The Assistant is the participants' own ChatGPT-style app (a tile in their app drawer): they ask SimexOS AI questions, attach files, have it search the exercise's websites and draft documents. These figures come from their chats. Team members are named here, for ExCon only.</p>
+
+<div class="as-kpis">
+  <div class="as-kpi"><b>{{ u.total.people }}{% if u.players %}<small class="muted" style="font-size:14px"> / {{ u.players }}</small>{% endif %}</b><span>people used it{% if u.players %} (of the participants){% endif %}</span></div>
+  <div class="as-kpi"><b>{{ u.total.questions }}</b><span>questions</span></div>
+  <div class="as-kpi"><b>{{ u.total.chats }}</b><span>chats</span></div>
+  <div class="as-kpi"><b>{{ u.total.web }}</b><span>web searches</span></div>
+  <div class="as-kpi"><b>{{ u.total.uploads }}</b><span>files attached</span></div>
+  <div class="as-kpi"><b>{{ u.total.files_read }}</b><span>files and documents read</span></div>
+  <div class="as-kpi"><b>{{ u.total.documents }}</b><span>documents drafted</span></div>
+  <div class="as-kpi"><b>{{ u.total.saved }}</b><span>saved to a Drive</span></div>
+  <div class="as-kpi"><b>${{ u.total.cost|floatformat:2 }}</b><span>cost (estimated)</span></div>
+</div>
+
+{% if not team %}
+<h2>Teams</h2>
+<table class="list">
+  <thead><tr><th>Team</th><th class="n">People</th><th class="n">Questions</th><th class="n">Chats</th><th class="n">Web searches</th><th class="n">Files attached</th><th class="n">Documents</th><th class="n">Saved to Drive</th><th class="n">Cost</th><th>Last question</th></tr></thead>
+  <tbody>{% for r in u.teams %}
+  <tr><td><a href="?team={{ r.team.id }}"><b>{{ r.team.name }}</b></a>{% if r.team.is_test %} <span class="badge">test</span>{% endif %}</td>
+    <td class="n">{{ r.people }}</td><td class="n">{{ r.questions }}</td><td class="n">{{ r.chats }}</td><td class="n">{{ r.web }}</td>
+    <td class="n">{{ r.uploads }}</td><td class="n">{{ r.documents }}</td><td class="n">{{ r.saved }}</td><td class="n">${{ r.cost|floatformat:2 }}</td>
+    <td><small>{{ r.last|date:"D j M H:i" }}</small></td></tr>
+  {% empty %}<tr><td colspan="10" class="muted">Nobody has used the Assistant yet.</td></tr>{% endfor %}</tbody>
+</table>
+{% endif %}
+
+<h2>People</h2>
+<table class="list">
+  <thead><tr><th>Person</th><th>Team</th><th>Team role</th><th class="n">Questions</th><th class="n">Chats</th><th class="n">Web searches</th><th class="n">Files attached</th><th class="n">Documents</th><th class="n">Saved to Drive</th><th>First</th><th>Last</th></tr></thead>
+  <tbody>{% for r in u.people %}
+  <tr><td><a href="/assistants/chats/?person={{ r.person.id }}"><b>{{ r.person.name }}</b></a>{% if r.person.role == 'tl' %} <span class="badge">leader</span>{% endif %}</td>
+    <td>{{ r.team.name }}</td><td>{{ r.person.team_role.name|default:"" }}</td>
+    <td class="n">{{ r.questions }}</td><td class="n">{{ r.chats }}</td><td class="n">{{ r.web }}</td><td class="n">{{ r.uploads }}</td>
+    <td class="n">{{ r.documents }}</td><td class="n">{{ r.saved }}</td>
+    <td><small>{{ r.first|date:"D j M H:i" }}</small></td><td><small>{{ r.last|date:"D j M H:i" }}</small></td></tr>
+  {% empty %}<tr><td colspan="11" class="muted">Nobody yet.</td></tr>{% endfor %}</tbody>
+</table>
+
+{% if u.days %}
+<h2>By day</h2>
+<table class="list" style="max-width:640px">
+  <thead><tr><th>Day</th><th class="n">People</th><th class="n">Questions</th><th class="n">Web searches</th><th class="n">Documents</th></tr></thead>
+  <tbody>{% for r in u.days %}<tr><td>{{ r.day|date:"l j M" }}</td><td class="n">{{ r.people }}</td><td class="n">{{ r.questions }}</td><td class="n">{{ r.web }}</td><td class="n">{{ r.documents }}</td></tr>{% endfor %}</tbody>
+</table>
+{% endif %}
+
+<h2 id="settings">Settings</h2>
+<form method="post" action="/assistants/settings/" class="card form">{% csrf_token %}
+  {% if not ai_available %}<p class="small warn">No AI provider configured: the Assistant can't answer until one is (see Settings → AI analysis).</p>{% endif %}
+  <label class="chk"><input type="checkbox" name="assistant_enabled" value="1" {% if cfg.assistant_enabled == '1' %}checked{% endif %}> <span><b>Assistant on</b> (the teams get it in their app drawer)</span></label><br>
+  <label class="chk"><input type="checkbox" name="assistant_leaders" value="1" {% if cfg.assistant_leaders == '1' %}checked{% endif %}> team leaders have it too</label>
+  <h3>Teams</h3>
+  <p class="small muted">Untick a team to leave it without the Assistant (a control group, say).</p>
+  <div class="as-grid">{% for t, on in teams %}<label class="chk"><input type="checkbox" name="teams" value="{{ t.id }}" {% if on %}checked{% endif %}> {{ t.name }}</label>{% endfor %}</div>
+  <h3>What it may do</h3>
+  <label class="chk"><input type="checkbox" name="assistant_web" value="1" {% if cfg.assistant_web == '1' %}checked{% endif %}> search the exercise's websites (“search the web”)</label><br>
+  <label class="chk"><input type="checkbox" name="assistant_files" value="1" {% if cfg.assistant_files == '1' %}checked{% endif %}> read files attached to a question</label><br>
+  <label class="chk"><input type="checkbox" name="assistant_drive" value="1" {% if cfg.assistant_drive == '1' %}checked{% endif %}> read the team's Drive and the Library documents the team has</label><br>
+  <label class="chk"><input type="checkbox" name="assistant_mail" value="1" {% if cfg.assistant_mail == '1' %}checked{% endif %}> read the mail its person can see (their team inbox and their own mailbox)</label>
+  <h3>Websites it searches</h3>
+  {% if sites %}<div class="as-grid">{% for s, on in sites %}<label class="chk"><input type="checkbox" name="sites" value="{{ s.key }}" {% if on %}checked{% endif %}> {{ s.name }}</label>{% endfor %}</div>
+  {% else %}<p class="small muted">No website is open to participants yet (switched on, with a password: <a href="/websites/">Websites</a>).</p>{% endif %}
+  {% if closed_sites %}<p class="small muted">Never searched (off, or no password): {% for s in closed_sites %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% endfor %}. Only pages released to participants are searched.</p>{% endif %}
+  <h3>Model and limits</h3>
+  <label class="chk"><input type="radio" name="assistant_model" value="deep" {% if cfg.assistant_model != 'fast' %}checked{% endif %}> the deep model (better answers and drafts)</label>
+  <label class="chk"><input type="radio" name="assistant_model" value="fast" {% if cfg.assistant_model == 'fast' %}checked{% endif %}> the fast model (cheaper, quicker)</label>
+  <label>Questions per person per day <input type="number" name="assistant_daily" value="{{ cfg.assistant_daily }}" min="0" class="narrow" style="width:90px;display:inline-block"><span class="hint">0: no limit.</span></label>
+  <label>Daily spending cap (USD, estimated) <input type="number" name="assistant_daily_usd" value="{{ cfg.assistant_daily_usd }}" min="0" step="1" class="narrow" style="width:90px;display:inline-block"><span class="hint">The Assistant's own, within SimexOS AI's daily cap (Settings → AI analysis), so the teams can't use up what ExCon's analyses need.</span></label>
+  <h3>Instructions</h3>
+  <label>ExCon's instructions <span class="hint">Added after the built-in instructions below, for every answer: how to behave in this exercise (what to stress, what to refuse, a tone, a language). The participants never see them.</span>
+    <textarea name="assistant_prompt" rows="7" class="as-prompt" placeholder="e.g. Encourage the team to check figures with the government before using them. Answer in French when asked in French.">{{ cfg.assistant_prompt }}</textarea></label>
+  <label>Starter prompts <span class="hint">The buttons on a new chat, one per line: <code>label | the prompt</code> (or just the prompt). Empty: the built-in ones, shown as the example.</span>
+    <textarea name="assistant_ideas" rows="4" class="as-prompt" placeholder="{{ default_ideas }}">{{ cfg.assistant_ideas }}</textarea></label>
+  <details><summary class="small">The built-in instructions</summary><div class="as-builtin">{{ builtin }}</div></details>
+  <p><button class="btn">Save</button></p>
+</form>
+{% endblock %}

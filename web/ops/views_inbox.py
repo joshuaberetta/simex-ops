@@ -133,8 +133,10 @@ def signin_link(request, token):
     it just opens the mailbox."""
     user = signin.user_for(token)
     chat = request.GET.get("app") == "chat"  # SimexOS Messenger's home-screen app (views_messenger.manifest)
-    app = request.GET.get("app") == "1" or chat
-    home = "/chat/" if chat else "/inbox/"
+    if request.GET.get("app") == "assistant":  # the Assistant's (views_assistant.manifest)
+        chat = "assistant"
+    app = request.GET.get("app") == "1" or bool(chat)
+    home = "/assistant/" if chat == "assistant" else "/chat/" if chat else "/inbox/"
     if app and (request.user == user or request.COOKIES.get(SIGNED_OUT)):
         user = None
     if not user:
@@ -148,7 +150,7 @@ def signin_link(request, token):
         request.signin_method = "qr"
         login(request, user, backend=settings.AUTHENTICATION_BACKENDS[0])
         audit("signin_qr", user.username, user.username)
-    resp = redirect("/chat/" if chat else signin.setup_path(user))
+    resp = redirect(home if chat else signin.setup_path(user))
     resp.delete_cookie(SIGNED_OUT, domain=settings.SESSION_COOKIE_DOMAIN)
     return resp
 
@@ -907,8 +909,11 @@ def apps(v, request):
     member, lead, desk_p, rp = participant_of(user), leader_of(user), desk_of(user), rp_of(user)
     trainer = trainer_of(user)
     chat_on = messenger.enabled()
-    from . import drive
+    from . import assistant, drive
     drive_on = drive.enabled()
+    assistant_tile = None
+    if assistant.offered(user):  # the Assistant (ops/assistant.py): members and, if ExCon allows, leaders
+        assistant_tile = ("assistant", "Assistant", "/assistant/", "assistant")
 
     def tile(key, name, url, icon, n=0):
         return {"key": key, "name": name, "url": url, "icon": icon, "n": n}
@@ -921,6 +926,8 @@ def apps(v, request):
             tiles.append(tile("drive", "Drive", "/inbox/me/drive/", "drive"))
         if chat_on:
             tiles.append(tile("chat", "Messenger", "/chat/", "chat", messenger.unread_count(member) or 0))
+        if assistant_tile:
+            tiles.append(tile(*assistant_tile))
         tiles.append(tile("help", "Help", "/inbox/me/help/", "help"))
     elif member:
         tiles.append(tile("mail", f"{member.team.name} inbox", "/inbox/", "mail", _unread(member.team, None)))
@@ -931,6 +938,8 @@ def apps(v, request):
             tiles.append(tile("drive", "Drive", "/inbox/drive/", "drive"))
         if chat_on:
             tiles.append(tile("chat", "Messenger", "/chat/", "chat", messenger.unread_count(member) or 0))
+        if assistant_tile:
+            tiles.append(tile(*assistant_tile))
         tiles.append(tile("help", "Help", "/inbox/help/", "help"))
     elif lead:
         tiles += [tile("mail", "My mail", "/inbox/", "mail", _unread(lead.team, lead)),
@@ -943,6 +952,8 @@ def apps(v, request):
         if chat_on:
             tiles += [tile("chat", "Messenger", "/chat/", "chat", messenger.unread_count(lead) or 0),
                       tile("team_chat", f"{lead.team.name} chats", "/chat/team/", "chat_team")]
+        if assistant_tile:
+            tiles.append(tile(*assistant_tile))
         if roleplay.has_role_plays(lead):
             tiles.append(tile("rp", "Role plays", "/inbox/rp/", "roleplay"))
         tiles.append(tile("help", "Help", "/inbox/help/", "help"))

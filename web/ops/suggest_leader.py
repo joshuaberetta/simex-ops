@@ -133,7 +133,9 @@ class Scope:
         self.ctx = team_ctx(self.team)
 
     def mails(self):
-        return Mail.objects.filter(team=self.team, owner__in=[None, self.leader], trashed_at__isnull=True)
+        # The team inbox (owner None) and the leader's own: owner__in=[None, ...] would drop the None.
+        return Mail.objects.filter(team=self.team, trashed_at__isnull=True).filter(
+            Q(owner__isnull=True) | Q(owner=self.leader))
 
     def mail(self, mid):
         return self.mails().filter(pk=mid).first() if str(mid).isdigit() else None

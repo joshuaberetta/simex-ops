@@ -74,6 +74,12 @@ def richbody_light(m, base=""):
 
 
 @register.filter
+def any_assistant(teams):
+    """Whether any team of the ExCon report's figures used the Assistant."""
+    return any((t or {}).get("assistant") for t in teams or [])
+
+
+@register.filter
 def joinlist(v, sep=", "):
     if isinstance(v, str):
         return v

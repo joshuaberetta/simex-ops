@@ -77,6 +77,13 @@ If ExCon has turned it on, **Messenger** is in the app drawer (the grid of nine 
 - **No connection?** Messenger still opens on a device you've used it on, with your chats and their latest messages. Write as usual: a clock 🕓 shows the message is waiting, and it goes by itself when you're back online.
 - **ExCon can read everything sent in Messenger**, including edited and deleted messages, and your team leader can read your team's chats.
 
+## Assistant (AI)
+If ExCon has turned it on, **Assistant** is in the app drawer: SimexOS AI, as you'd use an AI assistant on a deployment.
+- **Ask** anything in your own words. It can search the exercise's websites (and link the pages it used), read files you attach (the paper clip), your team's Drive and your mail, and draft documents: a situation report, a plan, a letter. A drafted document comes as a card: **Word**, **Markdown**, **Copy** or **Save to Drive**.
+- It only knows what you can see, and it can be wrong: check what matters before you use it.
+- **On a phone:** tap **Share**, then **Add to Home Screen**, to make it an app of its own.
+- **ExCon can read your chats with the Assistant**, deleted ones too. Your team leader can't.
+
 ## What's new
 The **megaphone** at the top lists what is new in SimexOS. A small star on it means there is something new: click it to read it.
 

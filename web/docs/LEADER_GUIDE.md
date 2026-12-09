@@ -45,6 +45,9 @@ Your team's **Drive** (the tab, or **Drive** in the app drawer) is the same Driv
 ## Messenger
 If ExCon has turned it on, the app drawer has **Messenger** (your own chats: your team's room, your members, groups you start) and **Team A chats**: every chat of your team, read-only, the members' direct chats with each other and with the personas included. Reading them marks nothing read for anyone.
 
+## Assistant
+If ExCon has turned it on for team leaders, the app drawer has **Assistant**: SimexOS AI for your own questions, as it is for your members (it searches the exercise's websites, reads files you attach, your team's Drive and the mail you can see, and drafts documents). Your members' chats with it are theirs and ExCon's: you don't see them.
+
 ## Dashboard
 Messages written, injects answered, median time to the first reply, late or missing replies, delivered → read → answered, who in the team is writing (with their team role, e.g. Deputy Team Leader, if ExCon gave them one), the work by team role (messages written and their share, time to reply, messages read, documents opened), replies per hour, and SimexOS AI's reading: tone, quality, possibly AI-written replies with the reasons, flags, what the team asks for and what it commits to. Click a time to open the conversation in the Team inbox. The page refreshes every two minutes.
 

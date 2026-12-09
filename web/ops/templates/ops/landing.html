@@ -69,7 +69,7 @@
       <tr><th scope="row">Injects</th><td>Someone watches the clock and pastes each email by hand.</td><td>The MEL is imported, checked for gaps and sent on schedule to every team, in the app or by real email. Each delivery is logged, and a mistaken one can be withdrawn.</td></tr>
       <tr><th scope="row">Personas</th><td>Control staff juggle webmail tabs and lose track of who answered whom.</td><td>One persona desk holds every persona's mail, shows what is waiting and for how long, hands conversations to named people, and drafts answers in character for them to edit.</td></tr>
       <tr><th scope="row">Seeing the teams</th><td>You find out at the hotwash.</td><td>Dashboards show, per team, what was read, answered and how fast, with the tone and quality of each reply, and the network shows who talks to whom.</td></tr>
-      <tr><th scope="row">Participants' tools</th><td>Personal email and messaging apps, with exercise mail mixed into real mail.</td><td>A team inbox and their own mailbox, Messenger, Calendar and Drive, in the scenario's time, made for phones and poor connections and working offline.</td></tr>
+      <tr><th scope="row">Participants' tools</th><td>Personal email and messaging apps, with exercise mail mixed into real mail.</td><td>A team inbox and their own mailbox, Messenger, Calendar, Drive and an AI assistant, in the scenario's time, made for phones and poor connections and working offline.</td></tr>
       <tr><th scope="row">Review</th><td>Evaluators read hundreds of emails after the event.</td><td>Every reply and every document is read as it arrives. Rubric scores are suggested, never imposed, and each team's report is drafted from the record.</td></tr>
     </tbody>
   </table>
@@ -80,7 +80,7 @@
   <h2 id="who-h">One system for everyone in the exercise</h2>
   <p class="intro">Each person signs in to what their role needs, on a laptop or a phone. Teams never see each other's mail, and nobody but exercise control sees what control knows.</p>
   <ul class="roles">
-    <li><a href="#participants"><b>Participants</b><span>Mail, Messenger, Calendar, Drive and the scenario's websites, in the scenario's time.</span></a></li>
+    <li><a href="#participants"><b>Participants</b><span>Mail, Messenger, Calendar, Drive, the Assistant and the scenario's websites, in the scenario's time.</span></a></li>
     <li><a href="#leaders"><b>Team leaders</b><span>Their own mailbox, the team's inbox and members' boxes, the team's dashboard.</span></a></li>
     <li><a href="#desk"><b>Persona desk</b><span>Every persona's mail in one place, assignments, drafts in character, AI personas.</span></a></li>
     <li><a href="#roleplay"><b>Role players</b><span>Face-to-face, phone and VTC sittings, scripts and reminders on their phones.</span></a></li>
@@ -149,6 +149,16 @@
     <figure>
       <a class="zoom" href="{% static 'ops/landing/gov.webp' %}"><img src="{% static 'ops/landing/gov.webp' %}" loading="lazy" width="2000" height="1250" alt="A made-up government portal: the Government of Kesmara's front page with an official banner, a search box and the latest news."></a>
       <figcaption>The Government of Kesmara's portal, with the news the NDMA published this morning.</figcaption>
+    </figure>
+  </div>
+  <div class="split reverse">
+    <div class="copy">
+      <h3>Assistant</h3>
+      <p>An AI assistant like the ones responders use on a real deployment, inside the exercise. Participants ask in their own words; it searches the scenario's websites and cites them, reads the files they attach, their team's Drive and their mail, and drafts situation reports, plans and letters they download as Word or save to the Drive. It knows only what that person can see. Exercise control reads every chat, sees how each team and person uses it, and steers it: which teams have it, what it may do, its limits and its instructions.</p>
+    </div>
+    <figure>
+      <a class="zoom" href="{% static 'ops/landing/assistant.webp' %}"><img src="{% static 'ops/landing/assistant.webp' %}" loading="lazy" width="2000" height="1306" alt="SimexOS Assistant: a team member asks whether Marbel district can be reached by road; the answer cites the government portal's news, and below it a drafted Situation Report No. 2 with Word, Markdown, Copy and Save to Drive."></a>
+      <figcaption>Road access to Marbel from the government's site, and sitrep no. 2 drafted from the team's mail and the flash update.</figcaption>
     </figure>
   </div>
   <figure class="wide">
@@ -382,6 +392,7 @@
         <li>Calendar with invitations to teams and personas, in the scenario's time</li>
         <li>Drive for the team's products, with versions and comments from exercise control</li>
         <li>Simulated websites: government portal, news, and ReliefWeb- and HDX-style portals, released as the story moves</li>
+        <li>An AI assistant, like ChatGPT inside the exercise: searches the simulated websites, reads their files and mail, drafts documents to Word or the Drive; exercise control sees how each team uses it and sets its instructions</li>
         <li>Several logins in one browser, and QR sign-in</li>
       </ul>
     </div>

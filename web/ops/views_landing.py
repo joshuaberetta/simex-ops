@@ -29,8 +29,8 @@ ROADMAP = [
                              "see it ripple through the stories that depend on it."),
         ("Boards as products", "Photos of the OSOCC's boards and whiteboards captured as team products, read and "
                                "reviewed like any document."),
-        ("AI inside the exercise", "An assistant participants can use as they would in a real deployment, and "
-                                   "AI characters in Messenger, such as an interviewer who questions a team."),
+        ("AI characters in Messenger", "AI characters participants chat with, such as an interviewer who "
+                                       "questions a team."),
     ]),
 ]
 

@@ -3,6 +3,7 @@ from django.urls import include, path
 from . import mcp, oauth
 from . import views_accounts as acc
 from . import views_ai as a
+from . import views_assistant as asv
 from . import views_cal_seed as cs
 from . import views_meetings as mt
 from . import views_messenger as msg
@@ -175,6 +176,27 @@ urlpatterns = [
     path("inbox/rp/slot/<int:sid>/status/", rpp.slot_status),
     path("inbox/rp/file/<int:fid>/", rpp.file_get),
     path("inbox/", include(mail_patterns)),
+    # The Assistant (views_assistant.py): the participants' ChatGPT-style app, and ExCon's /assistants/.
+    path("assistant/", asv.app),
+    path("assistant/c/<int:cid>/", asv.app_chat),
+    path("assistant/sw.js", asv.service_worker),
+    path("assistant/manifest.webmanifest", asv.manifest),
+    path("assistant/chats/", asv.chats),
+    path("assistant/ask/", asv.ask),
+    path("assistant/chat/<int:cid>/", asv.chat),
+    path("assistant/chat/<int:cid>/rename/", asv.rename),
+    path("assistant/chat/<int:cid>/delete/", asv.delete),
+    path("assistant/turn/<int:tid>/", asv.turn),
+    path("assistant/turn/<int:tid>/stop/", asv.stop),
+    path("assistant/turn/<int:tid>/doc/<str:did>/", asv.document),
+    path("assistant/turn/<int:tid>/doc/<str:did>/drive/", asv.to_drive),
+    path("assistant/file/<int:fid>/", asv.file_get),
+    path("assistants/", asv.excon),
+    path("assistants/settings/", asv.excon_settings),
+    path("assistants/chats/", asv.excon_chats),
+    path("assistants/c/<int:cid>/", asv.excon_chat),
+    path("assistants/turn/<int:tid>/doc/<str:did>/", asv.excon_document),
+    path("assistants/file/<int:fid>/", asv.excon_file),
     # SimexOS Messenger (views_messenger.py): its own home-screen app, a leader's read-only view of their team's
     # chats, and ExCon's (/chats/).
     path("chat/", msg.app),

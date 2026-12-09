@@ -239,6 +239,58 @@ def tool_create(params, purpose, ref):
     return r, used
 
 
+def tool_stream(params, purpose, ref, on_text=None):
+    """tool_create, with the answer's text handed to on_text(delta) as it is written (the
+    Assistant). A client without streaming (the tests' fakes) gets one create(). Returns
+    (response, model used); raises AiError."""
+    global _no_fallbacks
+    import anthropic
+    c, model = client(), params["model"]
+    if on_text is None or not hasattr(c.messages, "stream"):
+        r, used = tool_create(params, purpose, ref)
+        if on_text:
+            for b in r.content:
+                if getattr(b, "type", "") == "text" and getattr(b, "text", ""):
+                    on_text(b.text)
+        return r, used
+
+    def run(stream):
+        with stream as s:
+            for text in s.text_stream:
+                on_text(text)
+            return s.get_final_message()
+
+    try:
+        if provider() == "anthropic" and not _no_fallbacks:
+            try:
+                r = run(c.beta.messages.stream(**params, betas=["server-side-fallback-2026-07-01"], fallbacks="default"))
+            except anthropic.BadRequestError as e:
+                if "fallback" not in str(e).lower():
+                    raise
+                _no_fallbacks = True
+                r = run(c.messages.stream(**params))
+        else:
+            r = run(c.messages.stream(**params))
+    except anthropic.APIStatusError as e:
+        AiCall.objects.create(purpose=purpose, ref=ref, model=model, ok=False, error=f"{e.status_code}: {e.message}"[:2000])
+        raise AiError(f"{type(e).__name__} {e.status_code}: {e.message}"[:500]) from e
+    except anthropic.APIConnectionError as e:
+        AiCall.objects.create(purpose=purpose, ref=ref, model=model, ok=False, error=str(e)[:2000])
+        raise AiError(f"Could not reach the model: {e}"[:500]) from e
+    except AiError:
+        raise
+    except Exception as e:
+        log.exception("streamed tool loop call failed")
+        AiCall.objects.create(purpose=purpose, ref=ref, model=model, ok=False, error=f"{type(e).__name__}: {e}"[:2000])
+        raise AiError(f"{type(e).__name__}: {e}"[:500]) from e
+    u, used = r.usage, getattr(r, "model", None) or model
+    AiCall.objects.create(purpose=purpose, ref=ref, model=used, input_tokens=u.input_tokens, output_tokens=u.output_tokens,
+                          cache_read_tokens=getattr(u, "cache_read_input_tokens", 0) or 0, cost_usd=cost(used, u))
+    if r.stop_reason == "refusal":
+        raise AiError("The model declined to answer this.")
+    return r, used
+
+
 def block_dict(b):
     """A response content block as a dict, to send back in the next request of a tool loop."""
     if hasattr(b, "model_dump"):

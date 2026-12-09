@@ -273,7 +273,7 @@
     await Promise.race([(async () => {
       await tell({ type: "clear" });
       // Messenger's copy too (messenger.js): signing out here signs out of both.
-      for (const k of await caches.keys()) if (k.startsWith("simex-mail-pages") || k.startsWith("simex-chat-pages")) await caches.delete(k);
+      for (const k of await caches.keys()) if (k.startsWith("simex-mail-pages") || k.startsWith("simex-chat-pages") || k.startsWith("simex-assistant-pages")) await caches.delete(k);
       if (dbp) (await dbp).close();
       for (const name of [DB, "simex-chat-offline"]) await new Promise((r) => { const d = indexedDB.deleteDatabase(name); d.onsuccess = d.onerror = d.onblocked = r; });
       Object.keys(localStorage).filter((k) => k.startsWith("simex-chat-draft:")).forEach((k) => localStorage.removeItem(k));
