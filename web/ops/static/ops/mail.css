@@ -41,6 +41,16 @@ button { font: inherit; color: inherit; }
 .gm-acc-name { font-size: 20px; margin-bottom: 4px; }
 .gm-acc-mail { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
 .gm-pill-btn { display: inline-block; border: 1px solid #747775; border-radius: 20px; padding: 8px 20px; background: #fff; cursor: pointer; }
+/* Other logins in this browser (ops/accounts.py, _accounts.html) */
+.gm-acc-others { margin: 16px -8px 0; background: #fff; border-radius: 16px; overflow: hidden; text-align: left; }
+.gm-acc-row { display: flex; gap: 12px; align-items: center; width: 100%; padding: 10px 14px; border: 0; background: none; cursor: pointer; font: inherit; text-align: left; }
+.gm-acc-row:hover { background: #f2f6fc; }
+.gm-acc-others form + form { border-top: 1px solid #e3e3e3; }
+.gm-acc-row .gm-avatar { width: 32px; height: 32px; font-size: 14px; flex: none; }
+.gm-acc-row small { display: block; color: var(--muted); font-size: 12px; }
+.gm-acc-add .gm-avatar { background: #e9eef6; color: #444746; font-size: 20px; }
+.gm-acc-all { margin-top: 12px; }
+.gm-acc-all button { border: 0; background: none; color: var(--muted); cursor: pointer; font: inherit; font-size: 13px; text-decoration: underline; }
 
 /* layout */
 .gm-body { display: flex; height: calc(100% - 64px); }

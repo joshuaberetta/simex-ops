@@ -23,6 +23,17 @@ def whatsnew(request):
     return {"whatsnew": SimpleLazyObject(lambda: wn.for_user(user) or {})}
 
 
+def accounts(request):
+    """The other logins remembered in this browser (ops/accounts.py), for the account menus;
+    lazily: only pages that show the menu ask."""
+    user = getattr(request, "user", None)
+    if not user or not user.is_authenticated:
+        return {}
+    from django.utils.functional import SimpleLazyObject
+    from . import accounts as acc
+    return {"other_logins": SimpleLazyObject(lambda: acc.others(request))}
+
+
 def status(request):
     user = getattr(request, "user", None)
     if not user or not user.is_authenticated:

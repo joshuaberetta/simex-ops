@@ -17,6 +17,12 @@ EVERYONE = {PARTICIPANT, LEADER, DESK, RP, EXCON}
 SHOWN = 8  # notes listed in the drawer (the newest)
 
 ENTRIES = [
+    {"key": "2026-12-switch-login", "date": date(2026, 12, 9), "who": {LEADER, DESK, EXCON},
+     "title": "Switch between your logins",
+     "body": "Hold more than one login (team leader, persona desk, ExCon)? No need for a second browser: open the "
+             "account menu (your initial at the top right in SIMEX Mail, your name in ExCon), choose **Add another "
+             "login** and sign in. Both stay signed in on this device: switch with one click. **Sign out of all "
+             "logins** when you leave a shared computer."},
     {"key": "2026-12-light-mode", "date": date(2026, 12, 9), "who": MAIL,
      "title": "Light mode, for a slow connection",
      "body": "At the bottom of the left-hand menu, **Light mode** saves data: pictures in messages load only when you "

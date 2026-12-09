@@ -955,8 +955,8 @@
     navigator.serviceWorker.addEventListener("message", (e) => { if (e.data && e.data.type === "simex-push") poll(); });
     // Signing out stops this device's notifications (a shared phone or laptop must not show the
     // last team's mail); signing in again turns them back on.
-    const out = document.querySelector('form[action="/logout/"]');
-    if (out) out.addEventListener("submit", (e) => {
+    // (Switching login, form[data-switch], keeps them: the server moves them to the new login.)
+    for (const out of document.querySelectorAll('form[action="/logout/"]')) out.addEventListener("submit", (e) => {
       if (out.dataset.done) return;
       e.preventDefault();
       out.dataset.done = "1";

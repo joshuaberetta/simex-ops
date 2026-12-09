@@ -114,6 +114,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "ops.middleware.LastSeen",
+    "ops.accounts.Middleware",  # the logins remembered in this browser (ops/accounts.py)
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -131,6 +132,7 @@ TEMPLATES = [{
         "ops.context.source",
         "ops.context.whatsnew",
         "ops.context.sim",
+        "ops.context.accounts",
     ]},
 }]
 WSGI_APPLICATION = "simex.wsgi.application"

@@ -262,13 +262,14 @@
       r.onerror = () => resolve(0);
     }).catch(() => resolve(0));
   });
-  // Signing out clears this device: the pages kept and the Outbox (asked first if anything waits).
+  // Signing out clears this device: the pages kept and the Outbox (asked first if anything waits);
+  // so does switching to another login or adding one (form[data-switch], ops/accounts.py).
   document.addEventListener("submit", async (e) => {
     const out = e.target;
-    if (!out.matches || !out.matches('form[action="/logout/"]') || out.dataset.offlineDone) return;
+    if (!out.matches || !out.matches('form[action="/logout/"], form[data-switch]') || out.dataset.offlineDone) return;
     e.preventDefault(); e.stopImmediatePropagation();
     const waiting = (await all().catch(() => [])).filter((i) => i.kind === "send" || i.kind === "draft").length + await chatWaiting();
-    if (waiting && !confirm(`${waiting} message${waiting === 1 ? "" : "s"} on this device (SIMEX Mail's Outbox, Messenger) ${waiting === 1 ? "hasn't" : "haven't"} been sent yet. Sign out anyway? ${waiting === 1 ? "It" : "They"} will be deleted from this device.`)) return;
+    if (waiting && !confirm(`${waiting} message${waiting === 1 ? "" : "s"} on this device (SIMEX Mail's Outbox, Messenger) ${waiting === 1 ? "hasn't" : "haven't"} been sent yet. ${out.dataset.switch !== undefined ? "Switch login" : "Sign out"} anyway? ${waiting === 1 ? "It" : "They"} will be deleted from this device.`)) return;
     await Promise.race([(async () => {
       await tell({ type: "clear" });
       // Messenger's copy too (messenger.js): signing out here signs out of both.

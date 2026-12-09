@@ -38,7 +38,18 @@
   </nav>
   {% else %}<div class="brand">SIMEX</div>{% endif %}
   {% if user.is_authenticated %}
-  <form method="post" action="/logout/" class="logout">{% csrf_token %}{% if excon %}<button type="button" class="nt-toggle" data-nt-toggle aria-controls="notices" aria-expanded="false" title="Notifications">Notifications <span class="badge" data-nt-count hidden></span>{% if whatsnew.new %}<span class="wn-dot" data-wn-dot title="What's new"></span>{% endif %}</button><a href="/help/" class="help{% if tab == 'help' %} on{% endif %}">Help</a>{% endif %}<span class="who">{% if participant %}{{ participant.name }}{% else %}{{ user.get_username }}{% endif %}</span> <button class="link">Log out</button></form>
+  <div class="logout">{% if excon %}<button type="button" class="nt-toggle" data-nt-toggle aria-controls="notices" aria-expanded="false" title="Notifications">Notifications <span class="badge" data-nt-count hidden></span>{% if whatsnew.new %}<span class="wn-dot" data-wn-dot title="What's new"></span>{% endif %}</button><a href="/help/" class="help{% if tab == 'help' %} on{% endif %}">Help</a>{% endif %}
+    <details class="acct">{% comment %}the account menu: other logins in this browser (ops/accounts.py){% endcomment %}
+      <summary class="who" title="Switch login or log out">{% if participant %}{{ participant.name }}{% else %}{{ user.get_username }}{% endif %}{% if other_logins %} <span class="acct-n">+{{ other_logins|length }}</span>{% endif %}</summary>
+      <div class="acct-menu">
+        {% for o in other_logins %}<form method="post" action="/login/switch/" data-switch>{% csrf_token %}<input type="hidden" name="to" value="{{ o.pk }}"><button title="Switch to {{ o.username }}"><b>{{ o.name }}</b><small>{{ o.what|default:o.username }}</small></button></form>{% endfor %}
+        <form method="post" action="/login/add/" data-switch>{% csrf_token %}<button><b>+ Add another login</b><small>Keeps this one: switch back here in one click</small></button></form>
+        <form method="post" action="/logout/">{% csrf_token %}<button class="link">Log out</button></form>
+        {% if other_logins %}<form method="post" action="/logout/">{% csrf_token %}<input type="hidden" name="all" value="1"><button class="link">Log out of all logins</button></form>{% endif %}
+      </div>
+    </details>
+  </div>
+  <script src="{% static 'ops/accounts.js' %}" defer></script>
   {% endif %}
 </header>
 {% if excon %}
