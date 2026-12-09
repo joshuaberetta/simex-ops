@@ -202,7 +202,7 @@ def record_engagement(m, what, data, created_at=None):
 
 
 def record_read(mails, person, user_agent="", what="read", link=None):
-    """In-app: a participant opened a conversation (read) or downloaded a file (download).
+    """In-app: a participant opened a conversation (read), downloaded a file (download) or previewed one (preview).
     Counts on the Message that delivered each item, first time kept."""
     now = timezone.now()
     for mail in mails:
@@ -214,6 +214,10 @@ def record_read(mails, person, user_agent="", what="read", link=None):
             m.open_count += 1
             m.opened_at = m.opened_at or now
             m.save(update_fields=["open_count", "opened_at"])
+        elif what == "preview":  # a file looked at in the page (ops/preview.py): the message was read
+            if not m.opened_at:
+                m.opened_at, m.open_count = now, max(m.open_count, 1)
+                m.save(update_fields=["opened_at", "open_count"])
         else:
             m.click_count += 1
             m.clicked_at = m.clicked_at or now

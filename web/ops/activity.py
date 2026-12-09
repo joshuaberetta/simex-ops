@@ -146,11 +146,12 @@ def timeline(person, limit=500, group=""):
             items.append({"at": a.at, "group": "mail", "text": " ".join(x for x in (ACTION_TEXT.get(a.action, a.action), what) if x),
                           "detail": " · ".join(x for x in (f"“{extra}”" if extra else "", "in " + where) if x)})
     if group in ("", "read"):
-        for e in Event.objects.filter(person=person, type__in=("read", "download")).select_related("message").order_by("-at")[:limit]:
+        for e in Event.objects.filter(person=person, type__in=("read", "download", "preview")).select_related("message").order_by("-at")[:limit]:
             m = e.message
-            items.append({"at": e.at, "group": "read",
-                          "text": f"Opened “{m.subject}”" if e.type == "read" else f"Downloaded {e.link or 'a file'}",
-                          "detail": (f"from “{m.subject}”" if e.type == "download" else "") or device(e.user_agent or ""),
+            text = {"read": f"Opened “{m.subject}”", "preview": f"Previewed {e.link or 'a file'}"}.get(
+                e.type, f"Downloaded {e.link or 'a file'}")
+            items.append({"at": e.at, "group": "read", "text": text,
+                          "detail": (f"from “{m.subject}”" if e.type != "read" else "") or device(e.user_agent or ""),
                           "link": f"/log/{m.id}/"})
     if group in ("", "sent"):
         for r in Response.objects.filter(person=person).order_by("-received_at")[:limit]:

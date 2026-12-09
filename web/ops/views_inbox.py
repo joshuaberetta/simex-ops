@@ -465,7 +465,7 @@ TRACKED = {"star", "unstar", "read", "unread", "archive", "unarchive", "trash", 
            "move", "discard", "label_create", "label_delete", "search", "filter", "draft", "send",
            "cal_create", "cal_update", "cal_cancel", "cal_rsvp",  # SIMEX Calendar (ops/calendar.py)
            "drive_upload", "drive_folder", "drive_rename", "drive_move", "drive_trash", "drive_restore",
-           "drive_product", "drive_download"}  # the team's Drive (ops/drive.py)
+           "drive_product", "drive_download", "drive_preview"}  # the team's Drive (ops/drive.py)
 
 
 def track(v, action, threads=(), **detail):
@@ -2213,7 +2213,7 @@ def push_subscribe(request, v):
 
 MAIL_ASSETS = ("ops/mail.css", "ops/apps.css", "ops/whatsnew.css", "ops/notify.js", "ops/rte.js", "ops/mail_offline.js",
                "ops/mail.js", "ops/apps.js", "ops/whatsnew.js", "ops/icon-192.png", "ops/drive.css", "ops/drive.js",
-               "ops/icons.svg", "ops/accounts.js")
+               "ops/icons.svg", "ops/accounts.js", "ops/preview.js", "ops/preview.css")
 
 
 def service_worker(request):
@@ -2261,7 +2261,15 @@ def mail_file(request, fid, as_team=None, box="", pid=None):
     trainer_view = trainer and mail.team_id == trainer.team_id
     if not (mine or team_view or peer_view or trainer_view or is_excon(request.user) or desk_of(request.user)):
         raise Http404
-    from . import blobstore
+    from . import blobstore, preview
+    if preview.wanted(request) and not a.cid:  # a preview in the page (ops/preview.py), never from Spaces
+        data = a.content()
+        if data is None:
+            raise Http404
+        if mine and mail.folder == "inbox" and mail.message_id and not prefetching(request):
+            inbound.record_read([mail], person or leader, request.META.get("HTTP_USER_AGENT", ""), what="preview",
+                                link=a.filename)
+        return preview.respond(request, data, a.filename)
     direct = blobstore.redirect(request, a, re.sub(r"[\r\n]+", " ", a.filename))
     if direct is not None:  # straight from Spaces (settings.BLOB_REDIRECT); the download counted as ever
         if mine and mail.folder == "inbox" and mail.message_id and not prefetching(request):
