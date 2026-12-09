@@ -17,6 +17,12 @@ EVERYONE = {PARTICIPANT, LEADER, DESK, RP, EXCON}
 SHOWN = 8  # notes listed in the drawer (the newest)
 
 ENTRIES = [
+    {"key": "2026-12-compose-dock", "date": date(2026, 12, 9), "who": MAIL,
+     "title": "Drafts stay open while you read your mail",
+     "body": "Minimise a message you are writing and go on reading: it stays at the bottom of the screen, "
+             "on every page of your mailbox, with its attachments and pictures, until you send or close it. "
+             "Write several at once, side by side. A reply you leave goes with you and is back under its "
+             "conversation when you open it again."},
     {"key": "2026-12-light-mode", "date": date(2026, 12, 9), "who": MAIL,
      "title": "Light mode, for a slow connection",
      "body": "At the bottom of the left-hand menu, **Light mode** saves data: pictures in messages load only when you "

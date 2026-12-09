@@ -2198,7 +2198,7 @@ def push_subscribe(request, v):
 
 MAIL_ASSETS = ("ops/mail.css", "ops/apps.css", "ops/whatsnew.css", "ops/notify.js", "ops/rte.js", "ops/mail_offline.js",
                "ops/mail.js", "ops/apps.js", "ops/whatsnew.js", "ops/icon-192.png", "ops/drive.css", "ops/drive.js",
-               "ops/icons.svg")
+               "ops/icons.svg", "ops/compose_dock.js")
 
 
 def service_worker(request):
