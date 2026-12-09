@@ -1,4 +1,4 @@
-"""ChatSIMEX (ops/desk_chat.py, views_desk_chat.py): the persona desk's chat with SIMEX AI. What it
+"""AI chat (ops/desk_chat.py, views_desk_chat.py): the persona desk's chat with SimexOS AI. What it
 may read (the desk's mailbox, the teams' internal mailboxes as the desk reads them), how each
 source is labelled per team, "who is" lookups, the draft check (teams never cross), the private
 chats and the routes. A fake model; nothing here is exercise content."""
@@ -197,13 +197,13 @@ def test_nobody_else_reaches_it_and_it_can_be_turned_off(excon, chat_on):
         assert cl.post(f"/inbox/desk/chat/{c['id']}/ask/", {"question": "x"}).status_code == 403
     assert Client().get("/inbox/desk/chat/").status_code == 302
     page = d.get("/inbox/desk/").content.decode()
-    assert "data-chat-toggle" in page and "ChatSIMEX" in page
+    assert "data-chat-toggle" in page and "AI chat" in page
     assert "data-chat-toggle" in d.get(f"/inbox/as/{w.ta.id}/").content.decode()  # on the teams it views too
     assert "data-chat-toggle" not in participant("b", "Ola").get("/inbox/").content.decode()
     assert "data-chat-toggle" not in leader("b").get("/inbox/").content.decode()
     conf.put("desk_chat", "0")
     r = d.post(f"/inbox/desk/chat/{c['id']}/ask/", {"question": "x"}, headers=FETCH)
-    assert r.status_code == 400 and "ChatSIMEX is off" in r.json()["error"]
+    assert r.status_code == 400 and "AI chat is off" in r.json()["error"]
     assert "data-chat-toggle" not in d.get("/inbox/desk/").content.decode()
 
 

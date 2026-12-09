@@ -1,4 +1,4 @@
-"""SIMEX Messenger on the persona desk (ops/messenger_desk.py): a team's turns to a persona are
+"""SimexOS Messenger on the persona desk (ops/messenger_desk.py): a team's turns to a persona are
 Responses, the desk answers as the persona (a Message of kind chat), the desk's sections and
 DeskConversation chat:<room>, and AI personas answering in chat."""
 

@@ -74,7 +74,7 @@ def test_username_column_never_renames(excon):
     Sender.objects.create(local_part="who", domain="epeigonia.org")
     rows = senders_import.read("s.csv", b"Username,Alias\nwho-2,who@epeigonia.org\n")
     items, _ = senders_import.plan(rows)
-    assert items[0]["action"] == "skip" and "already the SIMEX Mail address of who" in items[0]["problems"][0]
+    assert items[0]["action"] == "skip" and "already the SimexOS Mail address of who" in items[0]["problems"][0]
 
 
 def test_senders_page_saves_notes_and_category(excon):

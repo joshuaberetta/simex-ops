@@ -1,4 +1,4 @@
-"""The simulation clock (ops/simclock.py): SIMEX Mail dates mail at the scenario's time, members
+"""The simulation clock (ops/simclock.py): SimexOS Mail dates mail at the scenario's time, members
 see only it, leaders, the persona desk and ExCon see both; the clock widget and its settings."""
 
 from datetime import datetime, timedelta

@@ -1,4 +1,4 @@
-"""SIMEX Messenger (ops/messenger.py): rooms, posts, who may read what (teams never cross, a
+"""SimexOS Messenger (ops/messenger.py): rooms, posts, who may read what (teams never cross, a
 member added later reads from then on), the poll by cursor, pushes once per burst, edits and
 deletions kept for ExCon, the leader's read-only view, Files, clearing and backups."""
 
@@ -47,7 +47,7 @@ def test_off_by_default_and_for_teams_only(excon):
     assert Client().get("/chat/").status_code == 302  # signed out: to the sign-in page
     assert pa.get("/chats/").status_code in (302, 403)
     m = pa.get("/chat/manifest.webmanifest").json()
-    assert m["id"] == "/chat/" and m["name"] == "SIMEX Messenger" and "app=chat" in m["start_url"]
+    assert m["id"] == "/chat/" and m["name"] == "SimexOS Messenger" and "app=chat" in m["start_url"]
     assert "simex-messenger-" in pa.get("/chat/sw.js").content.decode()
 
 

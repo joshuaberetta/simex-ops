@@ -1,4 +1,4 @@
-"""Filter views of SIMEX Mail lists (ops/mail_filters.py): quick filters in every mailbox, more
+"""Filter views of SimexOS Mail lists (ops/mail_filters.py): quick filters in every mailbox, more
 on the persona desk; carried through paging, search and the thread view's neighbours."""
 
 from datetime import timedelta

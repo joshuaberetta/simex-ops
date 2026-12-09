@@ -1,4 +1,4 @@
-"""SIMEX Calendar, step 2: guests and invitations. Guests come from the organiser mailbox's
+"""SimexOS Calendar, step 2: guests and invitations. Guests come from the organiser mailbox's
 address book (checked on save as on send), invitations travel as mail through that mailbox's
 own way of sending (so the persona desk, the Network and withdrawing see them), guests answer
 Yes / Maybe / No, and members never get a real date."""

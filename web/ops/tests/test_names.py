@@ -1,6 +1,6 @@
-"""Participants' names for SIMEX AI writing as a persona (ops/names.py, PRODUCT-479): the roster with
+"""Participants' names for SimexOS AI writing as a persona (ops/names.py, PRODUCT-479): the roster with
 the names people go by, who wrote and signed each message, and the check of an answer's names in
-the AI personas, Suggest a reply and ChatSIMEX. Fake models; made-up people."""
+the AI personas, Suggest a reply and AI chat. Fake models; made-up people."""
 
 import io
 import json
@@ -124,7 +124,7 @@ def test_npc_flags_an_unknown_name_but_still_sends(excon, npc_on):
     assert "names" not in NpcReply.objects.order_by("-id").first().out
 
 
-# --- Suggest a reply and ChatSIMEX ----------------------------------------------------------------
+# --- Suggest a reply and AI chat ----------------------------------------------------------------
 
 def test_suggestion_is_told_the_names_and_warned_of_another_teams_person(excon):
     setup(excon)

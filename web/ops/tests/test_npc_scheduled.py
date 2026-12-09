@@ -24,7 +24,7 @@ def test_team_message_drafted_at_once_and_edited_on_the_desk(excon, fake):
     d = desk_client()
     t = desk_thread(r)
     job = NpcReply.objects.get()
-    # Before the draft: listed in Scheduled, the conversation says SIMEX AI is drafting.
+    # Before the draft: listed in Scheduled, the conversation says SimexOS AI is drafting.
     page = d.get("/inbox/desk/?folder=scheduled")
     assert [x["thread"] for x in page.context["rows"]] == [t]
     assert "drafting Grace Mwangi" in page.content.decode()

@@ -1,4 +1,4 @@
-"""Notes on mail and SIMEX AI's reading of a conversation (ops/mail_notes.py, views_notes.py):
+"""Notes on mail and SimexOS AI's reading of a conversation (ops/mail_notes.py, views_notes.py):
 who writes and reads them where, the reading and its updates, the lists and exports."""
 
 import pytest

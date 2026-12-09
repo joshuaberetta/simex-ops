@@ -139,7 +139,7 @@ def test_answer_to_a_login_email_is_ignored():
     p = participant("a", "Amina").person
     Person.objects.filter(pk=p.pk).update(personal_email="amina@home.org")
     r = inbound._new_email("rcv-l", {"from": "amina@home.org", "to": [f"{logins.FROM_LOCAL}@simex.kobolabs.dev"],
-                                     "subject": "Re: Your SIMEX Mail login"})
+                                     "subject": "Re: Your SimexOS Mail login"})
     assert r.status == "ignored"
 
 

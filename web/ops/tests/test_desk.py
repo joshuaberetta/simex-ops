@@ -1,4 +1,4 @@
-"""The persona desk (ops/desk.py): ExCon role-players sharing one SIMEX Mail mailbox where the
+"""The persona desk (ops/desk.py): ExCon role-players sharing one SimexOS Mail mailbox where the
 teams' mail to the personas arrives, writing as any persona but the team leader one, reading
 every team's mailbox read-only, with no access to the ExCon screens."""
 
@@ -36,7 +36,7 @@ def setup(excon):
 
 
 def team_writes(pa, team, body="We need the road status."):
-    """Team A answers the 3-13 inject (from donotreply) in SIMEX Mail."""
+    """Team A answers the 3-13 inject (from donotreply) in SimexOS Mail."""
     got = Mail.objects.get(team=team, owner=None, folder="inbox")
     r = pa.post("/inbox/send/", {"to": "p:donotreply", "subject": "Re: News", "body": body, "in_reply_to": got.id})
     assert r.status_code == 302
@@ -398,7 +398,7 @@ def test_withdraw_a_delivery_sent_by_mistake(excon):
     assert r.mail is not None and Mail.objects.filter(pk=r.mail_id).exists()  # the team's reply stays
     assert pa.get("/inbox/").status_code == 200 and pa.get(f"/inbox/t/{r.mail.thread}/").status_code == 200
     assert delivery.withdraw(m, [ta.id]) == 0
-    assert "Withdrawn from SIMEX Mail" in excon.get(f"/log/{m.id}/").content.decode()
+    assert "Withdrawn from SimexOS Mail" in excon.get(f"/log/{m.id}/").content.decode()
 
 
 def test_desk_has_no_default_persona(excon):

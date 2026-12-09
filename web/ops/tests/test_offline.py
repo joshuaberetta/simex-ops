@@ -1,4 +1,4 @@
-"""SIMEX Mail offline (templates/ops/mail/sw.js, static/ops/mail_offline.js): pages saved ahead
+"""SimexOS Mail offline (templates/ops/mail/sw.js, static/ops/mail_offline.js): pages saved ahead
 by the service worker mark nothing read and record nothing; an Outbox sending a message again
 sends it once; where offline is on."""
 
@@ -92,7 +92,7 @@ def test_settings_save_offline(excon):
     assert conf.get("offline_mail") == "1" and conf.get("offline_prefetch") == "5"
 
 
-# --- SIMEX Messenger offline (templates/ops/chat/sw.js, messenger.js) ---------------------------------
+# --- SimexOS Messenger offline (templates/ops/chat/sw.js, messenger.js) ---------------------------------
 
 def mx_config(page):
     html = page.content.decode()

@@ -1,4 +1,4 @@
-"""Rich message bodies in SIMEX Mail (ops/richtext.py, web/docs/RICH_MAIL_PLAN.md): formatting
+"""Rich message bodies in SimexOS Mail (ops/richtext.py, web/docs/RICH_MAIL_PLAN.md): formatting
 and images in the text travel with every copy, are cleaned on the way in and out, and go out
 by email as inline (cid) images."""
 
@@ -31,7 +31,7 @@ def test_a_member_writes_with_formatting_and_an_image(excon):
     sent = Mail.objects.get(team=ta, owner=None, folder="sent")
     assert "<b>the road status</b>" in sent.html and 'src="cid:img-1"' in sent.html
     assert "script" not in sent.html and "evil" not in sent.html and "blob:" not in sent.html
-    assert sent.body == "We need the road status today.\n\n[image: map]"  # the text, for search and SIMEX AI
+    assert sent.body == "We need the road status today.\n\n[image: map]"  # the text, for search and SimexOS AI
     f = sent.files.get()
     assert (f.cid, f.content_type, f.content()) == ("img-1", "image/png", PNG) and not sent.attached
     # The desk's copy has it too.

@@ -198,7 +198,7 @@ def test_a_site_on_its_own_host(settings):
     page = c.get("/").content.decode()
     assert "Welcome to Testland" in page and 'href="/home/government/treasury/"' in page
     assert c.get("/files/img/flag.png").status_code == 200
-    assert c.get("/injects/").status_code == 404  # nothing of SIMEX ops there
+    assert c.get("/injects/").status_code == 404  # nothing of SimexOS there
     r = Client().get("/web/testweb/news/?page=2")
     assert r.status_code == 302 and r["Location"] == "http://web.example.test/news/?page=2"
 
