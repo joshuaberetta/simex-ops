@@ -36,13 +36,14 @@
   </summary>
   {% if g.team and g.unshared and not g.team.is_test %}<form method="post" action="/people/logins/email/" class="inline">{% csrf_token %}<input type="hidden" name="team" value="{{ g.team.id }}"><input type="hidden" name="reply_to" value="{{ login_reply_to }}"><button class="btn small" data-confirm="Email new passwords, with their QR codes, to the {{ g.unshared }} {{ g.label }} people whose login isn't shared yet (those with a personal email)?">Email logins not shared yet</button></form>{% endif %}
   <table class="list">
-  <thead><tr><th colspan="7" title="Team member: participant. Team leader: ExCon, one per team. Persona desk: ExCon, no team, writes as the personas in SIMEX Mail. The personal email gets the login emails and the injects also sent by email.">Name · email channel · personal email · team · role · team role (members) · active · login</th></tr></thead>
+  <thead><tr><th colspan="7" title="Team member: participant. Team leader: ExCon, one per team. Persona desk: ExCon, no team, writes as the personas in SIMEX Mail. The personal email gets the login emails and the injects also sent by email.">Name · email channel · personal email · known as · team · role · team role (members) · active · login</th></tr></thead>
   {% for p in g.people %}
   <tr><td colspan="7"><form method="post" action="/people/save/" class="rowform">{% csrf_token %}
     <input type="hidden" name="id" value="{{ p.id }}">
     <input name="name" value="{{ p.name }}" required>
     <input name="email" value="{{ p.email }}" placeholder="email channel (optional)" class="{% if 'placeholder.invalid' in p.email %}placeholder{% endif %}">
     <input name="personal_email" type="email" value="{{ p.personal_email }}" placeholder="personal email" title="Personal email: login emails, and in-app injects marked also by email">
+    {% if p.role == "member" or p.role == "tl" %}<input name="known_as" value="{{ p.known_as }}" placeholder="known as" size="10" title="Other names they go by, e.g. a nickname or the name they use face to face (comma between names). SIMEX AI uses them when it writes as a persona, and checks its answers' names against them.">{% endif %}
     <select name="team_id"><option value="">— no team —</option>{% for t in teams %}<option value="{{ t.id }}" {% if t.id == p.team_id %}selected{% endif %}>{{ t.name }}</option>{% endfor %}</select>
     <select name="role">{% for k, label in ROLES.items %}<option value="{{ k }}" {% if p.role == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
     {% if team_roles and p.role == "member" %}<select name="team_role_id" title="Team role"><option value="">— no team role —</option>{% for r in team_roles %}<option value="{{ r.id }}" {% if r.id == p.team_role_id %}selected{% endif %}>{{ r.name }}</option>{% endfor %}</select>{% endif %}
@@ -134,7 +135,7 @@ The <b>Test team</b> receives test runs and test sends; give yourself a login in
 </form>
 <form method="post" action="/people/import/" enctype="multipart/form-data" class="card form" id="import">{% csrf_token %}
   <h3>Import a roster</h3>
-  <p class="small">A spreadsheet (.xlsx) or CSV with a header row: <code>Name</code>, <code>Email</code> (their personal email), <code>Team</code> (<code>A</code> or <code>Team A</code>), optionally <code>Role</code> (<code>tl</code>). People already here (same email, or same name) get the personal email and team; the others are added as team members. You see the plan before anything changes.</p>
+  <p class="small">A spreadsheet (.xlsx) or CSV with a header row: <code>Name</code>, <code>Email</code> (their personal email), <code>Team</code> (<code>A</code> or <code>Team A</code>), optionally <code>Role</code> (<code>tl</code>) and <code>Known as</code> (a nickname, or the name they use face to face). People already here (same email, or same name) get the personal email and team; the others are added as team members. You see the plan before anything changes.</p>
   <input type="file" name="file" accept=".xlsx,.csv" required>
   <button class="btn">Check the roster</button>
 </form>

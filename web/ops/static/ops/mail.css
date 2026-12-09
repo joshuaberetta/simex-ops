@@ -1088,6 +1088,7 @@ a.gm-label.gm-injectchip:hover { background: #f3e8fd; }
 .gm-npc-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
 .gm-npc-head .ic { fill: #6236b0; }
 .gm-npc-note { font-size: 13px; color: var(--muted, #5f6368); margin-bottom: 8px; }
+.gm-npc-names { color: #8a4b00; }
 .gm-npc-form textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; line-height: 1.45; padding: 10px;
   border: 1px solid var(--line); border-radius: 8px; background: #fff; resize: vertical; }
 .gm-npc-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }

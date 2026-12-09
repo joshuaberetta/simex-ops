@@ -12,6 +12,7 @@
       {% if j.edited_by %}<small class="muted">· edited by {{ j.edited_by }}</small>{% elif j.body %}<small class="muted">· SIMEX AI's draft{% if j.status == 'queued' and not j.current %}, written before the latest message: rewritten before it goes{% endif %}</small>{% endif %}
     </div>
     {% if j.out.flags or j.out.note %}<div class="gm-npc-note">{% for f in j.out.flags %}<span class="gm-flag">{{ f }}</span>{% endfor %} {{ j.out.note }}</div>{% endif %}
+    {% if j.out.names %}<div class="gm-npc-note gm-npc-names" role="note">{% icon "info" 16 %} <b>Name to check:</b> {% for w in j.out.names %}{{ w }}{% if not forloop.last %} {% endif %}{% endfor %}</div>{% endif %}
     <form method="post" action="/inbox/desk/answers/{{ j.id }}/" class="gm-npc-form" data-npc-form>{% csrf_token %}
       <input type="hidden" name="next" value="{{ request.get_full_path }}#scheduled-answer">
       {% if j.status != 'writing' %}

@@ -9,6 +9,7 @@
     {% if j.error %}<div class="small err">{{ j.error|truncatechars:200 }}</div>{% endif %}
     {% if j.out.flags %}<div class="flags">{% for f in j.out.flags %}<span class="flag check">{{ f }}</span>{% endfor %}</div>{% endif %}
     {% if j.out.note %}<div class="small muted">{{ j.out.note }}</div>{% endif %}
+    {% for w in j.out.names %}<div class="small warn">Name to check: {{ w }}</div>{% endfor %}
     {% if j.status == 'held' %}
     <form method="post" action="/npcs/answers/{{ j.id }}/" class="form">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
       <textarea name="body" rows="6">{{ j.body }}</textarea>

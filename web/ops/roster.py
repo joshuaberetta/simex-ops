@@ -1,5 +1,5 @@
 """Roster import (People & logins → Import a roster): a spreadsheet (.xlsx) or CSV with a header
-row (name, email, team, and optionally role) sets people's personal emails and teams, and
+row (name, email, team, and optionally role and known as) sets people's personal emails and teams, and
 adds the people not in the app yet. Planned first (who is matched, what changes), applied after
 ExCon checks the plan. The email column is the personal email (Person.personal_email)."""
 
@@ -18,6 +18,7 @@ HEADERS = {
     "email": ("personal email", "email", "e-mail", "email address", "mail"),
     "team": ("team", "team code", "group"),
     "role": ("role",),
+    "known_as": ("known as", "nickname", "nicknames", "preferred name", "goes by"),
 }
 
 
@@ -66,7 +67,8 @@ def read(name, data):
         if not cell("name"):
             continue
         out.append({"line": i, "name": cell("name"), "email": cell("email").strip().lower(),
-                    "team": team_code(cell("team")), "role": cell("role").lower()})
+                    "team": team_code(cell("team")), "role": cell("role").lower(),
+                    "known_as": cell("known_as")[:200]})
     return out
 
 
@@ -112,6 +114,8 @@ def plan(rows):
         if row["team"] and (not p or not p.team or p.team.code != row["team"]):
             changes.append(("team", p.team.name if p and p.team else "",
                             teams[row["team"]].name if row["team"] in teams else f"Team {row['team'].upper()} (new)"))
+        if row.get("known_as") and (not p or p.known_as != row["known_as"]):
+            changes.append(("known as", p.known_as if p else "", row["known_as"]))
         if row["role"] in ("tl", "team leader", "leader") and (not p or p.role != "tl"):
             changes.append(("role", ROLES.get(p.role, p.role) if p else "", ROLES["tl"]))
         if not p and not row["team"]:
@@ -144,6 +148,8 @@ def apply(items, make_logins, ensure_account):
                 p.personal_email = row["email"]
             if row["team"]:
                 p.team = teams[row["team"]]
+            if row.get("known_as"):
+                p.known_as = row["known_as"]
             old_role = p.role if p.pk else None
             if row["role"] in ("tl", "team leader", "leader"):
                 p.role, p.team_role = "tl", None

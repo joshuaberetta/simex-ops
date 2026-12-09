@@ -27,7 +27,7 @@ from django.db import transaction
 from django.db.models import F, Q
 from django.utils import timezone
 
-from . import ai, conf, days, delivery, inbound, notices
+from . import ai, conf, days, delivery, inbound, names, notices
 from . import render as rnd
 from .models import Inject, Message, NpcProfile, NpcReply, NpcSandbox, Response, Sender, Team, audit
 
@@ -428,6 +428,7 @@ def draft(job_id):
         return job
     out = {"shared": out.get("shared") or [], "flags": [f for f in out.get("flags") or [] if f in FLAGS],
            "note": out.get("note") or ""}
+    out.update(name_check(job, body))
     # Only if nobody acted on it meanwhile (a person cancelled it, took it over or sent their own).
     NpcReply.objects.filter(pk=job.pk, status="writing", edited_by="").update(
         status="queued", body=body, model=used, error=None, out=out, draft_for=upto, attempts=0, updated_at=timezone.now())
@@ -447,7 +448,12 @@ def release(job_id):
         NpcReply.objects.filter(pk=job.pk, status="writing").update(status="queued")
         return job
     try:
-        if job.npc.auto_send or job.edited_by or (job.out or {}).get("scheduled_by"):  # or a person approved it
+        approved = job.edited_by or (job.out or {}).get("scheduled_by")  # a person approved it
+        if (job.out or {}).get("names_hold") and not approved:  # it names someone of another team
+            job.status, job.note = "held", ("Held: it names someone who isn't in this team. Check the names, "
+                                            "then send it.")
+            job.save()
+        elif job.npc.auto_send or approved:
             send(job)
         else:
             job.status, job.note = "held", "Waiting for a person to send it (this persona doesn't send on its own)."
@@ -727,11 +733,22 @@ def earlier_text(r, local, limit=8):
     return "Your other conversations with this team, oldest first:\n" + "\n".join(lines)
 
 
+def name_check(job, body):
+    """The answer's names checked against the team's roster and conversation (ops/names.py):
+    {"names": [warning texts], "names_hold": True when it names someone of another team (held
+    for a person, never sent on its own)}; nothing for persona mail."""
+    if job.mail_id or not job.team_id or not job.response_id:
+        return {}
+    texts = names.texts_of(inbound.conversation(job.response)) + [job.npc.knowledge or "", job.npc.personality or ""]
+    found = names.check(body, job.team, texts=texts)
+    return {"names": [w["text"] for w in found], "names_hold": any(w["kind"] == "other_team" for w in found)} if found else {}
+
+
 def write(job):
     r, p = job.response, job.npc
     local = p.sender.local_part
     parts = [ai.scenario_clock(), f"You are answering {r.team.name}. The conversation, oldest first:",
-             conversation_text(r, local), earlier_text(r, local),
+             conversation_text(r, local), earlier_text(r, local), names.block(r),
              "Write your answer to the team's latest message(s), after your last answer."]
     if r.channel == "chat":
         parts.append("This is a chat in SIMEX Messenger, like WhatsApp: answer as you would in a chat, short and "

@@ -95,6 +95,9 @@ class Person(models.Model):
     role = models.CharField(max_length=20, default="member")  # member | tl | desk | rp (see ROLES)
     team_role = models.ForeignKey(TeamRole, null=True, blank=True, on_delete=models.SET_NULL,
                                   related_name="people")  # members only
+    # The names they go by besides their own ("Kata", "Tony"), comma-separated: set on the roster,
+    # given to SIMEX AI when it writes as a persona and used by its name check (ops/names.py).
+    known_as = models.CharField(max_length=200, blank=True, default="")
     active = models.BooleanField(default=True)
     user = models.OneToOneField(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
                                 related_name="person")
