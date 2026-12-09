@@ -27,7 +27,7 @@ MODELS = [Group, get_user_model(), m.Setting, m.Team, m.TeamRole, m.Person, m.Th
           m.PushSubscription, m.InjectReview, m.AttachmentImport, m.Notice, m.NoticeState, m.DeskNotice,
           m.WhatsNewSeen, m.DeskChat, m.DeskChatTurn,
           m.Room, m.RoomMember, m.RoomState, m.ReadMark, m.Post, m.PostEdit, m.PostReaction, m.PostAttachment,
-          m.RoomChange, m.Site, m.WebFile, m.WebPage, m.WebMenuItem,
+          m.RoomChange, m.Site, m.WebFile, m.WebPage, m.WebRevision, m.WebMenuItem,
           m.ExerciseDay, m.DayReport, m.LearningObjective, m.LearningActivity,
           m.DriveFolder, m.DriveFile, m.DriveVersion, m.DriveComment,
           m.ActivityTeam, m.LearningFeedback, m.Attendance]

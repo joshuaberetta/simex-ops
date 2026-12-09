@@ -1660,6 +1660,7 @@ class Site(models.Model):
     colour = models.CharField(max_length=7, blank=True, default="")  # its bookmark's colour, "#0988bb"
     icon = models.CharField(max_length=300, blank=True, default="")  # its bookmark's picture: a WebFile's path
     imported_at = models.DateTimeField(null=True, blank=True)
+    edited_at = models.DateTimeField(null=True, blank=True)  # last changed in the app (pages, files): a bundle upload then asks first
     created_at = models.DateTimeField(default=timezone.now)
 
     class Meta:
@@ -1706,7 +1707,7 @@ class WebPage(models.Model):
     status = models.CharField(max_length=12, default="publish")  # publish | draft
     path = models.CharField(max_length=500)  # under the site, e.g. "welcome/government/"
     title = models.CharField(max_length=300, blank=True, default="")
-    format = models.CharField(max_length=8, default="html")  # html | wp
+    format = models.CharField(max_length=8, default="html")  # html | md | wp
     source = models.TextField(blank=True, default="")
     html = models.TextField(blank=True, default="")
     text = models.TextField(blank=True, default="")
@@ -1719,6 +1720,8 @@ class WebPage(models.Model):
     release_serial = models.CharField(max_length=40, blank=True, default="")
     meta = models.JSONField(default=dict, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
+    edited_at = models.DateTimeField(null=True, blank=True)  # last changed in the app, not by a bundle
+    edited_by = models.CharField(max_length=150, blank=True, default="")
 
     class Meta:
         ordering = ["site", "kind", "path"]
@@ -1738,6 +1741,23 @@ class WebPage(models.Model):
             v = tags.get(k)
             out += [str(x) for x in (v if isinstance(v, list) else [v]) if x]
         return " · ".join(out)
+
+
+class WebRevision(models.Model):
+    """A scenario website page as it was before a change made in the app (the Websites page or
+    the AI apps' MCP, ops/mcp.py): `page` its fields as a bundle has them (website.page_fields),
+    empty for a page that didn't exist yet. Restoring one makes the page that again."""
+    site = models.ForeignKey(Site, on_delete=models.CASCADE, related_name="revisions")
+    page = models.ForeignKey(WebPage, null=True, blank=True, on_delete=models.SET_NULL, related_name="revisions")
+    path = models.CharField(max_length=500)
+    action = models.CharField(max_length=12)  # create | edit | publish | unpublish | delete | restore
+    before = models.JSONField(default=dict, blank=True)
+    by = models.CharField(max_length=150, blank=True, default="")
+    via = models.CharField(max_length=10, blank=True, default="")  # web | mcp
+    at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["-at", "-id"]
 
 
 class WebMenuItem(models.Model):

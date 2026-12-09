@@ -52,7 +52,7 @@ from .models import Message, Site, WebFile, WebMenuItem, WebPage
 
 FORMAT = "simex-site/1"
 KINDS = ("page", "post", "report", "dataset")
-FORMATS = ("html", "wp")
+FORMATS = ("html", "md", "wp")
 THEMES = {"portal": "Portal (a header menu and a dark title band)", "news": "News", "reports": "Reports",
           "data": "Data portal", "reliefweb": "Reports portal in the style of ReliefWeb",
           "hdx": "Data portal in the style of HDX"}
@@ -128,29 +128,11 @@ def read_bundle(fileobj):
                 files[p] = name
     pages, seen = [], set()
     for i, pg in enumerate(site.get("pages") or []):
-        if not isinstance(pg, dict):
-            raise SiteError(f"page {i + 1} is not an object")
-        path = page_path(pg.get("path"))
-        if not path:
-            raise SiteError(f"page {i + 1} ({pg.get('title', '')!r}) has no usable path")
-        if path in seen:
-            raise SiteError(f"two pages at {path}")
-        seen.add(path)
-        kind = pg.get("kind") or "page"
-        fmt = pg.get("format") or "html"
-        if kind not in KINDS or fmt not in FORMATS:
-            raise SiteError(f"{path}: kind must be one of {', '.join(KINDS)} and format html or wp")
-        meta = pg.get("meta") or {}
-        if not isinstance(meta, dict):
-            raise SiteError(f"{path}: meta must be an object")
-        rel = pg.get("release") or {}
-        pages.append({
-            "path": path, "kind": kind, "format": fmt, "title": str(pg.get("title") or "")[:300],
-            "status": "publish" if (pg.get("status") or "publish") == "publish" else "draft",
-            "body": str(pg.get("body") or ""), "date": _when(pg.get("date")), "excerpt": str(pg.get("excerpt") or ""),
-            "featured": safe_path(pg.get("featured") or ""), "order": _int(pg.get("order")),
-            "parent": page_path(pg.get("parent")), "release_at": _when(rel.get("at")) if isinstance(rel, dict) else None,
-            "serial": str(rel.get("serial") or "")[:40] if isinstance(rel, dict) else "", "meta": meta})
+        page = check_page(pg, f"page {i + 1}")
+        if page["path"] in seen:
+            raise SiteError(f"two pages at {page['path']}")
+        seen.add(page["path"])
+        pages.append(page)
     icon = safe_path(str(site.get("icon") or ""))
     css = ""
     if site.get("css"):
@@ -173,16 +155,56 @@ def _int(v):
         return 0
 
 
+def check_page(pg, where="the page", status="publish"):
+    """A page as a bundle (or an edit in the app) gives it, checked and normalised; raises
+    SiteError. `status` is the default when it says none."""
+    if not isinstance(pg, dict):
+        raise SiteError(f"{where} is not an object")
+    path = page_path(pg.get("path"))
+    if not path:
+        raise SiteError(f"{where} ({pg.get('title', '')!r}) has no usable path")
+    kind = pg.get("kind") or "page"
+    fmt = pg.get("format") or "html"
+    if kind not in KINDS or fmt not in FORMATS:
+        raise SiteError(f"{path}: kind must be one of {', '.join(KINDS)} and format one of {', '.join(FORMATS)}")
+    meta = pg.get("meta") or {}
+    if not isinstance(meta, dict):
+        raise SiteError(f"{path}: meta must be an object")
+    rel = pg.get("release") or {}
+    rel = rel if isinstance(rel, dict) else {}
+    return {
+        "path": path, "kind": kind, "format": fmt, "title": str(pg.get("title") or "")[:300],
+        "status": "publish" if (pg.get("status") or status) == "publish" else "draft",
+        "body": str(pg.get("body") or ""), "date": _when(pg.get("date")), "excerpt": str(pg.get("excerpt") or ""),
+        "featured": safe_path(pg.get("featured") or ""), "order": _int(pg.get("order")),
+        "parent": page_path(pg.get("parent")), "release_at": _when(rel.get("at")),
+        "serial": str(rel.get("serial") or "")[:40], "meta": meta}
+
+
 def content_type(path):
     t = mimetypes.guess_type(path)[0] or "application/octet-stream"
     return "application/octet-stream" if t in ("image/svg+xml", "text/html", "application/xhtml+xml") else t
 
 
 @transaction.atomic
-def apply(bundle, z, files):
+def edited_since_import(site):
+    """When the site was last changed in the app after its last bundle upload, or None."""
+    if site and site.pk and site.edited_at and (not site.imported_at or site.edited_at > site.imported_at):
+        return site.edited_at
+    return None
+
+
+def apply(bundle, z, files, replace_edits=False):
     """Make the site what the bundle says: pages, menus and files replaced (a file whose bytes
-    are unchanged is kept as it is). The site's password, host and switch stay. Returns counts."""
+    are unchanged is kept as it is). The site's password, host and switch stay. Refuses a site
+    changed in the app since its last upload (its bundle has those changes only once downloaded,
+    website_edit.export_bundle) unless replace_edits. Returns counts."""
     site = Site.objects.filter(key=bundle["key"]).first() or Site(key=bundle["key"])
+    when = edited_since_import(site)
+    if when and not replace_edits:
+        raise SiteError(f"{site.name} was changed in the app on {timezone.localtime(when):%-d %b %H:%M}, after its last "
+                        "upload: download its bundle and put those changes in the exercise repository first, or tick "
+                        "Replace the changes made in the app")
     site.name, site.tagline, site.theme = bundle["name"], bundle["tagline"], bundle["theme"]
     site.order, site.colour, site.icon = bundle.get("order", 0), bundle.get("colour", ""), bundle.get("icon", "")
     site.css, site.imported_at = clean_css(bundle["css"]), timezone.now()
@@ -222,24 +244,28 @@ def apply(bundle, z, files):
             WebPage.objects.filter(id=pages[pg["path"]].id).update(parent=pages[pg["parent"]])
     rerender(site)
 
-    def menu(name, entries, parent=None):
-        for i, e in enumerate(entries if isinstance(entries, list) else []):
-            if not isinstance(e, dict):
-                continue
-            page = pages.get(page_path(e.get("page"))) if e.get("page") else None
-            url = "" if page else _url(str(e.get("url") or "")) or ""
-            if not page and not url:
-                continue
-            item = WebMenuItem.objects.create(site=site, menu=name, title=str(e.get("title") or "")[:300], page=page,
-                                              url=url[:500], parent=parent, order=i)
-            n["menus"] += 1
-            menu(name, e.get("children") or [], item)
-
     for name, entries in (bundle["menus"] if isinstance(bundle["menus"], dict) else {}).items():
         if re.match(r"^[a-z0-9_-]{1,40}$", str(name)):
-            menu(str(name), entries)
+            n["menus"] += build_menu(site, str(name), entries, pages)
     site.front = bundle["front"] if bundle["front"] in pages else (site.front if site.front in pages else next(iter(pages), ""))
     site.save()
+    return n
+
+
+def build_menu(site, name, entries, pages, parent=None):
+    """A menu's entries ([{title, page | url, children}]) as WebMenuItems; pages {path: WebPage}.
+    Returns how many."""
+    n = 0
+    for i, e in enumerate(entries if isinstance(entries, list) else []):
+        if not isinstance(e, dict):
+            continue
+        page = pages.get(page_path(e.get("page"))) if e.get("page") else None
+        url = "" if page else _url(str(e.get("url") or "")) or ""
+        if not page and not url:
+            continue
+        item = WebMenuItem.objects.create(site=site, menu=name, title=str(e.get("title") or "")[:300], page=page,
+                                          url=url[:500], parent=parent, order=i)
+        n += 1 + build_menu(site, name, e.get("children") or [], pages, item)
     return n
 
 
@@ -281,6 +307,9 @@ def render(source, fmt="html", files=()):
     """Safe HTML for a page: site-relative links and pictures to /__site__/, WordPress's display
     for format wp."""
     t = source or ""
+    if fmt == "md":
+        import markdown
+        return clean(markdown.markdown(t, extensions=["tables", "fenced_code", "sane_lists"]))
     if fmt == "wp":
         blocks = []
 
