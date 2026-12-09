@@ -1,4 +1,4 @@
-"""A team leader's Dashboard (the Dashboard tab above their SIMEX Mail): their team's replies
+"""A team leader's Dashboard (the Dashboard tab above their SimexOS Mail): their team's replies
 and Claude's reading of them. The figures come from views_ai.dashboard_data, as ExCon's
 Dashboard, for this team only and without grades. The AI personas tab shows the team's
 conversations with them (ops/npc.py). Suggest a reply drafts their answer to a member's

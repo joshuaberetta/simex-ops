@@ -3,7 +3,7 @@ own mailbox (PRODUCT-490, single-mailbox mode).
 
 Every answer a team sends, from the team's address or from a member's own mailbox, has a copy
 in the team inbox's Sent (views_inbox._send), so the team inbox says, per conversation, whether
-anyone answered what came in last, who, when and from which address. SIMEX Mail shows it on the
+anyone answered what came in last, who, when and from which address. SimexOS Mail shows it on the
 list rows and above the conversation in the team's mailboxes (the team inbox, members' own, a
 leader's read-only views of them, ExCon's), never on the persona desk, a leader's own mailbox or
 another leader's. Teams never cross: everything is read from the viewer's own team inbox.

@@ -267,7 +267,7 @@ def learning_figures(team):
 
 
 def calendar_figures(team):
-    """SIMEX Calendar for a team (every calendar of it: the team's, its members' and leader's own):
+    """SimexOS Calendar for a team (every calendar of it: the team's, its members' and leader's own):
     meetings it organised, invitations it received (not counting its own to itself) and how fast it
     answered them (from the first invitation mail in that mailbox), those left unanswered, and the
     meetings with personas it took part in. No member is named."""
@@ -303,7 +303,7 @@ SLOW_AFTER_READ = 60  # minutes: read, then answered this much later (or after t
 
 
 def inbox_figures(team, kind, delivered, deliv, cells):
-    """How the team handled its SIMEX Mail: who read and wrote, whether it opened the documents
+    """How the team handled its SimexOS Mail: who read and wrote, whether it opened the documents
     before answering, forwarded and copied people in, left read mail unanswered, and organised
     its inbox (MailAction). The team's shared inbox only; its leader's mailbox is ExCon's."""
     box = Mail.objects.filter(team=team, owner=None)
@@ -313,7 +313,7 @@ def inbox_figures(team, kind, delivered, deliv, cells):
     members = []
     # Members' own mailboxes (Settings → personal mailboxes) count too, never the leader's.
     acted = Counter(MailAction.objects.filter(Q(owner=None) | Q(owner__role="member"), team=team)
-                    .exclude(action__startswith="cal_").exclude(action__startswith="chat_").values_list("person_id", flat=True))  # not SIMEX Calendar's
+                    .exclude(action__startswith="cal_").exclude(action__startswith="chat_").values_list("person_id", flat=True))  # not SimexOS Calendar's
     within = Counter(Mail.objects.filter(team=team, owner__role="member", folder="sent", persona="")
                      .values_list("owner_id", flat=True))
     for p in Person.objects.filter(team=team).participants().select_related("team_role"):

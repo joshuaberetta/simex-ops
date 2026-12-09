@@ -1,5 +1,5 @@
 {% extends "ops/base.html" %}{% load ops %}
-{% block title %}{{ play.serial }} · Role play · SIMEX ops{% endblock %}
+{% block title %}{{ play.serial }} · Role play · SimexOS{% endblock %}
 {% block body %}
 <h1><a href="/roleplay/" class="muted">Role play</a> / {{ play.serial }} {{ play.title|truncatechars:60 }}</h1>
 {% for c in checks %}<div class="flash warn"><b>{{ c.label }}</b>{% if c.kind == 'double' or c.kind == 'team' or c.kind == 'time' %}: {{ c.text }}{% endif %}</div>{% endfor %}
@@ -18,7 +18,7 @@
   <label>Role (the character) <input name="role" value="{{ play.role }}" maxlength="200" placeholder="Immigration officers x 2"></label>
   <label>Persona(s) this character is <input name="personas" value="{{ play.personas }}" maxlength="500" list="rp-personas" placeholder="usernames, comma separated: dr-amani, moh-press"></label>
   <datalist id="rp-personas">{% for s in persona_choices %}<option value="{{ s.local_part }}">{{ s.display_name }}</option>{% endfor %}</datalist>
-  <p class="small muted">Optional. Suggest a reply and ChatSIMEX give the persona's answers this character's voice from the script, whoever answers the mail and whether or not anyone is assigned to play it.
+  <p class="small muted">Optional. Suggest a reply and AI chat give the persona's answers this character's voice from the script, whoever answers the mail and whether or not anyone is assigned to play it.
     {% if linked %}Linked: {% for s in linked %}{{ s.display_name|default:s.local_part }} ({{ s.local_part }}){% if not forloop.last %}, {% endif %}{% endfor %}.{% endif %}
     {% if by_name %}Also found by name: {% for s in by_name %}{{ s.display_name|default:s.local_part }} ({{ s.local_part }}){% if not forloop.last %}, {% endif %}{% endfor %}.{% elif not linked %}No persona found by name.{% endif %}</p>
   <fieldset><legend>Role players {% if play.players_text %}<span class="small muted">(the sheet says: {{ play.players_text }})</span>{% endif %}</legend>

@@ -1,5 +1,5 @@
 {% extends "ops/base.html" %}
-{% block title %}Settings · SIMEX ops{% endblock %}
+{% block title %}Settings · SimexOS{% endblock %}
 {% block body %}
 <h1>Settings</h1>
 <div class="cols">
@@ -13,14 +13,14 @@
   <h3>Participants' mail client</h3>
   <label class="chk"><input type="checkbox" name="team_to_team" value="1" {% if cfg.team_to_team == '1' %}checked{% endif %}> teams may write to other teams (otherwise only to personas)</label>
   <label class="chk"><input type="checkbox" name="personal_mailboxes" value="1" {% if cfg.personal_mailboxes == '1' %}checked{% endif %}> each team member also has their own mailbox ("My mail", besides the team inbox): a copy of everything sent to the team, and personal mail between teammates and with their team leader, who can read it (read-only)</label>
-  <label class="chk sub"><input type="checkbox" name="single_mailbox" value="1" {% if cfg.team_inbox == '0' %}checked{% endif %}> one mailbox per member: members see only their own mailbox, where the team's mail comes too (marked <b>Team</b>), with what their teammates answered; the team inbox is hidden from them but still gets everything, for the team leader, the persona desk, ExCon, SIMEX AI and the reports (needs own mailboxes, above)</label>
+  <label class="chk sub"><input type="checkbox" name="single_mailbox" value="1" {% if cfg.team_inbox == '0' %}checked{% endif %}> one mailbox per member: members see only their own mailbox, where the team's mail comes too (marked <b>Team</b>), with what their teammates answered; the team inbox is hidden from them but still gets everything, for the team leader, the persona desk, ExCon, SimexOS AI and the reports (needs own mailboxes, above)</label>
   <label>Max attachments per message (MB) <input type="number" name="max_upload_mb" value="{{ cfg.max_upload_mb }}" min="1" class="narrow"></label>
-  <label class="chk"><input type="checkbox" name="offline_mail" value="1" {% if cfg.offline_mail == '1' %}checked{% endif %}> SIMEX Mail and Messenger work offline: what participants, team leaders and the persona desk open is kept on their device to read without a connection, and what they write offline waits in an Outbox until they're back online (cleared when they sign out)</label>
-  <label class="chk"><input type="checkbox" name="drive_enabled" value="1" {% if cfg.drive_enabled == '1' %}checked{% endif %}> the teams' Drive: a shared space per team in SIMEX Mail for its products and files, with versions (<a href="/drive/">every team's Drive</a>)</label>
+  <label class="chk"><input type="checkbox" name="offline_mail" value="1" {% if cfg.offline_mail == '1' %}checked{% endif %}> SimexOS Mail and Messenger work offline: what participants, team leaders and the persona desk open is kept on their device to read without a connection, and what they write offline waits in an Outbox until they're back online (cleared when they sign out)</label>
+  <label class="chk"><input type="checkbox" name="drive_enabled" value="1" {% if cfg.drive_enabled == '1' %}checked{% endif %}> the teams' Drive: a shared space per team in SimexOS Mail for its products and files, with versions (<a href="/drive/">every team's Drive</a>)</label>
   <label>Conversations saved ahead for offline, per list <input type="number" name="offline_prefetch" value="{{ cfg.offline_prefetch }}" min="0" max="200" class="narrow">
     <span class="hint">The newest conversations of each list opened are downloaded in the background (only those changed since). 0: only what is opened. More means more load on the server when many people come online at once.</span></label>
-  <h3>SIMEX Messenger</h3>
-  <label class="chk"><input type="checkbox" name="chat_enabled" value="1" {% if cfg.chat_enabled == '1' %}checked{% endif %}> turn on SIMEX Messenger: chat for the teams, their leaders and the personas, an app of its own beside SIMEX Mail (<a href="/chats/">every chat</a>, read-only)</label>
+  <h3>Messenger</h3>
+  <label class="chk"><input type="checkbox" name="chat_enabled" value="1" {% if cfg.chat_enabled == '1' %}checked{% endif %}> turn on Messenger: chat for the teams, their leaders and the personas, an app of its own beside Mail (<a href="/chats/">every chat</a>, read-only)</label>
   <label class="chk"><input type="checkbox" name="chat_direct" value="1" {% if cfg.chat_direct == '1' %}checked{% endif %}> members may chat directly with each other (their team leader can read it)</label>
   <label class="chk"><input type="checkbox" name="chat_groups" value="1" {% if cfg.chat_groups == '1' %}checked{% endif %}> members may start groups</label>
   <label class="chk"><input type="checkbox" name="chat_personas" value="1" {% if cfg.chat_personas == '1' %}checked{% endif %}> members may start chats with the personas</label>
@@ -33,7 +33,7 @@
   <label class="chk"><input type="checkbox" name="desk_injects" value="1" {% if cfg.desk_injects == '1' %}checked{% endif %}> show the injects to the persona desk (an Injects tab, read-only: what is coming, what each says and who gets it, sent or not; never ExCon's checks, AI reviews, rubrics or grades)</label>
   <h3>Calendar</h3>
   <label>Remind before an event (minutes) <input type="number" name="cal_lead" value="{{ cfg.cal_lead }}" min="0" max="1440" class="narrow">
-    <span class="hint">SIMEX Calendar pushes a reminder to the people of each calendar an event is on (and shows it in SIMEX Mail) this long before it starts, in real minutes; the persona desk hears of its personas' meetings, and ExCon is told when a persona's meeting is about to start with nobody on the desk having it (0: no reminders).</span></label>
+    <span class="hint">Calendar pushes a reminder to the people of each calendar an event is on (and shows it in Mail) this long before it starts, in real minutes; the persona desk hears of its personas' meetings, and ExCon is told when a persona's meeting is about to start with nobody on the desk having it (0: no reminders).</span></label>
   <h3>Email channel</h3>
   <label>Default reply-to <input name="default_reply_to" value="{{ cfg.default_reply_to }}" placeholder="leave empty">
     <span class="hint">Leave empty: replies go to the persona's own address and appear on the Replies tab. An address here diverts them and they are not tracked.</span></label>
@@ -47,7 +47,7 @@
 </form>
 <form method="post" action="/settings/ai/prompts/" class="card form" id="ai-prompts">{% csrf_token %}
   <h3>AI instructions</h3>
-  <p class="small">What SIMEX AI is told for each kind of reading. The exercise context opens every one of them. Edit the text to change what it
+  <p class="small">What SimexOS AI is told for each kind of reading. The exercise context opens every one of them. Edit the text to change what it
   looks for or how it writes; what it is given and the fields it answers with stay the same. Changes apply to the next reading (use
   <b>Re-run</b> to redo one); a change to the inject check re-checks every unsent inject. Empty, or <b>Reset to default</b>, uses the built-in text.</p>
   {% for p in ai_prompts %}
@@ -63,7 +63,7 @@
 <section class="col-side">
 <div class="card" id="channel">
   <h3>Delivery channel</h3>
-  <p class="small">How injects reach the teams. <b>Email (Resend)</b> is the main flow. Switch to <b>SIMEX Mail</b> if email has problems
+  <p class="small">How injects reach the teams. <b>Email (Resend)</b> is the main flow. Switch to <b>SimexOS Mail</b> if email has problems
   (deliverability, quota, venue network blocking mail): every inject not yet sent then goes to the teams' in-app inboxes instead, and they
   read and answer there. Replies to emails already sent keep arriving on the Replies tab.</p>
   <form method="post" action="/settings/channel/" class="form">{% csrf_token %}
@@ -71,16 +71,16 @@
     <label>Type <b>SWITCH</b> to change <input name="confirm" autocomplete="off"></label>
     <button class="btn {% if channel_mode == 'inapp' %}{% else %}danger{% endif %}">Apply</button>
   </form>
-  <p class="hint">Before switching to SIMEX Mail: create participant logins (People &amp; logins → paste roster, print the credentials sheet) and give teams the address of this site.</p>
+  <p class="hint">Before switching to SimexOS Mail: create participant logins (People &amp; logins → paste roster, print the credentials sheet) and give teams the address of this site.</p>
 </div>
 <div class="card" id="sim">
   <h3>Simulation clock</h3>
-  <p class="small">SIMEX Mail dates every message at the scenario's date and time instead of the real one, and shows a calendar and clock
+  <p class="small">SimexOS Mail dates every message at the scenario's date and time instead of the real one, and shows a calendar and clock
   of the simulation time at the top. Team members see only the simulation time; team leaders, the persona desk and ExCon see both.
   An inject's delivery is dated at its <b>Scenario time</b> (if it has one); everything else at the clock's time when it arrives.
   Mail keeps the date it got: changing the clock later doesn't re-date it. Email is not affected.</p>
   <form method="post" action="/settings/sim/" class="form">{% csrf_token %}
-    <label class="chk"><input type="checkbox" name="enabled" value="1" {% if cfg.sim_enabled == '1' %}checked{% endif %}> show the simulation time in SIMEX Mail</label>
+    <label class="chk"><input type="checkbox" name="enabled" value="1" {% if cfg.sim_enabled == '1' %}checked{% endif %}> show the simulation time in SimexOS Mail</label>
     <label>The simulation time now <input type="datetime-local" name="sim_time" value="{{ sim_value }}">
       <input type="hidden" name="sim_shown" value="{{ sim_value }}">
       <span class="hint">Change it to set the clock{% if sim_first %}; the injects' earliest Scenario time is <a href="#" onclick="this.closest('form').sim_time.value='{{ sim_first_value }}'; return false">{{ sim_first|date:"D d M Y H:i" }}</a>{% endif %}. Exercise timezone.</span></label>
@@ -92,7 +92,7 @@
 </div>
 <div class="card" id="ai">
   <h3>AI analysis</h3>
-  <p class="small">SIMEX AI reads each reply (summary, tone, quality, flags, how likely it is AI-written) and suggests rubric points for each
+  <p class="small">SimexOS AI reads each reply (summary, tone, quality, flags, how likely it is AI-written) and suggests rubric points for each
   team's thread. For ExCon only: participants never see it, and suggested points never count in the grades.</p>
   {% if not ai_available %}
   <p class="small warn">No provider configured: set <code>ANTHROPIC_API_KEY</code>, or <code>AI_PROVIDER=bedrock</code> with AWS credentials, on the web and scheduler components.</p>
@@ -109,7 +109,7 @@
     <label class="chk"><input type="checkbox" name="ai_documents_deep" value="1" {% if cfg.ai_documents_deep == '1' %}checked{% endif %}> read documents with the deep model (<code>{{ ai_model_deep }}</code>: closer reading of long plans, about 20 times the cost)</label><br>
     <label class="chk"><input type="checkbox" name="desk_triage" value="1" {% if cfg.desk_triage == '1' %}checked{% endif %}> on the persona desk, read each conversation a team is waiting on: whether its latest message needs an answer, how urgent, and what it asks (fast model, a few cents an hour)</label><br>
     <label class="chk"><input type="checkbox" name="mail_review" value="1" {% if cfg.mail_review == '1' %}checked{% endif %}> beside each conversation on the persona desk and in the team leaders' mailboxes, a summary of it to date and an assessment of each email the team wrote, read again when a new email arrives (fast model; shown to the desk, the team's leader and ExCon, never to the teams)</label><br>
-    <label class="chk"><input type="checkbox" name="desk_chat" value="1" {% if cfg.desk_chat == '1' %}checked{% endif %}> ChatSIMEX on the persona desk: the people on the desk ask SIMEX AI what has been said already, who a persona is and how to answer a team (deep model, on request; it reads the desk's and the teams' mail, the injects, the role plays and the Library)</label><br>
+    <label class="chk"><input type="checkbox" name="desk_chat" value="1" {% if cfg.desk_chat == '1' %}checked{% endif %}> AI chat on the persona desk: the people on the desk ask SimexOS AI what has been said already, who a persona is and how to answer a team (deep model, on request; it reads the desk's and the teams' mail, the injects, the role plays and the Library)</label><br>
     <label class="chk"><input type="checkbox" name="tl_suggest" value="1" {% if cfg.tl_suggest == '1' %}checked{% endif %}> team leaders can ask for a suggested reply to their members' messages in their own mailbox (deep model, on request; from their team's mail, the injects and documents it has and the background guidance only)</label>
     <label>Daily spending cap (USD, estimated) <input type="number" name="ai_daily_usd" value="{{ cfg.ai_daily_usd }}" min="0" step="0.5" class="narrow"></label>
     <button class="btn small">Save</button>
@@ -154,7 +154,7 @@
 <div class="card" id="dump">
   <h3>Database dump</h3>
   <p class="small">The whole PostgreSQL database as a <code>pg_dump</code> file (custom format, compressed), for analysis on your own machine and the offline debrief reports: restore it with <code>pg_restore</code> into a local database (docs/DEBRIEF.md). It holds participants' mail, logins and password hashes: keep it on your machine only.</p>
-  <p class="small">It downloads as it is made: nothing is kept on the server, and your browser's downloads show how far it has got. Cancelling the download stops it. Choose the speed so the database (small, and shared with other apps) keeps up with everyone else: <b>Gentle</b> while people are still using SIMEX Mail, <b>Fast</b> only when nobody is. Leave this tab open and don't deploy until it has finished.</p>
+  <p class="small">It downloads as it is made: nothing is kept on the server, and your browser's downloads show how far it has got. Cancelling the download stops it. Choose the speed so the database (small, and shared with other apps) keeps up with everyone else: <b>Gentle</b> while people are still using SimexOS Mail, <b>Fast</b> only when nobody is. Leave this tab open and don't deploy until it has finished.</p>
   {% if not dump_ok %}
     <p class="small muted">{{ dump_why }}</p>
   {% else %}
@@ -172,7 +172,7 @@
 </div>
 <div class="card" id="practice">
   <h3>Practice</h3>
-  <p class="small">Before the exercise, let the teams try SIMEX Mail: a few built-in practice messages from a practice persona, answered by SIMEX AI or the persona desk, with tips on the setup page, a "How SIMEX Mail works" card and the glossary on the Help page. No live arming needed; Start afresh clears it all.</p>
+  <p class="small">Before the exercise, let the teams try SimexOS Mail: a few built-in practice messages from a practice persona, answered by SimexOS AI or the persona desk, with tips on the setup page, a "How Mail works" card and the glossary on the Help page. No live arming needed; Start afresh clears it all.</p>
   <p class="small">{% if cfg.practice_mode == '1' %}<span class="status ok">practice is on</span>{% else %}<span class="muted">off</span>{% endif %} · <a href="/practice/">Practice and glossary</a></p>
 </div>
 <div class="card danger-zone" id="afresh">

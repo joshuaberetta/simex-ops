@@ -1,9 +1,9 @@
-/* ChatSIMEX (desk_chat.js): the persona desk's chat with SIMEX AI, a drawer on the right of every desk page. */
+/* AI chat (desk_chat.js): the persona desk's chat with SimexOS AI, a drawer on the right of every desk page. */
 .gm-chat-tab { margin-left: auto; align-self: center; display: inline-flex; align-items: center; gap: 8px; height: 36px;
   padding: 0 16px; border: 1px solid #8f80d8; border-radius: 18px; background: #faf8ff; color: #3b2d94; font-weight: 500;
   cursor: pointer; white-space: nowrap; }
 .gm-chat-tab:hover, .gm-chat-tab.on { background: #5b4bc4; border-color: #5b4bc4; color: #fff; }
-/* SIMEX AI's sparkles: violet at rest; on hover a slow sheen across the button, a soft glow, the big star
+/* SimexOS AI's sparkles: violet at rest; on hover a slow sheen across the button, a soft glow, the big star
    turning a little and the small ones twinkling in turn. Calm when the chat is open; none with reduced motion. */
 .gm-chat-tab { position: relative; overflow: hidden; isolation: isolate;
   transition: background-color .2s, border-color .2s, color .2s, box-shadow .25s, transform .2s; }

@@ -164,7 +164,7 @@ def injects_bulk(request):
         inj.save()
         n += 1
     audit(f"bulk_{action}", f"{n} injects", _u(request))
-    label = {"also_email": "Also by email", "no_email": "SIMEX Mail only"}.get(action, action.capitalize())
+    label = {"also_email": "Also by email", "no_email": "SimexOS Mail only"}.get(action, action.capitalize())
     messages.success(request, f"{label}: {n} of {len(ids)} selected injects changed.")
     if action in ("inapp", "email") and conf.get("channel_mode") != "per_inject":
         messages.warning(request, f"Settings → Delivery channel is '{conf.CHANNEL_MODES[conf.get('channel_mode')]}', "
@@ -599,17 +599,17 @@ def senders_page(request):
         x.inapp_local, x.domain = inapp_local, domain
         if "category" in P:
             x.category, x.notes = (P.get("category") or "").strip()[:60], (P.get("notes") or "").strip()
-        if "organisation" in P:  # shown to the teams (SIMEX Calendar, the address book)
+        if "organisation" in P:  # shown to the teams (SimexOS Calendar, the address book)
             x.organisation = (P.get("organisation") or "").strip()[:200]
         x.colour = P.get("colour") if P.get("colour") in LABEL_COLOURS else x.colour if "colour" not in P else ""
         clash = next((o for o in Sender.objects.exclude(pk=x.pk) if o.inapp_address == x.inapp_address), None)
         if clash:
-            messages.error(request, f"{x.inapp_address} is already the SIMEX Mail address of {clash.local_part}.")
+            messages.error(request, f"{x.inapp_address} is already the SimexOS Mail address of {clash.local_part}.")
             return redirect("/senders/")
         team_clash = next((t for t in Team.objects.all() if addresses.team_address(t) == rnd.persona_address(
             x, rnd.fill(x.local_part, rnd.team_ctx(t)).lower(), rnd.team_ctx(t))), None)
         if team_clash:
-            messages.error(request, f"{addresses.team_address(team_clash)} is {team_clash.name}'s address in SIMEX Mail.")
+            messages.error(request, f"{addresses.team_address(team_clash)} is {team_clash.name}'s address in SimexOS Mail.")
             return redirect("/senders/")
         x.active = P.get("active") == "1" or not sid
         x.team_leader = P.get("team_leader") == "1"
@@ -621,7 +621,7 @@ def senders_page(request):
         if old and old != local and P.get("rename_injects") == "1":
             renamed = Inject.objects.filter(sender_local=old).update(sender_local=local)
         audit("sender_save", local, _u(request))
-        messages.success(request, f"Saved {local} ({x.inapp_address} in SIMEX Mail)." + (f" {renamed} injects now use it." if renamed else ""))
+        messages.success(request, f"Saved {local} ({x.inapp_address} in SimexOS Mail)." + (f" {renamed} injects now use it." if renamed else ""))
         return redirect("/senders/")
     usage = dict(Inject.objects.values_list("sender_local").annotate(n=Count("id")).values_list("sender_local", "n"))
     senders = list(Sender.objects.select_related("npc"))
@@ -642,7 +642,7 @@ def senders_page(request):
 @excon_required
 @require_POST
 def team_addresses(request):
-    """The SIMEX Mail addresses of the teams and members' own mailboxes (ops/addresses.py)."""
+    """The SimexOS Mail addresses of the teams and members' own mailboxes (ops/addresses.py)."""
     vals = {k: re.sub(r"\s+", "", (request.POST.get(k) or "").strip().lower().lstrip("@")) for k in addresses.KEYS}
     vals = {k: re.sub(r"@.*$", "", v) if k.endswith("local") else v for k, v in vals.items()}
     d = addresses.defaults()
@@ -653,7 +653,7 @@ def team_addresses(request):
     for k in addresses.KEYS:
         conf.put(f"addr_{k}", "" if vals[k] == d[k] else vals[k])
     audit("team_addresses", ", ".join(f"{k}={vals[k] or 'default'}" for k in addresses.KEYS), _u(request))
-    messages.success(request, "Team and member addresses saved: SIMEX Mail uses them from now on (mail already "
+    messages.success(request, "Team and member addresses saved: SimexOS Mail uses them from now on (mail already "
                               "sent keeps its address).")
     return redirect("/senders/#team-addresses")
 
@@ -1122,7 +1122,7 @@ def people_login_email(request):
 
 @excon_required
 def person_activity(request, pid):
-    """One person's sign-ins, devices and what they did in SIMEX Mail, latest first."""
+    """One person's sign-ins, devices and what they did in SimexOS Mail, latest first."""
     p = get_object_or_404(Person.objects.select_related("team", "user"), pk=pid)
     group = request.GET.get("show", "")
     if group not in activity.GROUPS:
@@ -1224,7 +1224,7 @@ def inboxes(request):
 @excon_required
 def compose(request):
     """A message from a persona to teams, team members or team leaders, now, as on the persona desk (desk.send:
-    a Message of kind desk, no inject), without opening SIMEX Mail."""
+    a Message of kind desk, no inject), without opening SimexOS Mail."""
     teams = list(Team.objects.filter(active=True))
     members = desk_members(teams) + desk_leaders(teams)
     if request.method == "POST":
@@ -1469,7 +1469,7 @@ def test_run_page(request, rid):
     run = get_object_or_404(TestRun, pk=rid)
     items = list(run.items.select_related("inject"))
     for it in items:
-        it.via = "SIMEX Mail" if run.channel_for(it.inject) == "inapp" else "email"
+        it.via = "SimexOS Mail" if run.channel_for(it.inject) == "inapp" else "email"
     msg_counts = dict(Message.objects.filter(run=run).values_list("status").annotate(n=Count("id"))
                       .values_list("status", "n"))
     return render(request, "ops/test_run.html", {"tab": "tests", "run": run, "items": items, "msg_counts": msg_counts,
@@ -1981,14 +1981,14 @@ def _box_name(mail):
 @excon_required
 @require_POST
 def message_withdraw(request, mid):
-    """Take a delivery sent by mistake back out of the chosen teams' SIMEX Mail."""
+    """Take a delivery sent by mistake back out of the chosen teams' SimexOS Mail."""
     m = get_object_or_404(Message, pk=mid)
     if request.POST.get("confirm", "").strip().upper() != "WITHDRAW":
         messages.error(request, "Type WITHDRAW to confirm.")
     else:
         n = delivery.withdraw(m, [int(x) for x in request.POST.getlist("team") if x.isdigit()], _u(request))
         if n:
-            messages.success(request, f"Withdrawn: {n} cop{'y' if n == 1 else 'ies'} deleted from SIMEX Mail.")
+            messages.success(request, f"Withdrawn: {n} cop{'y' if n == 1 else 'ies'} deleted from SimexOS Mail.")
         else:
             messages.warning(request, "Nothing withdrawn: tick the teams to take it back from.")
     return redirect(f"/log/{mid}/")
@@ -2026,7 +2026,7 @@ def settings_page(request):
         conf.put("drive_enabled", "1" if P.get("drive_enabled") == "1" else "0")
         conf.put("subject_inject_code", "1" if P.get("subject_inject_code") == "1" else "0")
         conf.put("desk_injects", "1" if P.get("desk_injects") == "1" else "0")
-        for k in ("chat_enabled", "chat_direct", "chat_groups", "chat_personas", "chat_push_preview"):  # SIMEX Messenger
+        for k in ("chat_enabled", "chat_direct", "chat_groups", "chat_personas", "chat_push_preview"):  # SimexOS Messenger
             conf.put(k, "1" if P.get(k) == "1" else "0")
         audit("settings_save", None, _u(request))
         messages.success(request, "Settings saved.")
@@ -2125,7 +2125,7 @@ def settings_channel(request):
     audit("channel_mode", f"{old} -> {mode}", _u(request))
     msg = f"Injects are now delivered by: {conf.CHANNEL_MODES[mode]}."
     if mode == "inapp":
-        msg += " Participants need their SIMEX Mail logins (People & logins)."
+        msg += " Participants need their SimexOS Mail logins (People & logins)."
     messages.warning(request, msg)
     return redirect("/settings/#channel")
 

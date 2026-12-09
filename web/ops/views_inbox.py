@@ -1,4 +1,4 @@
-"""Participant views: the simulated mail client ("SIMEX Mail", laid out like a webmail
+"""Participant views: the simulated mail client ("SimexOS Mail", laid out like a webmail
 client participants know). A mailbox is (team, owner): the team's shared inbox (owner None),
 used by its members, a member's own mailbox at /inbox/me/ (owner = the member: a copy of the
 team's mail, and mail between the member, their teammates and their leader), or the team
@@ -128,7 +128,7 @@ def signin_link(request, token):
     ?app=1 is the home-screen app starting: already signed in, or signed out on purpose here,
     it just opens the mailbox."""
     user = signin.user_for(token)
-    chat = request.GET.get("app") == "chat"  # SIMEX Messenger's home-screen app (views_messenger.manifest)
+    chat = request.GET.get("app") == "chat"  # SimexOS Messenger's home-screen app (views_messenger.manifest)
     app = request.GET.get("app") == "1" or chat
     home = "/chat/" if chat else "/inbox/"
     if app and (request.user == user or request.COOKIES.get(SIGNED_OUT)):
@@ -259,7 +259,7 @@ class Viewer:
         return MailLabel.objects.filter(**self.box)
 
     def events(self):
-        """The events on this mailbox's calendar (SIMEX Calendar, ops/calendar.py): those with a
+        """The events on this mailbox's calendar (SimexOS Calendar, ops/calendar.py): those with a
         row for it, the organiser's included. The persona desk's are every persona's."""
         return CalendarEvent.objects.filter(attendees__team=self.team, attendees__owner=self.owner,
                                             attendees__hidden=False).distinct()
@@ -374,7 +374,7 @@ def desk_groups(v):
 
 def desk_members(teams):
     """The persona desk writes to members one by one too: every active member of those teams,
-    at their own SIMEX Mail address (with personal mailboxes; else their team inbox has it, for
+    at their own SimexOS Mail address (with personal mailboxes; else their team inbox has it, for
     them) or, when injects go by email, their own email."""
     by_email = conf.get("channel_mode") == "email"
     locs = member_locals() if not by_email else {}
@@ -463,7 +463,7 @@ member_by_address = addresses.member_by_address
 # (MailAction). Reading and downloading are Events (inbound.record_read).
 TRACKED = {"star", "unstar", "read", "unread", "archive", "unarchive", "trash", "restore", "label_add", "label_remove",
            "move", "discard", "label_create", "label_delete", "search", "filter", "draft", "send",
-           "cal_create", "cal_update", "cal_cancel", "cal_rsvp",  # SIMEX Calendar (ops/calendar.py)
+           "cal_create", "cal_update", "cal_cancel", "cal_rsvp",  # SimexOS Calendar (ops/calendar.py)
            "drive_upload", "drive_folder", "drive_rename", "drive_move", "drive_trash", "drive_restore",
            "drive_product", "drive_download", "drive_preview"}  # the team's Drive (ops/drive.py)
 
@@ -740,7 +740,7 @@ def conversations(v, folder, q="", filters=None):
                      "inject": started.get(t),  # the persona desk: a conversation an inject started
                      "replied": replied and folder != "sent",
                      "awaiting": got is not None and not replied,  # received, nothing sent since (Not replied)
-                     "invite": any(m.event_id for m in threads[t]),  # SIMEX Calendar
+                     "invite": any(m.event_id for m in threads[t]),  # SimexOS Calendar
                      # The persona desk: which way the row's latest message went (its Inbox or Sent copy).
                      "dir": ("out" if latest.folder == "sent" else "in") if v.desk else ""})
     if v.sees_ai:
@@ -786,7 +786,7 @@ def ai_level(pct):
 
 def ai_flags(team, threads):
     """{thread: {"pct", "level", "why"}} for conversations holding a message the team wrote, or a
-    file it sent, that SIMEX AI has read for how likely it is AI-assisted: the highest estimate,
+    file it sent, that SimexOS AI has read for how likely it is AI-assisted: the highest estimate,
     shown as a meter on the row. threads: {thread: [Mail]} with their files. For the readers of
     Viewer.sees_ai only."""
     from .models import DocumentAnalysis, ReplyAnalysis
@@ -885,14 +885,14 @@ def desk_tabs(person, current, user=None):
     return {"current": current, "teams": teams, "unread": _unread(None, None),
             "bell": desk.notice_counts(user) if user else None,
             "prefs": desk.prefs_of(user) if user else None,  # the gear: their own settings on the desk
-            "chat": conf.flag("desk_chat"),  # ChatSIMEX, on every desk page
+            "chat": conf.flag("desk_chat"),  # AI chat, on every desk page
             "notes": True,  # the Notes tab (ops/views_notes.py)
-            "messenger": conf.flag("chat_enabled"),  # SIMEX Messenger's desk console (/chat/desk/)
+            "messenger": conf.flag("chat_enabled"),  # SimexOS Messenger's desk console (/chat/desk/)
             "injects": conf.flag("desk_injects")}  # the Injects tab, read-only
 
 
 def apps(v, request):
-    """The app drawer (the grid button in SIMEX Mail's top bar, ops/mail/_apps.html): the tiles
+    """The app drawer (the grid button in SimexOS Mail's top bar, ops/mail/_apps.html): the tiles
     of the apps this login has, in a fixed order per role, the one open marked, with unread mail
     on the mail tiles. v: the mailbox shown, if any (ExCon viewing a team gets that mailbox's
     Mail and Calendar)."""
@@ -1023,7 +1023,7 @@ def _unread(team, owner):
 
 
 def leader_tabs(leader, current):
-    """The tab bar a team leader sees above SIMEX Mail: their mail, the team inbox, their team's
+    """The tab bar a team leader sees above SimexOS Mail: their mail, the team inbox, their team's
     members (with their team roles and, read-only, their own mailboxes), the other team
     leaders' mailboxes, the Dashboard, with AI personas on, their team's conversations with them,
     and the role plays they play (ops/roleplay.py), if any."""
@@ -1091,7 +1091,7 @@ def box_theme(v=None, kind="", title="", sub=""):
 
 
 def sees_sim_only(v):
-    """A team member: SIMEX Mail shows them the simulation time only (ops/simclock.py)."""
+    """A team member: SimexOS Mail shows them the simulation time only (ops/simclock.py)."""
     return bool(v.person) and not v.leader and not v.desk and not v.desk_person
 
 
@@ -1112,7 +1112,7 @@ def _ctx(v, **extra):
     c["box"] = box_theme(v)
     c["light"] = light_mode(getattr(v, "request", None))
     from . import calendar
-    c["upcoming"] = calendar.upcoming(v)  # SIMEX Calendar: the side bar's next events
+    c["upcoming"] = calendar.upcoming(v)  # SimexOS Calendar: the side bar's next events
     c["labels"] = [] if v.leader_mode else labels(v)
     folder = c.get("folder", "")
     c["folder_name"] = dict(v.folders).get(folder) or next((lab["name"] for lab in c["labels"] if lab["key"] == folder), "")
@@ -1221,7 +1221,7 @@ def inbox(request, v):
 
 
 def ai_band(score):
-    """SIMEX AI's 0-100 estimate that a reply was AI-written, as words (an estimate, never proof)."""
+    """SimexOS AI's 0-100 estimate that a reply was AI-written, as words (an estimate, never proof)."""
     if score is None:
         return ""
     return "Likely AI-assisted" if score >= 70 else "Possibly AI-assisted" if score >= 40 else ""
@@ -1336,7 +1336,7 @@ def thread_view(request, v, thread):
         mails = one_copy(mails)  # persona mail: its Inbox copy only, not its Sent copy beside it
         last = mails[-1]
     subject = mails[0].subject
-    # Notes beside the conversation, with SIMEX AI's reading (ops/mail_notes.py): the desk,
+    # Notes beside the conversation, with SimexOS AI's reading (ops/mail_notes.py): the desk,
     # team leaders and ExCon only; an out-of-date reading is queued as it is opened.
     from . import mail_notes
     nacc, notes = mail_notes.access(v), None
@@ -1346,7 +1346,7 @@ def thread_view(request, v, thread):
         notes = mail_notes.panel(v, nacc, thread, mails)
     desk_state = desk.states([thread], v.user).get(thread) if v.desk else None
     from . import calendar
-    cards = calendar.cards(v, mails)  # SIMEX Calendar: the invitation cards
+    cards = calendar.cards(v, mails)  # SimexOS Calendar: the invitation cards
     for m in mails:
         m.cal = cards.get(m.id)
     # Who in the team answered (ops/answered.py) and, in a member's own mailbox, what the rest of
@@ -1483,13 +1483,13 @@ def lookup(request, v):
     else:
         hit = next((b for b in book if q and b["addr"].lower() == q), None) if not v.readonly else None
     if not hit:
-        return JsonResponse({"error": "No one in SIMEX Mail has this address."}, status=404)
+        return JsonResponse({"error": "No one in SimexOS Mail has this address."}, status=404)
     return JsonResponse(hit)
 
 
 @mailbox_view
 def setup(request, v):
-    """After a QR sign-in: turn on alerts here (on an iPhone, first add SIMEX Mail to the home
+    """After a QR sign-in: turn on alerts here (on an iPhone, first add SimexOS Mail to the home
     screen: the app then starts at this person's sign-in link, as it doesn't share Safari's)."""
     from . import practice
     return render(request, "ops/mail/setup.html", _ctx(v, folder="", app_url=signin.path(request.user) + "?app=1",
@@ -1705,7 +1705,7 @@ def draft_get(request, v, mid):
 
 
 def shown_html(v, m):
-    """A Mail's formatted body for SIMEX Mail (its images from its files), or ""."""
+    """A Mail's formatted body for SimexOS Mail (its images from its files), or ""."""
     if not m.html:
         return ""
     return richtext.render(m.html, m.files.all(), lambda f: f"{v.base}/file/{f.id}/?inline=1")
@@ -2199,7 +2199,7 @@ def poll(request, as_team=None, box="", pid=None):
     if v.desk or v.desk_person:  # the bell: their own desk notices
         out["dn"] = desk.notice_counts(request.user)
     out["clock"] = simclock.js()  # the simulation clock widget follows ExCon's changes
-    try:  # SIMEX Calendar: events about to start (a toast), invitations to answer (the drawer's badge)
+    try:  # SimexOS Calendar: events about to start (a toast), invitations to answer (the drawer's badge)
         from . import calendar
         out["cal"] = calendar.poll_info(v)
     except Exception:
@@ -2251,7 +2251,7 @@ MAIL_ASSETS = ("ops/mail.css", "ops/apps.css", "ops/whatsnew.css", "ops/mail_sea
 
 def service_worker(request):
     """The service worker (scope /inbox/): shows pushed mail, opens it when tapped, and keeps
-    SIMEX Mail working offline: the app's files, the pages opened (and those saved ahead, see
+    SimexOS Mail working offline: the app's files, the pages opened (and those saved ahead, see
     prefetching) per login, served from the device when the network fails or is too slow."""
     import hashlib
 
@@ -2265,14 +2265,14 @@ def service_worker(request):
 
 
 def manifest(request):
-    """Web app manifest: "Add to Home Screen" opens SIMEX Mail full screen, like an app."""
+    """Web app manifest: "Add to Home Screen" opens SimexOS Mail full screen, like an app."""
     from django.templatetags.static import static
     icons = [{"src": static(f"ops/icon-{n}.png"), "sizes": f"{n}x{n}", "type": "image/png", "purpose": "any"}
              for n in (192, 512)]
     icons.append({"src": static("ops/icon-512.png"), "sizes": "512x512", "type": "image/png", "purpose": "maskable"})
     # Signed in: the home-screen app starts at their sign-in link (an iPhone's app has its own cookies).
     start = signin.path(request.user) + "?app=1" if signin.can_use(request.user) else "/inbox/"
-    resp = JsonResponse({"name": "SIMEX Mail", "short_name": "SIMEX Mail", "id": "/inbox/", "start_url": start,
+    resp = JsonResponse({"name": "SimexOS Mail", "short_name": "SimexOS Mail", "id": "/inbox/", "start_url": start,
                          "scope": "/", "display": "standalone", "background_color": "#f6f8fc",
                          "theme_color": "#f6f8fc", "icons": icons}, content_type="application/manifest+json")
     resp["Cache-Control"] = "private, no-cache"

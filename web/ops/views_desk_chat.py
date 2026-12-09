@@ -1,5 +1,5 @@
-"""ChatSIMEX on the persona desk (ops/desk_chat.py): a desk member's (or ExCon staff's, on the
-desk) own chats with SIMEX AI. Every chat is its owner's alone: another login's is a 404. The
+"""AI chat on the persona desk (ops/desk_chat.py): a desk member's (or ExCon staff's, on the
+desk) own chats with SimexOS AI. Every chat is its owner's alone: another login's is a 404. The
 answers can quote role-play scripts, planned injects, ExCon's notes and teams' internal mail,
 so only these views serve them."""
 
@@ -42,7 +42,7 @@ def _status():
     if not ai.enabled():
         return "AI analysis is off (Settings → AI analysis)."
     if not desk_chat.enabled():
-        return "ChatSIMEX is off (Settings → AI analysis)."
+        return "AI chat is off (Settings → AI analysis)."
     if not ai.under_cap():
         return "Today's AI spending cap is reached (Settings → AI analysis)."
     return ""
@@ -82,7 +82,7 @@ def ask(request, cid):
         return JsonResponse({"error": err}, status=400)
     desk_chat.expire()
     if desk_chat.running(request.user):
-        return JsonResponse({"error": "SIMEX AI is still answering your last question."}, status=409)
+        return JsonResponse({"error": "SimexOS AI is still answering your last question."}, status=409)
     sc = _scope(request.POST)
     c.team_id, c.persona, c.thread = sc.get("team"), sc.get("persona", ""), sc.get("thread", "")
     c.save(update_fields=["team", "persona", "thread"])

@@ -1,5 +1,5 @@
 {% extends "ops/base.html" %}
-{% block title %}{{ site.name }} · Websites · SIMEX ops{% endblock %}
+{% block title %}{{ site.name }} · Websites · SimexOS{% endblock %}
 {% block body %}
 <h1><a href="/injects/" class="muted">Injects</a> / <a href="/websites/" class="muted">Websites</a> / {{ site.name }}</h1>
 {% if edited %}<div class="flash warn"><b>Changed here since its last upload</b> ({{ edited|date:"j M H:i" }}). <a href="/websites/{{ site.key }}/bundle/">Download its bundle</a> and put it in the exercise repository (<code>sites/{{ site.key }}/</code>), or the next upload refuses until you tick <i>Replace the changes made in the app</i>.</div>{% endif %}

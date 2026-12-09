@@ -106,7 +106,7 @@ DOMAIN = re.compile(r"^(?=.{3,200}$)([a-z0-9{}](?:[a-z0-9{}_-]*[a-z0-9}])?\.)+[a
 
 def persona_address(sender, local, ctx=None, channel="inapp"):
     """The address a persona (username local, {team} filled) shows. In-app: the sender's own
-    SIMEX Mail address (any username and domain, Senders tab); by email always
+    SimexOS Mail address (any username and domain, Senders tab); by email always
     <local>@MAIL_DOMAIN, the only domain Resend can send from."""
     if channel == "inapp" and sender:
         shown = fill(sender.inapp_local, ctx or {}).lower() if sender.inapp_local else local
@@ -149,7 +149,7 @@ def leader_sender():
 
 def leader_persona(team):
     """The team leader persona as team's leader plays it: {"local", "name", "addr"} (username
-    with {team} filled, name shown, SIMEX Mail address), or None when no persona is marked
+    with {team} filled, name shown, SimexOS Mail address), or None when no persona is marked
     as the team leader on the Senders tab."""
     s = leader_sender()
     if not s or not team:
@@ -178,7 +178,7 @@ def scope_teams(inj):
 def _targets(inj, warnings, personal=False):
     """(target label, placeholder context, to-list, team id, person id) per email. personal:
     the copies of an in-app inject to people's personal emails (never a team's address, and
-    "only the addresses below" goes to everyone, as in SIMEX Mail)."""
+    "only the addresses below" goes to everyone, as in SimexOS Mail)."""
     teams = scope_teams(inj)
     addr = (lambda p: p.personal_email) if personal else (lambda p: p.email)
     mode = "all_bcc" if personal and inj.delivery == "custom" else inj.delivery
@@ -235,7 +235,7 @@ def _targets(inj, warnings, personal=False):
 
 def _leader_targets(inj, teams, addr=lambda p: p.email, personal=False):
     """Email: an inject marked "Also to team leaders" -> one email to each team's leader (for
-    the personal copies, as in SIMEX Mail, not when it comes from the team leader persona)."""
+    the personal copies, as in SimexOS Mail, not when it comes from the team leader persona)."""
     if not inj.to_leaders:
         return []
     if personal and (s := sender_for(inj)) and s.team_leader:

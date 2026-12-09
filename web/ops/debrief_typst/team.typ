@@ -9,7 +9,7 @@
 #show: report.with(title: d.team, kicker: "Team debrief", subtitle: "SIMEX end-of-exercise report",
   generated: d.generated,
   note: [Written for the team, for the hotwash. The figures are computed by ExCon's system from what happened in
-    SIMEX Mail. The text was drafted by SIMEX AI from every message the team wrote and was reviewed by ExCon.
+    SimexOS Mail. The text was drafted by SimexOS AI from every message the team wrote and was reviewed by ExCon.
     Team members are numbered, not named.])
 
 #lead(b.headline)
@@ -93,7 +93,7 @@
 
 #if d.include_ai and get(c, "ai_estimate") != none {
   [= AI-written estimate]
-  callout[An estimate by SIMEX AI of which messages and documents were written with an AI assistant, from signals
+  callout[An estimate by SimexOS AI of which messages and documents were written with an AI assistant, from signals
     such as structure, boilerplate and writing speed. It is not a detection and can be wrong; it is here to start a
     conversation about how AI tools were used.]
   let e = c.ai_estimate

@@ -1,7 +1,7 @@
-"""Participants' names, for SIMEX AI when it writes as a persona (PRODUCT-479).
+"""Participants' names, for SimexOS AI when it writes as a persona (PRODUCT-479).
 
 Four teams play at once and people go by names the app can't see (a nickname, the name they gave
-face to face, a teammate writing on someone else's login), so an answer written by SIMEX AI can
+face to face, a teammate writing on someone else's login), so an answer written by SimexOS AI can
 greet the wrong person. Here:
 
 - block(r): what the model is told about names for one team message: the team's people from the

@@ -1,4 +1,4 @@
-/* SIMEX Mail's search (ops/mail_search.py, PRODUCT-482): the advanced search panel under the search
+/* SimexOS Mail's search (ops/mail_search.py, PRODUCT-482): the advanced search panel under the search
    box (a <details>, closed by mail.js's [data-fmore] handling) and the searched words marked. */
 .gm-search { position: relative; }
 .gm-adv { flex: none; }

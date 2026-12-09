@@ -11,7 +11,7 @@ sim_pause_closed the simulation clock stops outside the hours too (simclock: onl
 moves it), so the scenario picks up the next morning where it stopped.
 
 Each day has its own wrap-up report: figures for that day's hours computed here, per team, and
-SIMEX AI's write-up following that day's instructions (their structure differs from day to day),
+SimexOS AI's write-up following that day's instructions (their structure differs from day to day),
 editable, printed from the browser. ExCon only (views_days.py).
 """
 import logging
@@ -165,7 +165,7 @@ def due(at):
 
 
 def banner(at=None):
-    """For SIMEX Mail's top bar while closed within the exercise: {"until": next start} or None."""
+    """For SimexOS Mail's top bar while closed within the exercise: {"until": next start} or None."""
     if not enabled() or is_open(at):
         return None
     nxt = next_opening(at)

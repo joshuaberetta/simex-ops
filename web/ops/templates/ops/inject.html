@@ -1,5 +1,5 @@
 {% extends "ops/base.html" %}{% load ops %}
-{% block title %}{{ inj.mel_id }} · SIMEX ops{% endblock %}
+{% block title %}{{ inj.mel_id }} · SimexOS{% endblock %}
 {% block body %}
 {% with st=inj.status %}
 <div class="bar">
@@ -39,7 +39,7 @@
   </div>
 </div>
 {% endif %}{% endif %}
-{% if drafted_from %}<p class="small"><span class="flag ai">AI draft</span> Drafted by SIMEX AI (<a href="/injects/drafts/{{ drafted_from.id }}/">the draft and its reasons</a>{% if drafted_from.body.new_facts %}; it invented {{ drafted_from.body.new_facts|length }} fact{{ drafted_from.body.new_facts|length|pluralize }} to check{% endif %}).</p>{% endif %}
+{% if drafted_from %}<p class="small"><span class="flag ai">AI draft</span> Drafted by SimexOS AI (<a href="/injects/drafts/{{ drafted_from.id }}/">the draft and its reasons</a>{% if drafted_from.body.new_facts %}; it invented {{ drafted_from.body.new_facts|length }} fact{{ drafted_from.body.new_facts|length|pluralize }} to check{% endif %}).</p>{% endif %}
 {% if st == 'overdue' %}<div class="flash warn">This inject missed its send time by more than the grace period ({{ cfg.grace_minutes }} min) and was not sent. Send it now, or change the time and schedule it again.</div>{% endif %}
 
 <div class="cols">
@@ -53,12 +53,12 @@
   <div class="row">
     <label>Channel
       {% if channel_mode == 'per_inject' %}<select name="channel">{% for k, v in CHANNELS.items %}<option value="{{ k }}" {% if k == inj.channel %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
-      {% else %}<input type="hidden" name="channel" value="{{ inj.channel }}"><span class="pill {% if channel_mode == 'inapp' %}warn{% else %}safe{% endif %}">{% if channel_mode == 'inapp' %}SIMEX Mail{% else %}Email{% endif %}</span> <span class="hint">set for all injects in <a href="/settings/#channel">Settings</a></span>{% endif %}
+      {% else %}<input type="hidden" name="channel" value="{{ inj.channel }}"><span class="pill {% if channel_mode == 'inapp' %}warn{% else %}safe{% endif %}">{% if channel_mode == 'inapp' %}SimexOS Mail{% else %}Email{% endif %}</span> <span class="hint">set for all injects in <a href="/settings/#channel">Settings</a></span>{% endif %}
       <span class="hint">In-app: lands in the team inboxes on this site. Email: sent through Resend.</span>
     </label>
     <label>Sender username
       <span class="addr"><input name="sender_local" value="{{ inj.sender_local|default:'' }}" list="senderlist" placeholder="cnn"><span>@{{ MAIL_DOMAIN }}</span></span>
-      {% if sender_inapp %}<span class="hint">In SIMEX Mail: {{ sender_inapp }}</span>{% endif %}
+      {% if sender_inapp %}<span class="hint">In SimexOS Mail: {{ sender_inapp }}</span>{% endif %}
       <datalist id="senderlist">{% for x in senders %}<option value="{{ x.local_part }}">{{ x.display_name }}</option>{% endfor %}</datalist>
     </label>
     <label>Sender name <input name="from_name" value="{{ inj.from_name|default:'' }}" placeholder="{% if sender %}{{ sender.display_name }}{% else %}from the Senders list{% endif %}"></label>
@@ -72,7 +72,7 @@
       {% for t in teams %}{% if t.active %}<label class="chk"><input type="checkbox" name="team_ids" value="{{ t.id }}" {% if t.id in selected_teams %}checked{% endif %}> {{ t.name }}</label>{% endif %}{% endfor %}
     </fieldset>
     <label class="chk" title="A copy in each team leader's own mailbox (not when the sender is the team leader persona: the leader has it in Sent)"><input type="checkbox" name="to_leaders" value="1" {% if inj.to_leaders %}checked{% endif %}> also to team leaders</label>
-    {% if channel_mode != 'email' %}<label class="chk" title="When delivered in SIMEX Mail, also emailed (Resend) to each recipient's personal email (People &amp; logins). Replies to the email come into Replies."><input type="checkbox" name="also_email" value="1" {% if inj.also_email %}checked{% endif %}> also by email to personal addresses</label>{% endif %}
+    {% if channel_mode != 'email' %}<label class="chk" title="When delivered in SimexOS Mail, also emailed (Resend) to each recipient's personal email (People &amp; logins). Replies to the email come into Replies."><input type="checkbox" name="also_email" value="1" {% if inj.also_email %}checked{% endif %}> also by email to personal addresses</label>{% endif %}
   </div>
   <details class="emailonly" {% if inj.effective_channel == 'email' %}open{% endif %}><summary class="small">Email options (reply-to, extra recipients)</summary>
   <div class="row">

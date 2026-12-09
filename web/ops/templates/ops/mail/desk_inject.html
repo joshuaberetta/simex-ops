@@ -15,7 +15,7 @@
       {% if inj.sent_at %}<div class="muted">Sent {{ inj.sent_at|date:"D j M, H:i" }}</div>{% endif %}</td></tr>
     {% if inj.scenario_dt %}<tr><th>Scenario time</th><td>◷ {{ inj.scenario_dt }}</td></tr>{% endif %}
     <tr><th>From</th><td>{% if inj.chip %}{{ inj.from_name|default:inj.chip.name }} <span class="muted">({{ inj.sender_local }}{% if inj.chip.addr and channel != 'email' %} · {{ inj.chip.addr }}{% endif %})</span>{% else %}<span class="muted">no sender</span>{% endif %}</td></tr>
-    <tr><th>To</th><td>{{ inj.to_words }}<div class="muted small">{{ delivery_label }} · {% if channel == 'email' %}by email{% else %}in SIMEX Mail{% if inj.also_email %}, and a copy to each participant's personal email{% endif %}{% endif %}</div>
+    <tr><th>To</th><td>{{ inj.to_words }}<div class="muted small">{{ delivery_label }} · {% if channel == 'email' %}by email{% else %}in SimexOS Mail{% if inj.also_email %}, and a copy to each participant's personal email{% endif %}{% endif %}</div>
       {% if inj.recipients_label %}<div class="muted small">In the MEL: {{ inj.recipients_label }}</div>{% endif %}</td></tr>
     {% if inj.expects_reply %}<tr><th>Reply</th><td>A reply is expected{% if inj.reply_due_minutes %} within {{ inj.reply_due_minutes }} min{% endif %}: it may come to the desk.</td></tr>{% endif %}
     {% if inj.method %}<tr><th>Method</th><td>{{ inj.method }}</td></tr>{% endif %}

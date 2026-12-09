@@ -1,4 +1,4 @@
-// SIMEX Mail's message editor: formatting (bold, italics, underline, strikethrough, colour,
+// SimexOS Mail's message editor: formatting (bold, italics, underline, strikethrough, colour,
 // lists, quotes, links) and images in the text, as in webmail. A contenteditable with a
 // toolbar; mail.js's Composer posts html() (images as src="cid:<cid>"), text() and pending()
 // (the images not uploaded yet, as "inline" files with "inline_cid"). The server cleans the

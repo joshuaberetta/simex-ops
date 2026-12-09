@@ -1,4 +1,4 @@
-// A role player's pages (/inbox/rp/): alerts on this device (Web Push through the SIMEX Mail
+// A role player's pages (/inbox/rp/): alerts on this device (Web Push through the SimexOS Mail
 // service worker, scope /inbox/), countdowns, and a reload when ExCon changes the schedule.
 (function () {
   "use strict";

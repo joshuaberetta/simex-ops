@@ -1,4 +1,4 @@
-/* SIMEX Mail's search (ops/mail_search.py, PRODUCT-482): the searched words marked in the list's
+/* SimexOS Mail's search (ops/mail_search.py, PRODUCT-482): the searched words marked in the list's
    rows and in the opened conversation (whose messages holding one are opened). The words come
    from the page (#simex-hl, json_script); only text is marked, never inside links' addresses. */
 (function () {

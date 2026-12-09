@@ -1,4 +1,4 @@
-/* SIMEX Mail sign-in, laid out like the webmail sign-in page participants know: a two-step card
+/* SimexOS Mail sign-in, laid out like the webmail sign-in page participants know: a two-step card
    (username, then password). System fonts only, no external assets. */
 :root {
   --bg: #f0f4f9; --ink: #1f1f1f; --ink2: #444746; --line: #747775; --blue: #0b57d0; --blue-hover: #0842a0;

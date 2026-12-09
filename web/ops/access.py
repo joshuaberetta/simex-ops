@@ -1,7 +1,7 @@
 """Who may see what. ExCon (staff or group "excon") sees everything; a participant (team
 member) sees only their own team's inbox; a team leader sees their own mailbox, their team's
 inbox read-only and their team's Dashboard, never another team; the persona desk (ExCon
-role-players) has its shared mailbox and reads every team's mail, in SIMEX Mail only. Every ExCon
+role-players) has its shared mailbox and reads every team's mail, in SimexOS Mail only. Every ExCon
 view is wrapped in excon_required, every leader-only view in leader_required."""
 
 from functools import wraps
@@ -38,7 +38,7 @@ def leader_of(user):
 
 def desk_of(user):
     """The persona desk member (a Person, role desk) behind a login, or None. Not ExCon staff:
-    a desk login reaches SIMEX Mail only."""
+    a desk login reaches SimexOS Mail only."""
     if not user.is_authenticated:
         return None
     person = getattr(user, "person", None)
@@ -47,7 +47,7 @@ def desk_of(user):
 
 def rp_of(user):
     """The role player (a Person, role rp) behind a login, or None. Not ExCon staff: a role
-    player's login reaches their role-play pages in SIMEX Mail only (/inbox/rp/)."""
+    player's login reaches their role-play pages in SimexOS Mail only (/inbox/rp/)."""
     if not user.is_authenticated:
         return None
     person = getattr(user, "person", None)

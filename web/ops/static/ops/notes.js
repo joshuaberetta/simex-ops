@@ -1,5 +1,5 @@
 // Notes beside a conversation (ops/mail_notes.py, templates/ops/mail/_notes.html): each email's
-// group (SIMEX AI's assessment, then people's notes) is placed level with the email, like
+// group (SimexOS AI's assessment, then people's notes) is placed level with the email, like
 // comments in the margin of a document; on a narrow window the panel is a drawer instead.
 (function () {
   "use strict";

@@ -65,7 +65,7 @@ class Command(BaseCommand):
                 say("ERROR", f"{t.name}: no members")
             no_login = [p.name for p in members if not (p.user_id and p.user.is_active)]
             if no_login and mode != "email":
-                say("ERROR", f"{t.name}: {len(no_login)} member(s) without a SIMEX Mail login: {', '.join(no_login[:5])}")
+                say("ERROR", f"{t.name}: {len(no_login)} member(s) without a SimexOS Mail login: {', '.join(no_login[:5])}")
             if place and email_used:
                 say("CHECK", f"{t.name}: {len(place)} without a real email address: {', '.join(p.name for p in place[:5])}")
             if len(leaders) != 1:
@@ -99,6 +99,6 @@ class Command(BaseCommand):
             for level, label, detail in checks.inject_flags(inj, files.get(inj.id, []), senders):
                 say("ERROR" if level == "err" else "CHECK", f"{inj.mel_id}: {label}: {detail[:160]}")
         if not Sender.objects.filter(team_leader=True).exists():
-            say("CHECK", "no team leader persona (Senders): leaders can't play it in SIMEX Mail")
+            say("CHECK", "no team leader persona (Senders): leaders can't play it in SimexOS Mail")
 
         self.stdout.write(f"== {counts['ERROR']} error(s), {counts['CHECK']} to check, {counts['OK']} OK")

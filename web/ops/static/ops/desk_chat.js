@@ -1,6 +1,6 @@
-// ChatSIMEX (ops/desk_chat.py, views_desk_chat.py): the persona desk's chat with SIMEX AI, a drawer
+// AI chat (ops/desk_chat.py, views_desk_chat.py): the persona desk's chat with SimexOS AI, a drawer
 // on every desk page. Each question is a turn written in the background: the drawer polls it,
-// showing what SIMEX AI is looking up, then the answer with its sources, a "who is" briefing card,
+// showing what SimexOS AI is looking up, then the answer with its sources, a "who is" briefing card,
 // a draft reply (checked against the team's timeline) and what to hold back. Chats are the
 // login's own. Nothing here sends anything.
 (() => {
@@ -138,7 +138,7 @@
     w.append(qq);
     const a = el("div", "cx-a");
     if (t.status === "running") {
-      a.append(el("p", "cx-wait", "SIMEX AI is looking things up…"));
+      a.append(el("p", "cx-wait", "SimexOS AI is looking things up…"));
       const ul = el("ul", "cx-trace");
       (t.trace || []).forEach((x) => ul.append(el("li", null, `${TOOL[x.tool] || x.tool} ${x.q ? `“${x.q}”` : ""}${x.where && x.where !== "all" && x.where !== "desk" ? ` (${x.where})` : ""}`)));
       a.append(ul);
@@ -164,7 +164,7 @@
 
   const starters = () => {
     const s = el("div", "cx-start");
-    s.append(el("p", null, "Ask about anything on the desk. SIMEX AI searches the desk's and the teams' mail, the injects, the role plays and the Library, and says where each team stands."));
+    s.append(el("p", null, "Ask about anything on the desk. SimexOS AI searches the desk's and the teams' mail, the injects, the role plays and the Library, and says where each team stands."));
     ["Who is … ?", "What has been said about … ?", "What is coming for this team?", pageThread ? "How should I answer this?" : "How should I answer Team … about … ?"]
       .forEach((x) => { const b = el("button", "cx-btn", x); b.type = "button"; b.onclick = () => { q.value = x.replace(" … ?", " ").replace(" …", " "); q.focus(); }; s.append(b); });
     return s;

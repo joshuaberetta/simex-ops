@@ -27,7 +27,7 @@ def clear_team(team, scope="all", deliveries=False):
     "members": the members' own mailboxes only (the replies, whose copy is in the team inbox,
     stay). deliveries: also the team's deliveries in the Log, with their read and download
     events, so its delivery and reading figures on the Dashboard start from zero.
-    Its chats in SIMEX Messenger go too (scope "members": its members' direct chats).
+    Its chats in SimexOS Messenger go too (scope "members": its members' direct chats).
     Returns a dict of counts."""
     n = {"mails": 0, "replies": 0, "answers": 0, "grades": 0, "deliveries": 0}
     with transaction.atomic():
@@ -41,7 +41,7 @@ def clear_team(team, scope="all", deliveries=False):
             from . import calendar
             calendar.clear(team, owners)  # their own calendars
             from . import ai_docs, messenger
-            messenger.clear(team, direct_only=True)  # their direct chats in SIMEX Messenger
+            messenger.clear(team, direct_only=True)  # their direct chats in SimexOS Messenger
             ai_docs.prune(team)  # readings of files no longer in any mailbox
         else:
             reps = Response.objects.filter(team=team)
@@ -63,11 +63,11 @@ def clear_team(team, scope="all", deliveries=False):
             from . import drive
             drive.clear(team)  # its Drive: folders, files and their versions
             from . import messenger
-            messenger.clear(team)  # its chats in SIMEX Messenger
+            messenger.clear(team)  # its chats in SimexOS Messenger
             from . import desk
             desk.prune()  # the desk's state of conversations no longer on it
         from . import mail_notes
-        mail_notes.prune()  # SIMEX AI's readings of conversations no longer there
+        mail_notes.prune()  # SimexOS AI's readings of conversations no longer there
         if deliveries:
             msgs = Message.objects.filter(Q(team=team) | Q(inbox_team=team)).exclude(kind="login")
             if scope == "members":
@@ -110,15 +110,15 @@ def start_afresh(reschedule=True):
         MailLabel.objects.all().delete()
         MailAction.objects.all().delete()
         from . import calendar
-        calendar.clear()  # every calendar's events (SIMEX Calendar)
+        calendar.clear()  # every calendar's events (SimexOS Calendar)
         from . import cal_seed
         cal_seed.clear()  # and the runs of Meetings in the mail
         DeskConversation.objects.all().delete()  # the persona desk's to-answer state
         from .models import ThreadReview
-        ThreadReview.objects.all().delete()  # SIMEX AI's readings of conversations (notes went with their Mail)
-        DeskChat.objects.all().delete()  # ChatSIMEX: the desk's chats with SIMEX AI
+        ThreadReview.objects.all().delete()  # SimexOS AI's readings of conversations (notes went with their Mail)
+        DeskChat.objects.all().delete()  # AI chat: the desk's chats with SimexOS AI
         from . import messenger
-        messenger.clear()  # every chat in SIMEX Messenger
+        messenger.clear()  # every chat in SimexOS Messenger
         DeskWatch.objects.all().delete()  # who on the desk follows what
         DeskNotice.objects.all().delete()  # and their notices
         Message.objects.exclude(kind="login").delete()  # with their Events

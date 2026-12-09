@@ -19,7 +19,7 @@ Pages' links and pictures are site-relative ("/welcome/", "/files/2017/05/flag.j
 stored as "/__site__/..." and given the site's address when shown (display()). format "wp" is
 WordPress's classic text (from a site converted from a WordPress export): render() does what
 WordPress does on display (captions, galleries, wpautop's paragraphs). Every page is cleaned from
-an allowlist: a bundle is untrusted input, served beside SIMEX Mail.
+an allowlist: a bundle is untrusted input, served beside SimexOS Mail.
 
 A page's meta (all optional):
     tags     {"source": "OCHA", "country": ["Epeigonia"], ...}  facets, shown on the page

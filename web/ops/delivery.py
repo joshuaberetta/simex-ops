@@ -408,7 +408,7 @@ def answer(response, body, user="", files=(), attachments=(), ai_draft=None, ide
            subject=None, body_html="", also=None):
     """Reply as the persona the participant wrote to: into their team's inbox (in-app
     thread) or by email (email thread), with files ExCon uploaded ((filename, content_type,
-    data[, cid]) tuples: with a cid, an image in body_html, its clean HTML from SIMEX Mail's
+    data[, cid]) tuples: with a cid, an image in body_html, its clean HTML from SimexOS Mail's
     composer) and inject documents (Attachment rows). Returns the Message. An AI
     persona's answer (npc) passes its own deterministic idem_key; one from the persona desk,
     the desk member who wrote it (author). also: {"to", "cc"}, more addresses on an email
@@ -652,7 +652,7 @@ def _with_leader_copies(m):
 
 
 def withdrawable(m):
-    """The SIMEX Mail copies of Message m, by team: [(team, [Mail...])] (the persona desk's copy
+    """The SimexOS Mail copies of Message m, by team: [(team, [Mail...])] (the persona desk's copy
     goes with the team it went to). Teams' own replies to it are never among them."""
     by = {}
     for mail in Mail.objects.filter(message__in=_with_leader_copies(m)).select_related("team", "desk_team", "owner").order_by("id"):
@@ -662,7 +662,7 @@ def withdrawable(m):
 
 
 def withdraw(m, team_ids, user=""):
-    """Take a delivery back out of SIMEX Mail (sent by mistake): every copy of Message m in the
+    """Take a delivery back out of SimexOS Mail (sent by mistake): every copy of Message m in the
     mailboxes of those teams (team inbox, members' and leader's own, the persona desk's) is
     deleted. Once no copy is left the Message is "withdrawn": out of the delivery and read
     figures, never followed up. An email can't be recalled; teams' replies stay. Returns the

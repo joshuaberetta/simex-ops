@@ -194,7 +194,7 @@ def _email_replies(ctx, after_id=None):
 
 
 def _posts(ctx, after_id=None):
-    """SIMEX Messenger: each post an edge from its author to every other member of the room when
+    """SimexOS Messenger: each post an edge from its author to every other member of the room when
     it was posted (a team key: the team's node). A persona's post is counted here, never through
     its Message (kind chat)."""
     from .models import RoomMember

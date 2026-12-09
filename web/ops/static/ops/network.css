@@ -164,7 +164,7 @@ body.net-screen .net-pick.set, body.net-screen .net-controls select.set { border
 .net-style-panel .row .muted { color: var(--net-muted); }
 .net.no-legend .net-legend { display: none; }
 
-/* The persona desk's Network tab (ops/mail/desk_network.html): SIMEX Mail has no app.css, so the
+/* The persona desk's Network tab (ops/mail/desk_network.html): SimexOS Mail has no app.css, so the
    few of its pieces the map uses are here, kept to the tab. */
 .gm-net { --line-strong: #d1d5db; --shadow: 0 1px 2px rgba(16,24,40,.05); --shadow-md: 0 1px 3px rgba(16,24,40,.08), 0 1px 2px rgba(16,24,40,.04); }
 .gm-net .muted { color: var(--muted); }

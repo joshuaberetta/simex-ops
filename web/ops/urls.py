@@ -50,7 +50,7 @@ mail_patterns = [
     path("help/", p.guide),
     path("push/", p.push_subscribe),
     path("labels/", p.labels_save),
-    # SIMEX Calendar (views_calendar.py): this mailbox's calendar
+    # SimexOS Calendar (views_calendar.py): this mailbox's calendar
     path("calendar/", cal.page),
     path("calendar/events/", cal.events),
     path("calendar/save/", cal.save),
@@ -111,7 +111,7 @@ urlpatterns = [
     path("inbox/manifest.webmanifest", p.manifest),
     path("inbox/go/<str:token>/", p.signin_link),
     path("inbox/setup/", p.setup),
-    path("inbox/whatsnew/seen/", p.whatsnew_seen),  # What's new, on the SIMEX Mail host
+    path("inbox/whatsnew/seen/", p.whatsnew_seen),  # What's new, on the SimexOS Mail host
     path("whatsnew/seen/", p.whatsnew_seen),  # ... and ExCon's
     path("inbox/as/<int:as_team>/leader/", include(mail_patterns), {"box": "leader"}),
     path("inbox/as/<int:as_team>/member/<int:pid>/", include(mail_patterns), {"box": "member"}),
@@ -174,7 +174,7 @@ urlpatterns = [
     path("inbox/rp/slot/<int:sid>/status/", rpp.slot_status),
     path("inbox/rp/file/<int:fid>/", rpp.file_get),
     path("inbox/", include(mail_patterns)),
-    # SIMEX Messenger (views_messenger.py): its own home-screen app, a leader's read-only view of their team's
+    # SimexOS Messenger (views_messenger.py): its own home-screen app, a leader's read-only view of their team's
     # chats, and ExCon's (/chats/).
     path("chat/", msg.app),
     path("chat/sw.js", msg.service_worker),

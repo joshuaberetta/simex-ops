@@ -730,7 +730,7 @@ def slip(after, minutes, day=None, only=None, user=""):
     return moved
 
 
-# --- from SIMEX Calendar: a persona's meeting played as a role play ---------------------------------
+# --- from SimexOS Calendar: a persona's meeting played as a role play ---------------------------------
 # The bridge lives here, on the role-play side of the wall: the calendar (ops/calendar.py) only calls
 # event_changed and for_event, and never reads a role play's script, outcomes or notes.
 
@@ -776,7 +776,7 @@ def event_changed(ev):
         for s in rp.slots.all():
             if ev.status == "cancelled":
                 if s.status != "skipped":
-                    s.status, s.status_at, s.status_by = "skipped", now, "SIMEX Calendar (the meeting was cancelled)"
+                    s.status, s.status_at, s.status_by = "skipped", now, "SimexOS Calendar (the meeting was cancelled)"
                     s.save(update_fields=["status", "status_at", "status_by"])
             elif s.start != ev.starts_at or s.minutes != minutes:
                 s.was_start, s.start, s.minutes, s.changed_at, s.reminded = s.start, ev.starts_at, minutes, now, ""

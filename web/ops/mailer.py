@@ -144,7 +144,7 @@ def payload(msg, attachments, headers=None):
         p["reply_to"] = msg.reply_to
     if attachments:
         p["attachments"] = [{"filename": a.filename, "content": base64.b64encode(a.content() or b"").decode(),
-                             # an invitation's calendar part (SIMEX Calendar, ops/ics.py): mail clients read its method
+                             # an invitation's calendar part (SimexOS Calendar, ops/ics.py): mail clients read its method
                              **({"content_type": a.content_type} if (getattr(a, "content_type", "") or "").startswith("text/calendar") else {}),
                              # an image in the text: the HTML shows it as cid:<content_id>
                              **({"content_id": a.cid, "content_type": a.content_type} if getattr(a, "cid", "") else {})}

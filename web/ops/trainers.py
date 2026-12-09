@@ -1,5 +1,5 @@
 """Team trainers (PRODUCT-495): one per team (Person role "trainer", ExCon, never a participant),
-the bridge between the team and ExCon. In SIMEX Mail at /inbox/trainer/ (views_trainer.py): today's
+the bridge between the team and ExCon. In SimexOS Mail at /inbox/trainer/ (views_trainer.py): today's
 meetings and role-play sittings with the team's attendance (marked here; a missed one is a
 Notice for ExCon), the learning activities and products (ops/learning.py), mentor feedback, the
 team's mailboxes, calendar and Drive read-only (the /inbox/as/<team>/ views, as ExCon's, their

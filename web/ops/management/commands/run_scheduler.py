@@ -101,15 +101,15 @@ class Command(BaseCommand):
             except Exception:
                 log.exception("desk tick failed")
             try:
-                messenger_desk.tick()  # SIMEX Messenger: quiet turns closed, for SIMEX AI to read
+                messenger_desk.tick()  # SimexOS Messenger: quiet turns closed, for SimexOS AI to read
             except Exception:
                 log.exception("messenger tick failed")
             try:
-                calendar.tick()  # SIMEX Calendar's reminders, persona meetings nobody has
+                calendar.tick()  # SimexOS Calendar's reminders, persona meetings nobody has
             except Exception:
                 log.exception("calendar tick failed")
             try:
-                file_text.tick()  # the text of new files in SIMEX Mail, for search (ops/file_text.py)
+                file_text.tick()  # the text of new files in SimexOS Mail, for search (ops/file_text.py)
             except Exception:
                 log.exception("file text tick failed")
             if blobstore.enabled() and not moved_all:  # files still in the database: a few each tick into the store

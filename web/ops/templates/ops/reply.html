@@ -1,5 +1,5 @@
 {% extends "ops/base.html" %}{% load ops %}
-{% block title %}Reply · SIMEX ops{% endblock %}
+{% block title %}Reply · SimexOS{% endblock %}
 {% block body %}
 <h1><a href="/replies/?kind={{ r.kind }}" class="muted">Replies</a> / {{ r.subject|default:'(no subject)' }}</h1>
 <div class="cols">
@@ -60,7 +60,7 @@
   <p class="hint">Up to {{ max_mb }} MB of files in all.</p>
   <button class="btn">Send reply</button>
   {% for j in latest.npc_replies.all %}<p class="small"><span class="flag ai">AI persona</span> {% if j.status == 'queued' %}It answers on its own about {{ j.due_at|date:"H:i" }}{% elif j.status == 'held' %}Its answer is waiting for you{% elif j.status == 'sent' %}It answered{% elif j.status == 'skipped' %}It isn't answering{% elif j.status == 'writing' %}Writing its answer{% else %}Its answer failed{% endif %}: <a href="/npcs/{{ j.npc_id }}/#q{{ j.id }}">open</a>.</p>{% endfor %}
-  {% for m in answers %}<p class="small">Answered {{ m.created_at|date:"D H:i" }}{% if m.author %} <b>by the team leader, {{ m.author.name }}</b>, in SIMEX Mail{% endif %}: <a href="/log/{{ m.id }}/">{{ m.status }}</a></p>{% endfor %}
+  {% for m in answers %}<p class="small">Answered {{ m.created_at|date:"D H:i" }}{% if m.author %} <b>by the team leader, {{ m.author.name }}</b>, in SimexOS Mail{% endif %}: <a href="/log/{{ m.id }}/">{{ m.status }}</a></p>{% endfor %}
 </form>
 {% endif %}
 

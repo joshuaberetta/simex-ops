@@ -1029,7 +1029,7 @@ def _local(dt):
 
 def personas_block():
     rows = Sender.objects.filter(active=True)
-    return "Personas (username | name | address in SIMEX Mail):\n" + "\n".join(
+    return "Personas (username | name | address in SimexOS Mail):\n" + "\n".join(
         f"- {s.local_part} | {s.display_name or '?'} | {s.inapp_address}" for s in rows)
 
 

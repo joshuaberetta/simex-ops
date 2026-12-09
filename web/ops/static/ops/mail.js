@@ -1,4 +1,4 @@
-// SIMEX Mail: compose window, recipient chips, drafts, list/thread actions, shortcuts, polling.
+// SimexOS Mail: compose window, recipient chips, drafts, list/thread actions, shortcuts, polling.
 (function () {
   "use strict";
   const CFG = JSON.parse(document.getElementById("simex-config").textContent);
@@ -179,7 +179,7 @@
         }
       } catch (e) { /* offline: left as typed */ }
       input.classList.add("bad");
-      input.title = "No one in SIMEX Mail has this address: check it.";
+      input.title = "No one in SimexOS Mail has this address: check it.";
     }
     async commitAll() {
       for (const f of ["to", "cc", "bcc"]) {
@@ -334,7 +334,7 @@
       const mb = (this.files.reduce((s, f) => s + f.size, 0) + this.rte.size()) / 1048576;
       if (mb > CFG.maxMb) { snack(`Attachments and pictures are over ${CFG.maxMb} MB.`); return; }
       await this.commitAll();  // an address still being typed
-      if ($$(".gm-chip-input.bad", this.form).length) { snack("Check the addresses: one of them isn't in SIMEX Mail."); return; }
+      if ($$(".gm-chip-input.bad", this.form).length) { snack("Check the addresses: one of them isn't in SimexOS Mail."); return; }
       if (!this.keys.to.length && !this.keys.cc.length && !this.keys.bcc.length) { snack("Please specify at least one recipient."); return; }
       const from = this.form.elements.from;
       if (from && !from.value) { snack("Choose the persona it is from."); from.focus(); return; }
@@ -920,7 +920,7 @@
   };
   paintSound();
 
-  // Push (Web Push via the service worker): new mail is notified even with SIMEX Mail closed, e.g.
+  // Push (Web Push via the service worker): new mail is notified even with SimexOS Mail closed, e.g.
   // on an iPhone once it is on the home screen. While this device is subscribed the page leaves
   // system notifications to the service worker (no doubles) and keeps the chime and the snackbar.
   const PUSH = "simex-push";
@@ -1041,7 +1041,7 @@
   }
   if (simEl) { simTick(); setInterval(simTick, 1000); }
 
-  // SIMEX Calendar (ops/calendar.py poll_info): the drawer's Calendar badge, and a toast with the alert
+  // SimexOS Calendar (ops/calendar.py poll_info): the drawer's Calendar badge, and a toast with the alert
   // sound for an event about to start, once per event (and change) on this device.
   const CAL_SEEN = "simex-cal-reminded";
   function calSync(c) {
@@ -1093,7 +1093,7 @@
         $$("[data-tab-teambox]").forEach((el) => el.textContent = j.team_unread && BASE.endsWith("/me") ? j.team_unread : "");
       }
       if (j.dn) dn.update(j.dn);  // the persona desk's bell
-      if (j.cal) calSync(j.cal);  // SIMEX Calendar: events about to start, invitations to answer
+      if (j.cal) calSync(j.cal);  // SimexOS Calendar: events about to start, invitations to answer
       if (j.desk_unread !== undefined) {  // the persona desk's tab bar
         $$("[data-tab-desk]").forEach((el) => el.textContent = j.desk_unread && !BASE.startsWith("/inbox/desk") ? j.desk_unread : "");
       }

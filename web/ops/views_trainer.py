@@ -1,4 +1,4 @@
-"""A team trainer's page in SIMEX Mail (/inbox/trainer/, ops/trainers.py): the day's meetings and
+"""A team trainer's page in SimexOS Mail (/inbox/trainer/, ops/trainers.py): the day's meetings and
 attendance, the learning activities and products, feedback, and messages to the team or ExCon.
 Every view @trainer_required, for the trainer's own team only. ExCon's overview of the trainers
 and attendance is /learning/trainers/ (@excon_required)."""

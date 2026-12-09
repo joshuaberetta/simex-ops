@@ -1,12 +1,12 @@
 """Files: every file sent in the exercise in one list (web/docs/MESSENGER_PLAN.md, "The Files
-view"), computed from what is kept, nothing stored: what teams attached in SIMEX Mail, the files
+view"), computed from what is kept, nothing stored: what teams attached in SimexOS Mail, the files
 of emails teams sent in, what the desk or ExCon attached to an answer, inject documents and
-SIMEX Messenger's files. Grouped, filtered (in the URL only) and linked back to the conversation
+SimexOS Messenger's files. Grouped, filtered (in the URL only) and linked back to the conversation
 each came from.
 
 Three readers (who): "desk" (the persona desk and ExCon there: every team's files, persona-facing
-and team-internal, as the desk reads the teams' mailboxes; never SIMEX AI's readings), "leader"
-(one team's, with SIMEX AI's document readings) and "excon" (everything, readings included).
+and team-internal, as the desk reads the teams' mailboxes; never SimexOS AI's readings), "leader"
+(one team's, with SimexOS AI's document readings) and "excon" (everything, readings included).
 A copy of one file in several mailboxes of a conversation (the team inbox, members' copies, the
 leader's Sent, the desk's copy) is one row, "in n mailboxes"."""
 
@@ -23,12 +23,12 @@ WHO = ("desk", "leader", "excon")
 INJECT_KINDS = ("live", "test", "oneoff", "followup")
 DIRECTIONS = {"to_persona": "Team → persona", "from_persona": "Persona → team", "internal": "Within the team",
               "to_team": "Team → team", "inject": "Inject document"}
-SOURCES = {"mail": "SIMEX Mail", "email": "Email", "chat": "Messenger", "drive": "Drive"}
+SOURCES = {"mail": "Mail", "email": "Email", "chat": "Messenger", "drive": "Drive"}
 TYPES = {"pdf": "PDF", "word": "Word", "excel": "Excel", "slides": "Slides", "image": "Picture", "text": "Text",
          "other": "Other"}
 GROUPS = {"team": "Team", "conversation": "Conversation", "sender": "Sender", "inject": "Inject", "file": "File",
           "day": "Day", "none": "No grouping"}
-AI_STATES = {"done": "Read by SIMEX AI", "queued": "Waiting to be read", "failed": "Failed", "skipped": "Not readable",
+AI_STATES = {"done": "Read by SimexOS AI", "queued": "Waiting to be read", "failed": "Failed", "skipped": "Not readable",
              "none": "Not read"}
 EXT = {"pdf": "pdf", "doc": "word", "docx": "word", "odt": "word", "rtf": "word", "xls": "excel", "xlsx": "excel",
        "csv": "excel", "ods": "excel", "ppt": "slides", "pptx": "slides", "odp": "slides", "png": "image",
@@ -465,7 +465,7 @@ def export_csv(found, who):
     head = ["Sent", "Scenario time", "Team", "File", "Type", "Size", "Direction", "Source", "From", "To", "Inject",
             "Conversation", "Mailboxes", "Sent again"]
     if who != "desk":
-        head += ["SIMEX AI", "Document type", "Summary", "AI-written (est. %)"]
+        head += ["SimexOS AI", "Document type", "Summary", "AI-written (est. %)"]
     w.writerow(head)
     for r in found:
         row = [timezone.localtime(r["at"]).strftime("%Y-%m-%d %H:%M"),

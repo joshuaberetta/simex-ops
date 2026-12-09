@@ -1,4 +1,4 @@
-// SIMEX Mail's compose windows (PRODUCT-485): several at once, docked side by side at the bottom
+// SimexOS Mail's compose windows (PRODUCT-485): several at once, docked side by side at the bottom
 // right as in webmail (each open, minimised or full screen; those that don't fit behind a "+n"
 // button; on a phone one open at a time over the page, the minimised ones stacked at the bottom),
 // and kept from page to page: going to another page of the same mailbox, the windows open (and a

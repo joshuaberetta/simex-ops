@@ -6,17 +6,17 @@
       {% icon "clock" 18 %}
       <b>{{ j.persona }}</b> <span class="gm-label gm-st-npc">AI persona</span>
       {% if j.status == 'queued' %}<span>sends {% if j.to %}to {{ j.to }} {% endif %}at <b>{{ j.due_at|date:"D H:i" }}</b></span>
-      {% elif j.status == 'writing' %}<span>SIMEX AI is writing the answer{% if j.body %} again (a later message came in){% endif %}…</span>
+      {% elif j.status == 'writing' %}<span>SimexOS AI is writing the answer{% if j.body %} again (a later message came in){% endif %}…</span>
       {% elif j.status == 'held' %}<span><b>waiting to be sent</b>{% if j.note %}: {{ j.note }}{% endif %}</span>
       {% elif j.status == 'failed' %}<span class="err"><b>failed</b>{% if j.error %}: {{ j.error|truncatechars:200 }}{% endif %}</span>{% endif %}
-      {% if j.edited_by %}<small class="muted">· edited by {{ j.edited_by }}</small>{% elif j.body %}<small class="muted">· SIMEX AI's draft{% if j.status == 'queued' and not j.current %}, written before the latest message: rewritten before it goes{% endif %}</small>{% endif %}
+      {% if j.edited_by %}<small class="muted">· edited by {{ j.edited_by }}</small>{% elif j.body %}<small class="muted">· SimexOS AI's draft{% if j.status == 'queued' and not j.current %}, written before the latest message: rewritten before it goes{% endif %}</small>{% endif %}
     </div>
     {% if j.out.flags or j.out.note %}<div class="gm-npc-note">{% for f in j.out.flags %}<span class="gm-flag">{{ f }}</span>{% endfor %} {{ j.out.note }}</div>{% endif %}
     {% if j.out.names %}<div class="gm-npc-note gm-npc-names" role="note">{% icon "info" 16 %} <b>Name to check:</b> {% for w in j.out.names %}{{ w }}{% if not forloop.last %} {% endif %}{% endfor %}</div>{% endif %}
     <form method="post" action="/inbox/desk/answers/{{ j.id }}/" class="gm-npc-form" data-npc-form>{% csrf_token %}
       <input type="hidden" name="next" value="{{ request.get_full_path }}#scheduled-answer">
       {% if j.status != 'writing' %}
-      <textarea name="body" rows="{% if j.body %}10{% else %}4{% endif %}" placeholder="No draft yet: SIMEX AI writes it within a minute, or write it here." aria-label="The answer" data-npc-body>{{ j.body }}</textarea>
+      <textarea name="body" rows="{% if j.body %}10{% else %}4{% endif %}" placeholder="No draft yet: SimexOS AI writes it within a minute, or write it here." aria-label="The answer" data-npc-body>{{ j.body }}</textarea>
       {% endif %}
       <div class="gm-npc-acts">
         {% if j.status != 'writing' %}

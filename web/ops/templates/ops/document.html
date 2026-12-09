@@ -1,5 +1,5 @@
 {% extends "ops/base.html" %}{% load ops %}
-{% block title %}{{ d.filename }} · SIMEX ops{% endblock %}
+{% block title %}{{ d.filename }} · SimexOS{% endblock %}
 {% block head %}{% if d.status == 'queued' %}<meta http-equiv="refresh" content="20">{% endif %}{% endblock %}
 {% block body %}
 <div class="bar">
@@ -18,7 +18,7 @@
   </dl>
 </div>
 <div class="card">
-  <h3>SIMEX AI's reading</h3>
+  <h3>SimexOS AI's reading</h3>
   {% if d.status == 'done' %}
     <p>{{ d.summary }}</p>
     <dl class="hdrs">

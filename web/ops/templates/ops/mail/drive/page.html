@@ -1,7 +1,7 @@
 {% extends "ops/mail/base.html" %}{% load static ops %}
 {% block title %}{% if drive.here %}{{ drive.here.name }}{% else %}Drive{% endif %}{% endblock %}
 {% block head %}<meta name="simex-page" content="drive"><link rel="stylesheet" href="{% static 'ops/drive.css' %}">{% endblock %}
-{% block search %}<div class="dr-brand">{% include "ops/mail/_app_icon.html" with icon="drive" %}<span>SIMEX <b>Drive</b></span></div>
+{% block search %}<div class="dr-brand">{% include "ops/mail/_app_icon.html" with icon="drive" %}<span>SimexOS <b>Drive</b></span></div>
 <form class="gm-search" method="get" action="{{ drive_base }}/" role="search">
   <button class="gm-icon-btn" aria-label="Search">{% icon "search" 24 %}</button>
   <input name="q" value="{{ drive.q }}" placeholder="Search {{ drive.team.name }}'s Drive" autocomplete="off">

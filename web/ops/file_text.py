@@ -1,4 +1,4 @@
-"""The text of the files in SIMEX Mail, for search (PRODUCT-482: a search finds a message by what
+"""The text of the files in SimexOS Mail, for search (PRODUCT-482: a search finds a message by what
 its attachment says).
 
 A FileText per file content: by sha256 for a file a Mail holds itself, by the inject Attachment's

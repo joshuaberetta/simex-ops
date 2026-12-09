@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>{% if cv.readonly %}{{ team.name }} chats{% else %}Messenger{% endif %} - SIMEX Messenger</title>
+<title>{% if cv.readonly %}{{ team.name }} chats{% else %}Messenger{% endif %} - SimexOS</title>
 <link rel="stylesheet" href="{% static 'ops/messenger.css' %}">
 <link rel="stylesheet" href="{% static 'ops/apps.css' %}">
 <link rel="stylesheet" href="{% static 'ops/whatsnew.css' %}">
@@ -28,7 +28,7 @@
 </head>
 <body class="mx{% if cv.readonly %} mx-ro{% endif %}" data-mx>
 <header class="mx-top">
-  <a class="mx-logo" href="{{ cv.base }}/" aria-label="SIMEX Messenger"><img src="{% static 'ops/chat-192.png' %}" width="30" height="30" alt=""><span>SIMEX <b>Messenger</b></span></a>
+  <a class="mx-logo" href="{{ cv.base }}/" aria-label="SimexOS Messenger"><img src="{% static 'ops/chat-192.png' %}" width="30" height="30" alt=""><span>SimexOS <b>Messenger</b></span></a>
   <div class="mx-who">{% if cv.desk %}<span class="mx-ro-tag">Persona desk</span> {{ me_name }} · <a href="/inbox/desk/" class="mx-toplink">Desk mail</a>{% elif cv.readonly %}<span class="mx-ro-tag">{% icon "eye" 16 %} {{ team.name }}'s chats, read-only</span>{% else %}{{ me_name }} · {{ team.name }}{% endif %}</div>
   <div class="mx-top-right">
     {% if sim.on %}<div class="mx-clock" data-simclock title="{% if sim.both %}Simulation time (what the teams see){% else %}Date and time in the exercise scenario{% endif %}"><b data-sim-time>{{ sim.now|date:"H:i" }}</b><small data-sim-date>{{ sim.now|date:"D j M" }}</small></div>{{ sim.js|json_script:"simex-clock" }}{% endif %}
@@ -119,7 +119,7 @@
   <form method="dialog" class="mx-dform">
     <h3>Messenger is part of the exercise</h3>
     <p>Chat with your team, your team leader and the people you deal with in the exercise here, not on WhatsApp or Signal.</p>
-    <p><b>ExCon can read everything sent here, including edited and deleted messages, and your team leader can read your team's chats.</b> SIMEX AI reads them too, to help ExCon follow the exercise.</p>
+    <p><b>ExCon can read everything sent here, including edited and deleted messages, and your team leader can read your team's chats.</b> SimexOS AI reads them too, to help ExCon follow the exercise.</p>
     <div class="mx-dactions"><button class="mx-pill primary" value="ok">OK</button></div>
   </form>
 </dialog>

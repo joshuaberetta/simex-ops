@@ -14,7 +14,7 @@ DEFAULTS = {
     "test_redirect": "delivered+{key}@resend.dev",
     "grace_minutes": "10",
     "desk_wait_minutes": "20",
-    "cal_lead": "10",  # SIMEX Calendar: remind the people of a calendar this many minutes before an event (0: never)  # a Notice when a team waits this long for a persona's answer on the desk (0: never)
+    "cal_lead": "10",  # SimexOS Calendar: remind the people of a calendar this many minutes before an event (0: never)  # a Notice when a team waits this long for a persona's answer on the desk (0: never)
     "live_armed": "0",
     "paused": "0",
     "team_to_team": "0",  # participants may write to other teams' inboxes
@@ -24,9 +24,9 @@ DEFAULTS = {
     # With personal mailboxes, whether members also see the team's shared inbox. Off ("single
     # mailbox"): members have only their own mailbox, which gets a copy of the team's mail anyway
     # (marked Team) and shows what teammates answered; the team inbox still gets everything, for
-    # the leader, the desk, ExCon, SIMEX AI and the figures (ops/answered.py).
+    # the leader, the desk, ExCon, SimexOS AI and the figures (ops/answered.py).
     "team_inbox": "1",
-    # SIMEX Mail addresses of the teams and members' own mailboxes (ops/addresses.py; Senders tab):
+    # SimexOS Mail addresses of the teams and members' own mailboxes (ops/addresses.py; Senders tab):
     # empty = the defaults, <team>@teams.<MAIL_DOMAIN> and <name>@<team>.teams.<MAIL_DOMAIN>.
     "addr_team_local": "",
     "addr_team_domain": "",
@@ -37,14 +37,14 @@ DEFAULTS = {
     # name and the line under it.
     "web_search_name": "Search",
     "web_search_tagline": "",
-    # SIMEX Mail offline (templates/ops/mail/sw.js, static/ops/mail_offline.js): pages opened are kept
+    # SimexOS Mail offline (templates/ops/mail/sw.js, static/ops/mail_offline.js): pages opened are kept
     # on the device, mail written offline waits in an Outbox; offline_prefetch is how many
     # conversations of a list are saved ahead (0: only what is opened).
     "offline_mail": "1",
     # The teams' Drive (ops/drive.py): a shared space per team for its products and working files.
     "drive_enabled": "1",
     "offline_prefetch": "20",
-    # How injects are delivered: "email" (Resend, the main flow), "inapp" (SIMEX Mail, the
+    # How injects are delivered: "email" (Resend, the main flow), "inapp" (SimexOS Mail, the
     # backup if email has problems) or "per_inject" (each inject's own channel field).
     "channel_mode": "email",
     # Claude analysis of replies (ops/ai.py): off until ExCon turns it on.
@@ -56,15 +56,15 @@ DEFAULTS = {
     "ai_documents_deep": "0",  # with the deep model (else the fast one)
     "tl_suggest": "1",  # team leaders' Suggest a reply in their own mailbox (ops/suggest_leader.py)
     "desk_injects": "1",  # the persona desk's Injects tab, read-only (ops/views_desk_injects.py)
-    "desk_chat": "1",  # ChatSIMEX: the persona desk's chat with SIMEX AI (ops/desk_chat.py)
-    "mail_review": "1",  # SIMEX AI's summary of each conversation and assessment of each email the team wrote (ops/mail_notes.py)
+    "desk_chat": "1",  # AI chat: the persona desk's chat with SimexOS AI (ops/desk_chat.py)
+    "mail_review": "1",  # SimexOS AI's summary of each conversation and assessment of each email the team wrote (ops/mail_notes.py)
     "desk_triage": "1",  # read the persona desk's waiting conversations: needs an answer? (ops/desk_ai.py)
     "ai_daily_usd": "5",  # spend cap per day (Nairobi), estimated
     # AI personas (ops/npc.py): personas whose answers Claude writes. Off, and for the Test team
     # only ("test") until ExCon widens it to every team ("all").
     "npc_enabled": "0",
     "npc_scope": "test",
-    # The simulation clock (ops/simclock.py; Settings → Simulation clock): SIMEX Mail shows the
+    # The simulation clock (ops/simclock.py; Settings → Simulation clock): SimexOS Mail shows the
     # scenario's date and time. sim_anchor (scenario time, exercise timezone) was the time at
     # sim_anchor_real (real, UTC ISO); it runs sim_rate times real speed.
     "sim_enabled": "0",
@@ -72,7 +72,7 @@ DEFAULTS = {
     "sim_anchor_real": "",
     "sim_rate": "1",
     "sim_follow": "1",  # a live inject delivered with a later Scenario time moves the clock forward to it
-    # SIMEX Messenger (ops/messenger.py): chat between the teams, their leaders and the personas.
+    # SimexOS Messenger (ops/messenger.py): chat between the teams, their leaders and the personas.
     "chat_enabled": "0",
     "chat_direct": "1",  # members' direct chats with each other
     "chat_groups": "1",  # members may start groups
@@ -84,14 +84,14 @@ DEFAULTS = {
     # the simulation clock stops then too.
     "days_enabled": "0",
     "sim_pause_closed": "0",
-    # Practice mode (ops/practice.py, the Practice page): the teams try SIMEX Mail with built-in practice
-    # messages before the exercise; Start afresh turns it off. glossary: SIMEX Mail's help page, one
+    # Practice mode (ops/practice.py, the Practice page): the teams try SimexOS Mail with built-in practice
+    # messages before the exercise; Start afresh turns it off. glossary: SimexOS Mail's help page, one
     # "TERM: meaning" per line (empty: glossary.DEFAULT).
     "practice_mode": "0",
     "glossary": "",
     "reset_at": "",  # Settings → Start afresh (ops/reset.py): received email from before it is not synced back
 }
-CHANNEL_MODES = {"email": "Email (Resend)", "inapp": "SIMEX Mail (in-app inboxes)", "per_inject": "Per inject"}
+CHANNEL_MODES = {"email": "Email (Resend)", "inapp": "SimexOS Mail (in-app inboxes)", "per_inject": "Per inject"}
 
 
 # Read fresh every time, even within a request: a long-running send must see a pause (or

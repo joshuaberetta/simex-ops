@@ -10,7 +10,7 @@
 #show: report.with(title: "After-action report", kicker: "ExCon · restricted", subtitle: "SIMEX end-of-exercise report",
   generated: d.generated,
   note: [For ExCon and the exercise director, not participants. Figures computed by ExCon's system from every
-    mailbox; text drafted by SIMEX AI. AI-written figures are estimates, not findings.])
+    mailbox; text drafted by SimexOS AI. AI-written figures are estimates, not findings.])
 
 #lead(b.headline)
 
@@ -85,7 +85,7 @@
 #flags(b.flags, team-key: "team")
 
 = AI-written estimate
-#callout[SIMEX AI's estimate of AI-assisted writing, per message and document, in bands (likely ≥ 70, possibly ≥ 40).
+#callout[SimexOS AI's estimate of AI-assisted writing, per message and document, in bands (likely ≥ 70, possibly ≥ 40).
   Signals are structure, boilerplate and writing speed; non-native English and good writing are not signals. Treat it
   as a pattern to discuss, never as evidence about a person.]
 #tbl(("Team", "Messages assessed", "Likely", "Possibly", "Documents flagged"),

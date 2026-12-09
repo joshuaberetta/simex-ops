@@ -1,4 +1,4 @@
-"""Previews of attachments and files in the browser (PRODUCT-483): SIMEX Mail's attachments
+"""Previews of attachments and files in the browser (PRODUCT-483): SimexOS Mail's attachments
 (views_inbox.mail_file), the Drive's versions (views_drive.download) and the Files lists
 (views_files._serve), each at its download address with ?preview=1, only once asked (a click:
 nothing loads ahead, light mode included).

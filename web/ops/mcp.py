@@ -335,7 +335,7 @@ def endpoint(request):
         return r
     user, _token = _token_user(request)
     if not user:
-        r = JsonResponse({"error": "a key from SIMEX ops (Injects → Websites → AI apps) as 'Authorization: Bearer <key>'"},
+        r = JsonResponse({"error": "a key from SimexOS (Injects → Websites → AI apps) as 'Authorization: Bearer <key>'"},
                          status=401)
         r["WWW-Authenticate"] = 'Bearer realm="simex-websites"'
         return r
@@ -352,7 +352,7 @@ def endpoint(request):
         asked = params.get("protocolVersion")
         return _rpc(id_, {"protocolVersion": asked if asked in PROTOCOLS else PROTOCOLS[0],
                           "capabilities": {"tools": {"listChanged": False}},
-                          "serverInfo": {"name": "simex-websites", "title": "SIMEX websites", "version": "1"},
+                          "serverInfo": {"name": "simex-websites", "title": "SimexOS websites", "version": "1"},
                           "instructions": INSTRUCTIONS})
     if method == "ping":
         return _rpc(id_, {})

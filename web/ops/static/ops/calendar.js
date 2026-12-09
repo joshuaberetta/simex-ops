@@ -1,4 +1,4 @@
-/* SIMEX Calendar (ops/calendar.py, views_calendar.py): Day, Week, Month and Schedule views of
+/* SimexOS Calendar (ops/calendar.py, views_calendar.py): Day, Week, Month and Schedule views of
    the calendars of a mailbox, drawn here from <base>/calendar/events/. Times come as
    "YYYY-MM-DDTHH:MM" on the viewer's clock (a member with the simulation clock on: the
    scenario's time only) and are worked on as such, in minutes, never through the browser's
@@ -94,7 +94,7 @@
         events = j.events; loadedRange = key;
         nowM = toM(j.now); rate = j.rate; syncedAt = Date.now();
         render();
-      }).catch(() => showErr("Couldn't reach SIMEX Calendar. Retrying…"));
+      }).catch(() => showErr("Couldn't reach the calendar. Retrying…"));
   }
 
   // The persona desk: Mine / Not assigned / All, this browser's choice.

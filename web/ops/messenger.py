@@ -1,4 +1,4 @@
-"""SIMEX Messenger (web/docs/MESSENGER_PLAN.md): chat inside the exercise, like Signal or
+"""SimexOS Messenger (web/docs/MESSENGER_PLAN.md): chat inside the exercise, like Signal or
 WhatsApp, so the teams' side conversations stay in the platform where ExCon can follow them.
 
 A room (Room) has members by address-book key: m:<pid> a team member, l:<pid> a team leader,
@@ -56,7 +56,7 @@ def enabled():
 # --- who is looking ----------------------------------------------------------------------------------
 
 class ChatViewer:
-    """Who is looking at SIMEX Messenger and what they may see. mode "": a team member or leader
+    """Who is looking at SimexOS Messenger and what they may see. mode "": a team member or leader
     in their own Messenger; "team": a team leader reading every room of their team, read-only;
     "excon": ExCon staff, every room, read-only."""
 
@@ -88,7 +88,7 @@ class ChatViewer:
             self.team, self.keys, self.key, self.base = self.leader.team, [], f"l:{self.leader.id}", "/chat/team"
         else:
             if not self.person:
-                raise PermissionDenied("SIMEX Messenger is for the teams and their leaders.")
+                raise PermissionDenied("SimexOS Messenger is for the teams and their leaders.")
             self.team = self.person.team
             if self.member:
                 self.key = f"m:{self.member.id}"
@@ -890,7 +890,7 @@ def unread_total(v):
 
 
 def unread_count(person):
-    """For SIMEX Mail's app drawer: this member's or leader's rooms with unread posts (None if off)."""
+    """For SimexOS Mail's app drawer: this member's or leader's rooms with unread posts (None if off)."""
     if not enabled() or not person or not person.team_id:
         return None
     try:

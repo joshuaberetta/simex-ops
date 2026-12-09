@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{% block title %}My role plays{% endblock %} · SIMEX</title>
+<title>{% block title %}My role plays{% endblock %} · SimexOS</title>
 <link rel="stylesheet" href="{% static 'ops/rp.css' %}">
 <link rel="stylesheet" href="{% static 'ops/apps.css' %}">
 <link rel="stylesheet" href="{% static 'ops/whatsnew.css' %}">
 <link rel="manifest" href="/inbox/manifest.webmanifest">
 <link rel="apple-touch-icon" href="{% static 'ops/icon-180.png' %}">
-<meta name="apple-mobile-web-app-title" content="SIMEX Mail">
+<meta name="apple-mobile-web-app-title" content="SimexOS Mail">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1f2937">
 </head>
 <body data-rp data-v="{{ v }}" data-vapid="{{ vapid }}">
 <header class="rp-top">
-  <a href="/inbox/rp/" class="rp-brand">SIMEX <b>Role play</b></a>
+  <a href="/inbox/rp/" class="rp-brand">SimexOS <b>Role play</b></a>
   <span class="rp-me">{{ me.name }}</span>
   {% include "ops/mail/_apps.html" %}
   {% if whatsnew.notes %}<span class="rp-wn" data-wn-bell><button type="button" class="rp-bell" data-wn-toggle title="Notifications: what's new" aria-label="Notifications" aria-expanded="false">✨{% if whatsnew.new %}<span class="wn-dot" data-wn-dot></span>{% endif %}</button>

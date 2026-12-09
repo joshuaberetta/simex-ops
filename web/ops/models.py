@@ -25,10 +25,10 @@ CHANNELS = {"inapp": "In-app inbox", "email": "Email (Resend)"}
 # a re-import can tell local edits apart from MEL changes.
 IMPORT_FIELDS = ["seq", "method", "mailbox", "scenario_dt", "send_at", "sender_local", "recipients_label",
                  "delivery", "to_leaders", "subject", "body", "supporting_documents"]
-# A team member is a participant: one of the few people sharing the team's SIMEX Mail inbox.
+# A team member is a participant: one of the few people sharing the team's SimexOS Mail inbox.
 # The team leader is the ExCon person who monitors the team (one per team): never a
 # participant, with their own mailbox, a read-only view of the team's and the team Dashboard.
-# The persona desk (ExCon, no team) shares one mailbox in SIMEX Mail where the teams' mail to
+# The persona desk (ExCon, no team) shares one mailbox in SimexOS Mail where the teams' mail to
 # the personas arrives and from which it writes as any persona (Senders tab); it reads every
 # team's inbox and team leader's mailbox read-only, and has no access to the ExCon screens.
 ROLES = {"member": "Team member", "tl": "Team leader (ExCon)", "desk": "Persona desk (ExCon)",
@@ -37,7 +37,7 @@ ROLES = {"member": "Team member", "tl": "Team leader (ExCon)", "desk": "Persona 
 # the team's mailboxes, calendar and Drive read-only, marks attendance, follows the learning
 # activities and products, gives feedback (ops/trainers.py, /inbox/trainer/).
 # A role player (ExCon, no team) plays a character face to face, by phone or VTC at set times
-# (RolePlay below); they reach only their own schedule and briefs in SIMEX Mail (/inbox/rp/).
+# (RolePlay below); they reach only their own schedule and briefs in SimexOS Mail (/inbox/rp/).
 # Within a team, members may also hold a team role (TeamRole: Deputy Team Leader, Logistics...),
 # set by ExCon on People & logins, so the Dashboard and reports can break behaviour down by it.
 
@@ -83,7 +83,7 @@ class PersonQuerySet(models.QuerySet):
 
 class Person(models.Model):
     """A team member (participant) or the team's leader (ExCon), see ROLES. Has a login (user)
-    for SIMEX Mail, an email for the email channel and a personal email outside the exercise."""
+    for SimexOS Mail, an email for the email channel and a personal email outside the exercise."""
     name = models.CharField(max_length=200)
     email = models.CharField(max_length=320, blank=True, default="")
     # Their own address: login emails (ops/logins.py) and the email copies of in-app injects
@@ -96,7 +96,7 @@ class Person(models.Model):
     team_role = models.ForeignKey(TeamRole, null=True, blank=True, on_delete=models.SET_NULL,
                                   related_name="people")  # members only
     # The names they go by besides their own ("Kata", "Tony"), comma-separated: set on the roster,
-    # given to SIMEX AI when it writes as a persona and used by its name check (ops/names.py).
+    # given to SimexOS AI when it writes as a persona and used by its name check (ops/names.py).
     known_as = models.CharField(max_length=200, blank=True, default="")
     active = models.BooleanField(default=True)
     user = models.OneToOneField(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
@@ -133,14 +133,14 @@ class Sender(models.Model):
     local_part = models.CharField(max_length=120, unique=True)  # may contain {team}
     display_name = models.CharField(max_length=200, blank=True, default="")
     reply_to = models.CharField(max_length=320, blank=True, default="")  # email channel only
-    # In-app (SIMEX Mail) only: the address participants see, e.g. news@cnn.com, when it isn't
+    # In-app (SimexOS Mail) only: the address participants see, e.g. news@cnn.com, when it isn't
     # <local_part>@MAIL_DOMAIN. local_part stays the persona's unique key (and its email username:
     # email always goes from MAIL_DOMAIN, the domain Resend can send from), so news@cnn.com and
     # news@reuters.com can be two personas, e.g. cnn-news and reuters-news.
     inapp_local = models.CharField(max_length=120, blank=True, default="")  # empty = local_part
     domain = models.CharField(max_length=200, blank=True, default="")  # empty = MAIL_DOMAIN
     active = models.BooleanField(default=True)
-    # The team leader persona (e.g. undac-{team}-tl): played by each team's leader in SIMEX Mail.
+    # The team leader persona (e.g. undac-{team}-tl): played by each team's leader in SimexOS Mail.
     # What is sent as it shows in the leader's Sent; what members write to it, in their Inbox.
     team_leader = models.BooleanField(default=False)
     # Its colour on the persona desk (one of views_inbox.LABEL_COLOURS; empty = one picked from its username).
@@ -149,7 +149,7 @@ class Sender(models.Model):
     # tab and its import/export only, never shown to participants.
     notes = models.TextField(blank=True, default="")
     category = models.CharField(max_length=60, blank=True, default="")
-    # The organisation it speaks for, as the teams see it (SIMEX Calendar's guests, the address
+    # The organisation it speaks for, as the teams see it (SimexOS Calendar's guests, the address
     # book): participant-facing, unlike notes and category.
     organisation = models.CharField(max_length=200, blank=True, default="")
     area = models.ForeignKey("ThematicArea", null=True, blank=True, on_delete=models.SET_NULL, related_name="personas")  # ops/learning.py
@@ -162,7 +162,7 @@ class Sender(models.Model):
 
     @property
     def inapp_address(self):
-        """The SIMEX Mail address (with {team} unfilled)."""
+        """The SimexOS Mail address (with {team} unfilled)."""
         return f"{self.inapp_local or self.local_part}@{self.domain or settings.MAIL_DOMAIN}".lower()
 
 
@@ -464,7 +464,7 @@ class Mail(models.Model):
     # The persona desk's copies: the team on the other side, and for what a team wrote, its Response.
     desk_team = models.ForeignKey(Team, null=True, blank=True, on_delete=models.CASCADE, related_name="+")
     desk_response = models.ForeignKey("Response", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
-    # SIMEX Calendar (ops/calendar.py): a mail about an event, every copy of it (the invitation
+    # SimexOS Calendar (ops/calendar.py): a mail about an event, every copy of it (the invitation
     # card): request | update | cancel | reply (a guest's answer).
     event = models.ForeignKey("CalendarEvent", null=True, blank=True, on_delete=models.SET_NULL, related_name="mails")
     invite = models.CharField(max_length=8, blank=True, default="")
@@ -495,7 +495,7 @@ class Mail(models.Model):
 
 class MailNote(models.Model):
     """A person's note on one email of a conversation (ops/mail_notes.py), shown beside it in
-    SIMEX Mail like a comment in a document, never to the mailbox's owner or the teams. scope:
+    SimexOS Mail like a comment in a document, never to the mailbox's owner or the teams. scope:
     "desk" (written on the persona desk, by the desk or ExCon; read there), "leader" (a team
     leader's, in their own mailbox, the team inbox or a member's; read by that team's leader
     and ExCon) or "excon" (ExCon's, viewing a team's mailbox; ExCon only). (team, owner) is the
@@ -517,7 +517,7 @@ class MailNote(models.Model):
 
 
 class ThreadReview(models.Model):
-    """SIMEX AI's reading of one conversation in one mailbox (ops/mail_notes.py): a summary of
+    """SimexOS AI's reading of one conversation in one mailbox (ops/mail_notes.py): a summary of
     it to date, read again when a newer Mail lands in it (upto: the last Mail id read), with an
     assessment of each email the team side wrote (MailReview). box: mail_notes.box_key, the
     mailbox (team, owner); the persona desk's is "desk". Built from that mailbox's mail only."""
@@ -541,7 +541,7 @@ class ThreadReview(models.Model):
 
 
 class MailReview(models.Model):
-    """SIMEX AI's assessment of one email the team side wrote (a ThreadReview's), as a reviewer's
+    """SimexOS AI's assessment of one email the team side wrote (a ThreadReview's), as a reviewer's
     comment: good | fair | poor, a sentence or two, and short issues ("No body text")."""
     mail = models.OneToOneField(Mail, on_delete=models.CASCADE, related_name="review")
     verdict = models.CharField(max_length=6, default="fair")
@@ -551,7 +551,7 @@ class MailReview(models.Model):
 
 
 class MailLabel(models.Model):
-    """A mailbox's own label in SIMEX Mail (Gmail's "folders"): applied to whole conversations, which
+    """A mailbox's own label in SimexOS Mail (Gmail's "folders"): applied to whole conversations, which
     may carry several. "Move to" a label = label it and take it out of the Inbox."""
     team = models.ForeignKey(Team, null=True, blank=True, on_delete=models.CASCADE, related_name="mail_labels")  # None: the desk
     owner = models.ForeignKey(Person, null=True, blank=True, on_delete=models.CASCADE, related_name="+")  # as Mail.owner
@@ -640,7 +640,7 @@ class DeskWatch(models.Model):
 
 
 class DeskPref(models.Model):
-    """One login's own settings on the persona desk (the gear at the top of SIMEX Mail on the
+    """One login's own settings on the persona desk (the gear at the top of SimexOS Mail on the
     desk, desk.prefs_of). only_mine: notifications, pushes and new-mail alerts only for the
     conversations they have or follow (desk.mine), and anything given to them. Setup: kept
     through Start afresh, in backups."""
@@ -650,7 +650,7 @@ class DeskPref(models.Model):
 
 
 class DeskNotice(models.Model):
-    """One update for one person on the persona desk (ops/desk.py notify; the bell in SIMEX
+    """One update for one person on the persona desk (ops/desk.py notify; the bell in SimexOS
     Mail): a conversation given to them, a follow-up due, a team writing again in a conversation
     they are involved in, someone else answering it, a team waiting too long, an AI persona's
     answer held. One per event and person (key)."""
@@ -682,7 +682,7 @@ class ThreadLabel(models.Model):
 
 
 class MailAction(models.Model):
-    """Something a participant did in their SIMEX Mail (star, archive, label, search, draft,
+    """Something a participant did in their SimexOS Mail (star, archive, label, search, draft,
     send...): Mail only keeps the inbox as it is now; this keeps when. For the end-of-exercise
     reports (how the team managed its inbox). Reading and downloads are Events."""
     team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name="+")
@@ -724,7 +724,7 @@ class PushSubscription(models.Model):
     user_agent = models.CharField(max_length=400, blank=True, default="")
     created_at = models.DateTimeField(default=timezone.now)
     last_ok_at = models.DateTimeField(null=True, blank=True)
-    app = models.CharField(max_length=8, default="mail")  # mail (SIMEX Mail, role plays) | chat (SIMEX Messenger)
+    app = models.CharField(max_length=8, default="mail")  # mail (SimexOS Mail, role plays) | chat (SimexOS Messenger)
 
 
 class MailAttachment(FileContent):
@@ -897,7 +897,7 @@ class InjectReview(models.Model):
 
 
 class FileText(models.Model):
-    """The text of a file in SIMEX Mail, read in code for search (ops/file_text.py, PRODUCT-482):
+    """The text of a file in SimexOS Mail, read in code for search (ops/file_text.py, PRODUCT-482):
     one per content (sha256), or per inject document a Mail links to without a copy
     (attachment_id, no sha256). Derived from the files: never shown, only matched, and always
     through the viewer's own mails (ops/mail_search.py)."""
@@ -910,7 +910,7 @@ class FileText(models.Model):
 
 
 class DocumentAnalysis(models.Model):
-    """A file a team sent (attached by a member or the leader, in SIMEX Mail or by email) read
+    """A file a team sent (attached by a member or the leader, in SimexOS Mail or by email) read
     by the model (ops/ai_docs.py): what it is and an estimate of how likely it was written with
     an AI assistant. One per team and file content (sha256): the copies of a file in several
     mailboxes, and a file sent again, are read once. ExCon and the team's leader only."""
@@ -924,7 +924,7 @@ class DocumentAnalysis(models.Model):
     mail_file = models.ForeignKey(MailAttachment, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     response_file = models.ForeignKey(ResponseAttachment, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     response = models.ForeignKey(Response, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")  # its covering message
-    post_file = models.ForeignKey("PostAttachment", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")  # SIMEX Messenger
+    post_file = models.ForeignKey("PostAttachment", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")  # SimexOS Messenger
     drive_version = models.ForeignKey("DriveVersion", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")  # the team's Drive
     inject = models.ForeignKey(Inject, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     sent_at = models.DateTimeField(default=timezone.now)  # when the team first sent it
@@ -1159,7 +1159,7 @@ class NpcReply(models.Model):
     body = models.TextField(blank=True, default="")
     # The draft is written as soon as it is queued (the persona desk's Scheduled folder shows it,
     # editable): draft_for = the response (or mail) id it answers; when a later message moves the
-    # job on, it no longer matches and SIMEX AI writes it again. edited_by: who on the desk (or
+    # job on, it no longer matches and SimexOS AI writes it again. edited_by: who on the desk (or
     # ExCon) edited it; then it is theirs and never rewritten.
     draft_for = models.IntegerField(null=True, blank=True)
     edited_by = models.CharField(max_length=150, blank=True, default="")
@@ -1214,11 +1214,11 @@ class RolePlay(models.Model):
     notes = models.TextField(blank=True, default="")  # ExCon's notes and FAQ for this event
     optional = models.BooleanField(default=False)
     # The personas (usernames) whose character this role play plays, optional: Suggest a reply and
-    # ChatSIMEX take the persona's voice from its script (roleplay.characters), also found by name.
+    # AI chat take the persona's voice from its script (roleplay.characters), also found by name.
     personas = models.CharField(max_length=500, blank=True, default="")
     players = models.ManyToManyField(Person, blank=True, related_name="role_plays")
     imported = models.JSONField(null=True, blank=True)  # last imported values (local edits kept)
-    # Made from a persona's meeting on SIMEX Calendar (Meetings → Make a role play, roleplay.from_event):
+    # Made from a persona's meeting on SimexOS Calendar (Meetings → Make a role play, roleplay.from_event):
     # its sitting follows the event. The event never reads the role play's material.
     event = models.ForeignKey("CalendarEvent", null=True, blank=True, on_delete=models.SET_NULL, related_name="role_plays")
     created_at = models.DateTimeField(default=timezone.now)
@@ -1327,7 +1327,7 @@ class LeaderSuggestion(models.Model):
 
 
 class DeskChat(models.Model):
-    """A chat with SIMEX AI on the persona desk ("ChatSIMEX", ops/desk_chat.py), private to the
+    """A chat with SimexOS AI on the persona desk ("AI chat", ops/desk_chat.py), private to the
     login that started it (a desk member, or ExCon staff on the desk). Its answers can quote
     role-play scripts, planned injects, Sender.notes and teams' internal mail: served by
     views_desk_chat only, to its owner. Never sends anything. Scope (optional): a team, a
@@ -1345,7 +1345,7 @@ class DeskChat(models.Model):
 
 
 class DeskChatTurn(models.Model):
-    """One question in a DeskChat and SIMEX AI's answer, written in a thread of the web process.
+    """One question in a DeskChat and SimexOS AI's answer, written in a thread of the web process.
     body: sources, draft (with its check), brief, hold_back, not_available, questions. trace:
     the tool calls so far, for the panel while it runs."""
     chat = models.ForeignKey(DeskChat, on_delete=models.CASCADE, related_name="turns")
@@ -1385,18 +1385,18 @@ class ReplySuggestion(models.Model):
         ordering = ["-id"]
 
 
-# --- SIMEX Calendar (ops/calendar.py, views_calendar.py) -------------------------------------------
+# --- SimexOS Calendar (ops/calendar.py, views_calendar.py) -------------------------------------------
 
 def _event_uid():
     return uuid.uuid4().hex[:16]
 
 
 class CalendarEvent(models.Model):
-    """A meeting or appointment on SIMEX Calendar. It belongs to its organiser's mailbox
+    """A meeting or appointment on SimexOS Calendar. It belongs to its organiser's mailbox
     ((team, owner) as Mail; team None and owner None = the persona desk, organiser_key
     p:<username> the persona organising it) and shows on the calendar of every mailbox with a
     CalendarAttendee row for it, the organiser's own row included. Times are real (as
-    everywhere in the DB); SIMEX Calendar shows members their simulation time
+    everywhere in the DB); SimexOS Calendar shows members their simulation time
     (calendar.to_sim), everyone else both. Participant-facing text only."""
     uid = models.CharField(max_length=32, unique=True, default=_event_uid)  # also the invitation thread (step 2)
     team = models.ForeignKey(Team, null=True, blank=True, on_delete=models.CASCADE, related_name="+")
@@ -1413,7 +1413,7 @@ class CalendarEvent(models.Model):
     status = models.CharField(max_length=12, default="confirmed")  # confirmed | cancelled
     sequence = models.IntegerField(default=0)  # bumped on changes that matter to the guests
     source_mail = models.ForeignKey(Mail, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
-    # Found in the mail by SIMEX AI and applied by ExCon (ops/cal_seed.py): "From the mail".
+    # Found in the mail by SimexOS AI and applied by ExCon (ops/cal_seed.py): "From the mail".
     seeded = models.ForeignKey("CalendarSeed", null=True, blank=True, on_delete=models.SET_NULL, related_name="events")
     created_by = models.ForeignKey(Person, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     is_test = models.BooleanField(default=False)
@@ -1455,7 +1455,7 @@ class CalendarAttendee(models.Model):
 
 
 class CalendarSeed(models.Model):
-    """A run of "Find meetings in the mail" (ops/cal_seed.py, ExCon only): SIMEX AI reads the teams'
+    """A run of "Find meetings in the mail" (ops/cal_seed.py, ExCon only): SimexOS AI reads the teams'
     mail (participant-facing only) for meetings already proposed or agreed, as CalendarSeedItems
     for ExCon to check and apply."""
     status = models.CharField(max_length=10, default="running")  # running | done | failed
@@ -1480,7 +1480,7 @@ class CalendarSeed(models.Model):
 
 
 class CalendarSeedItem(models.Model):
-    """A meeting SIMEX AI found in the mail: for ExCon to edit, tick and apply (an event and its
+    """A meeting SimexOS AI found in the mail: for ExCon to edit, tick and apply (an event and its
     attendee rows, quietly: no mail). allowed: the address-book keys its evidence mails belong to
     or are addressed to, the only calendars it may go on (teams never cross)."""
     seed = models.ForeignKey(CalendarSeed, on_delete=models.CASCADE, related_name="items")
@@ -1498,7 +1498,7 @@ class CalendarSeedItem(models.Model):
     confidence = models.IntegerField(default=0)  # 0-100
     sources = models.JSONField(default=list, blank=True)  # [{"mail": id, "quote": "..."}]
     allowed = models.JSONField(default=list, blank=True)
-    note = models.TextField(blank=True, default="")  # SIMEX AI's
+    note = models.TextField(blank=True, default="")  # SimexOS AI's
     problems = models.JSONField(default=list, blank=True)  # what the checks dropped or doubt
     duplicate = models.ForeignKey(CalendarEvent, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     duplicate_why = models.CharField(max_length=200, blank=True, default="")
@@ -1509,10 +1509,10 @@ class CalendarSeedItem(models.Model):
         ordering = ["starts_at", "id"]
 
 
-# --- SIMEX Messenger (ops/messenger.py; web/docs/MESSENGER_PLAN.md) --------------------------------
+# --- SimexOS Messenger (ops/messenger.py; web/docs/MESSENGER_PLAN.md) --------------------------------
 
 class Room(models.Model):
-    """A chat in SIMEX Messenger: kind "team" (one per team: the team key t:<id> and its leader),
+    """A chat in SimexOS Messenger: kind "team" (one per team: the team key t:<id> and its leader),
     "direct" (two keys, one room per pair: direct_key) or "group" (named, admins). Its members are
     RoomMember rows, by address-book key. team: the one team on the team side (None when it holds
     no team, or two with team_to_team); teams: every team with a member in it."""
@@ -1643,7 +1643,7 @@ class PostAttachment(FileContent):
 
 
 class RoomChange(models.Model):
-    """The feed SIMEX Messenger's clients poll: one row per change of a room (a post, an edit or
+    """The feed SimexOS Messenger's clients poll: one row per change of a room (a post, an edit or
     deletion, a reaction, a read, members, the room itself, someone typing). Its id is the
     clients' cursor, so "anything new?" is one index lookup."""
     room = models.ForeignKey(Room, on_delete=models.CASCADE, related_name="+")
@@ -1900,7 +1900,7 @@ class ExerciseDay(models.Model):
 
 class DayReport(models.Model):
     """A day's wrap-up report (ops/days.py): figures computed in code for that day's hours,
-    SIMEX AI's write-up following the day's instructions (Markdown), ExCon's edits kept in text."""
+    SimexOS AI's write-up following the day's instructions (Markdown), ExCon's edits kept in text."""
     day = models.ForeignKey(ExerciseDay, on_delete=models.CASCADE, related_name="reports")
     status = models.CharField(max_length=10, default="queued")  # queued | running | done | failed
     instructions = models.TextField(blank=True, default="")  # as they were when it was written

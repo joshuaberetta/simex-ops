@@ -1,4 +1,4 @@
-"""Filter views of a SIMEX Mail list (views_inbox.inbox): quick filters in every mailbox
+"""Filter views of a SimexOS Mail list (views_inbox.inbox): quick filters in every mailbox
 (unread, starred, with files, not replied) and, on the persona desk, more (personas, teams,
 where a conversation stands, who has it, how long a team has waited, live or test, recent).
 
@@ -23,7 +23,7 @@ TEAM = [("answered", "Answered by the team"), ("nobody", "Nobody answered yet")]
 TEAM_KEYS = [k for k, _ in TEAM]
 
 # The persona desk's conversation states (desk.states), any of them (OR).
-STATES = [("attention", "Needs attention"), ("waiting", "A team is waiting"), ("urgent", "Urgent (SIMEX AI)"),
+STATES = [("attention", "Needs attention"), ("waiting", "A team is waiting"), ("urgent", "Urgent (SimexOS AI)"),
           ("quiet", "Probably no reply needed"), ("follow", "Follow-up set"), ("npc", "AI persona to answer (Scheduled)"),
           ("done", "Marked no reply needed")]
 STATE_KEYS = [k for k, _ in STATES]

@@ -1,6 +1,6 @@
-/* The app drawer (ops/mail/_apps.html): the grid button opens SIMEX's apps for this login. A click
+/* The app drawer (ops/mail/_apps.html): the grid button opens SimexOS's apps for this login. A click
    outside or Escape closes it (focus back on the button); the arrow keys move between the tiles;
-   on a phone it is a sheet across the screen. Used by SIMEX Mail and the role players' pages. */
+   on a phone it is a sheet across the screen. Used by SimexOS Mail and the role players' pages. */
 (function () {
   "use strict";
   const root = document.querySelector("[data-apps]");

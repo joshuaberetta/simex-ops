@@ -59,7 +59,7 @@
   {% if b.median_minutes_drafting is not None %}<li>Median {{ b.median_minutes_drafting|num }} min from starting a draft to sending it{% if b.drafts_discarded %}; {{ b.drafts_discarded }} draft{{ b.drafts_discarded|pluralize }} discarded{% endif %}.</li>{% endif %}
 </ul>{% endif %}{% endwith %}
 
-{% with c=f.calendar %}{% if c and c.meetings_organised or c.invitations_received %}<h4>Meetings (SIMEX Calendar)</h4>
+{% with c=f.calendar %}{% if c and c.meetings_organised or c.invitations_received %}<h4>Meetings (Calendar)</h4>
 <p class="small">{{ c.meetings_organised }} meeting{{ c.meetings_organised|pluralize }} organised{% if c.meetings_cancelled %} ({{ c.meetings_cancelled }} cancelled){% endif %};
 {{ c.invitations_received }} invitation{{ c.invitations_received|pluralize }} received, {{ c.invitations_answered }} answered{% if c.median_minutes_to_answer is not None %} (median {{ c.median_minutes_to_answer|num }} min){% endif %}{% if c.invitations_unanswered %}, {{ c.invitations_unanswered }} left unanswered{% endif %}{% if c.declined %}, {{ c.declined }} declined{% endif %};
 {{ c.meetings_with_personas }} meeting{{ c.meetings_with_personas|pluralize }} with the scenario's organisations.</p>{% endif %}{% endwith %}

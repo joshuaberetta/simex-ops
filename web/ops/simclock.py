@@ -1,4 +1,4 @@
-"""The simulation clock: the scenario's date and time, which SIMEX Mail shows instead of the real
+"""The simulation clock: the scenario's date and time, which SimexOS Mail shows instead of the real
 one (Settings → Simulation clock).
 
 ExCon sets it ("it is now 20 May 2035, 09:00 in the scenario") and its speed (1 = real time, 4 =
@@ -7,7 +7,7 @@ delivered with a Scenario time later than the clock moves the clock forward to i
 the injects aren't always in scenario order). Each Mail is stamped with its simulation time when
 it lands (Mail.sim_at: an inject's own Scenario time, else the clock's time then), so changing the
 clock later never re-dates mail already in the mailboxes. Off, or for mail from before it was on,
-SIMEX Mail shows the real time. Participants (members) see only the simulation time; team
+SimexOS Mail shows the real time. Participants (members) see only the simulation time; team
 leaders, the persona desk and ExCon see both.
 """
 
@@ -94,7 +94,7 @@ def now(at=None):
 
 def _mapping():
     """(sim anchor, real anchor, speed) for placing a real time on the scenario's timeline and
-    back (SIMEX Calendar), or None when the clock is off. A stopped clock (speed 0) maps at speed
+    back (SimexOS Calendar), or None when the clock is off. A stopped clock (speed 0) maps at speed
     1 from where it stopped, so events keep their length and order."""
     if not enabled():
         return None

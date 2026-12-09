@@ -1,8 +1,8 @@
-"""A role player's pages in SIMEX Mail (/inbox/rp/, ops/roleplay.py): what's next and when,
+"""A role player's pages in SimexOS Mail (/inbox/rp/, ops/roleplay.py): what's next and when,
 their day, each role play's brief (script, outcomes, documents, notes, files, who else plays
 it), the briefing and FAQ for every role player, and "In position" / "Done" for each sitting.
 For role players (role rp) and team leaders with role plays to play; every view @rp_required,
-showing only the viewer's own sittings. Alerts: the SIMEX Mail service worker and
+showing only the viewer's own sittings. Alerts: the SimexOS Mail service worker and
 PushSubscription, as for mail (reminders from roleplay.tick)."""
 
 from django.http import Http404, JsonResponse

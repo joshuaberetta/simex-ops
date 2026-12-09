@@ -54,7 +54,7 @@ def _answer(request, v, acc, thread, error=""):
 
 @notes_view
 def thread_notes(request, v, acc, thread):
-    """GET: the panel (polled while SIMEX AI reads). POST act: add (mail, body), edit (note,
+    """GET: the panel (polled while SimexOS AI reads). POST act: add (mail, body), edit (note,
     body), delete (note), review (read the conversation again)."""
     if request.method != "POST":
         if request.GET.get("format") == "md":
@@ -90,7 +90,7 @@ def thread_notes(request, v, acc, thread):
             note.save(update_fields=["body", "edited_at"])
     elif act == "review":
         if not mail_notes.enabled():
-            return _answer(request, v, acc, thread, "SIMEX AI's reading of conversations is off (Settings → AI analysis).")
+            return _answer(request, v, acc, thread, "SimexOS AI's reading of conversations is off (Settings → AI analysis).")
         mail_notes.ensure(team_id, owner_id, thread, _visible(v, thread), force=True)
     else:
         return _answer(request, v, acc, thread, "Unknown action.")
@@ -131,7 +131,7 @@ def _csv(rows, name):
     w.writerow(["When", "Kind", "By", "Team", "Mailbox", "Conversation", "Email from", "Email sent", "Verdict", "Issues",
                 "Text"])
     for e in rows:
-        w.writerow([timezone.localtime(e["at"]).strftime("%Y-%m-%d %H:%M"), "Note" if e["kind"] == "note" else "SIMEX AI",
+        w.writerow([timezone.localtime(e["at"]).strftime("%Y-%m-%d %H:%M"), "Note" if e["kind"] == "note" else "SimexOS AI",
                     e["by"], e["team"], e["box"], e["subject"], e["from"],
                     timezone.localtime(e["mail_at"]).strftime("%Y-%m-%d %H:%M"), e.get("verdict_name", ""),
                     "; ".join(e["issues"]), e["text"]])
@@ -152,7 +152,7 @@ def _mail_js(base):
 
 @_desk_page
 def desk_notes(request):
-    """The persona desk's Notes tab: every note written on the desk, with SIMEX AI's
+    """The persona desk's Notes tab: every note written on the desk, with SimexOS AI's
     assessment of each email the teams wrote to the personas."""
     person = desk_of(request.user)
     teams = list(Team.objects.filter(active=True))
@@ -174,7 +174,7 @@ def desk_notes(request):
 @leader_required
 def leader_notes(request):
     """A team leader's Notes tab: their notes on their team's mail (their own mailbox, the
-    team inbox, their members'), with SIMEX AI's assessment of each email the team wrote."""
+    team inbox, their members'), with SimexOS AI's assessment of each email the team wrote."""
     lead = leader_of(request.user)
     team = lead.team
     f = _filters(request, [])
@@ -195,7 +195,7 @@ def leader_notes(request):
 @excon_required
 def excon_notes(request):
     """ExCon's list (from Team inboxes): every note (the desk's, the team leaders', ExCon's)
-    and every SIMEX AI assessment, filtered by team, kind and author."""
+    and every SimexOS AI assessment, filtered by team, kind and author."""
     teams = list(Team.objects.all())
     f = _filters(request, teams)
     rows = _rows(request, "excon", f)

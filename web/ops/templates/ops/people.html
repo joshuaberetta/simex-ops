@@ -1,5 +1,5 @@
 {% extends "ops/base.html" %}
-{% block title %}People · SIMEX ops{% endblock %}
+{% block title %}People · SimexOS{% endblock %}
 {% block body %}
 <h1>People, teams &amp; logins</h1>
 {% if creds %}
@@ -18,7 +18,7 @@
 <div class="cols">
 <section class="col-main">
 <h2 id="people">People</h2>
-<p class="muted small">Every login slip has a QR code: scanning it with a phone's camera signs that person in and walks them through alerts (and, on an iPhone, adding SIMEX Mail to the home screen). <a href="/people/slips/" target="_blank">Sign-in slips for everyone</a> (QR code and username, passwords unchanged); a team's or one person's from their row. A code works on any number of devices for {{ SIGNIN_DAYS }} days, or until that password is reset.</p>
+<p class="muted small">Every login slip has a QR code: scanning it with a phone's camera signs that person in and walks them through alerts (and, on an iPhone, adding SimexOS Mail to the home screen). <a href="/people/slips/" target="_blank">Sign-in slips for everyone</a> (QR code and username, passwords unchanged); a team's or one person's from their row. A code works on any number of devices for {{ SIGNIN_DAYS }} days, or until that password is reset.</p>
 <p class="small"><button type="button" class="link small" data-days="open">Expand all</button> · <button type="button" class="link small" data-days="close">Collapse all</button></p>
 {% for g in groups %}
 <details class="day" open data-day="{{ g.key }}" id="g-{{ g.key }}" data-store="simex.people.closed">
@@ -36,14 +36,14 @@
   </summary>
   {% if g.team and g.unshared and not g.team.is_test %}<form method="post" action="/people/logins/email/" class="inline">{% csrf_token %}<input type="hidden" name="team" value="{{ g.team.id }}"><input type="hidden" name="reply_to" value="{{ login_reply_to }}"><button class="btn small" data-confirm="Email new passwords, with their QR codes, to the {{ g.unshared }} {{ g.label }} people whose login isn't shared yet (those with a personal email)?">Email logins not shared yet</button></form>{% endif %}
   <table class="list">
-  <thead><tr><th colspan="7" title="Team member: participant. Team leader: ExCon, one per team. Persona desk: ExCon, no team, writes as the personas in SIMEX Mail. The personal email gets the login emails and the injects also sent by email.">Name · email channel · personal email · known as · team · role · team role (members) · active · login</th></tr></thead>
+  <thead><tr><th colspan="7" title="Team member: participant. Team leader: ExCon, one per team. Persona desk: ExCon, no team, writes as the personas in SimexOS Mail. The personal email gets the login emails and the injects also sent by email.">Name · email channel · personal email · known as · team · role · team role (members) · active · login</th></tr></thead>
   {% for p in g.people %}
   <tr><td colspan="7"><form method="post" action="/people/save/" class="rowform">{% csrf_token %}
     <input type="hidden" name="id" value="{{ p.id }}">
     <input name="name" value="{{ p.name }}" required>
     <input name="email" value="{{ p.email }}" placeholder="email channel (optional)" class="{% if 'placeholder.invalid' in p.email %}placeholder{% endif %}">
     <input name="personal_email" type="email" value="{{ p.personal_email }}" placeholder="personal email" title="Personal email: login emails, and in-app injects marked also by email">
-    {% if p.role == "member" or p.role == "tl" %}<input name="known_as" value="{{ p.known_as }}" placeholder="known as" size="10" title="Other names they go by, e.g. a nickname or the name they use face to face (comma between names). SIMEX AI uses them when it writes as a persona, and checks its answers' names against them.">{% endif %}
+    {% if p.role == "member" or p.role == "tl" %}<input name="known_as" value="{{ p.known_as }}" placeholder="known as" size="10" title="Other names they go by, e.g. a nickname or the name they use face to face (comma between names). SimexOS AI uses them when it writes as a persona, and checks its answers' names against them.">{% endif %}
     <select name="team_id"><option value="">— no team —</option>{% for t in teams %}<option value="{{ t.id }}" {% if t.id == p.team_id %}selected{% endif %}>{{ t.name }}</option>{% endfor %}</select>
     <select name="role">{% for k, label in ROLES.items %}<option value="{{ k }}" {% if p.role == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
     {% if team_roles and p.role == "member" %}<select name="team_role_id" title="Team role"><option value="">— no team role —</option>{% for r in team_roles %}<option value="{{ r.id }}" {% if r.id == p.team_role_id %}selected{% endif %}>{{ r.name }}</option>{% endfor %}</select>{% endif %}
@@ -102,7 +102,7 @@ The <b>Test team</b> receives test runs and test sends; give yourself a login in
   <button class="btn small primary">Add team</button></form>
 
 <h2 id="team-roles">Team roles</h2>
-<p class="muted small">Functions team members hold within their team, such as <i>Deputy Team Leader</i>. Give each member theirs in the list below: the Dashboard and the end-of-exercise reports then break reading, writing and inbox work down by team role. A team role changes nothing in SIMEX Mail (the member still shares the team's inbox); team leaders, from ExCon, have none.</p>
+<p class="muted small">Functions team members hold within their team, such as <i>Deputy Team Leader</i>. Give each member theirs in the list below: the Dashboard and the end-of-exercise reports then break reading, writing and inbox work down by team role. A team role changes nothing in SimexOS Mail (the member still shares the team's inbox); team leaders, from ExCon, have none.</p>
 <table class="list">
   <thead><tr><th>Order · name · team members holding it</th></tr></thead>
   {% for r in team_roles %}
@@ -125,7 +125,7 @@ The <b>Test team</b> receives test runs and test sends; give yourself a login in
 <section class="col-side">
 <form method="post" action="/people/logins/email/" class="card form" id="login-emails">{% csrf_token %}
   <h3>Email logins</h3>
-  <p class="small">Sends each person, at their <b>personal email</b>, their username, a <b>new password</b>, the QR code and sign-in link of their slip, and how to get started in SIMEX Mail. It marks the login shared. The new password replaces the old one: printed slips stop working.</p>
+  <p class="small">Sends each person, at their <b>personal email</b>, their username, a <b>new password</b>, the QR code and sign-in link of their slip, and how to get started in SimexOS Mail. It marks the login shared. The new password replaces the old one: printed slips stop working.</p>
   <p class="small">{{ login_stats.shared }} shared · <b>{{ login_stats.unshared }} not shared</b>{% if login_stats.no_email %} · <span class="warn">{{ login_stats.no_email }} without a personal email</span>{% endif %} <span class="muted">(Test team left out)</span></p>
   <label>Who <select name="team"><option value="">everyone</option>{% for t in teams %}{% if not t.is_test %}<option value="{{ t.id }}">{{ t.name }}</option>{% endif %}{% endfor %}</select></label>
   <label class="chk"><input type="checkbox" name="again" value="1"> also those already shared (new passwords)</label>
@@ -148,8 +148,8 @@ The <b>Test team</b> receives test runs and test sends; give yourself a login in
   <button class="btn primary">Add people</button>
 </form>
 <div class="card small"><h3>Who sees what</h3>
-<p>Team members see only their own team's inbox in SIMEX Mail at <code>{{ MAIL_URL }}</code>: messages delivered to the team, what the team sent, and the persona address book. They never see injects, schedules, rubrics, grades or other teams.</p>
-<p>Team leaders sign in at the same address. They play the team leader persona (Senders tab): they have their own mailbox (what is sent as that persona is in their Sent, the team's mail to it in their Inbox, and injects marked "also to team leaders"), they write only to their own team, read the team's inbox read-only with SIMEX AI's reading of each reply, and see their team's Dashboard. Never other teams, injects, rubrics or grades.</p>
+<p>Team members see only their own team's inbox in SimexOS Mail at <code>{{ MAIL_URL }}</code>: messages delivered to the team, what the team sent, and the persona address book. They never see injects, schedules, rubrics, grades or other teams.</p>
+<p>Team leaders sign in at the same address. They play the team leader persona (Senders tab): they have their own mailbox (what is sent as that persona is in their Sent, the team's mail to it in their Inbox, and injects marked "also to team leaders"), they write only to their own team, read the team's inbox read-only with SimexOS AI's reading of each reply, and see their team's Dashboard. Never other teams, injects, rubrics or grades.</p>
 <p>ExCon logins are Django staff users (or members of the <code>excon</code> group); create more in <a href="/admin/auth/user/">Django admin</a>.</p></div>
 </section>
 </div>
