@@ -55,7 +55,7 @@ def _token_user(request):
         return None, None
     digest = hashlib.sha256(h[7:].strip().encode()).hexdigest()
     t = McpToken.objects.filter(digest=digest, revoked_at__isnull=True).select_related("user").first()
-    if not t or not is_excon(t.user):
+    if not t or (t.expires_at and t.expires_at < timezone.now()) or not is_excon(t.user):
         return None, None
     if not t.last_used_at or (timezone.now() - t.last_used_at).total_seconds() > 60:
         McpToken.objects.filter(id=t.id).update(last_used_at=timezone.now())
@@ -365,8 +365,19 @@ def _rpc(id_, result=None, error=None):
     return JsonResponse(out)
 
 
+def _cors(r):
+    from .oauth import _cors as cors
+    return cors(r)
+
+
 @csrf_exempt
 def endpoint(request):
+    if request.method == "OPTIONS":
+        return _cors(HttpResponse(status=204))
+    return _cors(_endpoint(request))
+
+
+def _endpoint(request):
     if request.method != "POST":
         r = HttpResponse("POST JSON-RPC messages here (MCP, streamable HTTP, no streams).", status=405,
                          content_type="text/plain")
@@ -376,7 +387,8 @@ def endpoint(request):
     if not user:
         r = JsonResponse({"error": "a key from SIMEX ops (Injects → Websites → AI apps) as 'Authorization: Bearer <key>'"},
                          status=401)
-        r["WWW-Authenticate"] = 'Bearer realm="simex-websites"'
+        from .oauth import resource_metadata_url
+        r["WWW-Authenticate"] = f'Bearer realm="simex-websites", resource_metadata="{resource_metadata_url()}"'
         return r
     try:
         msg = json.loads(request.body or b"")

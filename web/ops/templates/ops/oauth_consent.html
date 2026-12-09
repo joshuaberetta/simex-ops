@@ -1,0 +1,15 @@
+{% extends "ops/base.html" %}
+{% block title %}Allow an AI app · SIMEX ops{% endblock %}
+{% block body %}
+<h1>Allow {{ client.name }} to change the websites?</h1>
+<div class="card">
+  <p><b>{{ client.name }}</b> (it will be sent back to <code>{{ host }}</code>) asks to work on the exercise's websites as <b>{{ user.username }}</b>: read every page, write and change pages (new ones as drafts; changes to published ones wait for approval), upload pictures and documents, edit menus, make new sites, publish and undo.</p>
+  <p class="small muted">It can't read mail, injects, people or anything else in SIMEX ops. What it reads goes to that app's provider. Its access lasts until you revoke it under Injects → Websites → AI apps, and every change it makes is under each site's Recent changes, with your name.</p>
+  <p class="small muted">Only allow it if you started this from your own AI app just now.</p>
+  <form method="post" class="rowform">{% csrf_token %}
+    {% for k, v in params %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+    <button class="btn primary" name="allow" value="1">Allow</button>
+    <button class="btn" name="allow" value="0">Cancel</button>
+  </form>
+</div>
+{% endblock %}

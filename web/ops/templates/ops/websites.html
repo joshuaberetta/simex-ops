@@ -25,14 +25,14 @@
 <div class="card" id="ai-apps">
   <h3>AI apps</h3>
   <p class="small">Change the sites from your own AI app (Claude, ChatGPT or any app that takes an MCP server): it can read every page, write and change pages, upload pictures and documents, edit menus and make new sites. Pages it makes are drafts until you, or the app when you ask it to, publish them; every change is in each site's <b>Recent changes</b>, with Undo. Whatever you ask it about goes to that app's provider.</p>
-  <p class="small">Server: <code>{{ mcp_url }}</code>, with your key as <code>Authorization: Bearer &lt;key&gt;</code>. Claude Code: <code>claude mcp add --transport http simex-websites {{ mcp_url }} --header "Authorization: Bearer &lt;key&gt;"</code>. Claude Desktop and others: see the manual (5.18).</p>
+  <p class="small">Server: <code>{{ mcp_url }}</code>, with your key as <code>Authorization: Bearer &lt;key&gt;</code>. Claude Code: <code>claude mcp add --transport http simex-websites {{ mcp_url }} --header "Authorization: Bearer &lt;key&gt;"</code>. claude.ai, ChatGPT and other apps that add a server by signing in: give them the server's address and sign in with your ExCon login (no key needed). Claude Desktop and others: see the manual (5.18).</p>
   {% if mcp_new_key %}<div class="flash warn">Your new key, shown only now: copy it into your AI app. <code style="user-select: all">{{ mcp_new_key }}</code></div>{% endif %}
   <form method="post" class="rowform">{% csrf_token %}
     <label>A new key for <input name="mcp_new" placeholder="Claude on my laptop" maxlength="80"></label>
     <button class="btn">Make a key</button>
   </form>
   <table class="list">{% for k in mcp_keys %}
-    <tr><td class="small"><code>{{ k.prefix }}…</code> {{ k.name }}</td><td class="small muted">{{ k.user.username }} · made {{ k.created_at|date:"j M H:i" }}{% if k.last_used_at %} · used {{ k.last_used_at|date:"j M H:i" }}{% else %} · never used{% endif %}</td>
+    <tr><td class="small"><code>{{ k.prefix }}…</code> {{ k.name }}</td><td class="small muted">{{ k.user.username }} · {% if k.client %}signed in from the app{% else %}made{% endif %} {{ k.created_at|date:"j M H:i" }}{% if k.last_used_at %} · used {{ k.last_used_at|date:"j M H:i" }}{% else %} · never used{% endif %}</td>
       <td><form method="post">{% csrf_token %}<button class="btn small" name="mcp_revoke" value="{{ k.id }}">Revoke</button></form></td></tr>
   {% empty %}<tr><td class="small muted">No keys yet.</td></tr>{% endfor %}</table>
 </div>

@@ -1792,9 +1792,36 @@ class McpToken(models.Model):
     created_at = models.DateTimeField(default=timezone.now)
     last_used_at = models.DateTimeField(null=True, blank=True)
     revoked_at = models.DateTimeField(null=True, blank=True)
+    # Given by the OAuth sign-in (ops/oauth.py) rather than made by hand: the app, when it stops
+    # working, and the refresh token that gets the next one (sha256).
+    client = models.ForeignKey("OAuthClient", null=True, blank=True, on_delete=models.CASCADE, related_name="tokens")
+    expires_at = models.DateTimeField(null=True, blank=True)
+    refresh_digest = models.CharField(max_length=64, null=True, blank=True, unique=True)
+    refresh_expires_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["-created_at"]
+
+
+class OAuthClient(models.Model):
+    """An AI app registered with the websites' OAuth sign-in (ops/oauth.py, dynamic client
+    registration): what it calls itself and where it may be sent back to."""
+    client_id = models.CharField(max_length=64, unique=True)
+    secret_digest = models.CharField(max_length=64, blank=True, default="")  # none: a public client (PKCE)
+    name = models.CharField(max_length=120, blank=True, default="")
+    redirect_uris = models.JSONField(default=list)
+    created_at = models.DateTimeField(default=timezone.now)
+
+
+class OAuthCode(models.Model):
+    """A one-time authorisation code (sha256), for ten minutes, tied to its PKCE challenge."""
+    digest = models.CharField(max_length=64, unique=True)
+    client = models.ForeignKey(OAuthClient, on_delete=models.CASCADE)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    redirect_uri = models.CharField(max_length=1000)
+    challenge = models.CharField(max_length=128)
+    expires_at = models.DateTimeField()
+    used = models.BooleanField(default=False)
 
 
 class WebMenuItem(models.Model):

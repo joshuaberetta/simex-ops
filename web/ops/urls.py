@@ -1,6 +1,6 @@
 from django.urls import include, path
 
-from . import mcp
+from . import mcp, oauth
 from . import views_accounts as acc
 from . import views_ai as a
 from . import views_cal_seed as cs
@@ -234,6 +234,16 @@ urlpatterns = [
     path("websites/", web.admin),  # ExCon's page for the scenario websites (ops/website.py)
     path("mcp/", mcp.endpoint),  # the websites' MCP server for ExCon's AI apps (ops/mcp.py), by key, not session
     path("mcp", mcp.endpoint),
+    # OAuth sign-in for it (ops/oauth.py): AI apps that connect by signing in with an ExCon login
+    path(".well-known/oauth-protected-resource", oauth.protected_resource),
+    path(".well-known/oauth-protected-resource/mcp", oauth.protected_resource),
+    path(".well-known/oauth-protected-resource/mcp/", oauth.protected_resource),
+    path(".well-known/oauth-authorization-server", oauth.server_metadata),
+    path(".well-known/oauth-authorization-server/mcp", oauth.server_metadata),
+    path(".well-known/openid-configuration", oauth.server_metadata),
+    path("oauth/register", oauth.register),
+    path("oauth/authorize", oauth.authorize),
+    path("oauth/token", oauth.token),
     path("websites/<str:key>/", web.admin_site),
     path("websites/<str:key>/pages/new/", web.admin_page),
     path("websites/<str:key>/pages/<int:pid>/", web.admin_page),
