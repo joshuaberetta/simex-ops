@@ -1,0 +1,18 @@
+{% load ops %}{% comment %}ExCon's side menu: the pages in groups that fold (ops/excon_nav.py). The group of the page
+open is always open; the rest as this browser left them (app.js, localStorage "simex.nav.open"),
+at first only Run the exercise.{% endcomment %}{% excon_menu as groups %}
+<nav class="sidenav" id="sidenav" aria-label="ExCon">
+  {% for g in groups %}<details class="sn-group" data-sn="{{ g.key }}"{% if g.here %} data-here{% endif %}{% if g.here or g.key == 'run' %} open{% endif %}>
+    <summary>{{ g.label }}{% for i in g.items %}{% if i.badge %} <span class="badge sn-sum">{{ i.badge }}</span>{% endif %}{% endfor %}</summary>
+    <ul>{% for i in g.items %}
+      <li><a href="{{ i.href }}"{% if i.on %} class="on" aria-current="page"{% endif %}>{{ i.label }}{% if i.badge %} <span class="badge">{{ i.badge }}</span>{% endif %}</a></li>{% endfor %}
+    </ul>
+  </details>
+  {% endfor %}
+  <div class="sn-foot"><button type="button" class="link" data-sn-all="open">Open all</button> · <button type="button" class="link" data-sn-all="fold">Fold all</button></div>
+</nav>
+<script>(function () {  // before the first paint: the groups as left, so nothing jumps
+  var s = localStorage.getItem("simex.nav.open"); if (s === null) return;
+  var open = s.split(","); document.querySelectorAll("#sidenav details[data-sn]").forEach(function (d) {
+    d.open = d.hasAttribute("data-here") || open.indexOf(d.dataset.sn) >= 0; });
+})();</script>

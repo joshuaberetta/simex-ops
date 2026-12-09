@@ -17,6 +17,12 @@ EVERYONE = {PARTICIPANT, LEADER, DESK, RP, EXCON}
 SHOWN = 8  # notes listed in the drawer (the newest)
 
 ENTRIES = [
+    {"key": "2026-12-excon-side-menu", "date": date(2026, 12, 9), "who": {EXCON},
+     "title": "The menu moved to the side",
+     "body": "ExCon's pages are now in a **side menu** on the left, in groups that fold: Run the exercise, Teams, "
+             "Analysis, Role play & learning, Scenario content and Setup. Pages that were only buttons on another "
+             "page (Meetings, Files, Network, Reports, the Library, Websites, Practice...) have their own place in it. "
+             "The group you are in stays open; the rest stay as you left them. On a small screen, **☰** opens it."},
     {"key": "2026-12-web-looks", "date": date(2026, 12, 9), "who": {PARTICIPANT, LEADER, DESK, EXCON},
      "title": "The websites' new look",
      "body": "The government portal looks like a government site now (its sections as cards, where you are on every "

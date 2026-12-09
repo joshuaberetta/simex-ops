@@ -343,6 +343,15 @@ def mail_apps(context):
     return {"tiles": tiles, "day": day.day, "mon": day.strftime("%b")}
 
 
+@register.simple_tag(takes_context=True)
+def excon_menu(context):
+    """ExCon's side menu (ops/excon_nav.py), the page open marked from the path or the view's tab."""
+    from ops import excon_nav
+    request = context.get("request")
+    return excon_nav.menu(request.path if request else "", context.get("tab", ""),
+                          {"replies": context.get("new_responses")})
+
+
 @register.simple_tag
 def icon(name, size=20, cls=""):
     """An icon: a reference into the sprite (static/ops/icons.svg, cached by the browser and the

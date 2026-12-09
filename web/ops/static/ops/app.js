@@ -266,3 +266,25 @@ if (window.simexNotify && panel) {
   setInterval(poll, 10000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
 }
+
+// ExCon's side menu (_sidenav.html): which groups are open is remembered in this browser; the
+// page's own group stays open. Under 900px the menu button slides it in.
+const sideNav = document.getElementById("sidenav");
+if (sideNav) {
+  const groups = [...sideNav.querySelectorAll("details[data-sn]")];
+  const save = () => localStorage.setItem("simex.nav.open", groups.filter((d) => d.open).map((d) => d.dataset.sn).join(","));
+  groups.forEach((d) => d.addEventListener("toggle", save));
+  sideNav.querySelectorAll("[data-sn-all]").forEach((b) => b.addEventListener("click", () => {
+    groups.forEach((d) => { d.open = b.dataset.snAll === "open" || d.hasAttribute("data-here"); });
+    save();
+  }));
+  const toggle = document.querySelector("[data-sn-toggle]");
+  const show = (on) => { document.body.classList.toggle("sn-open", on); if (toggle) toggle.setAttribute("aria-expanded", on ? "true" : "false"); };
+  if (toggle) toggle.addEventListener("click", (e) => { e.stopPropagation(); show(!document.body.classList.contains("sn-open")); });
+  document.addEventListener("click", (e) => {
+    if (document.body.classList.contains("sn-open") && !sideNav.contains(e.target)) show(false);
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") show(false); });
+  const here = sideNav.querySelector("a.on");
+  if (here && here.getBoundingClientRect().bottom > sideNav.getBoundingClientRect().bottom) here.scrollIntoView({ block: "center" });
+}

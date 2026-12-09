@@ -8,27 +8,12 @@
 {% if excon %}<link rel="stylesheet" href="{% static 'ops/whatsnew.css' %}">{% endif %}
 {% block head %}{% endblock %}
 </head>
-<body class="{% if participant %}participant{% endif %}">
+<body class="{% if participant %}participant{% endif %}{% if excon %} excon{% endif %}">
 {% if excon %}<script>if (localStorage.getItem("excon-notices-pinned") === "1") document.body.classList.add("nt-pinned");</script>{% endif %}
 <header class="top">
   {% if excon %}
-  <div class="brand">SimexOS</div>
-  <nav class="tabs" aria-label="ExCon">
-    <a href="/injects/" class="{% if tab == 'injects' %}on{% endif %}">Injects</a>
-    <a href="/replies/" class="{% if tab == 'replies' %}on{% endif %}">Replies{% if new_responses %} <span class="badge">{{ new_responses }}</span>{% endif %}</a>
-    <a href="/inboxes/" class="{% if tab == 'inboxes' %}on{% endif %}">Team inboxes</a>
-    <a href="/compose/" class="{% if tab == 'compose' %}on{% endif %}">Compose</a>
-    <a href="/dashboard/" class="{% if tab == 'dashboard' %}on{% endif %}">Dashboard</a>
-    <a href="/log/" class="{% if tab == 'log' %}on{% endif %}">Log</a>
-    <a href="/roleplay/" class="{% if tab == 'roleplay' %}on{% endif %}">Role play</a>
-    <a href="/learning/" class="{% if tab == 'learning' %}on{% endif %}">Learning</a>
-    <span class="tabsep" aria-hidden="true"></span>
-    <a href="/people/" class="{% if tab == 'people' %}on{% endif %}">People &amp; logins</a>
-    <a href="/senders/" class="{% if tab == 'senders' %}on{% endif %}">Senders</a>
-    <a href="/npcs/" class="{% if tab == 'npcs' %}on{% endif %}">AI personas</a>
-    <a href="/tests/" class="{% if tab == 'tests' %}on{% endif %}">Test runs</a>
-    <a href="/settings/" class="{% if tab == 'settings' %}on{% endif %}">Settings</a>
-  </nav>
+  <button type="button" class="sn-toggle" data-sn-toggle aria-controls="sidenav" aria-expanded="false" title="Menu">{% icon "menu" 20 %}<span class="sr">Menu</span>{% if new_responses %}<span class="sn-dot" aria-hidden="true"></span>{% endif %}</button>
+  <a href="/injects/" class="brand">SimexOS</a>
   {% elif participant %}
   <div class="brand">{{ participant.team.name }} <span>· OSOCC mail</span></div>
   <nav class="tabs">
@@ -53,6 +38,9 @@
   {% endif %}
 </header>
 {% if excon %}
+<div class="xshell">
+{% include "ops/_sidenav.html" %}
+<div class="xmain">
 <div class="statusbar">
   <span class="realclock"><small class="muted">Real time · Africa/Nairobi</small><span class="clock" data-tz="{{ TIME_ZONE|default:'Africa/Nairobi' }}">{% now "D d M H:i" %}</span></span>
   <a href="/settings/#sim" class="simwidget{% if not sim.on %} off{% endif %}" data-excon-sim-box title="{% if sim.on %}The simulation clock: the date and time SimexOS Mail shows the teams{% if sim.js.rate != 1 %} (×{{ sim.js.rate }} real speed){% endif %}{% else %}Simulation clock off: SimexOS Mail shows the real time. Click to set it.{% endif %}"{% if not sim.on %} hidden{% endif %}>
@@ -83,6 +71,7 @@
   {% block body %}{% endblock %}
 </main>
 <footer class="foot">SimexOS is open source under the AGPL-3.0. <a href="{{ SOURCE_URL }}" target="_blank" rel="noopener">Source code on GitHub</a></footer>
+{% if excon %}</div></div>{% endif %}
 {% if excon %}<aside class="notices" id="notices" aria-label="Notifications" hidden>
   <div class="nt-head">
     <b>Notifications</b>

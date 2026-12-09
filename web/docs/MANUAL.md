@@ -27,7 +27,16 @@ SimexOS is open source under the GNU AGPL-3.0: every page, ExCon's and the apps'
 
 ## 2. The tabs
 
-The tabs come in two groups: what you use while the exercise runs (**Injects**, **Replies**, **Team inboxes**, **Compose**, **Dashboard**, **Log**, **Role play**), then, after the divider, setting it up (**People & logins**, **Senders**, **Test runs**, **Settings**).
+ExCon's pages are in the **side menu** on the left, in groups that fold: click a group's name to open or close it. The group of the page you are on is always open; the others stay as you left them in that browser (**Open all** / **Fold all** at the foot of the menu). A folded group still shows the number of new replies. On a narrow screen (a tablet, a phone) the menu is hidden: the **☰** button at the top left slides it in.
+
+- **Run the exercise:** **Injects**, **Replies**, **Compose**, **Log**.
+- **Teams:** **Team inboxes**, the **Persona desk** (5.10), **Meetings** (5.14), **Messenger** (every chat), **Drive** (every team's), **Files** and **Notes on the mail** (5.15).
+- **Analysis:** **Dashboard**, **Network**, **Documents** (what SimexOS AI read of the files teams sent), **Reports** (6.1) and **Exercise days**.
+- **Role play & learning:** **Role play** (5.11) and **Learning**.
+- **Scenario content:** **Import** (the MEL and inject documents), **Draft with AI** (5.8), the **Library** (5.12) and the scenario **Websites** (5.18).
+- **Setup:** **People & logins**, **Senders**, **AI personas**, **Test runs**, **Practice** and **Settings**.
+
+The pages under a group are also linked from the page they belong to (the Injects page's **Import / update**, **Library** and **Websites**, the Dashboard's **Network** and **End-of-exercise reports**, and so on). The main ones:
 
 | Tab | What it is for |
 |---|---|
@@ -43,9 +52,9 @@ The tabs come in two groups: what you use while the exercise runs (**Injects**, 
 | **AI personas** | Each persona's profile (who they are, how they write, what they know), which shapes **Suggest a reply** and **AI chat** on the persona desk; and personas that answer the teams on their own, in character, while Settings → AI personas is on (5.9). |
 | **Test runs** | Replays injects on a fast clock into the **Test team** mailbox (and, for email injects, to a test address). |
 | **Settings** | **Delivery channel**, **Simulation clock**, footer, subject prefix and inject code in the subject, **AI analysis** and **AI instructions**, team-to-team messaging, attachment limit, email options, grace period, **live sending switch**, backup and restore, and **Start afresh** before going live (6.2). |
-| **Help** | This manual (top right, next to your name). |
+| **Help** | This manual (top right, next to your name; not in the side menu). |
 
-The status bar under the tabs shows the Nairobi clock, **Live disarmed** (green) or **LIVE ARMED** (red), **ALL SENDING PAUSED** when paused, when the scheduler last ran (red if it stopped), the next inject due, counts of overdue and failed injects, and the **Pause all sending** button.
+The status bar at the top of every page, right of the menu, shows the Nairobi clock, **Live disarmed** (green) or **LIVE ARMED** (red), **ALL SENDING PAUSED** when paused, when the scheduler last ran (red if it stopped), the next inject due, counts of overdue and failed injects, and the **Pause all sending** button.
 
 ---
 
@@ -253,7 +262,7 @@ To rehearse the whole loop, sign in as your Test team login (another browser or 
 
 Write rubrics as observable behaviour ("acknowledged within 30 min", "named the cluster lead"), 2–4 points each. Nothing is copied from the MEL's expected outcomes.
 
-**Notifications.** **Notifications** in the top bar (with the number you haven't read) opens a panel on the right listing what has happened, newest first: new replies (✉) and teams waiting too long for a persona's answer on the persona desk (5.10), AI flags (⚑ *needs ExCon attention*, *safety*), injects that failed, were only partly delivered or went overdue (⚠), and finished jobs and system news (⚙: an AI draft ready, the exercise summary or the end-of-exercise reports written, inject documents imported, the scheduler stopped). Click one to open it (it is then read); **✕** dismisses it. The buttons at the top show only replies, flags, delivery or system news; **Mark all read** and **Clear all** act on what is shown. Read and dismissed are yours alone: each ExCon login has its own list, the same on every computer it uses. Esc or a click elsewhere closes the panel; **📌** keeps it open beside the page as you move between tabs (click it again, or ✕ at the top, to unpin). Notifications are kept even while no ExCon page is open, so nothing is missed overnight.
+**Notifications.** **Notifications** in the top bar (with the number you haven't read) opens a panel on the right listing what has happened, newest first: new replies (✉) and teams waiting too long for a persona's answer on the persona desk (5.10), AI flags (⚑ *needs ExCon attention*, *safety*), injects that failed, were only partly delivered or went overdue (⚠), and finished jobs and system news (⚙: an AI draft ready, the exercise summary or the end-of-exercise reports written, inject documents imported, the scheduler stopped). Click one to open it (it is then read); **✕** dismisses it. The buttons at the top show only replies, flags, delivery or system news; **Mark all read** and **Clear all** act on what is shown. Read and dismissed are yours alone: each ExCon login has its own list, the same on every computer it uses. Esc or a click elsewhere closes the panel; **📌** keeps it open beside the page as you move between pages (click it again, or ✕ at the top, to unpin). Notifications are kept even while no ExCon page is open, so nothing is missed overnight.
 
 **Alerts without refreshing.** Every ExCon page checks for news every 10 seconds. Something new shows a short toast at the bottom right while the panel is closed (click it to open it), plays a chime (not for finished jobs), updates the **Notifications** and **Replies** badges and the tab title and icon, and shows a desktop notification while the tab is in the background. **🔔 Alerts** in the status bar turns the sound and desktop notifications on or off; click it once on each computer to allow desktop notifications. Open tabs share what has been seen, so an alert comes once however many ExCon pages are open. Participants get the same kind of alerts in SimexOS Mail (a chime, a blue bar, the tab badge and a desktop notification once they click **Turn on alerts**; the speaker at the top right mutes them, and on the persona desk the bell next to it is the desk login's own notifications). Their notifications are also *pushed*: a device that turned on alerts is told about each new message even with SimexOS Mail closed (on an iPhone, only from the home-screen app). They show the sender and subject, nothing more. **Sign out** stops them on that device (so a shared phone or laptop never shows the last team's mail); signing in again turns them back on. Pushes need the `VAPID_PRIVATE_KEY` secret; without it, alerts only work while SimexOS Mail is open.
 
