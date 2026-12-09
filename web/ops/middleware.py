@@ -43,6 +43,27 @@ class HostRename:
         return self.get_response(request)
 
 
+class Landing:
+    """The public landing page's hosts (settings.LANDING_HOSTS): the first serves only the page
+    (urls_landing.py) and static files; the others are sent to it."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        from django.conf import settings
+        from django.http import HttpResponsePermanentRedirect
+        hosts = getattr(settings, "LANDING_HOSTS", [])
+        here = request.get_host().split(":")[0].lower() if hosts else ""
+        if here and here in hosts:
+            if here != hosts[0]:
+                scheme = "https" if request.is_secure() or settings.PRODUCTION else "http"
+                return HttpResponsePermanentRedirect(f"{scheme}://{hosts[0]}{request.get_full_path()}")
+            request.urlconf = "ops.urls_landing"
+            request.landing = True
+        return self.get_response(request)
+
+
 class SiteHost:
     """The scenario websites' hosts (settings.WEB_HOSTS). A host a site has for itself (Site.host)
     serves only that site (urls_site.py, request.web_site_key); the first one no site has is the

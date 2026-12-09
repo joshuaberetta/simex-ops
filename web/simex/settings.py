@@ -45,6 +45,10 @@ CSRF_TRUSTED_ORIGINS = [u for u in (PUBLIC_URL.rstrip("/"), MAIL_URL) if u]
 WEB_HOSTS = [h.strip().lower() for h in (env("WEB_HOSTS") or "").split(",") if h.strip()]
 ALLOWED_HOSTS += [h for h in WEB_HOSTS if h not in ALLOWED_HOSTS]
 CSRF_TRUSTED_ORIGINS += [f"{'https' if PRODUCTION else 'http'}://{h}" for h in WEB_HOSTS]
+# The public landing page (ops/views_landing.py; middleware.Landing), e.g. "humex.org,www.humex.org":
+# the first is its address, the others are sent there. Nothing else of the app is served on them.
+LANDING_HOSTS = [h.strip().lower() for h in (env("LANDING_HOSTS") or "").split(",") if h.strip()]
+ALLOWED_HOSTS += [h for h in LANDING_HOSTS if h not in ALLOWED_HOSTS]
 
 # The ExCon superuser created by `manage.py seed_simex` (and on every start in Docker).
 APP_USERNAME = env("APP_USERNAME", "undac")
@@ -109,6 +113,7 @@ MIDDLEWARE = [
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
+    "ops.middleware.Landing",
     "ops.middleware.SiteHost",
     "ops.middleware.MailHost",
     "django.middleware.csrf.CsrfViewMiddleware",

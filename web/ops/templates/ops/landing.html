@@ -1,0 +1,270 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SimexOS: run, watch and review humanitarian simulation exercises</title>
+<meta name="description" content="SimexOS runs humanitarian simulation exercises: it sends the injects, gives the teams working mail, chat, calendar and drive, lets a persona desk answer in character, and shows exercise control what every team is doing while it happens.">
+<meta property="og:title" content="SimexOS">
+<meta property="og:description" content="Run, watch and review a humanitarian simulation exercise from one place.">
+<meta property="og:image" content="{% static 'ops/landing/network.webp' %}">
+<link rel="icon" href="{% static 'ops/icon-192.png' %}">
+<link rel="stylesheet" href="{% static 'ops/landing/landing.css' %}">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="/">SimexOS</a>
+    <nav aria-label="Sections">
+      <a href="#why">Why</a>
+      <a href="#before">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#roadmap">Roadmap</a>
+    </nav>
+    <div class="signin">
+      <a href="{{ mail_url }}">SimexOS Mail</a>
+      <a class="btn" href="{{ excon_url }}">Exercise control sign-in</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero wrap">
+  <div class="hero-text">
+    <h1>Run, watch and review a humanitarian simulation from one place.</h1>
+    <p class="lede">SimexOS is the exercise control system for field-coordination simulations such as the UNDAC SIMEX. It sends the injects on time, gives every team a working mail client, chat, calendar and drive, lets a persona desk answer as the government, the clusters and the press, and shows exercise control what each team is doing while it happens.</p>
+    <p class="lede">When the exercise ends, every message has already been read, and the debrief reports are drafted.</p>
+  </div>
+
+  <figure class="log" aria-label="An extract of an exercise log">
+    <figcaption><span class="tape">Exercise log</span> Day 1, a made-up earthquake response</figcaption>
+    <ol>
+      <li><time>08:42</time><p>The NDMA Director's request reaches four teams at once.<small>Inject 1-02, from the schedule</small></p></li>
+      <li><time>09:00</time><p>Team A answers with an OSOCC plan and confirms the 14:00 meeting.<small>18 minutes after delivery</small></p></li>
+      <li class="flag"><time>09:45</time><p>Team C gives a journalist an unsourced death toll.<small>Flagged for exercise control by SimexOS AI</small></p></li>
+      <li><time>10:51</time><p>The Mayor answers Team A in character.<small>Written on the persona desk</small></p></li>
+      <li class="flag"><time>13:38</time><p>Team D's situation report reads as machine-written.<small>Passages marked, file metadata checked</small></p></li>
+      <li class="now"><time>16:05</time><p>Reports compiled: one for each team, one for exercise control.<small>Figures from the record, edited before the debrief</small></p></li>
+    </ol>
+  </figure>
+</section>
+
+<section class="wrap shot-wide" aria-label="The network view">
+  <figure>
+    <a class="zoom" href="{% static 'ops/landing/network.webp' %}"><img src="{% static 'ops/landing/network.webp' %}" width="2000" height="1222" alt="SimexOS network view: teams, team leaders and personas as dots, with lines for the messages between them and a list of the latest messages."></a>
+    <figcaption>The network on exercise control's wall screen: who writes to whom, live. A dot grows with the mail it sends and gets; each line is one direction, bright where it starts.</figcaption>
+  </figure>
+</section>
+
+<section id="why" class="why wrap">
+  <h2>Why not a spreadsheet and a few webmail accounts?</h2>
+  <p class="intro">Most simulations still run on a MEL spreadsheet, a dozen shared webmail logins and a group chat for control staff. It works, until you need to know what a team has actually done, or why it missed something.</p>
+  <div class="table-scroll">
+  <table class="compare">
+    <thead><tr><th scope="col"></th><th scope="col">The usual way</th><th scope="col">With SimexOS</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Injects</th><td>Someone watches the clock and pastes each email by hand.</td><td>The MEL is imported, checked for gaps and sent on schedule to every team, in the app or by real email. Each delivery is logged, and a mistaken one can be withdrawn.</td></tr>
+      <tr><th scope="row">Personas</th><td>Control staff juggle webmail tabs and lose track of who answered whom.</td><td>One persona desk holds every persona's mail, shows what is waiting and for how long, hands conversations to named people, and drafts answers in character for them to edit.</td></tr>
+      <tr><th scope="row">Seeing the teams</th><td>You find out at the hotwash.</td><td>Dashboards show, per team, what was read, answered and how fast, with the tone and quality of each reply, and the network shows who talks to whom.</td></tr>
+      <tr><th scope="row">Participants' tools</th><td>Personal email and messaging apps, with exercise mail mixed into real mail.</td><td>A team inbox and their own mailbox, Messenger, Calendar and Drive, in the scenario's time, made for phones and poor connections and working offline.</td></tr>
+      <tr><th scope="row">Review</th><td>Evaluators read hundreds of emails after the event.</td><td>Every reply and every document is read as it arrives. Rubric scores are suggested, never imposed, and each team's report is drafted from the record.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="before" class="phase wrap">
+  <header class="phase-head">
+    <p class="when">Before</p>
+    <h2>Set the exercise up from the MEL you already have</h2>
+  </header>
+  <div class="split">
+    <div class="copy">
+      <p>Import the master events list and SimexOS keeps only what participants may see: the story, expected outcomes and key figures stay out. Personas get addresses that look like the organisations they speak for. Each inject is checked before it goes, for missing documents, unfilled placeholders and no send time, and SimexOS AI reads the unsent ones for anything inconsistent.</p>
+      <p>Run the schedule against a test team first, then arm it. Nothing goes live until someone arms it, and one button pauses everything. A practice round lets participants learn the tools on harmless messages before the scenario starts.</p>
+    </div>
+    <figure>
+      <a class="zoom" href="{% static 'ops/landing/injects.webp' %}"><img src="{% static 'ops/landing/injects.webp' %}" loading="lazy" width="2000" height="1306" alt="The Injects list: the day's injects with send times, senders, recipients and status, and a draft flagged for a missing document."></a>
+      <figcaption>The day's injects. The draft at the bottom is held back: its map is missing and it has no send time.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="during" class="phase wrap">
+  <header class="phase-head">
+    <p class="when">During</p>
+    <h2>Teams work in tools that behave like the real ones</h2>
+  </header>
+  <div class="split">
+    <div class="copy">
+      <p>Participants sign in with a QR code from their login slip and get SimexOS Mail: a shared team inbox, their own mailbox, search, labels, attachments and previews. It shows them only the scenario's time, installs on a phone's home screen, sends alerts for new mail, and keeps working when the venue's connection drops.</p>
+      <p>The team leader plays a role of their own and sees the team's mailboxes. Role players running face-to-face meetings, phone calls and VTCs get their sittings, scripts and reminders on their phones.</p>
+    </div>
+    <figure>
+      <a class="zoom" href="{% static 'ops/landing/inbox.webp' %}"><img src="{% static 'ops/landing/inbox.webp' %}" loading="lazy" width="2000" height="778" alt="SimexOS Mail: Team A's shared inbox with conversations from the personas, showing which member answered each one."></a>
+      <figcaption>Team A's shared inbox. Each row shows which member answered it.</figcaption>
+    </figure>
+  </div>
+
+  <div class="split reverse">
+    <div class="copy">
+      <h3>The persona desk answers in character</h3>
+      <p>Everything the teams send to a persona lands in one shared mailbox for the control staff who play them. Conversations are sorted by what needs an answer and how long a team has waited, given to named people, and tracked on an assignment board. Suggest a reply drafts the persona's answer from what that team has actually been told so far, and warns when a draft would leak something the team shouldn't know yet. Quieter personas can be left to SimexOS AI, with a person able to step in before anything is sent.</p>
+    </div>
+    <figure>
+      <a class="zoom" href="{% static 'ops/landing/desk.webp' %}"><img src="{% static 'ops/landing/desk.webp' %}" loading="lazy" width="2000" height="1167" alt="The persona desk: conversations that need attention, each tagged with its inject, how long the team has waited, the persona and the team."></a>
+      <figcaption>The persona desk. Each waiting conversation shows its inject, the wait, the persona and a one-line reading of what the team wants.</figcaption>
+    </figure>
+  </div>
+
+  <div class="split">
+    <div class="copy">
+      <h3>Exercise control sees every team at once</h3>
+      <p>The dashboard gives each team's figures as they happen: injects answered, median time to a first reply, grades, the sentiment of each reply over the day and where the flags are. Underneath, the same figures by team role, so a debrief can talk about how the reporting officers did, not just the team.</p>
+    </div>
+    <figure>
+      <a class="zoom" href="{% static 'ops/landing/dashboard.webp' %}"><img src="{% static 'ops/landing/dashboard.webp' %}" loading="lazy" width="2000" height="847" alt="The dashboard: one card per team with answered injects, median first reply, graded and AI-suggested scores, a sentiment line and delivered, read, answered and graded bars."></a>
+      <figcaption>The dashboard, mid-afternoon. Team C has answered three of seven injects.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="after" class="phase wrap">
+  <header class="phase-head">
+    <p class="when">After, and all along</p>
+    <h2>Every message read, every document checked</h2>
+  </header>
+  <div class="split reverse">
+    <div class="copy">
+      <p>SimexOS AI reads each reply as it arrives: a one-line summary, the tone, clarity, completeness and actionability, what the team asks for, commits to and states as fact, and flags such as a misread inject, a safety issue or a reply with no decision in it. It suggests rubric scores for exercise control. Only people grade.</p>
+    </div>
+    <figure>
+      <a class="zoom" href="{% static 'ops/landing/reply.webp' %}"><img src="{% static 'ops/landing/reply.webp' %}" loading="lazy" width="2000" height="972" alt="A reply's page: Team C's answer to a journalist, with SimexOS AI's analysis flagging it for exercise control."></a>
+      <figcaption>Team C told the press "around 300 dead" without a source. The analysis flags it, and the journalist asks a follow-up question.</figcaption>
+    </figure>
+  </div>
+
+  <div class="split">
+    <div class="copy">
+      <h3>Documents get the same attention</h3>
+      <p>Situation reports, 3Ws and maps the teams attach are opened and read: what each document is, whether it answers the inject, and an estimate of how likely it was written with an AI assistant, with the passages that read that way and what the file's own metadata records. It is a reason to look closer, never proof.</p>
+    </div>
+    <figure>
+      <a class="zoom" href="{% static 'ops/landing/doc_d.webp' %}"><img src="{% static 'ops/landing/doc_d.webp' %}" loading="lazy" width="2000" height="1222" alt="A document's page: Team D's situation report, read by SimexOS AI, with an AI-written estimate of 55%, the passages behind it and the file's recorded editing time."></a>
+      <figcaption>Team D's situation report: 114 words, three minutes of editing, and none of the figures the template asked for.</figcaption>
+    </figure>
+  </div>
+
+  <div class="split reverse">
+    <div class="copy">
+      <h3>Reports for the debrief</h3>
+      <p>At the end, SimexOS compiles one report for each team, written for the team, and one for exercise control comparing them. The figures are computed from the record; SimexOS AI writes the sections around them, citing the injects; exercise control edits any section before printing. A team's report reads only that team's mail.</p>
+    </div>
+    <figure>
+      <a class="zoom" href="{% static 'ops/landing/report_c.webp' %}"><img src="{% static 'ops/landing/report_c.webp' %}" loading="lazy" width="2000" height="1056" alt="Team C's end-of-exercise report: overview, timeliness, what went well and what to improve, beside the figures and a table of each inject's reply."></a>
+      <figcaption>Team C's report, ready for its debrief.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="rules wrap" aria-labelledby="rules-h">
+  <h2 id="rules-h">Two rules the system keeps</h2>
+  <div class="rules-grid">
+    <div>
+      <h3>What control knows stays with control</h3>
+      <p>Expected outcomes, the story and role-play scripts are never shown to participants and never reach the personas' AI. Drafts are checked against what each team has been given so far, and teams never see each other's mail.</p>
+    </div>
+    <div>
+      <h3>The AI suggests; people decide</h3>
+      <p>Every AI reading is visible to exercise control only, labelled as an estimate, and never written into a grade. Nothing the AI drafts is sent unless a person chooses to send it, or switches on an AI persona for that purpose.</p>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="features wrap">
+  <h2>Features</h2>
+  <div class="feature-cols">
+    <div class="group">
+      <h3>Exercise control</h3>
+      <ul>
+        <li>MEL import with a plan to review before applying, keeping participant-facing fields only</li>
+        <li>Scheduled injects in the app or by real email, with live arming, a pause for everything and overdue warnings</li>
+        <li>Test runs to a test team, follow-ups in the same thread, withdrawal of a mistaken delivery</li>
+        <li>Rule checks and an AI review of each inject before it goes</li>
+        <li>A simulation clock, exercise days with opening hours and a wrap-up report each day</li>
+        <li>Practice mode with a built-in practice persona</li>
+        <li>People and logins from a roster spreadsheet, login slips with QR codes, sign-in activity</li>
+        <li>Notifications for every reply, flag, failed delivery and waiting team</li>
+        <li>Backups, database dumps, and a reset for the next exercise</li>
+      </ul>
+    </div>
+    <div class="group">
+      <h3>For participants</h3>
+      <ul>
+        <li>SimexOS Mail: team inbox, personal mailboxes, labels, stars, filters and full search including attachments</li>
+        <li>Rich text, pictures, several drafts open at once, file previews</li>
+        <li>Installs on phones, push alerts, works offline and sends once back online</li>
+        <li>A light mode and small pages for poor connections</li>
+        <li>Messenger for team, direct and group chat, also offline</li>
+        <li>Calendar with invitations to teams and personas, in the scenario's time</li>
+        <li>Drive for the team's products, with versions and comments from exercise control</li>
+        <li>Simulated websites: government portal, news, and ReliefWeb- and HDX-style portals, released as the story moves</li>
+        <li>Several logins in one browser, and QR sign-in</li>
+      </ul>
+    </div>
+    <div class="group">
+      <h3>Persona desk and role play</h3>
+      <ul>
+        <li>One shared mailbox for every persona, sorted by what needs an answer</li>
+        <li>Assignment board, default owners by persona and team, follow-ups and alerts per person</li>
+        <li>Suggest a reply, grounded in what that team has been given so far</li>
+        <li>AI chat for the desk: who is who, what a team has been told, what is pending</li>
+        <li>AI personas with their own profiles, timing and a person's hand on every answer</li>
+        <li>Persona-to-persona mail and meetings</li>
+        <li>Role-play sittings imported from the MEL, with scripts, players, reminders and attendance</li>
+        <li>Notes on any conversation, by the desk, team leaders or exercise control</li>
+      </ul>
+    </div>
+    <div class="group">
+      <h3>Review and learning</h3>
+      <ul>
+        <li>An AI reading of every reply: summary, tone, quality, asks, commitments, facts and flags</li>
+        <li>Rubrics with must-have points, human grades, AI-suggested scores beside them</li>
+        <li>Documents read, with an AI-written estimate and file metadata</li>
+        <li>Dashboards by team and by team role, and the live network of who writes to whom</li>
+        <li>An exercise summary on demand, and end-of-exercise reports for each team and for control</li>
+        <li>Detailed offline debrief reports per team, leader and member</li>
+        <li>Learning objectives and activities tracked per team, mentor feedback, team trainers</li>
+        <li>Team leaders' own dashboard and reply suggestions</li>
+      </ul>
+    </div>
+  </div>
+  <p class="platform">SimexOS is open source under the AGPL-3.0. One instance runs one exercise. Email goes through Resend, files are kept in object storage, and SimexOS AI runs on Claude through Anthropic or Amazon Bedrock, or can be switched off. Exercise control's own AI apps can edit the scenario websites through an MCP server.</p>
+</section>
+
+<section id="roadmap" class="roadmap wrap">
+  <h2>Roadmap</h2>
+  <p class="intro">What we are working on after the current exercises, in rough order.</p>
+  <div class="road">
+    {% for stage, items in roadmap %}
+    <div class="stage">
+      <h3>{{ stage }}</h3>
+      <dl>
+        {% for title, text in items %}<div><dt>{{ title }}</dt><dd>{{ text }}</dd></div>{% endfor %}
+      </dl>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p><strong>SimexOS</strong> is open source under the AGPL-3.0. <a href="{{ SOURCE_URL }}">Source code on GitHub</a></p>
+    <p class="note">The screenshots show a made-up exercise: the country, people and organisations are fictional.</p>
+    <p class="links"><a href="{{ mail_url }}">SimexOS Mail</a><a href="{{ excon_url }}">Exercise control sign-in</a></p>
+  </div>
+</footer>
+</body>
+</html>

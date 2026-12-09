@@ -42,6 +42,13 @@ domains:
   - domain: web.humex.org
     type: ALIAS
     zone: humex.org
+  # The public landing page (LANDING_HOSTS below; ops/views_landing.py); www is sent to humex.org.
+  - domain: humex.org
+    type: ALIAS
+    zone: humex.org
+  - domain: www.humex.org
+    type: ALIAS
+    zone: humex.org
   # The old names, sent on to the new ones (HOST_RENAMES below; webhooks still answered there).
   # simex.kobolabs.dev itself keeps the MX record for replies to the personas (MAIL_DOMAIN).
   - domain: ops.simex.kobolabs.dev
@@ -72,6 +79,7 @@ envs:
   - { key: PUBLIC_URL, scope: RUN_TIME, value: "https://ops.humex.org" }
   - { key: MAIL_URL, scope: RUN_TIME, value: "https://mail.humex.org" }
   - { key: WEB_HOSTS, scope: RUN_TIME, value: "web.humex.org" }
+  - { key: LANDING_HOSTS, scope: RUN_TIME, value: "humex.org,www.humex.org" }
   - { key: HOST_RENAMES, scope: RUN_TIME, value: "ops.simex.kobolabs.dev=ops.humex.org,mail.simex.kobolabs.dev=mail.humex.org,web.simex.kobolabs.dev=web.humex.org" }
   - { key: MAIL_DOMAIN, scope: RUN_TIME, value: "simex.kobolabs.dev" }
   - { key: EXERCISE_TZ, scope: RUN_TIME, value: "Africa/Nairobi" }
