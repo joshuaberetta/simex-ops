@@ -73,7 +73,7 @@ def protected_resource(request):
     if request.method == "OPTIONS":
         return _cors(HttpResponse(status=204))
     return _json({"resource": resource(), "authorization_servers": [issuer()], "scopes_supported": [SCOPE],
-                  "bearer_methods_supported": ["header"], "resource_name": "SIMEX websites"})
+                  "bearer_methods_supported": ["header"], "resource_name": "SimexOS websites"})
 
 
 def server_metadata(request):
