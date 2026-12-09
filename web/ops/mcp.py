@@ -34,8 +34,8 @@ like ReliefWeb, a data portal like HDX. Everything on them is fiction for traini
 Rules:
 - Only participant-facing content. Never put on a site expected outcomes, MEL/MIL rows, ExCon notes, role-play \
 scripts or anything participants must not know yet, unless the page waits for its inject (release.serial).
-- Keep to the scenario's facts the admin gives you or the sites already hold (read related pages first with \
-search or get_page). Don't invent figures, officials' names or events without saying so to the admin.
+- Keep to the scenario's facts the admin gives you, the sites already hold (search, get_page), the documents \
+participants have (library) and the injects delivered so far (delivered_injects). Don't invent figures, officials' names or events without saying so to the admin.
 - New pages are drafts; a change to a published page waits for approval while the site keeps showing the page \
 as it was. Call publish_page (which publishes drafts and applies waiting changes) only when the admin asks.
 - A page can wait: release.at (exercise time, "2035-05-19T08:00") or release.serial (an inject's MEL serial, \
@@ -280,6 +280,52 @@ def t_create_site(user, a):
             "note": "only ExCon can open it until it has a password (set on the Websites page)"}
 
 
+def _given_docs():
+    """The Library documents participants have now: background, from the start, or with an inject
+    already delivered; never one kept back ("no")."""
+    from django.db.models import Q
+    from .models import KbDocument
+    return KbDocument.objects.filter(Q(release__in=("all", "ref")) | Q(release="with", serial__in=website.released_serials()))
+
+
+def t_library(user, a):
+    from . import kb
+    given = set(_given_docs().values_list("id", flat=True))
+    hits = [(d, sc, ps) for d, sc, ps in kb.search(str(a.get("query") or ""), limit=40) if d.id in given][:10]
+    return {"documents": [{"key": d.key, "title": d.title, "category": d.category,
+                           "given": {"ref": "background guidance", "all": "from the start"}.get(d.release, f"with inject {d.serial}"),
+                           "passages": ps[:3]} for d, _sc, ps in hits],
+            "note": "only documents participants have now; read_library gives a document's whole text"}
+
+
+def t_read_library(user, a):
+    from . import kb
+    d = _given_docs().filter(key=str(a.get("key") or "")).first()
+    if not d:
+        raise ToolError("no such document among those participants have (library gives their keys)")
+    text, part, n = kb.read(d, int(a.get("part") or 1))
+    return {"key": d.key, "title": d.title, "part": part, "parts": n, "text": text}
+
+
+def t_delivered_injects(user, a):
+    """What teams have been sent so far, once per inject: the scenario as participants know it."""
+    from .models import Message
+    seen, out = set(), []
+    q = str(a.get("query") or "").lower()
+    for m in (Message.objects.filter(kind="live", status="sent", inject__isnull=False).select_related("inject")
+              .order_by("sent_at", "id")):
+        if m.inject_id in seen:
+            continue
+        seen.add(m.inject_id)
+        text = m.body or m.text
+        if q and q not in f"{m.subject}\n{text}".lower():
+            continue
+        out.append({"serial": m.inject.mel_id, "sent": website_edit._iso(m.sent_at), "subject": m.subject,
+                    "text": text[:4000]})
+    return {"injects": out[-int(a.get("limit") or 60):],
+            "note": "delivered live to at least one team; upcoming injects are never given here"}
+
+
 _S = {"type": "string"}
 _SITE = {"site": {"type": "string", "description": "The site's key (list_sites)"}}
 _PATH = {"path": {"type": "string", "description": "The page's address under the site, e.g. government/health/"}}
@@ -333,6 +379,14 @@ TOOLS = [
     ("set_menu", "Replace a site's menu: entries [{title, page (a path) or url, children: [...]}]; another site of "
                  "the web is url /@<key>/.",
      {**_SITE, "menu": _S, "entries": {"type": "array", "items": {"type": "object"}}}, ["site", "entries"], t_set_menu, False),
+    ("library", "Search the documents participants have now (the Library: background guidance, documents given from "
+                "the start or with an inject already delivered), for facts to keep pages consistent with.",
+     {"query": _S}, ["query"], t_library, True),
+    ("read_library", "The text of one of those documents, in parts.", {"key": _S, "part": {"type": "integer"}}, ["key"],
+     t_read_library, True),
+    ("delivered_injects", "The injects delivered to teams so far (subject and text), oldest first: what participants "
+                          "know of the scenario now. Upcoming ones are never shown.",
+     {"query": _S, "limit": {"type": "integer"}}, [], t_delivered_injects, True),
     ("create_site", "A new, empty site (ExCon only until it has a password) with a draft front page home/.",
      {"key": {"type": "string", "description": "lower-case letters, digits, dashes: its address /<key>/"}, "name": _S,
       "tagline": _S, "theme": {"type": "string", "enum": list(website.THEMES)}}, ["key", "name"], t_create_site, False),

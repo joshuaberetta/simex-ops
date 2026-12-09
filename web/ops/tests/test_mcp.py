@@ -131,3 +131,23 @@ def test_pictures_are_sized_up_and_fetched_only_from_the_public_web(excon, monke
     out, err = tool(c, key, "upload_file", site="testweb", path="photos/web.png", url="https://example.org/x.png")
     assert not err and WebFile.objects.get(path="photos/web.png").content() == PNG
     assert web_media.image_info(b"\xff\xd8\xff\xc0\x00\x11\x08\x02\x58\x03\x20" + b"0" * 20) == {"type": "jpeg", "width": 800, "height": 600}
+
+
+def test_the_app_reads_only_what_participants_have(excon):
+    from ops.models import Inject, KbDocument, Message
+    c, key = Client(), excon_key()
+    KbDocument.objects.create(key="a", title="Country profile", text="The river Zed floods.", release="all")
+    KbDocument.objects.create(key="b", title="Secret plan", text="The river Zed dam fails.", release="no")
+    KbDocument.objects.create(key="c", title="Sitrep 3", text="The river Zed rose.", release="with", serial="3-14")
+    out, _ = tool(c, key, "library", query="river Zed")
+    assert [d["title"] for d in out["documents"]] == ["Country profile"]
+    _, err = tool(c, key, "read_library", key="b")
+    assert err
+    inj = Inject.objects.create(mel_id="3-14")
+    Inject.objects.create(mel_id="4-01")
+    Message.objects.create(inject=inj, kind="live", idem_key="m1", from_addr="x", status="sent", subject="Floods rising",
+                           body="The Zed is rising.")
+    out, _ = tool(c, key, "library", query="river Zed")
+    assert {d["title"] for d in out["documents"]} == {"Country profile", "Sitrep 3"}
+    out, _ = tool(c, key, "delivered_injects")
+    assert [i["serial"] for i in out["injects"]] == ["3-14"] and out["injects"][0]["subject"] == "Floods rising"
