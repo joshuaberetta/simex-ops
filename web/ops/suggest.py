@@ -40,7 +40,7 @@ from datetime import timedelta
 from django.db.models import Q
 from django.utils import timezone
 
-from . import ai, inbound, kb, roleplay, simclock
+from . import ai, inbound, kb, names, roleplay, simclock
 from .models import Inject, KbDocument, Mail, NpcProfile, ReplySuggestion, RolePlay, RolePlaySlot
 from .render import fill, sender_by_local, team_ctx
 
@@ -419,6 +419,7 @@ def request_block(s):
         conv = (conv + "\n\n---\n\n" if conv else "") + ai.reply_block(r, "TEAM MESSAGE")
     parts = [clock_block(tl), f"The team: {r.team.name}.", persona_block(r, tl),
              "THE CONVERSATION (the team's latest message last):\n\n" + conv,
+             names.block(r),
              ai.team_block(r.team, None, limit=8),
              mail_block(r, s.thread),
              "This persona's own injects:\n" + own_injects(r, tl),
@@ -639,6 +640,12 @@ def check(out, tl):
     return facts, warnings
 
 
+def name_warnings(body, r):
+    """The answer's names that don't fit the team's roster or its conversation (ops/names.py)."""
+    texts = names.texts_of(inbound.conversation(r)) + [r.subject or "", r.text or ""]
+    return [w["text"] for w in names.check(str(body or ""), r.team, texts=texts)]
+
+
 def run(sid):
     s = ReplySuggestion.objects.select_related("response", "response__team").get(pk=sid)
     try:
@@ -646,6 +653,7 @@ def run(sid):
             raise ai.AiError("The message has no team: match it to a team first.")
         out, used, n = suggest(s)
         out["facts"], out["warnings"] = check(out, Timeline(s.response.team))
+        out["warnings"] += name_warnings(out.get("body"), s.response)
         s.status, s.body, s.model, s.steps = "done", out, used, n
     except ai.AiError as e:
         s.status, s.error = "failed", str(e)

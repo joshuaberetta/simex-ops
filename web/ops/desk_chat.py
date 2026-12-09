@@ -32,7 +32,7 @@ import threading
 from django.db.models import Q
 from django.utils import timezone
 
-from . import ai, conf, desk, kb, roleplay, suggest
+from . import ai, conf, desk, kb, names, roleplay, suggest
 from .models import (DeskChat, DeskChatTurn, Inject, KbDocument, Mail, NpcProfile, Person, RolePlay, Sender,
                      Team)
 from .render import fill, team_ctx
@@ -428,13 +428,17 @@ def roster(teams, detail=False):
                  f"team address {addresses.team_address(t)}"]
         if lead:
             lp = leader_persona(t)
+            alias = names.known_as(lead)
             lines.append(f"  Team leader (ExCon, plays the team leader persona{' ' + lp['addr'] if lp else ''}): {lead.name}"
+                         + (f", known as {', '.join(alias)}" if alias else "")
                          + (f" ({_seen(lead.last_seen_at, now)})" if detail else ""))
         else:
             lines.append("  Team leader: none set")
         lines.append(f"  {len(members)} member{'s' if len(members) != 1 else ''}:" if members else "  No members yet.")
         for p in members:
             bits = [p.team_role.name] if p.team_role else []
+            if names.known_as(p):
+                bits.append("known as " + ", ".join(names.known_as(p)))
             if p.id in locs:
                 bits.append(locs[p.id])
             if detail:
@@ -767,6 +771,9 @@ def context_block(sc, question):
         from .desk_ai import conversation_text
         parts.append(f"THE PINNED CONVERSATION (thread:{sc.thread}, the latest message last):\n\n"
                      + _clip(conversation_text(sc.thread), 12000))
+        r = suggest.team_message(sc.thread)[0]
+        if r is not None and r.team_id:
+            parts.append(names.block(r))
     parts.append("The desk member asks: " + question.strip())
     return "\n\n".join(parts)
 
@@ -860,6 +867,16 @@ def check_ref(sc, team, ref):
     return sc.timeline(team).ref(ref)
 
 
+def _name_texts(sc, team):
+    """Where a draft for team may take names from besides the roster and the desk's mail with it
+    (names.context): the pinned conversation's team messages, as they came in."""
+    from . import inbound
+    r = suggest.team_message(sc.thread)[0] if sc.thread else None
+    if r is None or r.team_id != team.id:
+        return []
+    return names.texts_of(inbound.conversation(r))
+
+
 def check(out, sc):
     """A draft's facts checked against its team's timeline; warnings in draft["warnings"]."""
     d = out.get("draft")
@@ -882,6 +899,8 @@ def check(out, sc):
             warnings.append(f"“{f.get('fact')}” rests on {src}: {label}.")
         elif src == "new":
             warnings.append(f"“{f.get('fact')}” is made up: check it fits the scenario.")
+    if team:
+        warnings += [w["text"] for w in names.check(str(d.get("body") or ""), team, texts=_name_texts(sc, team))]
     d["facts"], d["warnings"], d["team_id"] = facts, warnings, team.id if team else None
     if sc.thread and team:
         d["mail"] = suggest.team_message(sc.thread)[1]

@@ -919,6 +919,8 @@ def person_save(request):
     p.name, p.email = name, email
     if "personal_email" in P:
         p.personal_email = personal
+    if "known_as" in P:  # other names they go by (ops/names.py)
+        p.known_as = " ".join((P.get("known_as") or "").split())[:200]
     p.role = P.get("role") if P.get("role") in ROLES else "member"
     p.team_id = None if p.role in ("desk", "rp") else _int(P.get("team_id"))  # the desk and role players: no team
     p.team_role = TeamRole.objects.filter(pk=_int(P.get("team_role_id"))).first() if p.role == "member" else None

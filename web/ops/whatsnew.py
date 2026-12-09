@@ -23,6 +23,13 @@ ENTRIES = [
              "account menu (your initial at the top right in SIMEX Mail, your name in ExCon), choose **Add another "
              "login** and sign in. Both stay signed in on this device: switch with one click. **Sign out of all "
              "logins** when you leave a shared computer."},
+    {"key": "2026-12-known-as", "date": date(2026, 12, 9), "who": {DESK, EXCON},
+     "title": "SIMEX AI checks the names in its answers",
+     "body": "When SIMEX AI writes as a persona (AI personas, **Suggest a reply**, **ChatSIMEX**) it now gets the "
+             "team's roster and who wrote and signed each message, and its answer is checked: a name of someone in "
+             "another team, or a greeting to a name it can't place, shows as **Name to check**. An AI persona's "
+             "answer naming someone in another team waits for a person to send it. ExCon can add the names people "
+             "go by (*known as*) on People & logins."},
     {"key": "2026-12-light-mode", "date": date(2026, 12, 9), "who": MAIL,
      "title": "Light mode, for a slow connection",
      "body": "At the bottom of the left-hand menu, **Light mode** saves data: pictures in messages load only when you "
