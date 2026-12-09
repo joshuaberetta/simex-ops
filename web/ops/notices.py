@@ -44,8 +44,8 @@ def reply(r):
     if r.status == "ignored":
         return None
     from .inbound import split_quoted
-    test = r.kind == "test"
-    return add(f"reply:{r.id}", "reply", f"{_team(r.team)}{' (test)' if test else ''} → {r.persona or '?'}",
+    test = r.kind in ("test", "practice")
+    return add(f"reply:{r.id}", "reply", f"{_team(r.team)}{' (' + r.kind + ')' if test else ''} → {r.persona or '?'}",
                r.subject, split_quoted(r.text or "")[0][:160], f"/replies/{r.id}/",
                team=r.team, response=r, test=test)
 

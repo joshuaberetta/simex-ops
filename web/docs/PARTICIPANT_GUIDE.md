@@ -2,6 +2,8 @@
 
 SIMEX Mail is your team's mailbox for the exercise. Everything here is **exercise material**, not a real emergency. Messages from the scenario's organisations (government, OCHA, media, partners…) arrive here, and you answer them here.
 
+**Before the exercise** ExCon may turn on **practice**: a yellow *Practice time* bar, and a few messages starting with "Practice:" to try SIMEX Mail with. Nothing you do then counts, and it is all cleared before the exercise. The top of this page has a short **How SIMEX Mail works** and the **glossary** of the terms used in the exercise.
+
 ## Signing in
 - **Scan the QR code on your login slip** with your phone's camera: you are signed in, and SIMEX Mail shows the one step left to get alerts on that phone. On a laptop, open the address on the slip and sign in with your username and password.
 - Keep your slip: it is your login. Don't share it with other teams.

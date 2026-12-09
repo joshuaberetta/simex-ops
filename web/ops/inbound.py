@@ -131,6 +131,9 @@ def from_mail(mail, personas):
                  from_name=mail.from_name, to=[render.persona_addr(p) for p in personas], subject=mail.subject,
                  text=mail.body, persona=persona, team=mail.team, person=mail.author, fetched=True,
                  kind="test" if mail.team.is_test else "live")
+    from . import practice
+    if practice.is_persona(persona):  # practice (ops/practice.py): out of the replies and the figures
+        r.kind = practice.KIND
     src = parent.message if parent and parent.message_id else None
     earlier = Response.objects.filter(mail=parent).first() if parent is not None else None  # a follow-up
     if src:

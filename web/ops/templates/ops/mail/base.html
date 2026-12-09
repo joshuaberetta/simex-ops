@@ -134,6 +134,7 @@
   {% icon "bell" 20 %} <span><b>Get new-mail notifications on this device.</b> Tap <b>Share</b> <svg class="gm-share" width="16" height="16" viewBox="0 0 24 24" aria-label="(the square with an arrow)"><path fill="currentColor" d="M12 2l4 4-1.4 1.4L13 5.8V15h-2V5.8L9.4 7.4 8 6zM5 10h3v2H6v8h12v-8h-2v-2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1z"/></svg>, then <b>Add to Home Screen</b>, and open SIMEX Mail from your home screen. Then tap <b>Turn on alerts</b> there.</span>
   <button type="button" class="gm-pill-btn" data-install-ok>OK</button>
 </div>
+{% if practice %}<div class="gm-dayover gm-practice" role="status" style="background:#fff3cd;color:#5f4300">{% icon "info" 20 %}<span><b>Practice time.</b> Try SIMEX Mail now: nothing counts, and it is all cleared before the exercise. <a class="gm-link" href="{{ base }}/help/#how">How SIMEX Mail works</a></span></div>{% endif %}
 {% if day_closed %}<div class="gm-dayover" role="status">{% icon "clock" 20 %}<span><b>The exercise day is over.</b> It starts again at {{ day_closed.until|time:"H:i" }}{% if day_closed.day.title %} ({{ day_closed.day.title }}){% endif %}. Nothing new comes in until then; what you write still goes.</span></div>{% endif %}
 {% if simex_js.offline %}<div class="gm-offline" data-offline-bar role="status" hidden>{% comment %}offline (mail_offline.js): the copy on this device, the Outbox{% endcomment %}
   {% icon "cloud_off" 20 %}<span data-offline-text></span>
@@ -224,7 +225,7 @@
     </div>{% endif %}
     <div class="gm-side-foot">
       <div class="gm-side-team">{% icon "label" 18 %} {% if v.desk %}Persona desk · {% if me %}{{ me.name }}{% else %}ExCon{% endif %}{% elif v.leader_box %}{{ team.name }} · team leader{% elif v.member_box %}{{ v.owner.name }} · {{ team.name }}{% else %}{{ team.name }}{% endif %}</div>
-      <p>Exercise mail for the UNDAC SIMEX. Not a real emergency. <a href="{{ base }}/help/" class="gm-link">How to use SIMEX Mail</a></p>
+      <p>Exercise mail for the UNDAC SIMEX. Not a real emergency. <a href="{{ base }}/help/" class="gm-link">How to use SIMEX Mail</a>{% if not v.desk %} · <a href="{{ base }}/help/#glossary" class="gm-link">Glossary</a>{% endif %}</p>
       <p><button type="button" class="gm-link gm-light-btn" data-light-toggle aria-pressed="{% if light %}true{% else %}false{% endif %}" title="For a slow connection: pictures in messages load only when you ask, nothing is saved ahead, new mail is checked less often">{% if light %}Light mode is on (less data) · turn off{% else %}Slow connection? Light mode{% endif %}</button></p>
       <p class="gm-source">Open source (AGPL-3.0). <a href="{{ SOURCE_URL }}" class="gm-link" target="_blank" rel="noopener">Source code</a></p>
     </div>

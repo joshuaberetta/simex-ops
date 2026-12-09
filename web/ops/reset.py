@@ -137,6 +137,8 @@ def start_afresh(reschedule=True):
         Notice.objects.all().delete()
         from . import roleplay
         roleplay.reset()  # every role-play sitting pending again, no reminder sent
+        from . import practice
+        practice.reset()  # practice mode off, the practice persona gone (its mail went above)
         if reschedule:
             sent = Inject.objects.filter(status__in=SENT_STATUSES)
             n["injects"] = sent.count()

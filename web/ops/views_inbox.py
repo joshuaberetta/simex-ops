@@ -1137,6 +1137,8 @@ def _ctx(v, **extra):
         c["member_tabs"] = member_tabs(v.person, "me" if v.member_box else "team")
     from . import drive
     c["drive_on"] = drive.enabled() and drive.team_of(v) is not None  # the Drive tab
+    from . import practice
+    c["practice"] = practice.bar(v)  # practice mode: the bar at the top (ops/practice.py)
     c["simex_js"] = {"base": v.base, "readonly": v.readonly, "book": desk_groups(v) + contacts(v), "team": c["team"]["name"]
                      if v.desk else v.team.name, "desk": v.desk,
                      "maxMb": int(conf.get("max_upload_mb") or 10), "folder": c.get("folder", ""),
@@ -1489,7 +1491,9 @@ def lookup(request, v):
 def setup(request, v):
     """After a QR sign-in: turn on alerts here (on an iPhone, first add SIMEX Mail to the home
     screen: the app then starts at this person's sign-in link, as it doesn't share Safari's)."""
-    return render(request, "ops/mail/setup.html", _ctx(v, folder="", app_url=signin.path(request.user) + "?app=1"))
+    from . import practice
+    return render(request, "ops/mail/setup.html", _ctx(v, folder="", app_url=signin.path(request.user) + "?app=1",
+                                                       practice_tips=practice.tips(v)))
 
 
 @mailbox_view
@@ -1497,7 +1501,9 @@ def guide(request, v):
     from . import docs
     name = ("DESK_GUIDE.md" if v.desk or v.desk_person else "LEADER_GUIDE.md" if v.leader or v.leader_box
             else "PARTICIPANT_GUIDE.md")
-    return render(request, "ops/mail/guide.html", _ctx(v, folder="", guide=docs.html(name)))
+    from . import glossary, practice
+    return render(request, "ops/mail/guide.html", _ctx(v, folder="", guide=docs.html(name), card=practice.help_card(v),
+                                                       glossary=glossary.terms()))
 
 
 # --- actions ------------------------------------------------------------------------------------

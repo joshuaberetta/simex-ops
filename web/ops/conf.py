@@ -84,6 +84,11 @@ DEFAULTS = {
     # the simulation clock stops then too.
     "days_enabled": "0",
     "sim_pause_closed": "0",
+    # Practice mode (ops/practice.py, the Practice page): the teams try SIMEX Mail with built-in practice
+    # messages before the exercise; Start afresh turns it off. glossary: SIMEX Mail's help page, one
+    # "TERM: meaning" per line (empty: glossary.DEFAULT).
+    "practice_mode": "0",
+    "glossary": "",
     "reset_at": "",  # Settings → Start afresh (ops/reset.py): received email from before it is not synced back
 }
 CHANNEL_MODES = {"email": "Email (Resend)", "inapp": "SIMEX Mail (in-app inboxes)", "per_inject": "Per inject"}

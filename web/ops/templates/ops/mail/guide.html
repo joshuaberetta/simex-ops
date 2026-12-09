@@ -1,6 +1,63 @@
 {% extends "ops/mail/base.html" %}{% load ops %}
 {% block title %}Help{% endblock %}
+{% block head %}<style>
+.gm-howto { max-width: 760px; margin: 8px 40px 8px; padding: 16px 20px; border-radius: 16px; background: #f0f4f9; line-height: 1.5; color: #222; }
+.gm-howto h1 { font-size: 22px; font-weight: 400; margin: 0 0 8px; }
+.gm-howto h2 { font-size: 15px; font-weight: 500; margin: 14px 0 4px; display: flex; gap: 8px; align-items: center; }
+.gm-howto p { margin: 0 0 4px; }
+.gm-howto .gm-practice-note { background: #fff3cd; border-radius: 10px; padding: 8px 12px; margin: 8px 0; }
+.gm-gloss { max-width: 760px; margin: 16px 40px; }
+.gm-gloss h1 { font-size: 22px; font-weight: 400; margin: 0 0 8px; }
+.gm-gloss input { width: 100%; max-width: 360px; padding: 8px 12px; border: 1px solid #c4c7c5; border-radius: 20px; font: inherit; }
+.gm-gloss dl { margin: 12px 0 0; }
+.gm-gloss dt { font-weight: 600; margin-top: 8px; }
+.gm-gloss dd { margin: 0 0 0 16px; color: #333; }
+.gm-gloss [data-gloss-none] { color: #666; }
+@media (max-width: 700px) { .gm-howto, .gm-gloss { margin: 8px 12px; } }
+</style>{% endblock %}
 {% block main %}
 <div class="gm-toolbar"><a class="gm-icon-btn" href="{{ base }}/" aria-label="Back to Inbox">{% icon "back" %}</a></div>
+{% if not card.desk %}<section class="gm-howto" id="how">
+  <h1>How SIMEX Mail works</h1>
+  {% if card.practice %}<p class="gm-practice-note"><b>Practice time.</b> Messages that start with “Practice:” are only for trying things out. Nothing you do now counts, and it is all cleared before the exercise starts.</p>{% endif %}
+  {% if card.leader %}
+  <h2>{% icon "inbox" 18 %} Your mailbox and your team's</h2>
+  <p>My mail is your own mailbox: you play the team leader, and what your members write to you lands here. The {{ card.team }} inbox tab shows your team's shared inbox, read-only: you see everything they get and send.</p>
+  <h2>{% icon "edit" 18 %} Writing</h2>
+  <p>Compose writes to your whole team or only to the members you choose. What you send shows in your Sent.</p>
+  {% else %}
+  <h2>{% icon "inbox" 18 %} {% if card.single %}Your mailbox{% else %}The team inbox{% if card.personal %} and your own{% endif %}{% endif %}</h2>
+  {% if card.single %}<p>Your mailbox gets a copy of all your team's mail (marked Team), and the mail written to you. Under a conversation you can see if a teammate has already answered it.</p>
+  {% elif card.personal %}<p>The <b>{{ card.team }} inbox</b> is shared: everyone in your team sees the same mail, and what each of you sends. <b>My mail</b> is yours alone: it gets a copy of the team's mail, and the mail written just to you.</p>
+  {% else %}<p>The <b>{{ card.team }} inbox</b> is shared: everyone in your team sees the same mail, and what each of you sends.</p>{% endif %}
+  {% if card.personal %}<h2>{% icon "person" 18 %} From</h2>
+  <p>When you write, the <b>From</b> line says who it comes from: your team's address (the answer comes back to the whole team) or your own (it comes back to you, and your team still sees what you sent).</p>{% endif %}
+  {% endif %}
+  <h2>{% icon "attach" 18 %} Files</h2>
+  <p>Files sent to you are under each message: tap one to open or download it. To send a file, press the paper clip when you write, or drop the file on the message.{% if card.drive %} Your team's <b>Drive</b> keeps shared files and your products.{% endif %}</p>
+  <h2>{% icon "search" 18 %} Search</h2>
+  <p>The search bar at the top finds mail by any word, by sender or by subject. Under it, the filters show only unread, starred, with files or not answered yet.</p>
+  <h2>{% icon "bell" 18 %} Alerts</h2>
+  <p>Turn on alerts so you know when new mail arrives. <a class="gm-link" href="/inbox/setup/">Set up this device</a> (on an iPhone, Add to Home Screen first).</p>
+</section>{% endif %}
+{% if glossary %}<section class="gm-gloss" id="glossary" data-gloss>
+  <h1>Glossary</h1>
+  <p class="muted">The terms and acronyms you meet in the exercise.</p>
+  <input type="search" placeholder="Find a term" aria-label="Find a term" data-gloss-q autocomplete="off">
+  <dl>{% for term, meaning in glossary %}<div data-gloss-item><dt>{{ term }}</dt>{% if meaning %}<dd>{{ meaning }}</dd>{% endif %}</div>{% endfor %}</dl>
+  <p data-gloss-none hidden>No term matches.</p>
+</section>{% endif %}
 <article class="gm-guide">{{ guide }}</article>
 {% endblock %}
+{% block scripts %}<script>
+(function () {
+  var box = document.querySelector("[data-gloss]");
+  if (!box) return;
+  var q = box.querySelector("[data-gloss-q]"), items = box.querySelectorAll("[data-gloss-item]"), none = box.querySelector("[data-gloss-none]");
+  q.addEventListener("input", function () {
+    var s = q.value.trim().toLowerCase(), shown = 0;
+    items.forEach(function (el) { var hit = !s || el.textContent.toLowerCase().indexOf(s) >= 0; el.hidden = !hit; if (hit) shown++; });
+    none.hidden = shown > 0;
+  });
+})();
+</script>{% endblock %}

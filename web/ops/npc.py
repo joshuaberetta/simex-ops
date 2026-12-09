@@ -68,6 +68,15 @@ def in_scope(team):
     return bool(team) and (team.is_test or conf.get("npc_scope") == "all")
 
 
+def answers(p, team):
+    """Whether AI persona p answers team: within the scope, or the practice persona (every team,
+    while practice is on and SIMEX AI is: ops/practice.py; else the persona desk answers)."""
+    from . import practice
+    if practice.is_persona(p.sender.local_part):
+        return bool(team) and practice.on() and ai.enabled()
+    return in_scope(team)
+
+
 def apply_timing(p, key):
     """Set a profile's timing fields from a preset (custom keeps them)."""
     t = TIMINGS.get(key)
@@ -183,7 +192,7 @@ def on_response(r):
     if r.mail_id and r.mail.event_id:  # an invitation, or an answer to one: always the persona desk's
         return None
     p = NpcProfile.objects.filter(sender__local_part=r.persona, enabled=True, sender__team_leader=False).first()
-    if not p or not in_scope(r.team):
+    if not p or not answers(p, r.team):
         return None
     key = inbound.thread_key(r)[:300]
     with transaction.atomic():
@@ -396,7 +405,7 @@ def tick(limit=LIMIT):
 
 def _gone(job):
     """The persona was turned off (or the team left its scope) before it answered: skipped."""
-    if job.npc.enabled and (job.mail_id or in_scope(job.team)):
+    if job.npc.enabled and (job.mail_id or answers(job.npc, job.team)):
         return False
     NpcReply.objects.filter(pk=job.pk).update(status="skipped", note="The persona was turned off before it answered.",
                                               updated_at=timezone.now())
