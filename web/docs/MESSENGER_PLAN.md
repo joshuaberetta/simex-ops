@@ -1,19 +1,19 @@
-# SIMEX Messenger and the Files view: build plan
+# SimexOS Messenger and the Files view: build plan
 
 Teams don't only email. In a real deployment, and in every SIMEX so far, members coordinate
 on Signal and WhatsApp: a team group, side chats between two members, a quick message to the
 team leader, sometimes a WhatsApp to a counterpart in the Ministry. Today that traffic leaves
-the platform. ExCon can't see it, SIMEX AI can't read it, the Dashboards and the Network
+the platform. ExCon can't see it, SimexOS AI can't read it, the Dashboards and the Network
 undercount the team's real coordination, and the reports miss half the story.
 
-**SIMEX Messenger** is a third app in SIMEX Mail's app drawer, beside Mail and Calendar. It
+**SimexOS Messenger** is a third app in SimexOS Mail's app drawer, beside Mail and Calendar. It
 works like Signal or WhatsApp: direct chats, groups, the team's own room, replies, reactions,
 read receipts, files and pictures, and push on the phone. It follows the same direction rules as
-SIMEX Mail, so members reach their teammates, their leader and the personas, and the persona
+SimexOS Mail, so members reach their teammates, their leader and the personas, and the persona
 desk reaches the teams, members and leaders as any persona. AI personas answer in chat too.
 Everything is kept and monitored like mail.
 
-This plan also covers a **Files** view: every file sent in the exercise (email, SIMEX Mail,
+This plan also covers a **Files** view: every file sent in the exercise (email, SimexOS Mail,
 chat, inject documents) in one list for the desk, team leaders and ExCon. It is grouped by
 team, can be filtered and links back to the conversation each file came from. It doesn't
 depend on Messenger, so it can be built first (step 1).
@@ -24,7 +24,7 @@ The rules in `CLAUDE.md` still apply:
 - Members see only simulation time.
 - Nothing control-side is shown.
 - Every query is filtered by the viewer's mailbox, or here by the viewer's rooms.
-- The AI is "SIMEX AI" on every screen, its suggestions are ExCon-only, and it never writes to
+- The AI is "SimexOS AI" on every screen, its suggestions are ExCon-only, and it never writes to
   `Grade`.
 - Every page links to the source code.
 
@@ -49,7 +49,7 @@ Built, with tests (`test_files.py`, `test_messenger.py`, `test_messenger_desk.py
 
 Decided since the plan:
 
-- **Messenger is its own app on phones.** It has its own manifest (`id` `/chat/`), icon, service worker (scope `/chat/`) and push subscriptions (`PushSubscription.app`). Added to the home screen, it opens and notifies as an app of its own, beside SIMEX Mail, on the same host and sign-in.
+- **Messenger is its own app on phones.** It has its own manifest (`id` `/chat/`), icon, service worker (scope `/chat/`) and push subscriptions (`PushSubscription.app`). Added to the home screen, it opens and notifies as an app of its own, beside SimexOS Mail, on the same host and sign-in.
 - **No hosting change** for now: the poll stays cheap instead.
   - A `RoomChange` feed is the cursor, and a 204 is the answer when nothing changed.
   - The newest change id is cached a second per process, and a viewer's room ids for 30 s (refreshed on a member change).
@@ -58,22 +58,22 @@ Decided since the plan:
 
 Still to build:
 
-- **Step 4**: SIMEX AI's windowed readings of rooms (`PostReview`) and the chat prompt for ReplyAnalysis. Turns are already read as replies once closed. Also desk triage of chats, chat files in `DocumentAnalysis` (the `post_file` field exists), the AI meter in rooms, and Notices for flags.
+- **Step 4**: SimexOS AI's windowed readings of rooms (`PostReview`) and the chat prompt for ReplyAnalysis. Turns are already read as replies once closed. Also desk triage of chats, chat files in `DocumentAnalysis` (the `post_file` field exists), the AI meter in rooms, and Notices for flags.
 - **Step 3 remainder**:
   - chat cards on the Assign board, and the desk side bar's counts;
   - several rooms side by side and the keyboard shortcuts;
   - `chat_take_on_type`;
   - desk pushes for chat (desk members get the bell).
 - **Step 5 remainder**: profile chat timing, the typing indicator for AI personas, `chat_npc_chime`, and AI-to-AI caps in rooms.
-- **Step 6 remainder**: chat on the Dashboards, `desk_stats`, reports (`chat_figures`), debrief, activity timeline, ChatSIMEX's tools and Suggest a reply's chat mode.
+- **Step 6 remainder**: chat on the Dashboards, `desk_stats`, reports (`chat_figures`), debrief, activity timeline, AI chat's tools and Suggest a reply's chat mode.
 - **Steps 7 and 8.**
 
 ## Name
 
-"SIMEX Chat" would be confused with **ChatSIMEX**, the desk's chat with SIMEX AI
+"SIMEX Chat" would have been confused with **ChatSIMEX** (now **AI chat**), the desk's chat with SimexOS AI
 (`ops/desk_chat.py`, `DeskChat`). So this plan uses:
 
-- **SIMEX Messenger** in the UI ("Messenger" on the tile).
+- **SimexOS Messenger** in the UI ("Messenger" on the tile).
 - `ops/messenger*.py` and `views_messenger*.py` in the code.
 - `Room`, `RoomMember` and `Post` as the models (never `Chat…`).
 
@@ -143,7 +143,7 @@ Decision 0 below asks you to confirm the name.
    2. an `@mention` of a persona (the composer offers the room's personas);
    3. a reply (quote) to a persona's post;
    4. the only persona in the room;
-   5. otherwise SIMEX AI's quick reading (`messenger_ai.address`, the fast model, the room's
+   5. otherwise SimexOS AI's quick reading (`messenger_ai.address`, the fast model, the room's
       last 20 posts the personas can see).
 
    The reading also gives `need` (reply | optional | none) and `urgency`. A turn addressed to
@@ -156,7 +156,7 @@ Decision 0 below asks you to confirm the name.
 9. **Plain text with light formatting.** `Post.body` is always text: `*bold*`, `_italic_`,
    `` `code` ``, auto-linked URLs and `@mentions`, rendered in the browser from text (never
    HTML from the user). Pictures and files are `PostAttachment`s. There is no rich HTML in
-   chat, so `ops/richtext.py` isn't involved and search, SIMEX AI, the reports and the
+   chat, so `ops/richtext.py` isn't involved and search, SimexOS AI, the reports and the
    Network keep reading text only.
 10. **Edits and deletions are monitored.** A participant may edit a post within
     `chat_edit_minutes` (15) and delete it at any time. Others see "edited" or "This message
@@ -172,7 +172,7 @@ Decision 0 below asks you to confirm the name.
     communication in the platform is a briefing rule. Messenger makes that easy to follow, but
     nothing can technically stop a WhatsApp.
 12. **Leaders read their team's rooms read-only** (`/inbox/team/chat/`), as they read the
-    team inbox and members' own mailboxes. They get SIMEX AI's reading and the AI meter
+    team inbox and members' own mailboxes. They get SimexOS AI's reading and the AI meter
     (`sees_ai`) there. This includes members' direct chats with each other. That follows the
     members' mailboxes rule, but it is the one to confirm (question 2).
 13. **Members see simulation time only.** `Post.sim_at` is stamped like `Mail.sim_at` (an
@@ -253,7 +253,7 @@ RoomTyping      room, key, name, until  (who is typing; one upsert at most every
                 A table, not the cache: the cache is per gunicorn worker (decision 15). The same
                 flaw affects `desk.presence` today; moving it here, or to a DatabaseCache, fixes both.
 
-PostReview      SIMEX AI's reading of a window of a room (messenger_ai, below): room, upto
+PostReview      SimexOS AI's reading of a window of a room (messenger_ai, below): room, upto
                 (post id), status/model/prompt_version/input_hash/attempts/error, summary,
                 open_points, items JSON [{post ids, flags, ai_written, asks, commitments, facts}]
 ```
@@ -269,7 +269,7 @@ Changes to existing models:
 - `MailNote` becomes able to point at a `Post` (`post` FK, `mail` nullable) in step 7.
 - `MailAction.action` gains the `chat_*` actions (decision on tracking below).
 
-Settings (Settings → SIMEX Messenger):
+Settings (Settings → SimexOS Messenger):
 
 | Setting | Default | What it controls |
 |---|---|---|
@@ -281,8 +281,8 @@ Settings (Settings → SIMEX Messenger):
 | `chat_push_preview` | off | Adds the start of the text to the push |
 | `chat_file_mb` | 20 | Largest file a post may carry |
 | `chat_npc` | on | AI personas answer in chat, within `npc_enabled` / `npc_scope` |
-| `chat_npc_chime` | off | Lets AI personas answer unaddressed group turns that SIMEX AI reads as needing them |
-| `chat_review` | on | SIMEX AI's readings of chat |
+| `chat_npc_chime` | off | Lets AI personas answer unaddressed group turns that SimexOS AI reads as needing them |
+| `chat_review` | on | SimexOS AI's readings of chat |
 | `desk_chat_wait_minutes` | 5 | Chat's own wait notice (shorter than email's `desk_wait_minutes`) |
 
 Team-to-team rooms follow `team_to_team`.
@@ -343,7 +343,7 @@ Team-to-team rooms follow `team_to_team`.
 
 ## Participant and leader UI
 
-SIMEX Messenger is mounted on the participants' bases like the calendar
+SimexOS Messenger is mounted on the participants' bases like the calendar
 (`<base>/chat/`; write routes in `mail_patterns` only; `@mailbox_view`; none for `peer`). It has
 its own templates (`templates/ops/mail/chat/`), `static/ops/messenger.{js,css}`, no build step,
 and is mobile first (most chat happens on phones).
@@ -373,7 +373,7 @@ and is mobile first (most chat happens on phones).
   opens Messenger directly.
 - **Leaders**: their own Messenger (the team room, direct chats with members, groups), and
   **Team chats** (`/inbox/team/chat/`, read-only, `@leader_required`): every room of their
-  team, with SIMEX AI's reading per room and the AI meter on posts (`sees_ai`).
+  team, with SimexOS AI's reading per room and the AI meter on posts (`sees_ai`).
 - What's new: an entry for participants, leaders, the desk and ExCon. `_whatsnew.html`, the
   `SOURCE_URL` link and `_apps.html` go on the Messenger base template.
 
@@ -428,7 +428,7 @@ an answer in minutes. The desk gets a **Chats** tab (`/inbox/desk/chat/`,
   them. `desk_stats.by_assignee` counts both.
 - The desk reads teams' internal rooms read-only through the Teams tab
   (`/inbox/as/<team>/chat/`, like the mailboxes). Reading them never records anything.
-- ChatSIMEX (`desk_chat.py`) learns the rooms. `desk_mails` and `team_mails` gain chat posts
+- AI chat (`desk_chat.py`) learns the rooms. `desk_mails` and `team_mails` gain chat posts
   (refs `chat:<room>#<post>`, team-internal ones labelled as such), and `persona_brief`'s
   "what they said per team" includes the persona's posts. `desk_chat.check` applies the same
   warnings: another team's posts, team-internal posts, anything the team doesn't have yet.
@@ -439,7 +439,7 @@ an answer in minutes. The desk gets a **Chats** tab (`/inbox/desk/chat/`,
   room. Filters: team, kind, persona, member, has flags, has files, edited or deleted, test.
   Search over all posts.
 - **Room view**: read-only, everything since the room began, with edit history and deleted
-  posts shown struck through ("deleted by Jane Doe 14:03"), SIMEX AI's reading in a side panel
+  posts shown struck through ("deleted by Jane Doe 14:03"), SimexOS AI's reading in a side panel
   and the AI meter.
 - **Moderation**: freeze or unfreeze a room, remove a member, delete a post for everyone, and
   switch the chat settings live (e.g. turn off `chat_direct` mid-exercise).
@@ -454,9 +454,9 @@ an answer in minutes. The desk gets a **Chats** tab (`/inbox/desk/chat/`,
   persona's chat answer held or failed (`notices.npc`), and a room frozen automatically (not in
   v1).
 
-## SIMEX AI on chat (`ops/messenger_ai.py`, the scheduler's AI loop)
+## SimexOS AI on chat (`ops/messenger_ai.py`, the scheduler's AI loop)
 
-Reading every chat post one by one would cost too much and gain little. SIMEX AI reads
+Reading every chat post one by one would cost too much and gain little. SimexOS AI reads
 **windows of a room** instead: the posts since its last reading (`PostReview.upto`), once the
 room has been quiet for `ai.SETTLE` or after 40 new posts, with the previous window's summary
 as context. One fast-model call per window returns:
@@ -507,8 +507,8 @@ team, as now), never `Grade`, never control-side. `messenger_ai.py` joins the mo
   - **Sending**: `npc.send` branches on `response.channel == "chat"` to
     `messenger.post_as(npc=True, idem=npc-<id>)`.
 - **In groups**: an AI persona answers only a turn addressed to it (mention, reply to it,
-  direct room, or SIMEX AI's addressing naming it). With several AI personas in a group,
-  only the one addressed answers. An unaddressed turn that SIMEX AI reads as needing a
+  direct room, or SimexOS AI's addressing naming it). With several AI personas in a group,
+  only the one addressed answers. An unaddressed turn that SimexOS AI reads as needing a
   particular persona is answered only with `chat_npc_chime` (off by default); otherwise it is
   in the desk's Chatter.
 - **AI to AI**: a persona-only or persona-heavy room is capped at `npc.PP_AI_TURNS` AI posts
@@ -535,7 +535,7 @@ team, as now), never `Grade`, never control-side. `messenger_ai.py` joins the mo
 - **Desk Dashboard** (`desk_stats.py`): chat pairs (team turn → first persona post after it)
   with median and p90 answer time, shown apart from mail times (minutes against hours). It
   reads only asks, commitments, facts and `DESK_FLAGS`, as now.
-- **Leader Dashboard** (`views_leader.py`): their team's chat activity and SIMEX AI's
+- **Leader Dashboard** (`views_leader.py`): their team's chat activity and SimexOS AI's
   readings.
 - **Reports** (`report.py`): `chat_figures(team)`:
   - posts, turns, rooms and groups created;
@@ -566,8 +566,8 @@ Network and the desk's Dashboard. It is mounted in three places:
 
 | Where | Who | Sees |
 |---|---|---|
-| `/inbox/desk/files/` | desk and ExCon | Every team's files, persona-facing and team-internal (as the desk reads the teams' mailboxes). No SIMEX AI readings |
-| `/inbox/files/` | a team leader (`@leader_required`) | Their team only, with SIMEX AI's document readings (`sees_ai`) |
+| `/inbox/desk/files/` | desk and ExCon | Every team's files, persona-facing and team-internal (as the desk reads the teams' mailboxes). No SimexOS AI readings |
+| `/inbox/files/` | a team leader (`@leader_required`) | Their team only, with SimexOS AI's document readings (`sees_ai`) |
 | `/files/` | ExCon (`@excon_required`) | Everything, with the readings, the AI band, notes and exports |
 
 **Sources** (`file_index.rows(scope)`, each yielding one dict shape):
@@ -584,9 +584,9 @@ Network and the desk's Dashboard. It is mounted in three places:
 **Columns**: file name and icon by type, size, from (member numbered for team-facing views,
 leader, persona with colour, "ExCon"), to (team, member, persona, room), **direction**
 (team → persona, persona → team, within the team, team → team, inject), **source** (email,
-SIMEX Mail, Messenger), when (simulation and real time; members never use this view), the
+SimexOS Mail, Messenger), when (simulation and real time; members never use this view), the
 inject it belongs to (if any), copies (the same sha256 sent again in the team), and notes.
-ExCon and the leader also see SIMEX AI's reading (doc type, summary, answers the inject,
+ExCon and the leader also see SimexOS AI's reading (doc type, summary, answers the inject,
 AI-written band). Every row links back to its conversation: `mail_notes.mail_url`-style
 for mail (the right base for the viewer: desk, `/inbox/as/…`, the leader's boxes) and
 `<base>/chat/<room>/#p<post>` for chat.
@@ -595,9 +595,9 @@ for mail (the right base for the viewer: desk, `/inbox/as/…`, the leader's box
 sender, inject, file (one row per sha256 with every place it went), or day.
 
 **Filters** (in the URL only, like `mail_filters`): team, direction, source, type (PDF,
-Word, Excel, picture, other), sender (person or persona), inject, from/to dates, read by SIMEX
+Word, Excel, picture, other), sender (person or persona), inject, from/to dates, read by SimexOS
 AI (done / queued / failed / not readable), AI band (ExCon and leader), has notes, test
-teams, and search over file names and SIMEX AI's summaries.
+teams, and search over file names and SimexOS AI's summaries.
 
 **Actions**:
 
@@ -669,7 +669,7 @@ These new actions are logged through `views_inbox.track`, with the room id in `t
   `Message` before `Post` with its `idem_key`.
 - **The desk**: `messenger_desk.states` sections, done, follow-up, assign, defaults and
   notices once per turn; no desk `Mail` for chat.
-- **SIMEX AI** (fake client): windowed readings write ReplyAnalysis for addressed turns and
+- **SimexOS AI** (fake client): windowed readings write ReplyAnalysis for addressed turns and
   `PostReview` items otherwise; chat files are found by `ai_docs.discover`; the AI meter shows
   only for `sees_ai`.
 - **AI personas**: chat timing, typing, the group addressing rule, `PP_AI_TURNS`, `send_now` /
@@ -703,19 +703,19 @@ These new actions are logged through `views_inbox.track`, with the room id in `t
    - ExCon Compose → Chat, withdraw;
    - Suggest a reply in chat mode;
    - the desk reading teams' rooms (`/inbox/as/<team>/chat/`).
-4. **SIMEX AI on chat**: addressing, windowed readings into ReplyAnalysis and `PostReview`,
+4. **SimexOS AI on chat**: addressing, windowed readings into ReplyAnalysis and `PostReview`,
    desk triage, chat files in `DocumentAnalysis`, the AI meter, Notices.
 5. **AI personas in chat**: chat timing, typing, chat-mode writing, the group rules,
    the Scheduled panel and take over.
 6. **Figures**: the Network, ExCon / desk / leader Dashboards, reports, debrief, the activity
-   timeline, ChatSIMEX's tools.
+   timeline, AI chat's tools.
 7. **Notes on chat**: `MailNote` on a `Post` (desk, leader and ExCon scopes, as now), shown in
    the room's side panel and in the Notes lists and exports.
 8. **Optional**:
    - injects delivered by chat (a per-inject channel `chat`, an `inject` room, follow-ups as
      posts in it; `Inject.effective_channel` and the delivery figures learn it);
    - "Create event" from a post;
-   - voice notes, transcribed for SIMEX AI and the debrief;
+   - voice notes, transcribed for SimexOS AI and the debrief;
    - an SSE sidecar.
 
 Steps 2 to 5 are each a few days of work, with tests. Messenger is worth turning on in an
@@ -723,14 +723,14 @@ exercise from step 3, and is complete for monitoring from step 4.
 
 ## Questions to confirm before building
 
-1. **The name**: "SIMEX Messenger" (recommended, to avoid confusion with ChatSIMEX), or
+1. **The name**: "SimexOS Messenger" (recommended, to avoid confusion with AI chat), or
    something else?
 2. **Leaders reading members' direct chats**: recommended yes, read-only, like members' own
    mailboxes. The alternative is the team room and groups they are in only.
 3. **A persona added to a group sees only posts from then on** (recommended), or the whole
    history.
 4. **AI personas only answer when addressed** (recommended: `chat_npc_chime` off by default),
-   or also chime in when SIMEX AI reads that a group needs them.
+   or also chime in when SimexOS AI reads that a group needs them.
 5. **The text in push notifications**: off (recommended, as for mail), or a preview.
 6. **The hosting change**: the web component to 2 vCPU / 5 workers on exercise days, about
    $25/month more while it is on.

@@ -1,4 +1,4 @@
-# ChatSIMEX: the persona desk's chat with SIMEX AI (build plan)
+# AI chat: the persona desk's chat with SimexOS AI (build plan)
 
 The persona desk answers a lot of teams as a lot of personas. Before answering, a desk member
 often needs to know what has already been said and what is still to come:
@@ -10,21 +10,21 @@ often needs to know what has already been said and what is still to come:
 - "Who is Salma?" (a team has written to her, or mentions her, and the desk member has never
   played her)
 
-Suggest a reply (`ops/suggest.py`) answers one conversation with one draft. **ChatSIMEX** (its name in the UI) is
+Suggest a reply (`ops/suggest.py`) answers one conversation with one draft. **AI chat** (its name in the UI) is
 a chat. It sits beside the desk's mail, lets a desk member ask in their own words, and searches
 the same material as Suggest a reply plus everything already said between personas and teams.
 It answers with sources, and can draft a reply when asked.
 
 The rules in `CLAUDE.md` still apply:
 
-- It is called **ChatSIMEX** in the UI; the AI behind it is "SIMEX AI" on every screen, never "Claude".
+- It is called **AI chat** in the UI; the AI behind it is "SimexOS AI" on every screen, never "Claude".
 - It runs in a thread of the web process, never in the request (like Suggest a reply).
 - It sends nothing. Its answers are for the desk and ExCon only.
 - What it writes is never written to `Grade`.
 
 ## Decisions
 
-1. **Who can use it: on the persona desk only.** It is in SIMEX Mail's desk (`/inbox/desk/`)
+1. **Who can use it: on the persona desk only.** It is in SimexOS Mail's desk (`/inbox/desk/`)
    and nowhere in the ops app. It is there for whoever can open the desk: desk members, and
    ExCon logins when they open it. The views use `views_suggest.desk_or_excon`. Leaders,
    members and role players never reach it. The answers can quote role-play scripts,
@@ -93,10 +93,10 @@ The rules in `CLAUDE.md` still apply:
    hold-back and fact-check notes stay in one place.
 9. **"Who is …?" gives a persona briefing.** A name can be a persona, a character only in the
    documents or role plays, or a participant, and teams spell names differently. A `who` tool
-   matches the name loosely (first name, surname, username, SIMEX Mail address, organisation,
+   matches the name loosely (first name, surname, username, SimexOS Mail address, organisation,
    spelling variants) and the answer brings back a **briefing card**:
    - **Who they are:** display name (placeholders filled for the team in scope), organisation,
-     role, category, SIMEX Mail address; whether it is an AI persona, and whether it answers by
+     role, category, SimexOS Mail address; whether it is an AI persona, and whether it answers by
      itself or is held for the desk.
    - **How to play them:** personality and voice (`NpcProfile`, and how their injects sign off),
      their boundaries (what they won't do or don't know), and ExCon's notes (`Sender.notes`,
@@ -126,7 +126,7 @@ The rules in `CLAUDE.md` still apply:
 
 ```python
 class DeskChat(models.Model):
-    """A desk member's or ExCon's chat with SIMEX AI (ops/desk_chat.py). Private to `user`.
+    """A desk member's or ExCon's chat with SimexOS AI (ops/desk_chat.py). Private to `user`.
     Its answers can quote role-play scripts, planned injects and Sender.notes: desk and ExCon only."""
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="desk_chats")
     title = models.CharField(max_length=200, blank=True, default="")  # from the first question
@@ -227,7 +227,7 @@ The desk's reading records no `Event` or `MailAction`, which matches the desk's 
 
 ## The panel
 
-- A **ChatSIMEX** button at the right of the desk's tabs opens a right-hand drawer on every
+- A **AI chat** button at the right of the desk's tabs opens a right-hand drawer on every
   desk page (`templates/ops/mail/base.html`, desk box only; `static/ops/desk_chat.js`, no
   library). ExCon gets the same drawer when it opens the desk.
 - At the top of the drawer:
@@ -295,7 +295,7 @@ cover:
 
 ## Docs
 
-- `MANUAL.md`: a new section 5.13 "ChatSIMEX", and the Settings line.
+- `MANUAL.md`: a new section 5.13 "AI chat", and the Settings line.
 - The desk guide (`templates/ops/mail/guide.html`).
 - `CLAUDE.md` and README: a short paragraph next to Suggest a reply.
 

@@ -1,14 +1,14 @@
-# SIMEX ops
+# SimexOS
 
 Web app for UNDAC SIMEX exercise control at **https://ops.simex.kobolabs.dev**: schedules and delivers the injects, collects the teams' replies, and grades them.
 
 **Two delivery channels, one switch** (Settings → Delivery channel):
 - **Email (Resend)**, the main flow. Personas send from and receive at `@simex.kobolabs.dev`.
-- **SIMEX Mail**, the backup if email has problems: in-app team mailboxes with a webmail-style client and participant logins. No mail server is involved.
+- **SimexOS Mail**, the backup if email has problems: in-app team mailboxes with a webmail-style client and participant logins. No mail server is involved.
 
-Each team has **team members** (the participants, sharing one team mailbox) and **one team leader** from ExCon, who plays the team leader persona in SIMEX Mail: their own mailbox (what is sent as that persona is in their Sent, the team's mail to it in their Inbox, plus injects marked "also to team leaders"), a read-only view of the team's inbox with SIMEX AI's reading of each reply, and the team's Dashboard. Teams never see or write to each other. With personal mailboxes on, each member also has their own mailbox with a copy of the team's mail. The **persona desk** (ExCon role-players, SIMEX Mail only) shares one mailbox where the teams' messages to the personas arrive, answers or writes as any persona but the team leader one, and reads every team's mailbox read-only.
+Each team has **team members** (the participants, sharing one team mailbox) and **one team leader** from ExCon, who plays the team leader persona in SimexOS Mail: their own mailbox (what is sent as that persona is in their Sent, the team's mail to it in their Inbox, plus injects marked "also to team leaders"), a read-only view of the team's inbox with SimexOS AI's reading of each reply, and the team's Dashboard. Teams never see or write to each other. With personal mailboxes on, each member also has their own mailbox with a copy of the team's mail. The **persona desk** (ExCon role-players, SimexOS Mail only) shares one mailbox where the teams' messages to the personas arrive, answers or writes as any persona but the team leader one, and reads every team's mailbox read-only.
 
-Also in the Django app: SIMEX AI's reading of the replies and a Dashboard, a review of each unsent inject, Draft with AI, AI personas that answer the teams in character (off by default; their profiles, imported from a spreadsheet or written by SIMEX AI, also shape Suggest a reply and ChatSIMEX, and ticked personas can be switched to answer on their own), end-of-exercise reports per team and for ExCon, ExCon's Notifications panel, push notifications and QR-code sign-in for SIMEX Mail.
+Also in the Django app: SimexOS AI's reading of the replies and a Dashboard, a review of each unsent inject, Draft with AI, AI personas that answer the teams in character (off by default; their profiles, imported from a spreadsheet or written by SimexOS AI, also shape Suggest a reply and AI chat, and ticked personas can be switched to answer on their own), end-of-exercise reports per team and for ExCon, ExCon's Notifications panel, push notifications and QR-code sign-in for SimexOS Mail.
 
 | Where | What |
 |---|---|
@@ -17,7 +17,7 @@ Also in the Django app: SIMEX AI's reading of the replies and a Dashboard, a rev
 
 Exercise content never goes into this repo; it reaches the app only through the import page.
 
-Open source under the GNU AGPL-3.0 (see [Licence](#licence)); every page of ops and SIMEX Mail links here.
+Open source under the GNU AGPL-3.0 (see [Licence](#licence)); every page of ops and SimexOS Mail links here.
 
 ---
 

@@ -1,6 +1,6 @@
 # Persona desk: next build steps
 
-The persona desk is the shared SIMEX Mail mailbox from which ExCon role-players answer the
+The persona desk is the shared SimexOS Mail mailbox from which ExCon role-players answer the
 teams as the personas (`ops/desk.py`, manual 5.10, `docs/DESK_GUIDE.md`). This file lists what
 to build next. The rules in `CLAUDE.md` still apply: the desk sees nothing control-side, and it
 never sees grades, quality, tone or the AI-written estimate.

@@ -33,7 +33,7 @@ The MEL rows they come from are not injects: the inject importer keeps skipping 
   and when, a "reminded" marker and a "changed" marker.
 - `RolePlayFile` holds the documents for an event (upload, download only).
 - Role players are `Person` with role `rp` ("Role player (ExCon)"): no team, a login with
-  the QR sign-in, SIMEX Mail host only. Team leaders (`tl`) can be assigned too. A leader
+  the QR sign-in, SimexOS Mail host only. Team leaders (`tl`) can be assigned too. A leader
   is only shown the slots of their own team, or of all teams.
 - `conf` keys:
   - `rp_lead` (minutes before a slot to remind, default 15)
@@ -92,7 +92,7 @@ that is already done or in progress is never moved.
 - **Briefing & FAQ**: the text all role players see.
 - **Print**: a run sheet per role player or per location, and the documents-to-print list.
 
-## Role players: `/inbox/rp/` (SIMEX Mail host, same login and QR flow)
+## Role players: `/inbox/rp/` (SimexOS Mail host, same login and QR flow)
 
 - **Next up**: the next slot with a countdown, where, which team, how long, and who with,
   plus *I'm in position* and *Done* buttons.
