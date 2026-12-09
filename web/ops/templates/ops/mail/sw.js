@@ -1,5 +1,5 @@
-// SIMEX Mail service worker (scope /inbox/): shows the push notification for new mail and opens
-// the conversation when it is tapped, and keeps SIMEX Mail working offline (views_inbox.service_worker):
+// SimexOS Mail service worker (scope /inbox/): shows the push notification for new mail and opens
+// the conversation when it is tapped, and keeps SimexOS Mail working offline (views_inbox.service_worker):
 //  - the app's own files (versioned by name in production: a new release, a new cache);
 //  - the pages of the signed-in login's mailboxes as they are opened, and those the page asks to
 //    save ahead (prefetch: the newest conversations of a list, only those changed since, with the
@@ -77,10 +77,10 @@ async function asCopy(resp, why) {
 
 function offlinePage(url) {
   const html = `<!doctype html><html lang="en" data-offline-copy="" data-offline-why="none"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>Offline - SIMEX Mail</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Offline - SimexOS Mail</title>
 <style>body{font:16px/1.5 system-ui,sans-serif;margin:0;display:grid;place-items:center;min-height:100vh;background:#f6f8fc;color:#1f1f1f}
 main{max-width:420px;padding:32px;text-align:center}h1{font-size:22px;font-weight:500}a{color:#0b57d0}</style></head>
-<body><main><h1>You're offline</h1><p>This page isn't saved on this device yet. Pages you have opened in SIMEX Mail are, and you can read them without a connection.</p>
+<body><main><h1>You're offline</h1><p>This page isn't saved on this device yet. Pages you have opened in SimexOS Mail are, and you can read them without a connection.</p>
 <p><a href="/inbox/">Open your inbox</a> · <a href="${url.pathname}${url.search}">Try again</a></p></main></body></html>`;
   return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
@@ -201,7 +201,7 @@ self.addEventListener("push", (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data && e.data.text() }; }
   e.waitUntil((async () => {
-    await self.registration.showNotification(d.title || "SIMEX Mail", {
+    await self.registration.showNotification(d.title || "SimexOS Mail", {
       body: d.body || "New message", tag: d.tag || "simex-mail", renotify: true, data: { url: d.url || "/inbox/" },
       icon: "{{ icon }}", badge: "{{ icon }}",
     });
