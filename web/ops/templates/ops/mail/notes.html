@@ -6,7 +6,7 @@
 {% block main %}
 <div class="gm-dash nt-page">
   <h2>Notes on the mail</h2>
-  <p class="nt-muted">{% if who == 'desk' %}Every note written on the persona desk{% else %}Your notes on {{ team.name }}'s mail (your mailbox, the team inbox and the members'){% endif %}{% if ai_on %}, with SIMEX AI's assessment of each email the team{% if who == 'desk' %}s{% endif %} wrote{% endif %}. Only {% if who == 'desk' %}the persona desk and ExCon{% else %}you and ExCon{% endif %} can read them; never the teams. Open a conversation to add one beside an email.</p>
+  <p class="nt-muted">{% if who == 'desk' %}Every note written on the persona desk{% else %}Your notes on {{ team.name }}'s mail (your mailbox, the team inbox and the members'){% endif %}{% if ai_on %}, with SimexOS AI's assessment of each email the team{% if who == 'desk' %}s{% endif %} wrote{% endif %}. Only {% if who == 'desk' %}the persona desk and ExCon{% else %}you and ExCon{% endif %} can read them; never the teams. Open a conversation to add one beside an email.</p>
   {% include "ops/_notes_filters.html" %}
   {% include "ops/_notes_rows.html" with show_team=teams %}
 </div>

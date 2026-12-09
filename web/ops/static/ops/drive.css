@@ -1,4 +1,4 @@
-/* SIMEX Drive (templates/ops/mail/drive/, drive.js): a team's shared files, in SIMEX Mail's frame. */
+/* SimexOS Drive (templates/ops/mail/drive/, drive.js): a team's shared files, in SimexOS Mail's frame. */
 .dr-brand { display: flex; align-items: center; gap: 10px; font-size: 20px; color: #444746; margin-right: 12px; white-space: nowrap; }
 .dr-brand svg { width: 32px; height: 32px; }
 .dr { position: relative; padding: 4px 8px 24px; min-height: 60vh; }
@@ -20,7 +20,7 @@
 .dr-name { display: flex; align-items: center; gap: 12px; color: #1f1f1f; text-decoration: none; min-width: 0; }
 .dr-label { min-width: 0; overflow-wrap: anywhere; }
 .dr-label .dr-badge { margin-left: 6px; vertical-align: 1px; }
-.gm-fab { display: none; }  /* SIMEX Mail's Compose button: not on the Drive */
+.gm-fab { display: none; }  /* SimexOS Mail's Compose button: not on the Drive */
 .dr-ic { flex: none; }
 .dr-where { display: block; color: #747775; margin-left: 36px; }
 .dr-c-who { color: #444746; white-space: nowrap; }

@@ -1,14 +1,14 @@
-{% load static %}{% comment %}ChatSIMEX (views_desk_chat, desk_chat.js): the persona desk's chat with SIMEX AI, a drawer on every desk page. Scope from the page: the desk conversation open (thread) or the team whose mailbox is open.{% endcomment %}
+{% load static %}{% comment %}AI chat (views_desk_chat, desk_chat.js): the persona desk's chat with SimexOS AI, a drawer on every desk page. Scope from the page: the desk conversation open (thread) or the team whose mailbox is open.{% endcomment %}
 <link rel="stylesheet" href="{% static 'ops/desk_chat.css' %}">
-<aside class="cx" data-chat hidden aria-label="ChatSIMEX"
+<aside class="cx" data-chat hidden aria-label="AI chat"
        data-thread="{% if v.desk and thread %}{{ thread }}{% endif %}"
        data-team="{% if v and not v.desk and team.id %}{{ team.id }}{% endif %}">
   <header class="cx-head">
-    <b>ChatSIMEX</b><small>SIMEX AI · your chats only</small>
+    <b>AI chat</b><small>SimexOS AI · your chats only</small>
     <span class="cx-head-acts">
       <button type="button" class="cx-btn" data-cx-history title="Your earlier chats">History</button>
       <button type="button" class="cx-btn" data-cx-new title="Start a new chat">New chat</button>
-      <button type="button" class="gm-icon-btn sm" data-cx-close aria-label="Close ChatSIMEX">✕</button>
+      <button type="button" class="gm-icon-btn sm" data-cx-close aria-label="Close AI chat">✕</button>
     </span>
   </header>
   <div class="cx-scope" data-cx-scope>
@@ -21,7 +21,7 @@
   <div class="cx-list" data-cx-list hidden></div>
   <div class="cx-log" data-cx-log aria-live="polite"></div>
   <form class="cx-ask" data-cx-form>{% csrf_token %}
-    <textarea data-cx-q rows="2" maxlength="4000" placeholder="Ask SIMEX AI… e.g. Who is Salma? What has been said about the bridge?" aria-label="Your question"></textarea>
+    <textarea data-cx-q rows="2" maxlength="4000" placeholder="Ask SimexOS AI… e.g. Who is Salma? What has been said about the bridge?" aria-label="Your question"></textarea>
     <button class="cx-btn primary" data-cx-go>Ask</button>
   </form>
   <p class="cx-foot">Answers can quote scripts, planned injects and teams' internal mail: for the desk only. Check them before you use them; nothing is sent.</p>

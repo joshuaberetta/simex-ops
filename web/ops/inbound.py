@@ -142,7 +142,7 @@ def from_mail(mail, personas):
         r.message, r.inject_id, r.match = earlier.message, earlier.inject_id, "exact"
     elif parent is not None and parent.inject_id:
         r.inject_id, r.match = parent.inject_id, "exact"
-    elif not mail.event_id:  # an invitation (SIMEX Calendar) answers no inject
+    elif not mail.event_id:  # an invitation (SimexOS Calendar) answers no inject
         guess(r)
     r.save()
     audit("inapp_response", f"{mail.team.name} -> {', '.join(personas)}: {mail.subject[:80]}")
@@ -303,7 +303,7 @@ def fetch(response_id):
     if r.fetched:
         notices.reply(r)  # now with its opening words
         from . import calendar
-        try:  # a guest's iMIP answer to one of our invitations (SIMEX Calendar)
+        try:  # a guest's iMIP answer to one of our invitations (SimexOS Calendar)
             calendar.email_reply(r)
         except Exception:
             log.exception("calendar reply in received email %s failed", r.pk)
@@ -417,7 +417,7 @@ def thread_key(r):
     team (or sender), persona and subject without Re:/Fwd:."""
     if r.channel == "inapp" and r.mail_id and r.mail.thread:
         return f"m:{r.mail.thread}"
-    if r.channel == "chat":  # a team's turn in a SIMEX Messenger room (ops/messenger_desk.py)
+    if r.channel == "chat":  # a team's turn in a SimexOS Messenger room (ops/messenger_desk.py)
         return f"c:{(r.headers or {}).get('room', '')}"
     who = f"t{r.team_id}" if r.team_id else (r.from_addr or "").lower()
     return f"e:{who}:{r.persona or ''}:{clean_subject(r.subject)}"
@@ -428,7 +428,7 @@ def conversation(r):
     (an inject or an earlier answer), the team's messages, ExCon's answers. Each item is
     (kind, at, obj) with kind "inject" | "team" | "answer"."""
     key = thread_key(r)
-    if key.startswith("c:"):  # SIMEX Messenger: the room's turns to the personas and the personas' posts
+    if key.startswith("c:"):  # SimexOS Messenger: the room's turns to the personas and the personas' posts
         reps = [x for x in Response.objects.filter(channel="chat", team_id=r.team_id).exclude(status="ignored")
                 .select_related("person", "team") if thread_key(x) == key]
         items = [("team", x.received_at, x) for x in reps]

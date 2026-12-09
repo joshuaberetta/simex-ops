@@ -1,5 +1,5 @@
 {% extends "ops/base.html" %}
-{% block title %}Injects · SIMEX ops{% endblock %}
+{% block title %}Injects · SimexOS{% endblock %}
 {% block body %}
 <div class="bar">
   <h1>Injects <span class="muted">{{ total }}</span></h1>
@@ -48,10 +48,10 @@
     <span class="sep"></span>
     {% if channel_mode == 'per_inject' %}Channel: <button class="btn small" name="action" value="inapp">In-app</button>
     <button class="btn small" name="action" value="email" data-confirm="Send the selected injects by email instead?">Email</button>
-    {% else %}<span class="hint">Channel: {% if channel_mode == 'inapp' %}SIMEX Mail{% else %}email{% endif %} for all injects (<a href="/settings/#channel">Settings</a>)</span>{% endif %}
+    {% else %}<span class="hint">Channel: {% if channel_mode == 'inapp' %}SimexOS Mail{% else %}email{% endif %} for all injects (<a href="/settings/#channel">Settings</a>)</span>{% endif %}
     {% if channel_mode != 'email' %}<span class="sep"></span>
-    Personal email: <button class="btn small" name="action" value="also_email" data-confirm="Also email the selected injects to people's personal addresses when they are delivered in SIMEX Mail?" title="Delivered in SIMEX Mail and also emailed to each recipient's personal email">Also email</button>
-    <button class="btn small" name="action" value="no_email">SIMEX Mail only</button>{% endif %}
+    Personal email: <button class="btn small" name="action" value="also_email" data-confirm="Also email the selected injects to people's personal addresses when they are delivered in SimexOS Mail?" title="Delivered in SimexOS Mail and also emailed to each recipient's personal email">Also email</button>
+    <button class="btn small" name="action" value="no_email">SimexOS Mail only</button>{% endif %}
     <span class="grow"></span>
     <button type="button" class="link small" data-days="open">Expand all</button> · <button type="button" class="link small" data-days="close">Collapse all</button>
   </div>

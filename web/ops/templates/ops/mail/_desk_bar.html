@@ -9,11 +9,11 @@
     {% if st.npc %}<span class="gm-deskbar-npc">{% if st.npc.status == 'held' %}AI persona {{ st.npc.who }}'s answer is waiting to be sent: <a class="gm-link" href="#scheduled-answer">read, edit and send it</a>, or answer it yourself.{% elif st.npc.status == 'failed' %}AI persona {{ st.npc.who }}'s answer failed: <a class="gm-link" href="#scheduled-answer">try again</a> or answer it here.{% elif st.npc.status == 'skipped' %}AI persona {{ st.npc.who }} isn't answering this one: answer it here.{% elif st.npc.status == 'writing' %}AI persona {{ st.npc.who }} is drafting its answer: <b>no need to answer it here</b>.{% else %}AI persona {{ st.npc.who }} answers at {{ st.npc.due_at|time:"H:i" }}: <b>no need to answer it here</b>. <a class="gm-link" href="#scheduled-answer">Read the draft</a>: edit it, send it now, change the time or answer yourself.{% endif %}</span>{% endif %}
     {% if st.owner %}<span class="gm-deskbar-owner">{% if st.auto %}{% if st.mine %}Yours by the <a class="gm-link" href="/inbox/desk/assign/defaults/">default assignments</a>.{% else %}<b>{{ st.owner }}</b>'s by the <a class="gm-link" href="/inbox/desk/assign/defaults/">default assignments</a>.{% endif %}{% elif st.mine %}{% if st.assigned_by %}{{ st.assigned_by }} gave it to you.{% else %}You took it.{% endif %}{% elif st.assigned_by %}Assigned to <b>{{ st.owner }}</b> by {{ st.assigned_by }}.{% else %}Taken by <b>{{ st.owner }}</b>.{% endif %}</span>{% endif %}
   </div>
-  {% if st.triage %}<div class="gm-deskbar-ai"><span class="gm-label gm-st-ai">SIMEX AI</span>
+  {% if st.triage %}<div class="gm-deskbar-ai"><span class="gm-label gm-st-ai">SimexOS AI</span>
     {% if st.triage.need == 'none' %}No reply needed{% elif st.triage.need == 'optional' %}A reply is optional{% else %}Needs a reply{% endif %}{% if st.triage.urgency == 'high' %}, <b>urgent</b>{% elif st.triage.urgency == 'low' %}, not urgent{% endif %}{% if st.triage.ask %}: {{ st.triage.ask }}{% endif %}.
     <small>{{ st.triage.reason }}</small></div>
-  {% elif st.waiting and c.ai_status == 'queued' and desk_ai %}<div class="gm-deskbar-ai"><span class="gm-label gm-st-ai">SIMEX AI</span> reading it…</div>
-  {% elif st.waiting and c.ai_status == 'failed' and desk_ai %}<div class="gm-deskbar-ai"><span class="gm-label gm-st-ai">SIMEX AI</span> could not read it: {{ c.ai_error|truncatechars:120 }}</div>{% endif %}
+  {% elif st.waiting and c.ai_status == 'queued' and desk_ai %}<div class="gm-deskbar-ai"><span class="gm-label gm-st-ai">SimexOS AI</span> reading it…</div>
+  {% elif st.waiting and c.ai_status == 'failed' and desk_ai %}<div class="gm-deskbar-ai"><span class="gm-label gm-st-ai">SimexOS AI</span> could not read it: {{ c.ai_error|truncatechars:120 }}</div>{% endif %}
   <form method="post" action="/inbox/desk/mark/" class="gm-deskbar-acts">{% csrf_token %}
     <input type="hidden" name="threads" value="{{ thread }}">
     <input type="hidden" name="next" value="{{ request.get_full_path }}">
@@ -40,7 +40,7 @@
       <button class="gm-pill-btn" name="act" value="follow">{% if st.follow %}Change follow-up{% else %}Follow up{% endif %}</button>
       {% if st.follow %}<button class="gm-pill-btn" name="act" value="unfollow">Stop</button>{% endif %}
     </span>
-    {% if desk_ai and st.waiting and not st.triage and c.ai_status != 'queued' %}<button class="gm-pill-btn" name="act" value="triage" title="SIMEX AI reads whether it needs an answer">Ask SIMEX AI</button>{% endif %}
+    {% if desk_ai and st.waiting and not st.triage and c.ai_status != 'queued' %}<button class="gm-pill-btn" name="act" value="triage" title="SimexOS AI reads whether it needs an answer">Ask SimexOS AI</button>{% endif %}
     {% if next_waiting %}<a class="gm-pill-btn" href="{{ base }}/t/{{ next_waiting }}/?folder={{ folder }}">Next waiting →</a>{% endif %}
   </form>
 </div>

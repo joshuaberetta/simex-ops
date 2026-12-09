@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SIMEX Mail</title>
+<title>SimexOS Mail</title>
 <link rel="stylesheet" href="{% static 'ops/mail-login.css' %}">
 <link rel="manifest" href="/inbox/manifest.webmanifest">
 <link rel="apple-touch-icon" href="{% static 'ops/icon-180.png' %}">
-<meta name="apple-mobile-web-app-title" content="SIMEX Mail">
+<meta name="apple-mobile-web-app-title" content="SimexOS Mail">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#f6f8fc">
 <script>document.documentElement.className = "js";</script>
@@ -15,10 +15,10 @@
 <body class="sl">
 <main class="sl-card" data-step="{% if form.errors %}password{% else %}username{% endif %}">
   <div class="sl-head">
-    <svg class="sl-logo" width="48" height="36" viewBox="0 0 34 26" aria-label="SIMEX Mail"><rect x="1" y="2" width="32" height="22" rx="4" fill="#0b57d0"/><path d="M3 5l14 10L31 5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/></svg>
+    <svg class="sl-logo" width="48" height="36" viewBox="0 0 34 26" aria-label="SimexOS Mail"><rect x="1" y="2" width="32" height="22" rx="4" fill="#0b57d0"/><path d="M3 5l14 10L31 5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/></svg>
     <h1 class="sl-only-username">Sign in</h1>
     <h1 class="sl-only-password">Welcome</h1>
-    <p class="sl-sub sl-only-username">to continue to SIMEX Mail</p>
+    <p class="sl-sub sl-only-username">to continue to SimexOS Mail</p>
     <button type="button" class="sl-chip sl-only-password" data-back aria-label="Change username">
       <span class="sl-chip-av" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-3.3 0-8 1.7-8 5v1h16v-1c0-3.3-4.7-5-8-5z"/></svg></span>
       <span data-chip-name>{{ form.username.value|default:'' }}</span>
@@ -65,7 +65,7 @@
 </main>
 <footer class="sl-foot">
   <span>English (United Kingdom)</span>
-  <span class="sl-foot-links"><a href="{{ SOURCE_URL }}" target="_blank" rel="noopener" title="SIMEX Mail is open source under the AGPL-3.0">Source code</a><span>Help</span><span>Privacy</span><span>Terms</span></span>
+  <span class="sl-foot-links"><a href="{{ SOURCE_URL }}" target="_blank" rel="noopener" title="SimexOS Mail is open source under the AGPL-3.0">Source code</a><span>Help</span><span>Privacy</span><span>Terms</span></span>
 </footer>
 <script>
 (function () {

@@ -1,5 +1,5 @@
-"""Practice mode (PRODUCT-488): before the exercise, the teams try SIMEX Mail with a few built-in
-practice messages from a practice persona, and the help page's "How SIMEX Mail works" card
+"""Practice mode (PRODUCT-488): before the exercise, the teams try SimexOS Mail with a few built-in
+practice messages from a practice persona, and the help page's "How Mail works" card
 and glossary.
 
 Settings `practice_mode` (ExCon's Practice page, views_practice.py). While it is on, ExCon sends
@@ -8,7 +8,7 @@ Message of kind `practice`, always in-app, to the team inbox (and so its members
 practice persona (Sender LOCAL, made on demand, with an AI persona profile). It needs no live
 arming and never touches injects or the schedule; the subjects begin "Practice:" and each carries
 a banner. The teams' answers to the persona are Responses of kind `practice` (inbound.from_mail):
-out of the Replies tab, SIMEX AI's analyses and every figure. SIMEX AI answers them in character
+out of the Replies tab, SimexOS AI's analyses and every figure. SimexOS AI answers them in character
 when AI personas are on (npc.answers, every team, whatever the AI personas' scope), else the
 persona desk does (desk copies as for any persona). clear() removes the practice mail;
 Start afresh (reset.start_afresh) removes it all with the persona, and turns practice off.
@@ -24,16 +24,16 @@ from . import conf, render
 from .models import Mail, Message, Person, Response, Sender, Team, audit
 
 LOCAL = "simex-practice"  # the practice persona's username
-NAME = "SIMEX Practice"
+NAME = "SimexOS Practice"
 KIND = "practice"  # Message.kind and Response.kind
 BANNER = "PRACTICE: not part of the exercise. Nothing you do here counts."
 
 PROFILE = {
     "organisation": "Exercise Control (practice)",
-    "role": "Practice coordinator who helps the teams try SIMEX Mail before the exercise",
+    "role": "Practice coordinator who helps the teams try SimexOS Mail before the exercise",
     "personality": "Warm, brief and encouraging. Plain English, short sentences. Never pretends there is an emergency.",
     "knowledge": (
-        "SIMEX Mail is the exercise's email. The team inbox is shared by the whole team; each member may also have "
+        "SimexOS Mail is the exercise's email. The team inbox is shared by the whole team; each member may also have "
         "their own mailbox (My mail), which gets a copy of the team's mail. When writing, a member chooses From: the "
         "team's address or their own. Files are attached with the paper clip and opened from under a message. The "
         "search bar finds mail by words, sender or subject. The Help page has a short guide and a glossary of terms "
@@ -41,7 +41,7 @@ PROFILE = {
         "This is only practice: nothing counts, and Exercise Control clears it all before the exercise."),
     "boundaries": (
         "Never invent an emergency, a scenario, places or figures. Don't answer questions about the coming exercise's "
-        "story: say ExCon will brief the teams. Help only with using SIMEX Mail and the exercise's terms."),
+        "story: say ExCon will brief the teams. Help only with using SimexOS Mail and the exercise's terms."),
 }
 
 CSV_3W = (
@@ -54,10 +54,10 @@ CSV_3W = (
 
 MESSAGES = [
     {"key": "welcome", "title": "Welcome",
-     "subject": "Practice: Welcome to SIMEX Mail",
+     "subject": "Practice: Welcome to SimexOS Mail",
      "body": (
          "Hello {team_name},\n\n"
-         "Welcome to SIMEX Mail, the email you will use during the exercise. This is a practice message: nothing "
+         "Welcome to SimexOS Mail, the email you will use during the exercise. This is a practice message: nothing "
          "you do now counts, and it will all be cleared before the exercise starts.\n\n"
          "Things to try:\n"
          "- Star this message, or put a label on it.\n"
@@ -65,7 +65,7 @@ MESSAGES = [
          "- Open Help (the question mark at the top) for a short guide and the glossary of terms.\n"
          "- On your phone, turn on alerts so you know when new mail arrives.\n\n"
          "Two more practice messages are on their way: one with a file, one asking you to reply.\n\n"
-         "SIMEX Practice")},
+         "SimexOS Practice")},
     {"key": "file", "title": "A file to open",
      "subject": "Practice: a file to open",
      "body": (
@@ -74,17 +74,17 @@ MESSAGES = [
          "download it.\n\n"
          "During the exercise many messages come with documents: maps, reports, tables. You can also attach your "
          "own files when you write, with the paper clip.\n\n"
-         "SIMEX Practice"),
+         "SimexOS Practice"),
      "files": [("Practice 3W.csv", "text/csv", CSV_3W.encode())]},
     {"key": "reply", "title": "Please reply",
      "subject": "Practice: please reply",
      "body": (
          "Hello {team_name},\n\n"
-         "Please reply to this message: press Reply, write who you are and one question you have about SIMEX Mail, "
+         "Please reply to this message: press Reply, write who you are and one question you have about SimexOS Mail, "
          "then Send. If you have your own mailbox too, look at the From line before sending: it can be the team's "
          "address or yours.\n\n"
          "You will get an answer here, in the same conversation.\n\n"
-         "SIMEX Practice")},
+         "SimexOS Practice")},
 ]
 BY_KEY = {m["key"]: m for m in MESSAGES}
 
@@ -127,7 +127,7 @@ def set_mode(value, user=""):
 
 
 def set_ai(value):
-    """Whether SIMEX AI answers as the practice persona (its AI persona profile switched on)."""
+    """Whether SimexOS AI answers as the practice persona (its AI persona profile switched on)."""
     from .models import NpcProfile
     s = ensure_persona()
     NpcProfile.objects.filter(sender=s).update(enabled=bool(value))
@@ -139,7 +139,7 @@ def ai_on():
 
 
 def ai_answers():
-    """Whether SIMEX AI is answering the practice persona's mail right now (else the desk must)."""
+    """Whether SimexOS AI is answering the practice persona's mail right now (else the desk must)."""
     from . import ai, npc
     return ai_on() and npc.active() and ai.enabled()
 
@@ -243,10 +243,10 @@ def progress():
     return out
 
 
-# --- in SIMEX Mail ------------------------------------------------------------------------------
+# --- in SimexOS Mail ------------------------------------------------------------------------------
 
 def bar(v):
-    """The practice bar at the top of SIMEX Mail: for the teams and their leaders while practice
+    """The practice bar at the top of SimexOS Mail: for the teams and their leaders while practice
     is on (never the desk or ExCon's views)."""
     if not on() or v.desk or v.desk_person or (v.readonly and not v.leader) or not v.team:
         return None
@@ -264,7 +264,7 @@ def tips(v):
     replied = Response.objects.filter(team=v.team, persona=LOCAL, person=v.person).exists()
     answered = v.mails().filter(persona=LOCAL, message__kind="reply").exists()
     return {"steps": [
-        {"done": read, "text": "Open the message “Practice: Welcome to SIMEX Mail” in your inbox.", "wait": "welcome" not in got},
+        {"done": read, "text": "Open the message “Practice: Welcome to SimexOS Mail” in your inbox.", "wait": "welcome" not in got},
         {"done": False, "text": "Open the file in “Practice: a file to open”.", "wait": "file" not in got, "optional": True},
         {"done": replied, "text": "Reply to “Practice: please reply”: write a line, check From, press Send.",
          "wait": "reply" not in got},
@@ -273,7 +273,7 @@ def tips(v):
 
 
 def help_card(v):
-    """What the help page's "How SIMEX Mail works" card says for this mailbox: which sections
+    """What the help page's "How Mail works" card says for this mailbox: which sections
     apply (own mailbox, a single mailbox, From choices, the Drive)."""
     from . import drive
     personal = conf.flag("personal_mailboxes")

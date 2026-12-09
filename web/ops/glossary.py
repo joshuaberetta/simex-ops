@@ -1,4 +1,4 @@
-"""The glossary on SIMEX Mail's help page (views_inbox.guide, practice.help_card): the terms and
+"""The glossary on SimexOS Mail's help page (views_inbox.guide, practice.help_card): the terms and
 acronyms people meet in the exercise. ExCon edits it on the Practice page (Setting `glossary`,
 one "TERM: what it means" per line); empty = DEFAULT, a generic list of humanitarian and UNDAC
 terms (general public knowledge, never scenario content)."""
@@ -29,7 +29,7 @@ MIRA: Multi-Cluster/Sector Initial Rapid Assessment.
 NFI: Non-Food Items: blankets, jerrycans, kitchen sets, hygiene kits...
 OCHA: UN Office for the Coordination of Humanitarian Affairs.
 OSOCC: On-Site Operations Coordination Centre: the hub where international responders coordinate with each other and the LEMA.
-Persona: A person or organisation in the exercise, played by ExCon (sometimes with SIMEX AI).
+Persona: A person or organisation in the exercise, played by ExCon (sometimes with SimexOS AI).
 RC: Resident Coordinator: the head of the UN in a country.
 RDC: Reception and Departure Centre: where arriving international teams register, usually at the airport.
 SAR: Search and Rescue.

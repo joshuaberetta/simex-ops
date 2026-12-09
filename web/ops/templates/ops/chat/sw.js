@@ -1,4 +1,4 @@
-// SIMEX Messenger's service worker (scope /chat/, views_messenger.service_worker): its pushes, the
+// SimexOS Messenger's service worker (scope /chat/, views_messenger.service_worker): its pushes, the
 // app's own files (versioned by name in production: a new release, a new cache), and, so the app
 // opens with no connection, the app's page and the files and photos seen in it, kept per login
 // (the page says who, "hello"; wiped for another login or on sign-out). The chats themselves are
@@ -137,7 +137,7 @@ self.addEventListener("push", (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data && e.data.text() }; }
   e.waitUntil((async () => {
-    await self.registration.showNotification(d.title || "SIMEX Messenger", {
+    await self.registration.showNotification(d.title || "SimexOS Messenger", {
       body: d.body || "New message", tag: d.tag || "simex-chat", renotify: true, data: { url: d.url || "/chat/" },
       icon: "{{ icon }}", badge: "{{ icon }}",
     });

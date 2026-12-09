@@ -11,7 +11,7 @@ personas, not all their mail.
 ## 1. Copy the database (after the sim ends)
 
 **From the app (simplest):** Settings → Database dump: pick a speed (Gentle while people still
-use SIMEX Mail, Fast once nobody does) and **Download database dump**. The app's server runs
+use SimexOS Mail, Fast once nobody does) and **Download database dump**. The app's server runs
 `pg_dump` (it is already among the database's trusted sources, so there is no firewall to open)
 and streams it to your browser as it is made. Keep the tab open and don't deploy until it has
 finished. Then restore it locally, below.

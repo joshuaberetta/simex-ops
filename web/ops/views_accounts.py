@@ -1,5 +1,5 @@
 """Switching between the logins remembered in this browser (ops/accounts.py): the account menu
-of SIMEX Mail and of ExCon, and the sign-in page's "Continue as". Under /login/, so the mail
+of SimexOS Mail and of ExCon, and the sign-in page's "Continue as". Under /login/, so the mail
 host serves them too (middleware.MailHost)."""
 
 from django.conf import settings

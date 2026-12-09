@@ -1,5 +1,5 @@
 """The persona desk: ExCon role-players (People & logins, role desk; ExCon staff may open it
-too) sharing one SIMEX Mail mailbox (Mail team None, owner None; Viewer box "desk",
+too) sharing one SimexOS Mail mailbox (Mail team None, owner None; Viewer box "desk",
 /inbox/desk/) from which they write as any persona of the Senders tab but the team leader
 persona, which the leaders play, to teams or to members one by one.
 
@@ -297,7 +297,7 @@ def send(person, user, from_key, entries, subject, body, files=(), docs=(), pare
     answers gets its answer, else (or as another persona) a Message of kind desk in the same
     conversation. files: (filename, content type, data[, cid]: an image in body_html, the clean
     HTML of a formatted body, ops/richtext.py); docs: inject Attachments (forwarded).
-    idem(team, member): a deterministic idempotency key per recipient (SIMEX Calendar: per event,
+    idem(team, member): a deterministic idempotency key per recipient (SimexOS Calendar: per event,
     change and recipient; one already sent is not sent again); extra_files(team, member, channel):
     more files for that recipient (an invitation's .ics by email).
     copies: {"to": [...], "cc": [...]}, other personas it is also addressed to (copy_entries):
@@ -544,7 +544,7 @@ def on_now(threads, user_id=None):
 # and conversations an AI persona is about to answer (LATER), then the rest.
 
 ATTENTION, QUIET, LATER, REST = "attention", "quiet", "later", "rest"
-SECTIONS = [(ATTENTION, "Needs attention"), (QUIET, "Probably no reply needed (SIMEX AI)"),
+SECTIONS = [(ATTENTION, "Needs attention"), (QUIET, "Probably no reply needed (SimexOS AI)"),
             (LATER, "Later"), (REST, "Answered or nothing to answer")]
 URGENCY = {"high": 0, "normal": 1, "low": 2}
 
@@ -693,7 +693,7 @@ def mark(threads, act, user, name, minutes=None, note="", assignee=None):
         to = next((u for u in assignee_users() if str(u.id) == str(assignee or "")), None)
         if to is None:
             raise DeskError("Choose who on the desk it goes to.")
-    chats = [t for t in threads if t.startswith("chat:")]  # SIMEX Messenger rooms (ops/messenger_desk.py)
+    chats = [t for t in threads if t.startswith("chat:")]  # SimexOS Messenger rooms (ops/messenger_desk.py)
     threads = list(Mail.objects.filter(team=None, owner=None, thread__in=threads).order_by()
                    .values_list("thread", flat=True).distinct())
     if chats:
@@ -748,7 +748,7 @@ def mark(threads, act, user, name, minutes=None, note="", assignee=None):
 
 
 def _chat_latest(thread):
-    """A SIMEX Messenger room's latest post id (its DeskConversation counts posts, not Mail)."""
+    """A SimexOS Messenger room's latest post id (its DeskConversation counts posts, not Mail)."""
     from .models import Room
     return Room.objects.filter(pk=int(thread[5:]) if thread[5:].isdigit() else 0).values_list(
         "last_post_id", flat=True).first() or 0
@@ -1189,14 +1189,14 @@ def _about(threads):
         elif out[m.thread][1] is None and m.desk_team:
             out[m.thread] = (out[m.thread][0], m.desk_team, out[m.thread][2])
     chats = [t for t in threads if t.startswith("chat:")]
-    if chats:  # SIMEX Messenger rooms
+    if chats:  # SimexOS Messenger rooms
         from . import messenger_desk
         out.update(messenger_desk.about(chats))
     return out
 
 
 def thread_url(t):
-    """Where a desk conversation opens: its mail thread, or a SIMEX Messenger room on the desk."""
+    """Where a desk conversation opens: its mail thread, or a SimexOS Messenger room on the desk."""
     return f"/chat/desk/r/{t[5:]}/" if t.startswith("chat:") else f"/inbox/desk/t/{t}/"
 
 

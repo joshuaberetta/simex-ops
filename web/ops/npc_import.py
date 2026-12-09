@@ -1,5 +1,5 @@
 """AI persona profiles in bulk (AI personas → Import profiles): a spreadsheet (.xlsx) or CSV
-with a header row, one persona per row, keyed by its username (or its SIMEX Mail address):
+with a header row, one persona per row, keyed by its username (or its SimexOS Mail address):
 organisation, role, personality and voice, what they know and may share, boundaries, timing,
 office hours, and optionally whether it answers and sends on its own. Planned first (which
 persona each row is, whether it gives it a profile or changes one, flagging values that replace
@@ -8,7 +8,7 @@ ones set here), applied to the rows ExCon ticks. Export (the same columns) gives
 Only personas already on the Senders tab (add them there, or with Senders → Import, first);
 never the team leader persona or a {team} one. Empty cells leave a value as it is. New profiles
 are off unless the file says Answers on its own: yes. What a file puts in a profile reaches the
-teams through the persona's answers (and shapes Suggest a reply and ChatSIMEX), so it must hold
+teams through the persona's answers (and shapes Suggest a reply and AI chat), so it must hold
 only what the teams may learn, never control-side material."""
 
 import csv
@@ -24,7 +24,7 @@ TEXT_MAX = 20_000
 # Most specific names first: a column is claimed by the first field that names it.
 HEADERS = {
     "username": ("username", "user name", "persona username", "persona"),
-    "address": ("address in simex mail", "simex mail address", "alias", "address", "email", "email address"),
+    "address": ("address in simexos mail", "simexos mail address", "address in simex mail", "simex mail address", "alias", "address", "email", "email address"),
     "display_name": ("name shown", "display name", "name"),  # for the reader only: Senders owns it
     "organisation": ("organisation", "organization"),
     "role": ("role", "title", "job title"),
@@ -84,7 +84,7 @@ def read(name, data):
             cols, start = found, i + 1
             break
     if not cols:
-        raise ValueError("No header row with a Username (or Address in SIMEX Mail) column in the first 20 rows.")
+        raise ValueError("No header row with a Username (or Address in SimexOS Mail) column in the first 20 rows.")
     out = []
     for i, row in enumerate(grid[start:], start + 1):
         def cell(field, long=False):

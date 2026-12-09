@@ -1,4 +1,4 @@
-"""ChatSIMEX: the persona desk's chat with SIMEX AI. A desk member (or ExCon staff on the desk)
+"""AI chat: the persona desk's chat with SimexOS AI. A desk member (or ExCon staff on the desk)
 asks in their own words: what has been said about something already, how to answer a team,
 who a persona is. Claude looks things up in a short tool loop and answers with its sources.
 
@@ -45,9 +45,9 @@ MAX_TOKENS = 12000
 RESULT_CHARS = 14000  # per tool result
 HISTORY = 6  # earlier questions and answers sent with a new question
 STALE = suggest.STALE
-NAME = "ChatSIMEX"
+NAME = "AI chat"
 
-RULES = """You are ChatSIMEX, the assistant of the persona desk of an UNDAC simulation exercise: the ExCon role \
+RULES = """You are SimexOS AI, the assistant of the persona desk of an UNDAC simulation exercise: the ExCon role \
 players who answer, in character, the messages the teams send to the personas (government officials, UN agencies, \
 NGOs, media...). A desk member asks you something: what has been said about a subject already, what is coming, who a \
 persona or a name is, how to answer a team. Look it up, then answer them, as a colleague would, with your sources. \
@@ -68,7 +68,7 @@ other teams' mail to keep the persona consistent, and say so.
 persona can't know it. Use it only to brief the desk member; never in a draft.
 The people playing:
 - THE ROSTER (below, and the roster tool) is ExCon's own list of who is actually playing: each team's members, team \
-roles, team leader and SIMEX Mail addresses. For who is on a team, who leads it, who someone is among the \
+roles, team leader and SimexOS Mail addresses. For who is on a team, who leads it, who someone is among the \
 participants, always answer from the roster. Team lists in the exercise documents (stand-by messages, \
 deployment lists) are the scenario's fictional or planned teams: mention them only as that, if at all.
 - The personas tool lists every persona (organisation, category, AI or not); who briefs one.
@@ -168,7 +168,7 @@ TOOLS = [
     {"name": "roster",
      "description": "ExCon's roster of who is actually playing: each team (or one team, by name) with its team "
                     "address, team leader, members with their team roles and own addresses, whether each is active and "
-                    "when last seen in SIMEX Mail, and the team's desk conversations (how many, how many waiting).",
+                    "when last seen in SimexOS Mail, and the team's desk conversations (how many, how many waiting).",
      "input_schema": {"type": "object", "properties": {"team": {"type": "string"}}}},
     {"name": "personas",
      "description": "Every persona on the Senders list: username, name, address, organisation and role (AI persona "
@@ -581,7 +581,7 @@ def persona_brief(sc, s):
     lines = [f"persona:{s.local_part} | {fill(s.display_name or '', ctx) or s.local_part}"
              + (f" | category {s.category}" if s.category else "") + ("" if s.active else " | inactive")]
     if s.team_leader:
-        lines.append("The team leader persona: each team's own leader plays it in SIMEX Mail; the desk doesn't answer as it.")
+        lines.append("The team leader persona: each team's own leader plays it in SimexOS Mail; the desk doesn't answer as it.")
     if p:
         lines.append("AI persona: " + ("answers by itself" + ("" if p.auto_send else ", each answer held for ExCon")
                                        if p.enabled else "profile only (the desk answers)"))

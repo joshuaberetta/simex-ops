@@ -6,7 +6,7 @@ this reads every message in each team's mailboxes (team inbox, members' own, the
 copies counted once), in two passes:
 
   collect  each team's mail as conversations (corpus/team-<code>.json): no model.
-  map      SIMEX AI takes notes on every conversation and every message the team wrote
+  map      SimexOS AI takes notes on every conversation and every message the team wrote
            (audience, register, clarity, issues, a quote, the AI-written estimate), in
            batches cached by their input (map/<code>/<hash>.json): rerun safely.
   reduce   figures computed here from the notes and report.team_figures, then one write-up
@@ -692,7 +692,7 @@ and the persona desk's figures.
 - comparison: one or two sentences per team, the same yardsticks for each.
 - lessons_for_excon: what ExCon should learn, each with its area (design: scenario and flow; injects: wording, \
 timing, recipients, documents; personas_desk: how the personas and the desk played and answered; timing: pace and \
-load; platform: SIMEX Mail and the tools; assessment: rubrics, grading, AI readings), the lesson and its evidence.
+load; platform: SimexOS Mail and the tools; assessment: rubrics, grading, AI readings), the lesson and its evidence.
 - lessons_for_teams: lessons common to the teams, for the next course's briefing, with evidence across teams.
 - communication_by_audience: how the teams as a whole wrote to each kind of external party (government, UN \
 agencies, NGOs, media, donors...), naming the teams.

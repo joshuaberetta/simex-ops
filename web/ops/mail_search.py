@@ -1,4 +1,4 @@
-"""SIMEX Mail's search (PRODUCT-482): the search box's words and operators, Gmail-like.
+"""SimexOS Mail's search (PRODUCT-482): the search box's words and operators, Gmail-like.
 
   words, "a phrase"   in the subject, the text, the sender, the recipients, a file's name or
                       what a file says (ops/file_text.py); every word must be found

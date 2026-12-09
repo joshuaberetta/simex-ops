@@ -10,9 +10,9 @@ directly. It needs no data migration beyond the schema.
 Each team (four of them, independent of each other) has:
 
 - **Team members** (`Person.role = "member"`): the participants. That's the team's focal
-  point, or a few people who share **the team's single SIMEX Mail inbox**. As today.
+  point, or a few people who share **the team's single SimexOS Mail inbox**. As today.
 - **A team leader** (`Person.role = "tl"`): an ExCon person who monitors that team. Not a
-  participant. They sign in to SIMEX Mail like everyone else and get:
+  participant. They sign in to SimexOS Mail like everyone else and get:
   1. **My mail**: their own mailbox. Some injects go to it as well as to the team inbox,
      and they can write to and get mail from their team's members.
   2. **Team inbox**: a read-only view of their team's shared inbox. Opening mail there
@@ -41,7 +41,7 @@ leader sees only their own team. Only ExCon sees across teams (its existing tabs
 5. **Leaders' My mail gets only** injects marked "Also to team leaders" and the TL
    persona's traffic. Not ExCon's answers from other personas: the leader reads those in the
    Team inbox tab.
-6. **SIMEX Mail is the default channel**, so the leader features are in-app. With the email
+6. **SimexOS Mail is the default channel**, so the leader features are in-app. With the email
    channel, leaders only get email copies of "Also to team leaders" injects. No Sent mirror
    and no member ↔ leader mail.
 7. **Team-to-team mail stays an ExCon setting, off by default.** Address books never list
@@ -54,7 +54,7 @@ leader sees only their own team. Only ExCon sees across teams (its existing tabs
 10. **AI-written is an estimate.** It's shown in bands ("likely AI-assisted" ≥ 70, "possibly"
    40–69), always with Claude's stated signals and the words-per-minute figure. Never a bare
    percentage, never "detected".
-11. **Everyone signs in at SIMEX Mail** (`MAIL_URL`). `/inbox/` is the team inbox for a member
+11. **Everyone signs in at SimexOS Mail** (`MAIL_URL`). `/inbox/` is the team inbox for a member
    and My mail for a leader, so there's one URL and one credentials sheet, and push
    notifications and the home-screen app work for leaders too (scope `/inbox/`).
 
@@ -107,11 +107,11 @@ Access (`ops/access.py`):
 ## The TL persona is the leader
 
 The MEL's team leader persona (`undac-{team}-tl`, "UNDAC {team_name} TL") is played by
-each team's real leader, in SIMEX Mail:
+each team's real leader, in SimexOS Mail:
 
 - **Which persona:** `Sender.team_leader = BooleanField` (Senders tab: "This persona is the
   team leader"; at most one; the importer ticks it for a local part ending `-tl`). For team
-  t it fills to e.g. `undac-a-tl`. That's the leader's address and From name in SIMEX Mail
+  t it fills to e.g. `undac-a-tl`. That's the leader's address and From name in SimexOS Mail
   (`render.persona_address`), so members see the same "UNDAC Team A TL" whether ExCon or the
   leader wrote.
 - **One thread id in both boxes.** A conversation between a team and its leader has the
@@ -134,7 +134,7 @@ each team's real leader, in SIMEX Mail:
 - An inject from the TL persona with "Also to team leaders" ticked isn't put in the leader's
   Inbox too: they get the Sent copy only.
 - On the Replies tab, a Response to the TL persona shows whether the leader has already
-  answered it in SIMEX Mail, so ExCon doesn't answer twice.
+  answered it in SimexOS Mail, so ExCon doesn't answer twice.
 
 ## Address book and sending (`views_inbox.address_book`, `_resolve`, `_send`)
 
@@ -173,7 +173,7 @@ each team's real leader, in SIMEX Mail:
 
 ## Leader screens
 
-All in the SIMEX Mail shell (`templates/ops/mail/base.html`, refactored into blocks
+All in the SimexOS Mail shell (`templates/ops/mail/base.html`, refactored into blocks
 `topbar` / `tabs` / `side` / `main`). For leaders a **tab bar** sits under the top bar:
 
 ```

@@ -1,4 +1,4 @@
-"""Notes on mail, and SIMEX AI's reading of a conversation, beside it in SIMEX Mail (like the
+"""Notes on mail, and SimexOS AI's reading of a conversation, beside it in SimexOS Mail (like the
 comments in the margin of a document): for the persona desk, team leaders and ExCon, never
 the teams.
 
@@ -7,7 +7,7 @@ the teams.
   on the persona desk, by its members or ExCon), "leader" (a team leader's, in their own
   mailbox, the team inbox or a member's: that team's leader and ExCon) or "excon" (ExCon
   viewing a team's mailboxes at /inbox/as/: ExCon only). Notes lists: views_notes.py.
-- ThreadReview: SIMEX AI's summary of one conversation in one mailbox to date, read again when
+- ThreadReview: SimexOS AI's summary of one conversation in one mailbox to date, read again when
   a newer Mail lands in it, with a MailReview (good | fair | poor, a comment, short issues) of
   each email the team side wrote in it: on the desk, the teams' messages to the personas; in a
   team's mailboxes, those its members and leader wrote. Built from that mailbox's mail only
@@ -339,7 +339,7 @@ def prune():
 # --- what the thread view shows beside the conversation ------------------------------------------------
 
 def panel(v, acc, thread, mails):
-    """The side panel of a conversation: SIMEX AI's summary, and for each email (as shown, mails)
+    """The side panel of a conversation: SimexOS AI's summary, and for each email (as shown, mails)
     its assessment and the notes this viewer may read."""
     ids = [m.id for m in mails]
     notes = {}
@@ -399,7 +399,7 @@ def box_name(m):
 
 
 def entries(who, team=None, scopes=None, what="all", verdict="", q="", mine=None, limit=None):
-    """Notes and SIMEX AI's assessments, newest first, as dicts for the lists. who: the list's
+    """Notes and SimexOS AI's assessments, newest first, as dicts for the lists. who: the list's
     reader ("desk": the desk's notes and its mailbox's assessments; "leader": a team's leader
     notes and its mailboxes' assessments, team required; "excon": everything). team: only
     about that team; scopes: (ExCon) only those; mine: a User, only their notes."""
@@ -432,7 +432,7 @@ def entries(who, team=None, scopes=None, what="all", verdict="", q="", mine=None
     if what in ("all", "ai"):
         for r in revs.order_by("-created_at")[:limit]:
             m = r.mail
-            out.append({"kind": "ai", "at": r.created_at, "text": r.assessment, "by": "SIMEX AI", "scope": "",
+            out.append({"kind": "ai", "at": r.created_at, "text": r.assessment, "by": "SimexOS AI", "scope": "",
                         "edited": None, "verdict": r.verdict, "verdict_name": VERDICTS.get(r.verdict, r.verdict),
                         "issues": r.issues, **_mail_cols(m, who, m.desk_team if m.team_id is None else m.team)})
     out.sort(key=lambda e: e["at"], reverse=True)
@@ -470,7 +470,7 @@ def _mail_md(m, review=None, notes=(), body=True):
     if body:
         out += ["", _quote(m.body)]
     if review:
-        out += ["", f"**SIMEX AI assessment: {VERDICTS.get(review.verdict, review.verdict)}.** {review.assessment}"]
+        out += ["", f"**SimexOS AI assessment: {VERDICTS.get(review.verdict, review.verdict)}.** {review.assessment}"]
         if review.issues:
             out.append("Issues: " + "; ".join(review.issues))
     for n in notes:
@@ -480,7 +480,7 @@ def _mail_md(m, review=None, notes=(), body=True):
 
 
 def thread_markdown(v, acc, thread, mails):
-    """One conversation as Markdown: SIMEX AI's summary, then every email (its text, its
+    """One conversation as Markdown: SimexOS AI's summary, then every email (its text, its
     assessment, the notes this viewer may read), oldest first."""
     p = panel(v, acc, thread, mails)
     tr = p["review"]
@@ -488,7 +488,7 @@ def thread_markdown(v, acc, thread, mails):
     out = [f"# {mails[0].subject or '(no subject)'}" if mails else "# Conversation",
            f"Mailbox: {where} · {len(mails)} emails · exported {_when(timezone.now())}", ""]
     if tr and tr.summary:
-        out += ["## SIMEX AI: the conversation so far", "", tr.summary]
+        out += ["## SimexOS AI: the conversation so far", "", tr.summary]
         if tr.open_points:
             out += ["", "Still open:"] + [f"- {o}" for o in tr.open_points]
         out.append("")
@@ -526,7 +526,7 @@ def list_markdown(rows, title):
         tr = ThreadReview.objects.filter(box=box_key(k[0], k[1]), thread=k[2]).first()
         out += ["", f"## {m0.subject or '(no subject)'}", f"Mailbox: {box_name(m0)}" + (f" · team: {about.name}" if about else "")]
         if tr and tr.summary:
-            out += ["", f"SIMEX AI summary: {tr.summary}"]
+            out += ["", f"SimexOS AI summary: {tr.summary}"]
         for m in ms:
             out += ["", _mail_md(m, reviews.get(m.id) if m.id in show_ai else None, notes.get(m.id, []))]
     return "\n".join(out) + "\n"

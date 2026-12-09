@@ -5,8 +5,8 @@
 
 #show: report.with(title: d.team + " · Team leader", kicker: "Team leader debrief",
   subtitle: "For " + d.name + " · private", generated: d.generated,
-  note: [A private debrief for the team leader, from how the team was led in SIMEX Mail. The figures are computed by
-    ExCon's system; the text was drafted by SIMEX AI and reviewed by ExCon. Team members are numbered, not named.])
+  note: [A private debrief for the team leader, from how the team was led in SimexOS Mail. The figures are computed by
+    ExCon's system; the text was drafted by SimexOS AI and reviewed by ExCon. Team members are numbered, not named.])
 
 #lead(b.headline)
 

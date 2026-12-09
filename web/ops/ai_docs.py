@@ -1,6 +1,6 @@
 """Claude's reading of the files teams send (DocumentAnalysis), for ExCon and the team's leader.
 
-Every file a member or the team leader attaches (in SIMEX Mail, to anyone, or to an email to a
+Every file a member or the team leader attaches (in SimexOS Mail, to anyone, or to an email to a
 persona) is read once per team and file content: what it is, whether it answers the inject,
 and an estimate of how likely it was written with an AI assistant, from its text and the facts
 the file keeps about itself (ops/docscan.py: application, editing time, editing sessions,
@@ -44,7 +44,7 @@ def band(pct):
 
 def team_files():
     """(team id, sha256, values) of every stored file a team sent: what members and leaders
-    attached in SIMEX Mail (their Sent copy; never a forwarded inject document) and the files of
+    attached in SimexOS Mail (their Sent copy; never a forwarded inject document) and the files of
     emails teams sent in."""
     mail = (MailAttachment.objects.filter(HAS_FILE, attachment__isnull=True, cid="", mail__folder="sent",
                                           mail__team__isnull=False, mail__author__role__in=AUTHORS,

@@ -1,9 +1,9 @@
 {% extends "ops/base.html" %}
-{% block title %}Compose · SIMEX ops{% endblock %}
+{% block title %}Compose · SimexOS{% endblock %}
 {% block body %}
 <h1>Compose</h1>
 <p class="muted">Write as any persona to teams, team members, team leaders or other personas, now, without making an inject: the same as <b>Write as a persona</b> on the <a href="/inbox/desk/">persona desk</a>.
-One message per team or member ticked, in SIMEX Mail or by email as the delivery channel is (Settings). It is logged as kind <i>desk</i>: out of the injects' figures, but the teams' replies to it are matched like any other.</p>
+One message per team or member ticked, in SimexOS Mail or by email as the delivery channel is (Settings). It is logged as kind <i>desk</i>: out of the injects' figures, but the teams' replies to it are matched like any other.</p>
 <form method="post" action="/compose/" enctype="multipart/form-data" class="card form live-card" style="max-width:760px">{% csrf_token %}
   <label>From <span class="hint">every active persona but the team leader persona (the leaders play it)</span>
     <select name="from" required><option value="">Choose a persona…</option>
@@ -35,7 +35,7 @@ One message per team or member ticked, in SIMEX Mail or by email as the delivery
 
 <form method="post" action="/compose/meeting/" class="card form live-card" style="max-width:760px" id="meeting">{% csrf_token %}
   <h3>Invite to a meeting</h3>
-  <p class="small muted">A meeting, call or VTC on a persona's calendar (the persona desk's, SIMEX Calendar), with an invitation from the persona to each team, member or team leader ticked, in their SIMEX Mail with Yes / Maybe / No: as on the desk's calendar. Times are real (Nairobi); members see them in the scenario's time.</p>
+  <p class="small muted">A meeting, call or VTC on a persona's calendar (the persona desk's, SimexOS Calendar), with an invitation from the persona to each team, member or team leader ticked, in their SimexOS Mail with Yes / Maybe / No: as on the desk's calendar. Times are real (Nairobi); members see them in the scenario's time.</p>
   <label>As <select name="from" required><option value="">Choose a persona…</option>
       {% for p in personas %}<option value="p:{{ p.key|slice:'2:' }}">{{ p.name }} &lt;{{ p.addr }}&gt;</option>{% endfor %}
     </select></label>

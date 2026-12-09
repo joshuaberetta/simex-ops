@@ -1,4 +1,4 @@
-"""SIMEX Calendar, step 4: reminders (calendar.tick in the scheduler's main loop), the poll's
+"""SimexOS Calendar, step 4: reminders (calendar.tick in the scheduler's main loop), the poll's
 `cal`, the side bar's Upcoming, the persona desk's and ExCon's notices."""
 
 import json

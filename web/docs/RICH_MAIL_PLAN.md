@@ -2,7 +2,7 @@
 
 Two features, built on `main` step by step.
 
-## 1. Rich message bodies in SIMEX Mail
+## 1. Rich message bodies in SimexOS Mail
 
 Participants, team leaders and the persona desk write with formatting (bold, italics,
 underline, strikethrough, colour, lists, quotes, links) and put images in the text itself, as
@@ -13,7 +13,7 @@ in webmail: pasted, dropped or chosen from a toolbar button.
 - `Mail.html` and `Message.body_html`: the body as **clean** HTML (`ops/richtext.py`), empty
   when the message has no formatting (then the plain text says it all and nothing changes).
 - `Mail.body` / `Message.body` stay the **plain text** (`richtext.to_text`), so search,
-  snippets, SIMEX AI, reports, the network, the desk's readings and ChatSIMEX keep working on
+  snippets, SimexOS AI, reports, the network, the desk's readings and AI chat keep working on
   text and never see markup.
 - An image in the text is a file of the message with a `cid` (`MailAttachment.cid`,
   `MessageAttachment.cid`); the HTML refers to it only as `src="cid:<cid>"`, which is also how
@@ -61,7 +61,7 @@ first page load after it ships and then just a dot until they look again.
 - `WhatsNewSeen` (user, key, unique): what each login has seen. `whatsnew.for_user` gives
   the entries for that login and which are new.
 - Shown in every base: ExCon's Notifications panel (a What's new section at the top),
-  SIMEX Mail's notifications drawer (the bell: the desk's existing one gets the section; every
+  SimexOS Mail's notifications drawer (the bell: the desk's existing one gets the section; every
   other mailbox now has a bell too), the role players' pages. `static/ops/whatsnew.js` opens
   the drawer on load when something is new and posts `/whatsnew/seen/`, so the next load
   doesn't open it.

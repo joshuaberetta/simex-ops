@@ -1,4 +1,4 @@
-"""Team inboxes → Meetings in the mail (ExCon only): SIMEX AI finds the meetings already arranged
+"""Team inboxes → Meetings in the mail (ExCon only): SimexOS AI finds the meetings already arranged
 in the teams' mail (ops/cal_seed.py); ExCon checks them and puts them on the calendars."""
 
 from datetime import datetime

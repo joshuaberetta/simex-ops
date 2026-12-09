@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}SIMEX{% endblock %}</title>
+<title>{% block title %}SimexOS{% endblock %}</title>
 <link rel="stylesheet" href="{% static 'ops/app.css' %}">
 {% if excon %}<link rel="stylesheet" href="{% static 'ops/whatsnew.css' %}">{% endif %}
 {% block head %}{% endblock %}
@@ -12,7 +12,7 @@
 {% if excon %}<script>if (localStorage.getItem("excon-notices-pinned") === "1") document.body.classList.add("nt-pinned");</script>{% endif %}
 <header class="top">
   {% if excon %}
-  <div class="brand">SIMEX <span>ops</span></div>
+  <div class="brand">SimexOS</div>
   <nav class="tabs" aria-label="ExCon">
     <a href="/injects/" class="{% if tab == 'injects' %}on{% endif %}">Injects</a>
     <a href="/replies/" class="{% if tab == 'replies' %}on{% endif %}">Replies{% if new_responses %} <span class="badge">{{ new_responses }}</span>{% endif %}</a>
@@ -36,7 +36,7 @@
     <a href="/inbox/?folder=sent" class="{% if folder == 'sent' %}on{% endif %}">Sent</a>
     <a href="/inbox/compose/">New message</a>
   </nav>
-  {% else %}<div class="brand">SIMEX</div>{% endif %}
+  {% else %}<div class="brand">SimexOS</div>{% endif %}
   {% if user.is_authenticated %}
   <div class="logout">{% if excon %}<button type="button" class="nt-toggle" data-nt-toggle aria-controls="notices" aria-expanded="false" title="Notifications">Notifications <span class="badge" data-nt-count hidden></span>{% if whatsnew.new %}<span class="wn-dot" data-wn-dot title="What's new"></span>{% endif %}</button><a href="/help/" class="help{% if tab == 'help' %} on{% endif %}">Help</a>{% endif %}
     <details class="acct">{% comment %}the account menu: other logins in this browser (ops/accounts.py){% endcomment %}
@@ -55,13 +55,13 @@
 {% if excon %}
 <div class="statusbar">
   <span class="realclock"><small class="muted">Real time · Africa/Nairobi</small><span class="clock" data-tz="{{ TIME_ZONE|default:'Africa/Nairobi' }}">{% now "D d M H:i" %}</span></span>
-  <a href="/settings/#sim" class="simwidget{% if not sim.on %} off{% endif %}" data-excon-sim-box title="{% if sim.on %}The simulation clock: the date and time SIMEX Mail shows the teams{% if sim.js.rate != 1 %} (×{{ sim.js.rate }} real speed){% endif %}{% else %}Simulation clock off: SIMEX Mail shows the real time. Click to set it.{% endif %}"{% if not sim.on %} hidden{% endif %}>
+  <a href="/settings/#sim" class="simwidget{% if not sim.on %} off{% endif %}" data-excon-sim-box title="{% if sim.on %}The simulation clock: the date and time SimexOS Mail shows the teams{% if sim.js.rate != 1 %} (×{{ sim.js.rate }} real speed){% endif %}{% else %}Simulation clock off: SimexOS Mail shows the real time. Click to set it.{% endif %}"{% if not sim.on %} hidden{% endif %}>
     <span class="cal" aria-hidden="true"><span data-xsim-mon>{% if sim.on %}{{ sim.now|date:"M" }}{% endif %}</span><b data-xsim-day>{% if sim.on %}{{ sim.now|date:"j" }}{% endif %}</b></span>
     <span class="simtext"><small>Simulation{% if sim.on and sim.js.rate != 1 %} <span data-xsim-rate>×{{ sim.js.rate }}</span>{% else %} <span data-xsim-rate></span>{% endif %}</small><b data-xsim-time>{% if sim.on %}{{ sim.now|date:"H:i" }}{% endif %}</b><small data-xsim-date>{% if sim.on %}{{ sim.now|date:"D j M Y" }}{% endif %}</small></span>
   </a>{% if sim.on %}{{ sim.js|json_script:"excon-sim" }}{% endif %}
   <a href="/settings/#sim" class="pill safe" data-excon-sim-off{% if sim.on %} hidden{% endif %}>Simulation clock off</a>
   {% if cfg.live_armed == '1' %}<span class="pill live">LIVE ARMED</span>{% else %}<span class="pill safe">Live disarmed</span>{% endif %}
-  <a href="/settings/#channel" class="pill {% if channel_mode == 'inapp' %}warn{% else %}safe{% endif %}" title="How injects are delivered">via {% if channel_mode == 'inapp' %}SIMEX Mail{% elif channel_mode == 'email' %}email{% else %}per-inject channel{% endif %}</a>
+  <a href="/settings/#channel" class="pill {% if channel_mode == 'inapp' %}warn{% else %}safe{% endif %}" title="How injects are delivered">via {% if channel_mode == 'inapp' %}SimexOS Mail{% elif channel_mode == 'email' %}email{% else %}per-inject channel{% endif %}</a>
   {% if channel_mode != 'inapp' and mailer_name != 'resend' %}<span class="pill warn">Mailer: {{ mailer_name }} (emails are not really sent)</span>{% endif %}
   {% if cfg.paused == '1' %}<span class="pill paused">ALL SENDING PAUSED</span>{% endif %}
   <span class="muted">Scheduler: {% if scheduler_age is None %}never ran{% elif scheduler_age < 120 %}{{ scheduler_age }}s ago{% else %}<b class="err">{{ scheduler_age }}s ago: is the worker running?</b>{% endif %}</span>
@@ -82,7 +82,7 @@
   {% for m in messages %}<div class="flash {% if m.tags == 'success' %}ok{% elif m.tags == 'warning' %}warn{% elif m.tags == 'error' %}error{% else %}ok{% endif %}">{{ m }}</div>{% endfor %}
   {% block body %}{% endblock %}
 </main>
-<footer class="foot">SIMEX ops is open source under the AGPL-3.0. <a href="{{ SOURCE_URL }}" target="_blank" rel="noopener">Source code on GitHub</a></footer>
+<footer class="foot">SimexOS is open source under the AGPL-3.0. <a href="{{ SOURCE_URL }}" target="_blank" rel="noopener">Source code on GitHub</a></footer>
 {% if excon %}<aside class="notices" id="notices" aria-label="Notifications" hidden>
   <div class="nt-head">
     <b>Notifications</b>

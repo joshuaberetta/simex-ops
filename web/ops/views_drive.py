@@ -1,4 +1,4 @@
-"""The teams' Drive (ops/drive.py) in SIMEX Mail: <mailbox base>/drive/ (the team inbox's, a
+"""The teams' Drive (ops/drive.py) in SimexOS Mail: <mailbox base>/drive/ (the team inbox's, a
 member's own and the team leader's are the same Drive; ExCon reads a team's at
 /inbox/as/<team>/drive/), and ExCon's list of every team's Drive and products (/drive/)."""
 

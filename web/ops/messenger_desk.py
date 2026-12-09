@@ -1,11 +1,11 @@
-"""The persona desk's side of SIMEX Messenger (web/docs/MESSENGER_PLAN.md, step 3): personas in
+"""The persona desk's side of SimexOS Messenger (web/docs/MESSENGER_PLAN.md, step 3): personas in
 rooms, a team's turns to them as Responses, the personas' posts as Messages, and the desk's
 Chats console (/chat/desk/: views_messenger, mode "desk").
 
 A team-side *turn* is the consecutive posts of one author in a room with a persona, closed by a
 gap of TURN_GAP, a post by anyone else, or TURN_MAX posts: one Response (channel "chat",
 headers {"room": id}, thread key c:<room>), grown as posts are added and marked fetched when it
-closes, so SIMEX AI reads it once, whole (ai.pending_replies only reads fetched ones). Its persona
+closes, so SimexOS AI reads it once, whole (ai.pending_replies only reads fetched ones). Its persona
 is who it is addressed to: the persona of a direct room, an @mention, a reply to a persona's post,
 the room's only persona; else nobody (it is "Chatter" on the desk, never queued for an AI persona).
 
@@ -94,7 +94,7 @@ def _address(p, room, personas):
 
 
 def close_turns(room, except_response=None):
-    """Every open turn of the room closed (fetched: SIMEX AI may read it)."""
+    """Every open turn of the room closed (fetched: SimexOS AI may read it)."""
     qs = Response.objects.filter(channel="chat", fetched=False, headers__room=room.id)
     if except_response is not None:
         qs = qs.exclude(pk=except_response.pk)
@@ -174,7 +174,7 @@ def _auto_assign(t, persona, team_id):
 
 
 def tick(now=None):
-    """The scheduler's main loop: turns quiet for TURN_GAP are closed (SIMEX AI reads them)."""
+    """The scheduler's main loop: turns quiet for TURN_GAP are closed (SimexOS AI reads them)."""
     now = now or timezone.now()
     n = 0
     for r in Response.objects.filter(channel="chat", fetched=False).only("id", "received_at"):

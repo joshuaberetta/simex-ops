@@ -1,4 +1,4 @@
-"""AI personas (ops/npc.py) with a fake model client: intake, timing, answers in SIMEX Mail and
+"""AI personas (ops/npc.py) with a fake model client: intake, timing, answers in SimexOS Mail and
 by email, ExCon's queue and sandbox, Generate with AI, the team leader's tab."""
 
 import json

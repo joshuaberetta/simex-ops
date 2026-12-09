@@ -1,6 +1,6 @@
 """The teams' Drive (ops/drive.py, views_drive.py): a shared space per team, its versions and
 products; teams never cross; ExCon reads it read-only and comments; it is in the Files lists,
-SIMEX AI's document readings, backups and Start afresh."""
+SimexOS AI's document readings, backups and Start afresh."""
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 

@@ -1,7 +1,7 @@
 """Who signed in, when, and what they did since: each Person's sign-ins, sign-outs and failed
 sign-ins (LoginEvent, from Django's auth signals), when they were last seen (Person.last_seen_at,
 stamped by middleware.LastSeen at most once a minute) and their timeline on People & logins →
-activity (sign-ins, what they did in SIMEX Mail, what they read and downloaded, what they sent)."""
+activity (sign-ins, what they did in SimexOS Mail, what they read and downloaded, what they sent)."""
 
 import re
 from datetime import timedelta
@@ -103,7 +103,7 @@ ACTION_TEXT = {"star": "Starred", "unstar": "Unstarred", "read": "Marked read", 
                "search": "Searched", "filter": "Filtered the list", "draft": "Saved a draft", "send": "Sent",
                "cal_create": "Added an event", "cal_update": "Changed an event", "cal_cancel": "Deleted an event",
                "cal_rsvp": "Answered an invitation"}
-GROUPS = {"signin": "Sign-ins", "mail": "In SIMEX Mail", "read": "Reading", "sent": "Sent"}
+GROUPS = {"signin": "Sign-ins", "mail": "In Mail", "read": "Reading", "sent": "Sent"}
 
 
 def _box(person, team_id, owner_id):
@@ -124,7 +124,7 @@ def timeline(person, limit=500, group=""):
             if e.method == "switch":  # several logins in one browser (ops/accounts.py)
                 text = SWITCH_TEXT.get(e.kind, text)
             items.append({"at": e.at, "group": "signin", "text": text,
-                          "detail": " · ".join(x for x in (device(e.user_agent), "SIMEX Mail" if e.host == "mail" else "", e.ip) if x),
+                          "detail": " · ".join(x for x in (device(e.user_agent), "SimexOS Mail" if e.host == "mail" else "", e.ip) if x),
                           "warn": e.kind == "failed", "ua": e.user_agent})
     if group in ("", "mail"):
         acts = list(MailAction.objects.filter(person=person).order_by("-at")[:limit])
@@ -141,7 +141,7 @@ def timeline(person, limit=500, group=""):
                 extra = ""
                 what = f"a {d['kind']} in {what}" if what else f"a {d['kind']}"
             where = _box(person, a.team_id, a.owner_id)
-            if a.action.startswith("cal_"):  # SIMEX Calendar: the calendar of that mailbox
+            if a.action.startswith("cal_"):  # SimexOS Calendar: the calendar of that mailbox
                 where = where.replace("inbox", "calendar").replace("mailbox", "calendar")
             items.append({"at": a.at, "group": "mail", "text": " ".join(x for x in (ACTION_TEXT.get(a.action, a.action), what) if x),
                           "detail": " · ".join(x for x in (f"“{extra}”" if extra else "", "in " + where) if x)})

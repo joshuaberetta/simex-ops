@@ -1,14 +1,14 @@
-# SIMEX Calendar and the app drawer: build plan
+# SimexOS Calendar and the app drawer: build plan
 
 Teams arrange meetings by email all through the exercise: a coordination meeting at the OSOCC,
 a call with the Ministry, a VTC with the Resident Coordinator, a meeting between two teams. Today
 those arrangements stay in the mail threads. Nobody, the persona desk included, can see what was
 agreed, who is meant to be there or what comes next.
 
-SIMEX Calendar is a second app in SIMEX Mail, in the style of Google Calendar. Every account
+SimexOS Calendar is a second app in SimexOS Mail, in the style of Google Calendar. Every account
 (members, team leaders, the persona desk, ExCon viewing as a team) can schedule a meeting, invite
 people, teams and personas, answer invitations and get reminders. It opens from a new **app
-drawer** in the SIMEX Mail header (the grid of dots).
+drawer** in the SimexOS Mail header (the grid of dots).
 
 The rules in `CLAUDE.md` still apply:
 
@@ -43,7 +43,7 @@ The rules in `CLAUDE.md` still apply:
    `simclock.at(real)`, and `simclock.real_at(sim)` is the inverse. Applied this way:
    - Team leaders, the persona desk and ExCon see the real time, with the scenario time beside
      it (◷).
-   - Members keep the `CLAUDE.md` rule and never see a real date in SIMEX Mail. When the
+   - Members keep the `CLAUDE.md` rule and never see a real date in SimexOS Mail. When the
      simulation clock is on, they see and enter the scenario time only, converted back to real
      time on save. When it is off, everyone sees real time.
    - Reminders run on real time.
@@ -66,11 +66,11 @@ The rules in `CLAUDE.md` still apply:
    organisation is a new participant-facing field, `Sender.organisation` (for example
    "Ministry of Interior"). It is set on the Senders tab and in the senders import/export.
    `Sender.category` stays ExCon-only.
-7. **No AI for participants.** SIMEX AI never proposes or creates events for members or leaders,
+7. **No AI for participants.** SimexOS AI never proposes or creates events for members or leaders,
    because arranging meetings is part of what is being exercised. For the desk, "Add to
    calendar" suggestions from a team's email are a later, optional step (step 6).
 8. **The calendar is in-app only at first.** When injects go by email (`channel_mode` email),
-   participants don't use SIMEX Mail, so step 7 adds `.ics` invitations to the email channel.
+   participants don't use SimexOS Mail, so step 7 adds `.ics` invitations to the email channel.
 9. **Leaders see members' own calendars read-only** (decided), as they read members' own
    mailboxes.
 
@@ -88,7 +88,7 @@ CalendarEvent
   status         confirmed | cancelled
   sequence       bumped on every change that matters to attendees (time, place, cancel)
   source_mail    FK Mail, null: "made from this email"
-  seeded         FK CalendarSeed, null: found in the mail by SIMEX AI (step 3)
+  seeded         FK CalendarSeed, null: found in the mail by SimexOS AI (step 3)
   created_by     Person, null (ExCon from Compose / desk staff)
   is_test        the Test team's
   created_at, updated_at
@@ -176,7 +176,7 @@ only for calendars the viewer can already read:
 
 There is no cross-team free/busy.
 
-## Screens (SIMEX Mail, `templates/ops/mail/calendar/`)
+## Screens (SimexOS Mail, `templates/ops/mail/calendar/`)
 
 - URL: `<mailbox base>/calendar/`, mounted in `mail_patterns`, so the existing mailbox bases
   give it for free:
@@ -263,14 +263,14 @@ once people are used to it.
 ## Seeding the calendar from the mail (step 3)
 
 The calendar arrives part way through the exercise, so the meetings the teams have already
-proposed or agreed by email are in the mail, not on any calendar. ExCon has SIMEX AI find them,
+proposed or agreed by email are in the mail, not on any calendar. ExCon has SimexOS AI find them,
 checks what it found, and puts the right ones on the calendars.
 
 **Where.** ExCon only: Calendar / Meetings → **Find meetings in the mail**, for one team or all
-of them, optionally between two dates. SIMEX AI's suggestions stay with ExCon, as everywhere.
+of them, optionally between two dates. SimexOS AI's suggestions stay with ExCon, as everywhere.
 With `AI_PROVIDER` off, the button is disabled and says why.
 
-**What SIMEX AI reads.** The participant-facing mail threads only:
+**What SimexOS AI reads.** The participant-facing mail threads only:
 
 - the team inboxes
 - members' and leaders' own mailboxes
@@ -283,7 +283,7 @@ joins the scans in `tests/test_roleplay.py` and `test_suggest.py`.
 `cal_seed`. Progress shows on the page, and a `Notice` says when it is done. Tests use
 `ai.set_client(fake)`.
 
-**What SIMEX AI returns.** A list of candidate meetings. Each candidate has:
+**What SimexOS AI returns.** A list of candidate meetings. Each candidate has:
 
 - a title
 - start and end, as real times: the mail's wording ("tomorrow at 10:00") is resolved against
@@ -348,7 +348,7 @@ Start afresh removes them.
   write routes.
 - `tests/test_roleplay.py` and `test_suggest.py` scan participant-facing modules:
   `calendar.py` and `views_calendar.py` are in the scans.
-- `MANUAL.md` (5.14 SIMEX Calendar and the app drawer), `PARTICIPANT_GUIDE.md`,
+- `MANUAL.md` (5.14 SimexOS Calendar and the app drawer), `PARTICIPANT_GUIDE.md`,
   `LEADER_GUIDE.md`, `DESK_GUIDE.md`, `README.md` and `CLAUDE.md`.
 - AGPL source link: the calendar page extends the mail base, and its own side bar keeps the
   link.
@@ -362,7 +362,7 @@ Start afresh removes them.
    - Create, edit and delete events with no guests, by drag too.
    - Real times, shown to members in scenario time (`simclock.at` / `real_at`).
    - `MailAction`s, reset and backup.
-   - The drawer, in SIMEX Mail and on the role players' pages.
+   - The drawer, in SimexOS Mail and on the role players' pages.
    - Tests: teams never cross, read-only views can't write, members never get a real date.
      Manual.
 2. **Invitations.** *Built.*
@@ -383,7 +383,7 @@ Start afresh removes them.
        can't write to personas.
      - An event with guests can't be moved to another calendar.
      - Clashes are listed from the events already loaded on the page.
-3. **Seed the calendar from the mail** (below). *Built:* Team inboxes → **Meetings in the mail** (`/meetings/`, `ops/cal_seed.py`, `views_cal_seed.py`); items checked against their evidence mails' keys on creation and on every edit. ExCon has SIMEX AI find the meetings already
+3. **Seed the calendar from the mail** (below). *Built:* Team inboxes → **Meetings in the mail** (`/meetings/`, `ops/cal_seed.py`, `views_cal_seed.py`); items checked against their evidence mails' keys on creation and on every edit. ExCon has SimexOS AI find the meetings already
    proposed or agreed in the mail, reviews them, and applies them quietly as guest events. This
    step comes after invitations because seeded events need guests.
 4. **Personas and the desk.** *Built* (`Sender.organisation`; who plays it on the event, Take / Give to through `desk.mark`, the desk calendar's Show filter; desk notices of invitations, changes, cancellations; Compose → Invite to a meeting; AI personas checked to leave invitations to the desk).
@@ -393,10 +393,10 @@ Start afresh removes them.
    - ExCon Compose's "Invite to a meeting".
 5. **Reminders.** *Built* (Settings → Calendar, `cal_lead`; the desk's who-plays-it is still step 4). `calendar.tick`, push, the toast from `/poll/`, drawer badges, Upcoming in the
    side bar, and the `cal-unstaffed` Notice.
-6. **ExCon and extras.** *Built* (Team inboxes → Meetings, `/meetings/`, with Find meetings in the mail at `/meetings/find/`; Make a role play through `roleplay.from_event`; `report.calendar_figures`; the Network checked; SIMEX AI's "this email proposes a meeting" for the desk left out: Meetings in the mail covers it). The Meetings view and export, "Make a role play", reports, and
-   (optional, desk only) SIMEX AI's "this email proposes a meeting" suggestion, run in the AI
+6. **ExCon and extras.** *Built* (Team inboxes → Meetings, `/meetings/`, with Find meetings in the mail at `/meetings/find/`; Make a role play through `roleplay.from_event`; `report.calendar_figures`; the Network checked; SimexOS AI's "this email proposes a meeting" for the desk left out: Meetings in the mail covers it). The Meetings view and export, "Make a role play", reports, and
+   (optional, desk only) SimexOS AI's "this email proposes a meeting" suggestion, run in the AI
    loop.
-7. **The email channel.** *Built* (`ops/ics.py`; the desk's and Compose's invitations by email carry the .ics; iMIP REPLYs set the answers in `inbound.fetch`). The teams only reach SIMEX Calendar in SIMEX Mail, so in the email channel only the desk and ExCon invite. All the steps of this plan are built; left out on purpose: SIMEX AI's "this email proposes a meeting" suggestion on the desk (Meetings in the mail covers the need). `.ics` (METHOD REQUEST / CANCEL) attached to invitation emails, and
+7. **The email channel.** *Built* (`ops/ics.py`; the desk's and Compose's invitations by email carry the .ics; iMIP REPLYs set the answers in `inbound.fetch`). The teams only reach SimexOS Calendar in SimexOS Mail, so in the email channel only the desk and ExCon invite. All the steps of this plan are built; left out on purpose: SimexOS AI's "this email proposes a meeting" suggestion on the desk (Meetings in the mail covers the need). `.ics` (METHOD REQUEST / CANCEL) attached to invitation emails, and
    iMIP REPLY parsing in `inbound`.
 
 Each step is deployable alone, and the tests pass at each.

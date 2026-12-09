@@ -117,7 +117,7 @@ def _save(request, p):
     s.inapp_local, s.domain = ("" if inapp == local else inapp), domain
     clash = next((o for o in Sender.objects.exclude(pk=s.pk) if o.inapp_address == s.inapp_address), None)
     if clash:
-        return f"{s.inapp_address} is already the SIMEX Mail address of {clash.local_part}."
+        return f"{s.inapp_address} is already the SimexOS Mail address of {clash.local_part}."
     s.active = P.get("active") == "1"
     for f in ("organisation", "role"):
         setattr(p, f, (P.get(f) or "").strip()[:200])

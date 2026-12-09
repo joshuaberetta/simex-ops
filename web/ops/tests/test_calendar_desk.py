@@ -1,4 +1,4 @@
-"""SIMEX Calendar, step 4: personas and the persona desk. The organisation a persona speaks for
+"""SimexOS Calendar, step 4: personas and the persona desk. The organisation a persona speaks for
 (shown to the teams; its category never), who on the desk plays a persona's meeting (the desk's
 eyes only), ExCon's Compose → Invite to a meeting, AI personas leaving invitations to the desk,
 the desk's notices, and the Calendar tab."""

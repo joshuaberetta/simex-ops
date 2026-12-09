@@ -1,7 +1,7 @@
 {% extends "ops/mail/base.html" %}{% load static ops %}
 {% block title %}Calendar{% endblock %}
 {% block head %}<meta name="simex-page" content="calendar">{% endblock %}
-{% block search %}<div class="cal-brand">{% icon "event" 22 %}<span>SIMEX <b>Calendar</b></span></div>{% endblock %}
+{% block search %}<div class="cal-brand">{% icon "event" 22 %}<span>SimexOS <b>Calendar</b></span></div>{% endblock %}
 {% block side %}<nav class="gm-side cal-side" data-cal-side>
   {% if not cal.readonly %}<button class="gm-compose-btn" type="button" data-cal-create>{% icon "add" 24 %}<span>Create</span></button>
   {% else %}<div class="gm-ro-note">{% icon "eye" 20 %}<span>{% if v.leader_mode %}{{ team.name }}'s calendar, read-only.{% elif v.member_box and v.readonly %}{{ v.owner.name }}'s calendar, read-only.{% else %}Read-only: you can see these calendars but not change them.{% endif %}</span></div>{% endif %}

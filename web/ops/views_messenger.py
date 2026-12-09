@@ -1,5 +1,5 @@
-"""SIMEX Messenger's pages (ops/messenger.py): its own home-screen app at /chat/ (manifest,
-service worker and push subscriptions of its own, so on a phone it is an app beside SIMEX Mail),
+"""SimexOS Messenger's pages (ops/messenger.py): its own home-screen app at /chat/ (manifest,
+service worker and push subscriptions of its own, so on a phone it is an app beside SimexOS Mail),
 a team leader's read-only view of their team's chats (/chat/team/) and ExCon's (/chats/).
 
 The app is one page (templates/ops/chat/app.html, static/ops/messenger.js) over JSON: the room
@@ -33,7 +33,7 @@ def chat_view(mode=""):
         @wraps(view)
         def wrapper(request, *args, **kwargs):
             if not mx.enabled():
-                raise Http404("SIMEX Messenger is off.")
+                raise Http404("SimexOS Messenger is off.")
             if mode == "" and not (participant_of(request.user) or leader_of(request.user)):
                 if is_excon(request.user):
                     return redirect("/chats/")
@@ -41,7 +41,7 @@ def chat_view(mode=""):
                     return redirect("/inbox/desk/")
                 if rp_of(request.user):
                     return redirect("/inbox/rp/")
-                raise PermissionDenied("SIMEX Messenger is for the teams and their leaders.")
+                raise PermissionDenied("SimexOS Messenger is for the teams and their leaders.")
             if mode == "desk" and not (desk_of(request.user) or is_excon(request.user)):
                 raise PermissionDenied("Persona desk only.")
             v = mx.ChatViewer(request.user, mode)
@@ -358,7 +358,7 @@ def manifest(request):
              for n in (192, 512)]
     icons.append({"src": static("ops/chat-512.png"), "sizes": "512x512", "type": "image/png", "purpose": "maskable"})
     start = signin.path(request.user) + "?app=chat" if signin.can_use(request.user) else "/chat/"
-    resp = JsonResponse({"name": "SIMEX Messenger", "short_name": "Messenger", "id": "/chat/", "start_url": start,
+    resp = JsonResponse({"name": "SimexOS Messenger", "short_name": "Messenger", "id": "/chat/", "start_url": start,
                          "scope": "/", "display": "standalone", "background_color": "#ffffff",
                          "theme_color": "#0f7b5f", "icons": icons}, content_type="application/manifest+json")
     resp["Cache-Control"] = "private, no-cache"

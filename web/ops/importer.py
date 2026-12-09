@@ -217,7 +217,7 @@ def _cut(v, n):
 
 def _split_shared_usernames(records):
     """news@cnn.com and news@reuters.com in one MEL are two personas: their usernames become
-    cnn-news and reuters-news, with news as the username shown in SIMEX Mail."""
+    cnn-news and reuters-news, with news as the username shown in SimexOS Mail."""
     domains = {}
     for r in records:
         if r["sender_local"] and r["sender_domain"]:
@@ -374,7 +374,7 @@ def apply(records, overwrite_local=False, cancel_missing=False, sender_domains=F
 
 def sender_domains(records):
     """{username: (username shown, domain)} from the MEL for the senders in the file that have
-    no SIMEX Mail domain yet (or don't exist yet): what "use the MEL's sender domains" sets."""
+    no SimexOS Mail domain yet (or don't exist yet): what "use the MEL's sender domains" sets."""
     have = dict(Sender.objects.values_list("local_part", "domain"))
     out = {}
     for r in records:
@@ -386,7 +386,7 @@ def sender_domains(records):
 
 def ensure_senders(records, use_domains=False):
     """Create the senders the MEL uses. With use_domains, a sender without a domain takes the
-    MEL's (SIMEX Mail shows it); a domain set on the Senders tab is never changed."""
+    MEL's (SimexOS Mail shows it); a domain set on the Senders tab is never changed."""
     domains = sender_domains(records) if use_domains else {}
     have = {x.local_part: x for x in Sender.objects.all()}
     leader_set = any(x.team_leader for x in have.values())

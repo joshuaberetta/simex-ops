@@ -1,5 +1,5 @@
-"""Team inboxes → Meetings (ExCon only, ops/meetings.py): every event on SIMEX Calendar, filtered,
-exported, refreshed by version. Meetings in the mail (SIMEX AI) is its Find tab, /meetings/find/."""
+"""Team inboxes → Meetings (ExCon only, ops/meetings.py): every event on SimexOS Calendar, filtered,
+exported, refreshed by version. Meetings in the mail (SimexOS AI) is its Find tab, /meetings/find/."""
 
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render

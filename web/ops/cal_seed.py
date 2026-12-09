@@ -1,6 +1,6 @@
 """Find meetings in the mail (ExCon only, Team inboxes → Meetings in the mail; plan step 3 in
-docs/CALENDAR_PLAN.md). SIMEX Calendar arrives part way through the exercise: the meetings the
-teams have already proposed or agreed are in the mail. SIMEX AI reads the participant-facing
+docs/CALENDAR_PLAN.md). SimexOS Calendar arrives part way through the exercise: the meetings the
+teams have already proposed or agreed are in the mail. SimexOS AI reads the participant-facing
 mail (the team inboxes, members' and leaders' own mailboxes, the persona desk's), thread by
 thread in capped chunks, in a thread of the web process (like InjectDraft; AiCall purpose
 cal_seed), and lists candidate meetings (CalendarSeedItem) for ExCon to check, edit, tick and
@@ -177,7 +177,7 @@ def _seen_before(seed):
 def conversations(seed):
     """{(team id, thread): [Mail...]} of the participant-facing mail of the run's teams (every
     mailbox of a team, and the desk's copies of its conversations), oldest first, without the
-    invitations SIMEX Calendar sent itself, copies of the same message once."""
+    invitations SimexOS Calendar sent itself, copies of the same message once."""
     teams = list(_teams(seed))
     qs = (Mail.objects.filter(Q(team__in=teams) | Q(team__isnull=True, desk_team__in=teams))
           .exclude(folder="drafts").filter(trashed_at__isnull=True, event__isnull=True)
@@ -378,7 +378,7 @@ def _item(seed, labels, mails, raw):
 
 def start(user, team_ids=(), since=None, until=None, include_seeded=False):
     if not available():
-        raise ai.AiError("SIMEX AI is off (AI_PROVIDER, Settings → AI analysis).")
+        raise ai.AiError("SimexOS AI is off (AI_PROVIDER, Settings → AI analysis).")
     seed = CalendarSeed.objects.create(user=str(user or "")[:150], teams=[int(t) for t in team_ids], since=since,
                                        until=until, include_seeded=include_seeded)
     inline = ai.RUN_INLINE if RUN_INLINE is None else RUN_INLINE

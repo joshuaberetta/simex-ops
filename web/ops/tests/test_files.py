@@ -46,16 +46,16 @@ def test_files_lists_for_desk_leader_and_excon(excon):
     # The team inbox's Sent, Jane's own Sent and the desk's Inbox copy: one row.
     assert plan["direction"] == "to_persona" and len(plan["boxes"]) >= 2 and plan["url"].startswith(f"/inbox/as/{ta.id}")
     assert rows["notes.txt"]["direction"] == "internal" and rows["b-photo.png"]["type"] == "image"
-    assert "ai" not in plan  # the desk never sees SIMEX AI's readings
+    assert "ai" not in plan  # the desk never sees SimexOS AI's readings
     # Inject documents only when asked; grouped by team; the filters.
     assert _names(desk.get(f"/inbox/desk/files/?team={ta.id}")) == ["notes.txt", "plan.docx"]
     assert _names(desk.get("/inbox/desk/files/?dir=internal")) == ["notes.txt"]
     assert _names(desk.get("/inbox/desk/files/?type=image&group=none")) == ["b-photo.png"]
     assert _names(desk.get("/inbox/desk/files/?q=photo")) == ["b-photo.png"]
     csv = desk.get("/inbox/desk/files/?format=csv").content.decode()
-    assert "plan.docx" in csv and "SIMEX AI" not in csv
+    assert "plan.docx" in csv and "SimexOS AI" not in csv
 
-    # A team leader: their team's only, with SIMEX AI's reading.
+    # A team leader: their team's only, with SimexOS AI's reading.
     la = leader("a")
     a = MailAttachment.objects.filter(filename="plan.docx").first()
     DocumentAnalysis.objects.create(team=ta, sha256=a.sha256, filename="plan.docx", status="done", doc_type="Plan",

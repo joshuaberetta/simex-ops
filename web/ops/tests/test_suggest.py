@@ -416,7 +416,7 @@ def test_leader_suggestions_read_nothing_control_side():
 
 def test_persona_voice_comes_from_the_role_plays_that_play_them(excon, loop):
     """The character a persona is in the role plays (linked by ExCon or found by name) gives Suggest a reply
-    and ChatSIMEX its voice, played yet or not and whether or not anyone is assigned to play it."""
+    and AI chat its voice, played yet or not and whether or not anyone is assigned to play it."""
     from ops import desk_chat
     from ops.models import Sender
     setup(excon)

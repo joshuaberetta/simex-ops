@@ -6,7 +6,7 @@ from django.core.management.base import BaseCommand
 
 
 class Command(BaseCommand):
-    help = "Generate a VAPID private key for SIMEX Mail push notifications."
+    help = "Generate a VAPID private key for SimexOS Mail push notifications."
 
     def handle(self, *args, **opts):
         from cryptography.hazmat.primitives.asymmetric import ec

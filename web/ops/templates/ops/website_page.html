@@ -1,5 +1,5 @@
 {% extends "ops/base.html" %}
-{% block title %}{% if page %}{{ page.title|default:page.path }}{% else %}New page{% endif %} · {{ site.name }} · SIMEX ops{% endblock %}
+{% block title %}{% if page %}{{ page.title|default:page.path }}{% else %}New page{% endif %} · {{ site.name }} · SimexOS{% endblock %}
 {% block body %}
 <h1><a href="/injects/" class="muted">Injects</a> / <a href="/websites/" class="muted">Websites</a> / <a href="/websites/{{ site.key }}/" class="muted">{{ site.name }}</a> / {% if page %}{{ page.title|default:page.path }}{% else %}New page{% endif %}</h1>
 {% if page %}

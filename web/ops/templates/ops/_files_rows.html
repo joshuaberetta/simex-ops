@@ -4,7 +4,7 @@
 <section class="fx-group">
   {% if title %}<h3 class="fx-gtitle">{{ title }} <small>{{ sums.n }} file{{ sums.n|pluralize }} · {{ sums.size|filesizeformat }}</small></h3>{% endif %}
   <table class="fx-list">
-    <thead><tr><th>File</th><th>Sent</th>{% if teams %}<th>Team</th>{% endif %}<th>From → to</th><th>Conversation</th>{% if sees_ai %}<th>SIMEX AI</th>{% endif %}</tr></thead>
+    <thead><tr><th>File</th><th>Sent</th>{% if teams %}<th>Team</th>{% endif %}<th>From → to</th><th>Conversation</th>{% if sees_ai %}<th>SimexOS AI</th>{% endif %}</tr></thead>
     <tbody>{% for r in rows %}
     <tr class="fx-d-{{ r.direction }}">
       <td class="fx-c-file"><span class="fx-type fx-t-{{ r.type }}">{{ r.type|upper|slice:":4" }}</span>

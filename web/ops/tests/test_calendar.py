@@ -1,4 +1,4 @@
-"""SIMEX Calendar (ops/calendar.py, views_calendar.py) and the app drawer: each mailbox's
+"""SimexOS Calendar (ops/calendar.py, views_calendar.py) and the app drawer: each mailbox's
 calendar, teams never crossing, read-only views that can't write, members seeing only the
 simulation time, Clear mailboxes and Start afresh."""
 
@@ -65,7 +65,7 @@ def test_members_share_the_team_calendar_and_keep_their_own():
     assert john.post(f"/inbox/calendar/delete/{ev.id}/").json()["ok"]
     assert not CalendarEvent.objects.filter(pk=ev.id).exists() and not CalendarAttendee.objects.filter(event_id=ev.id).exists()
     page = jane.get("/inbox/calendar/")
-    assert page.status_code == 200 and b"SIMEX <b>Calendar</b>" in page.content and b"data-cal-create" in page.content
+    assert page.status_code == 200 and b"SimexOS <b>Calendar</b>" in page.content and b"data-cal-create" in page.content
 
 
 def test_bad_input_is_refused():

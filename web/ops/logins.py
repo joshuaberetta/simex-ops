@@ -1,4 +1,4 @@
-"""Login emails: a person's SIMEX Mail login (username, a new password, the QR code and sign-in
+"""Login emails: a person's SimexOS Mail login (username, a new password, the QR code and sign-in
 link of signin.py, and how to get started) emailed by Resend to their personal email
 (Person.personal_email), and when each login was shared (Person.login_shared_at / _via).
 
@@ -54,7 +54,7 @@ def _context(person, password, link, note):
 
 
 def subject(person):
-    return "Your SIMEX Mail login" + (f" ({person.team.name})" if person.team_id else "")
+    return "Your SimexOS Mail login" + (f" ({person.team.name})" if person.team_id else "")
 
 
 def send(person, note="", reply_to="", user=""):

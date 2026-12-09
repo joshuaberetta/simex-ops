@@ -1,5 +1,5 @@
 {% extends "ops/base.html" %}{% load ops %}
-{% block title %}{{ p.name }} · activity · SIMEX ops{% endblock %}
+{% block title %}{{ p.name }} · activity · SimexOS{% endblock %}
 {% block body %}
 <h1><a href="/people/#g-{% if p.team_id %}team-{{ p.team_id }}{% elif p.role == 'desk' %}desk{% elif p.role == 'rp' %}rp{% else %}none{% endif %}" class="muted">People &amp; logins</a> / {{ p.name }}
   {% if online %}<span class="pill safe">online</span>{% endif %}</h1>
@@ -12,7 +12,7 @@
     {% if signins.signins %} · {{ signins.signins }} sign-in{{ signins.signins|pluralize }} logged{% endif %}{% if signins.failed %} · <span class="warn">{{ signins.failed }} failed since</span>{% endif %}</dd>
   <dt>Last seen</dt><dd>{% if p.last_seen_at %}{{ p.last_seen_at|date:"D j M H:i" }} <span class="muted">({{ p.last_seen_at|timesince }} ago)</span>{% else %}<span class="muted">not yet</span>{% endif %}</dd>
 </dl>
-<p class="hint">A sign-in lasts {{ session_days }} days on a device, so someone may use SIMEX Mail every day without signing in again: <b>last seen</b> is their latest page, to the minute.</p>
+<p class="hint">A sign-in lasts {{ session_days }} days on a device, so someone may use SimexOS Mail every day without signing in again: <b>last seen</b> is their latest page, to the minute.</p>
 </div>
 
 <div class="cols">

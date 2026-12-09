@@ -1,4 +1,4 @@
-"""iCalendar (RFC 5545) for SIMEX Calendar's email channel (iMIP, RFC 6047): the text/calendar part
+"""iCalendar (RFC 5545) for SimexOS Calendar's email channel (iMIP, RFC 6047): the text/calendar part
 of an invitation email (METHOD REQUEST, a change as REQUEST with a higher SEQUENCE, CANCEL), and
 reading a guest's METHOD:REPLY from a received email. Hand-written, no dependency; what is read
 is untrusted and capped."""
@@ -50,7 +50,7 @@ def build(ev, method, organiser, attendees, description=""):
     """The iCalendar text of ev: method REQUEST or CANCEL; organiser (name, email); attendees
     [(name, email, partstat)]. Times in UTC (real), all-day as dates."""
     now = timezone.now()
-    lines = ["BEGIN:VCALENDAR", "PRODID:-//SIMEX ops//SIMEX Calendar//EN", "VERSION:2.0", "CALSCALE:GREGORIAN",
+    lines = ["BEGIN:VCALENDAR", "PRODID:-//SimexOS//SimexOS Calendar//EN", "VERSION:2.0", "CALSCALE:GREGORIAN",
              f"METHOD:{method}", "BEGIN:VEVENT", f"UID:{uid(ev)}", f"DTSTAMP:{_utc(now)}", f"SEQUENCE:{ev.sequence}"]
     if ev.all_day:
         lines += [f"DTSTART;VALUE=DATE:{timezone.localtime(ev.starts_at):%Y%m%d}",

@@ -1,7 +1,7 @@
-"""ExCon's Meetings (Team inboxes → Meetings, /meetings/): every event on SIMEX Calendar across the
+"""ExCon's Meetings (Team inboxes → Meetings, /meetings/): every event on SimexOS Calendar across the
 teams and the personas, with who organised it, the guests and their answers, the personas'
 organisations, the time (real and scenario), who on the persona desk plays it, its role play,
-and where it came from (an email, the mail by SIMEX AI). Filters, CSV and XLSX export, and a
+and where it came from (an email, the mail by SimexOS AI). Filters, CSV and XLSX export, and a
 version the page polls to refresh itself. Computed from what is kept; nothing stored."""
 
 import csv
@@ -140,7 +140,7 @@ def table(f):
         out.append([r["start"].strftime("%Y-%m-%d %H:%M"), r["end"].strftime("%Y-%m-%d %H:%M"), r["sim"], r["title"],
                     r["status"], r["mode"], r["location"], r["organiser"], guests,
                     r["player"] or ("nobody" if r["needs_player"] else ""), (r["role_play"] or {}).get("key", ""),
-                    "the mail (SIMEX AI)" if r["seeded"] else "an email" if r["from_email"] else "",
+                    "the mail (SimexOS AI)" if r["seeded"] else "an email" if r["from_email"] else "",
                     ", ".join(c["team"] for c in r["calendars"])])
     return out
 

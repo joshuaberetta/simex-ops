@@ -70,7 +70,7 @@ def sim(request):
     if not user or not user.is_authenticated:
         return {}
     from . import days
-    closed = days.banner()  # outside the exercise day's hours (ops/days.py): a line in SIMEX Mail
+    closed = days.banner()  # outside the exercise day's hours (ops/days.py): a line in SimexOS Mail
     now = simclock.now()
     if not now:
         return {"sim": {"on": False}, "day_closed": closed}

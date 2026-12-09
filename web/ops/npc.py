@@ -1,6 +1,6 @@
 """AI personas ("NPCs"): personas whose answers Claude writes in character.
 
-A team writes to a persona with an enabled NpcProfile (in SIMEX Mail or by email): on arrival
+A team writes to a persona with an enabled NpcProfile (in SimexOS Mail or by email): on arrival
 an NpcReply is queued, due after a delay drawn from the persona's timing (or never, if it
 draws no answer). When it is due, the scheduler worker's AI loop (tick, never a request)
 has the deep model write the answer from the persona's profile, the conversation, what the
@@ -70,7 +70,7 @@ def in_scope(team):
 
 def answers(p, team):
     """Whether AI persona p answers team: within the scope, or the practice persona (every team,
-    while practice is on and SIMEX AI is: ops/practice.py; else the persona desk answers)."""
+    while practice is on and SimexOS AI is: ops/practice.py; else the persona desk answers)."""
     from . import practice
     if practice.is_persona(p.sender.local_part):
         return bool(team) and practice.on() and ai.enabled()
@@ -175,7 +175,7 @@ OPEN = ("queued", "writing", "held", "failed")  # a person may still act on it (
 
 def _moved_on(q, who):
     """A later message in the conversation for the answer q (its response or mail just set): its
-    draft no longer answers the latest, so SIMEX AI writes it again (draft_for no longer matches);
+    draft no longer answers the latest, so SimexOS AI writes it again (draft_for no longer matches);
     one a person edited is theirs: it is held for them to look at again instead."""
     fields = ["response", "mail", "updated_at"]
     if q.edited_by and q.status == "queued":
@@ -206,7 +206,7 @@ def on_response(r):
         if minutes is None:
             return NpcReply.objects.create(npc=p, team_id=r.team_id, response=r, thread_key=key, status="skipped",
                                            note="Its timing drew no answer this time.")
-        if r.channel == "chat":  # SIMEX Messenger: people expect an answer in a chat within a minute or two
+        if r.channel == "chat":  # SimexOS Messenger: people expect an answer in a chat within a minute or two
             minutes = CHAT_MINUTES[0] + RNG.random() * (CHAT_MINUTES[1] - CHAT_MINUTES[0])
         due = office_hours(p, days.add_open(timezone.now(), minutes * 60))  # working time only (exercise days)
         return NpcReply.objects.create(npc=p, team_id=r.team_id, response=r, thread_key=key, due_at=due)
@@ -214,7 +214,7 @@ def on_response(r):
 
 # --- persona mail: another persona writes to an AI persona (on the persona desk) -------------------
 
-CHAT_MINUTES = (0.3, 2.0)  # an AI persona's answer in SIMEX Messenger, drawn in this range
+CHAT_MINUTES = (0.3, 2.0)  # an AI persona's answer in SimexOS Messenger, drawn in this range
 
 PP_AI_TURNS = 3  # AI personas answering each other: at most this many in a row in one conversation
 
@@ -496,7 +496,7 @@ def edit(job, body, who):
     if not body:
         raise JobError("The answer is empty.")
     if body == (job.body or "").strip() and job.status in ("queued", "held", "failed"):
-        return job  # unchanged: still SIMEX AI's draft (rewritten if the conversation moves on)
+        return job  # unchanged: still SimexOS AI's draft (rewritten if the conversation moves on)
     if not NpcReply.objects.filter(pk=job.pk, status__in=("queued", "held", "failed")).update(
             body=body, edited_by=who[:150], draft_for=trigger(job), error=None, updated_at=timezone.now()):
         raise JobError("That answer has moved on (sent, cancelled or being written): nothing changed.")
@@ -507,7 +507,7 @@ def edit(job, body, who):
 
 def reschedule(job, due, who):
     """It goes at due. A person scheduling it approves its text: it then goes even if the persona
-    doesn't send on its own (until SIMEX AI writes it again)."""
+    doesn't send on its own (until SimexOS AI writes it again)."""
     out = {**(job.out or {}), "scheduled_by": who[:150]}
     if not NpcReply.objects.filter(pk=job.pk, status__in=("queued", "held")).update(
             due_at=due, status="queued", note="", out=out, updated_at=timezone.now()):
@@ -532,7 +532,7 @@ def send_now(job, body, who, user=None):
     (their username) goes in the audit and the Log."""
     body = (body or "").strip() or job.body
     if not body:
-        raise JobError("The answer is empty: wait for SIMEX AI's draft, or write it.")
+        raise JobError("The answer is empty: wait for SimexOS AI's draft, or write it.")
     if body != job.body:
         job = edit(job, body, who)
     if not NpcReply.objects.filter(pk=job.pk, status__in=("queued", "held", "failed")).update(
@@ -563,7 +563,7 @@ def send(job, body=None, user="npc"):
         job.save()
         return m
     key = f"npc-{job.id}"
-    if job.response_id and job.response.channel == "chat":  # SIMEX Messenger: a post in the room, as the persona
+    if job.response_id and job.response.channel == "chat":  # SimexOS Messenger: a post in the room, as the persona
         from . import messenger_desk
         from .models import Room
         room = Room.objects.filter(pk=(job.response.headers or {}).get("room") or 0).first()
@@ -633,7 +633,7 @@ existing personas and the exercise's injects.
 organisations (OCHA, WFP, IFRC...) keep their real roles.
 - username: lowercase letters, digits and dashes, not one of the existing ones. display_name: as \
 shown in the From line (a person's name, or name and organisation). inapp_local and domain: the \
-address shown in SIMEX Mail (e.g. j.mwangi and ndma.go.ep), plausible for the organisation; domain \
+address shown in SimexOS Mail (e.g. j.mwangi and ndma.go.ep), plausible for the organisation; domain \
 empty to use the exercise's own.
 - personality: a short paragraph: temperament, agenda, attitude to the UNDAC team, how guarded, how they \
 write (length, formality, greeting, signature, quirks).
@@ -681,7 +681,7 @@ NEW_SCHEMA = {
 ai.INSTRUCTIONS["npc"] = {"label": "AI personas: answers", "default": NPC_RULES,
                           "help": "How an AI persona answers the teams in character (AI personas tab)."}
 ai.INSTRUCTIONS["npc_new"] = {"label": "AI personas: Generate with AI", "default": NEW_RULES,
-                              "help": "How SIMEX AI writes a new AI persona's profile from your brief."}
+                              "help": "How SimexOS AI writes a new AI persona's profile from your brief."}
 
 
 def profile_block(p):
@@ -760,7 +760,7 @@ def write(job):
              conversation_text(r, local), earlier_text(r, local), names.block(r),
              "Write your answer to the team's latest message(s), after your last answer."]
     if r.channel == "chat":
-        parts.append("This is a chat in SIMEX Messenger, like WhatsApp: answer as you would in a chat, short and "
+        parts.append("This is a chat in SimexOS Messenger, like WhatsApp: answer as you would in a chat, short and "
                      "direct, a few sentences at most, no greeting line, no sign-off, no subject.")
     content = [context(p), {"type": "text", "text": "\n\n".join(x for x in parts if x)}]
     return ai.call("npc", f"n{job.id}", "deep", ai.system("npc"), content, NPC_SCHEMA, "medium", 4000)

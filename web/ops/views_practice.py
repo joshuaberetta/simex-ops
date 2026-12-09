@@ -1,6 +1,6 @@
 """ExCon's Practice page (/practice/, from Settings → Practice): practice mode on or off, the
 built-in practice messages sent to the teams, who has tried it, clearing the practice mail, and
-the glossary shown on SIMEX Mail's help page (ops/practice.py, ops/glossary.py)."""
+the glossary shown on SimexOS Mail's help page (ops/practice.py, ops/glossary.py)."""
 
 from django.contrib import messages
 from django.shortcuts import redirect, render

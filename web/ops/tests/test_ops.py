@@ -398,8 +398,8 @@ def mail_host(settings):
 def test_mail_host_serves_only_simex_mail(mail_host, excon):
     anon = Client(HTTP_HOST="mail.x.test")
     r = anon.get("/login/")
-    assert r.status_code == 200 and b"to continue to SIMEX Mail" in r.content
-    assert b"to continue to SIMEX Mail" not in Client(HTTP_HOST="ops.x.test").get("/login/").content
+    assert r.status_code == 200 and b"to continue to SimexOS Mail" in r.content
+    assert b"to continue to SimexOS Mail" not in Client(HTTP_HOST="ops.x.test").get("/login/").content
     r = anon.post("/login/", {"username": "nobody", "password": "x"})
     assert b"Wrong username or password" in r.content and b'data-step="password"' in r.content
     assert anon.get("/").url == "/login/"
@@ -621,7 +621,7 @@ def test_every_page_renders_with_data(excon):
 def test_help_pages(excon):
     assert b"operator manual" in excon.get("/help/").content
     pa = participant("a")
-    assert b"SIMEX Mail: quick guide" in pa.get("/inbox/help/").content
+    assert b"SimexOS Mail: quick guide" in pa.get("/inbox/help/").content
     assert pa.get("/help/").status_code == 403
 
 
@@ -675,13 +675,13 @@ def test_channel_switch_email_then_inapp(excon):
     assert Mail.objects.filter(folder="inbox").count() == 0
     assert Message.objects.filter(kind="live", channel="email", status="sent").count() == 4
     assert len(mailer.get().sent) == 4
-    # Email trouble: switch everything to SIMEX Mail; the next inject goes to the inboxes.
+    # Email trouble: switch everything to SimexOS Mail; the next inject goes to the inboxes.
     r = excon.post("/settings/channel/", {"mode": "inapp", "confirm": "SWITCH"})
     assert r.status_code == 302 and conf.get("channel_mode") == "inapp"
     deliver_now("3-13")
     assert Mail.objects.filter(owner=None, folder="inbox").count() == 4  # all-Bcc copies into every team inbox
     assert len(mailer.get().sent) == 4  # no more email
-    assert b"via SIMEX Mail" in excon.get("/injects/").content
+    assert b"via SimexOS Mail" in excon.get("/injects/").content
 
 
 def test_channel_switch_needs_confirmation(excon):
@@ -913,7 +913,7 @@ def test_test_run_channel_overrides_the_delivery_setting(excon):
     delivery.tick()
     assert len(mailer.get().sent) == n
     assert set(Mail.objects.exclude(team=None).values_list("team__code", flat=True)) == {"test"} and Mail.objects.count() == 4
-    assert "SIMEX Mail" in excon.get(f"/tests/{TestRun.objects.get().id}/").content.decode()
+    assert "SimexOS Mail" in excon.get(f"/tests/{TestRun.objects.get().id}/").content.decode()
     # By email, a test address pattern is required.
     excon.post("/tests/", {"name": "R3", "scope": "ids", "ids": "1-15", "timing": "interval", "channel": "email",
                            "redirect": ""})
@@ -985,7 +985,7 @@ def test_same_username_on_two_domains_is_two_personas(excon):
     excon.post(f"/replies/{resp.id}/answer/", {"body": "A."})
     ans = Mail.objects.get(owner=None, team__code="a", body="A.")
     assert ans.from_addr == "news@reuters.com" and ans.thread == reu.thread and ans.persona == "reuters-news"
-    # Two personas can't show the same SIMEX Mail address.
+    # Two personas can't show the same SimexOS Mail address.
     cnn_s = Sender.objects.get(local_part="cnn-news")
     excon.post("/senders/", {"id": cnn_s.id, "local_part": "cnn-news", "inapp_local": "news", "domain": "reuters.com",
                              "active": "1"})
@@ -1133,7 +1133,7 @@ def test_replies_page_with_an_untimed_inject_and_bad_filters(excon):
     assert excon.get("/replies/?team=abc&inject=x").status_code == 200
 
 
-# --- SIMEX Mail robustness -----------------------------------------------------------------------
+# --- SimexOS Mail robustness -----------------------------------------------------------------------
 
 def test_login_lockout_is_per_username_not_the_whole_venue():
     from django.core.cache import cache

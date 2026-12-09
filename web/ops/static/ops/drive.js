@@ -1,4 +1,4 @@
-// SIMEX Drive (templates/ops/mail/drive/): the New menu, row menus, the dialogs, and uploading by
+// SimexOS Drive (templates/ops/mail/drive/): the New menu, row menus, the dialogs, and uploading by
 // choosing files or dropping them on the page. Everything else is plain forms (views_drive.act).
 (function () {
   "use strict";

@@ -1,4 +1,4 @@
-// SIMEX Messenger (templates/ops/chat/app.html, ops/views_messenger.py): the room list, one room's
+// SimexOS Messenger (templates/ops/chat/app.html, ops/views_messenger.py): the room list, one room's
 // posts, the composer, and a poll of the server's change feed by cursor (a 204 when nothing changed):
 // every 2 s with a room open and the page in view, 6 s otherwise, 30 s hidden; a push wakes it.
 // Text is never inserted as HTML: posts are built with textContent and a few safe inline formats.
@@ -70,7 +70,7 @@
     .filter((i) => i.uid === CFG.uid).sort((a, b) => a.at - b.at) : []);
   const outboxPut = (item) => (OFF ? idb("outbox", "readwrite", (st) => st.put({ ...item, uid: CFG.uid })).catch(() => null) : null);
   const outboxDel = (key) => (OFF ? idb("outbox", "readwrite", (st) => st.delete(key)).catch(() => null) : null);
-  // What waits in the other app's outbox on this device (SIMEX Mail's or Messenger's), asked about on sign-out.
+  // What waits in the other app's outbox on this device (SimexOS Mail's or Messenger's), asked about on sign-out.
   const waitingIn = (name, store) => new Promise((resolve) => {
     if (!indexedDB.databases) { resolve(0); return; }
     indexedDB.databases().then((list) => {
@@ -901,7 +901,7 @@
   function paintAlerts() {
     if (CFG.readonly || !CFG.vapid) { bar.hidden = true; $("[data-alerts]").hidden = true; return; }
     if (ios && !standalone) {
-      $("[data-alerts-text]").textContent = "Tap Share, then Add to Home Screen, and open Messenger from your home screen: it is an app of its own, beside SIMEX Mail.";
+      $("[data-alerts-text]").textContent = "Tap Share, then Add to Home Screen, and open Messenger from your home screen: it is an app of its own, beside Mail.";
       $("[data-alerts-on]").hidden = true;
       bar.hidden = localStorage.getItem("simex-chat-install") === "1";
       return;
@@ -958,10 +958,10 @@
       if (!out.matches || !out.matches("form.mx-signout") || out.dataset.offlineDone) return;
       e.preventDefault(); e.stopImmediatePropagation();
       const waiting = (await outboxAll()).filter((i) => !i.kind).length + await waitingIn("simex-mail-offline", "outbox");
-      if (waiting && !confirm(`${waiting} message${waiting === 1 ? "" : "s"} on this device (Messenger, SIMEX Mail's Outbox) ${waiting === 1 ? "hasn't" : "haven't"} been sent yet. Sign out anyway? ${waiting === 1 ? "It" : "They"} will be deleted from this device.`)) return;
+      if (waiting && !confirm(`${waiting} message${waiting === 1 ? "" : "s"} on this device (Messenger, Mail's Outbox) ${waiting === 1 ? "hasn't" : "haven't"} been sent yet. Sign out anyway? ${waiting === 1 ? "It" : "They"} will be deleted from this device.`)) return;
       await Promise.race([(async () => {
         const reg = await swReady; const w = navigator.serviceWorker.controller || (reg && reg.active); if (w) w.postMessage({ type: "clear" });
-        // SIMEX Mail's copy too (mail_offline.js): signing out here signs out of both.
+        // SimexOS Mail's copy too (mail_offline.js): signing out here signs out of both.
         for (const k of await caches.keys()) if (k.startsWith("simex-chat-pages") || k.startsWith("simex-mail-pages")) await caches.delete(k);
         if (dbp) (await dbp).close();
         for (const name of [DBN, "simex-mail-offline"]) await new Promise((r) => { const d = indexedDB.deleteDatabase(name); d.onsuccess = d.onerror = d.onblocked = r; });

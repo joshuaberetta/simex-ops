@@ -1,5 +1,5 @@
 # DigitalOcean App Platform: https://ops.simex.kobolabs.dev (the Django app in web/).
-# Delivers injects by email (Resend) or, as the backup, in the in-app SIMEX Mail inboxes
+# Delivers injects by email (Resend) or, as the backup, in the in-app SimexOS Mail inboxes
 # (Settings > Delivery channel). Personas send from and receive at @simex.kobolabs.dev.
 # The first, FastAPI version of the app is in app/ with its spec in .do/app-fastapi.yaml
 # (rollback: render that spec and `doctl apps update`).
@@ -18,7 +18,7 @@
 # the scheduler worker (which makes the calls) and the web both see it. To use Bedrock instead,
 # replace it with AWS_BEARER_TOKEN_BEDROCK (secret) and AWS_REGION, here and in render_spec.py.
 #
-# Push notifications for SIMEX Mail: VAPID_PRIVATE_KEY (from `python manage.py vapid_keys`),
+# Push notifications for SimexOS Mail: VAPID_PRIVATE_KEY (from `python manage.py vapid_keys`),
 # app-level so the scheduler (which delivers injects) can push too.
 #
 # Two components share the image: web (gunicorn, migrations at start) and scheduler (a
@@ -33,7 +33,7 @@ domains:
   - domain: ops.humex.org
     type: PRIMARY
     zone: humex.org
-  # Participants' SIMEX Mail (same app; MAIL_URL below). Sessions are shared via humex.org.
+  # Participants' SimexOS Mail (same app; MAIL_URL below). Sessions are shared via humex.org.
   - domain: mail.humex.org
     type: ALIAS
     zone: humex.org

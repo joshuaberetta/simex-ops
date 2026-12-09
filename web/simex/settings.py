@@ -1,4 +1,4 @@
-"""Django settings for SIMEX inbox. Deployment config and secrets come from the environment;
+"""Django settings for SimexOS. Deployment config and secrets come from the environment;
 everything ExCon changes during the exercise lives in the database (ops.conf)."""
 
 import os
@@ -27,7 +27,7 @@ def _hostname(url):
     return url.split("://", 1)[-1].split("/")[0].split(":")[0]
 
 
-# Participants' SIMEX Mail on its own host, served by this same app (production:
+# Participants' SimexOS Mail on its own host, served by this same app (production:
 # https://mail.humex.org; ops.middleware.MailHost splits the paths). Unset: all on PUBLIC_URL.
 MAIL_URL = (env("MAIL_URL") or "").rstrip("/")
 MAIL_HOST = _hostname(MAIL_URL) if MAIL_URL else ""
@@ -61,7 +61,7 @@ TICK_SECONDS = float(env("TICK_SECONDS", "10"))
 # The source code (AGPL-3.0, which asks that network users are offered it), linked in the app's footers.
 SOURCE_URL = env("SOURCE_URL", "https://github.com/joshuaberetta/simex-ops")
 
-# Push notifications for new SIMEX Mail (optional, ops/push.py): a VAPID key pair, made with
+# Push notifications for new SimexOS Mail (optional, ops/push.py): a VAPID key pair, made with
 # `manage.py vapid_keys`. Only the private key is set; the public key is derived from it.
 VAPID_PRIVATE_KEY = env("VAPID_PRIVATE_KEY")
 VAPID_SUBJECT = env("VAPID_SUBJECT", f"mailto:excon@{MAIL_DOMAIN}")

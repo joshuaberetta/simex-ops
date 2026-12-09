@@ -1,4 +1,4 @@
-"""SIMEX Calendar's pages (ops/calendar.py), mounted on each mailbox's base like the mail client:
+"""SimexOS Calendar's pages (ops/calendar.py), mounted on each mailbox's base like the mail client:
 /inbox/calendar/ (a member: the team's and their own; a team leader: their own, the team's and
 their members', read-only), /inbox/me/calendar/, /inbox/desk/calendar/ (one layer per persona),
 and read-only at /inbox/team/calendar/, /inbox/members/<pid>/calendar/ and

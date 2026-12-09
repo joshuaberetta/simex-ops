@@ -37,7 +37,7 @@
         <a href="/inbox/desk/injects/{{ i.id }}/" class="gm-dinj-subj">{{ i.subject|default:"(no subject)" }}</a>
         <div class="muted gm-dinj-snip">{{ i.body|default:""|truncatechars:160 }}</div></td>
       <td><div>{{ i.to_words }}</div>
-        <div class="muted small">{% if i.effective_channel == 'email' %}by email{% else %}SIMEX Mail{% if i.also_email %} and personal email{% endif %}{% endif %}{% if i.files %} · {{ i.files }} file{{ i.files|pluralize }}{% endif %}{% if i.expects_reply %} · reply expected{% if i.reply_due_minutes %} within {{ i.reply_due_minutes }} min{% endif %}{% endif %}</div></td>
+        <div class="muted small">{% if i.effective_channel == 'email' %}by email{% else %}SimexOS Mail{% if i.also_email %} and personal email{% endif %}{% endif %}{% if i.files %} · {{ i.files }} file{{ i.files|pluralize }}{% endif %}{% if i.expects_reply %} · reply expected{% if i.reply_due_minutes %} within {{ i.reply_due_minutes }} min{% endif %}{% endif %}</div></td>
     </tr>{% endfor %}
   </table>
   {% empty %}

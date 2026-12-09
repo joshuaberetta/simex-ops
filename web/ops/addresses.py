@@ -1,4 +1,4 @@
-"""SIMEX Mail addresses of the teams and of their members' own mailboxes (Senders tab → Team
+"""SimexOS Mail addresses of the teams and of their members' own mailboxes (Senders tab → Team
 and member addresses): a username and a domain each, with {team} (the team code) and, for
 members, {name} (their full name), {first} and {last}, e.g. undac-{team}@epeigonia.org and
 {first}.{last}@epeigonia.org. Empty parts: the defaults below. In-app only: nothing is
@@ -39,7 +39,7 @@ def slug(text):
 
 
 def member_name(p, team=None):
-    """How a team member is named in SIMEX Mail (From, To, the address book): "Team A (Jane Doe)"."""
+    """How a team member is named in SimexOS Mail (From, To, the address book): "Team A (Jane Doe)"."""
     team = team or p.team
     return f"{team.name} ({p.name})" if team else p.name
 
@@ -51,7 +51,7 @@ def team_address(t, pats=None):
 
 
 def persona_addresses(teams=None):
-    """Every SIMEX Mail address a persona shows (a {team} one once per team)."""
+    """Every SimexOS Mail address a persona shows (a {team} one once per team)."""
     teams = teams if teams is not None else list(Team.objects.all())
     out = set()
     for s in Sender.objects.all():

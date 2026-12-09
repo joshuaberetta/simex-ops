@@ -1,4 +1,4 @@
-/* The app drawer (ops/mail/_apps.html, apps.js): SIMEX Mail's and the role players' top bars. */
+/* The app drawer (ops/mail/_apps.html, apps.js): SimexOS Mail's and the role players' top bars. */
 .sx-apps { position: relative; display: inline-flex; }
 .sx-apps-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0;
   border: 0; border-radius: 50%; background: transparent; color: #444746; cursor: pointer; }

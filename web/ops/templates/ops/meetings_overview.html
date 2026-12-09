@@ -1,10 +1,10 @@
 {% extends "ops/base.html" %}
-{% block title %}Meetings · SIMEX ops{% endblock %}
+{% block title %}Meetings · SimexOS{% endblock %}
 {% block body %}
 <div class="bar"><h1><a href="/inboxes/" class="muted">Team inboxes</a> / Meetings</h1>
   <span><a class="btn small" href="/meetings/find/">Find meetings in the mail</a>
   <a class="btn small" href="/meetings/export/csv/?{{ query }}">CSV</a> <a class="btn small" href="/meetings/export/xlsx/?{{ query }}">XLSX</a></span></div>
-<p class="small muted">Every meeting on SIMEX Calendar, across the teams and the personas: who organised it, who is invited and their answers, when (real, with the scenario's time), how and where, who on the persona desk plays a persona's meeting, and its role play. The teams never see who plays a persona. This page refreshes itself when something changes.</p>
+<p class="small muted">Every meeting on SimexOS Calendar, across the teams and the personas: who organised it, who is invited and their answers, when (real, with the scenario's time), how and where, who on the persona desk plays a persona's meeting, and its role play. The teams never see who plays a persona. This page refreshes itself when something changes.</p>
 <form method="get" class="card form row" data-filters>
   <label>Teams <select name="kind"><option value="">Exercise teams</option><option value="test" {% if f.kind == 'test' %}selected{% endif %}>Test team</option></select></label>
   <label>Team <select name="team"><option value="">All</option>{% for t in teams %}<option value="{{ t.id }}" {% if f.team == t.id|stringformat:'s' %}selected{% endif %}>{{ t.name }}</option>{% endfor %}</select></label>

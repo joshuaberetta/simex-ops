@@ -1,12 +1,12 @@
 """Senders import (Senders → Import a list of senders): a spreadsheet (.xlsx) or CSV with a
-header row, one persona per row: its SIMEX Mail address (Alias), optionally its username, the
+header row, one persona per row: its SimexOS Mail address (Alias), optionally its username, the
 name shown, the organisation shown to the teams, ExCon's notes (Organisation / use), a category
 and Active. Planned first (which
 sender each row is, what it adds and what it changes, flagging values that replace ones set
 here), applied after ExCon checks the plan. Export (the same columns) gives the file back.
 
 A row is matched to a sender by username (the Username column, else the address's username),
-else, with no Username column, by its SIMEX Mail address. Empty cells leave a value as it is.
+else, with no Username column, by its SimexOS Mail address. Empty cells leave a value as it is.
 Usernames are never renamed here (that is the Senders tab, with rename in injects)."""
 
 import csv
@@ -23,10 +23,10 @@ from .models import Inject, Sender, Team
 # Most specific names first: a column is claimed by the first field that names it.
 HEADERS = {
     "username": ("username", "user name", "persona username"),
-    "address": ("address in simex mail", "simex mail address", "alias", "sender alias", "address", "email",
+    "address": ("address in simexos mail", "simexos mail address", "address in simex mail", "simex mail address", "alias", "sender alias", "address", "email",
                 "email address", "e-mail"),
     "display_name": ("display name", "name shown", "name", "persona"),
-    # Shown to the teams (SIMEX Calendar, the address book); plain "Organisation" stays ExCon's notes.
+    # Shown to the teams (SimexOS Calendar, the address book); plain "Organisation" stays ExCon's notes.
     "organisation": ("organisation (shown to teams)", "organization (shown to teams)", "organisation shown",
                      "organization shown", "shown organisation", "shown organization"),
     "notes": ("organisation / use", "organization / use", "organisation/use", "organization/use", "notes",
@@ -34,9 +34,9 @@ HEADERS = {
     "category": ("category", "type", "group"),
     "active": ("active",),
 }
-EXPORT = ["Username", "Address in SIMEX Mail", "Display name", "Organisation (shown to teams)", "Organisation / use",
+EXPORT = ["Username", "Address in SimexOS Mail", "Display name", "Organisation (shown to teams)", "Organisation / use",
           "Category", "Active"]
-FIELD_LABELS = {"display_name": "name shown", "address": "SIMEX Mail address", "organisation": "organisation (shown to teams)",
+FIELD_LABELS = {"display_name": "name shown", "address": "SimexOS Mail address", "organisation": "organisation (shown to teams)",
                 "notes": "organisation / use",
                 "category": "category", "active": "active"}
 YES, NO = ("yes", "y", "true", "1", "x", "active"), ("no", "n", "false", "0", "inactive")
@@ -69,7 +69,7 @@ def read(name, data):
             cols, start = found, i + 1
             break
     if not cols:
-        raise ValueError("No header row with an Alias (the SIMEX Mail address) or Username column in the first 20 rows.")
+        raise ValueError("No header row with an Alias (the SimexOS Mail address) or Username column in the first 20 rows.")
     out = []
     for i, row in enumerate(grid[start:], start + 1):
         def cell(field):
@@ -123,9 +123,9 @@ def plan(rows):
         elif addr:
             other = by_addr.get(addr)
             if other and other is not x:
-                problems.append(f"{addr} is already the SIMEX Mail address of {other.local_part}")
+                problems.append(f"{addr} is already the SimexOS Mail address of {other.local_part}")
             if addr in team_addrs:
-                problems.append(f"{addr} is {team_addrs[addr].name}'s address in SIMEX Mail")
+                problems.append(f"{addr} is {team_addrs[addr].name}'s address in SimexOS Mail")
         for key, seen, what in ((username, seen_local, "username"), (addr, seen_addr, "address")):
             if key and key in seen:
                 problems.append(f"the same {what} as line {seen[key]}")

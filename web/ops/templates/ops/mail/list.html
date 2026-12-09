@@ -49,15 +49,15 @@
   </div>
   {% include "ops/mail/_filters.html" %}
   {% if q %}<div class="gm-searchnote">Results for <b>{{ q }}</b> in {% if folder == 'inbox' or folder == 'replies' %}all mail{% else %}{{ folder_name|default:folder }}{% endif %}{% if msearch.words %}, the text of attached files included{% endif %}{% for e in msearch.errors %}<br><span class="gm-search-err">{{ e }}</span>{% endfor %}</div>{{ hl|json_script:"simex-hl" }}{% endif %}
-  {% if folder == 'scheduled' %}<div class="gm-searchnote">{% icon "clock" 18 %} AI personas' answers not sent yet go at their scheduled time. SIMEX AI drafts each one as soon as it is queued: open the conversation to read it, edit it, send it now, change when it goes, or cancel it and answer yourself.</div>{% endif %}
+  {% if folder == 'scheduled' %}<div class="gm-searchnote">{% icon "clock" 18 %} AI personas' answers not sent yet go at their scheduled time. SimexOS AI drafts each one as soon as it is queued: open the conversation to read it, edit it, send it now, change when it goes, or cancel it and answer yourself.</div>{% endif %}
   {% if folder == 'trash' and rows %}<div class="gm-searchnote">Messages in Trash stay here; nothing is deleted for good during the exercise.</div>{% endif %}
   <div class="gm-list" role="list">{% squeeze %}
     {% for r in rows %}{% with m=r.latest st=r.state %}
     {% if sections %}{% ifchanged st.section %}{% with sec=sections|get:st.section %}
     <div class="gm-section gm-section-{{ st.section }}">
       <span>{{ sec.name }}</span> <span class="gm-section-n">{{ sec.n }}</span>
-      {% if st.section == 'attention' %}<small>oldest waiting first{% if desk_ai %} · most urgent first, as SIMEX AI reads them{% endif %}</small>
-      {% elif st.section == 'quiet' %}<small>SIMEX AI reads the team's latest message as needing no answer: check, then <b>No reply needed</b></small>
+      {% if st.section == 'attention' %}<small>oldest waiting first{% if desk_ai %} · most urgent first, as SimexOS AI reads them{% endif %}</small>
+      {% elif st.section == 'quiet' %}<small>SimexOS AI reads the team's latest message as needing no answer: check, then <b>No reply needed</b></small>
       {% elif st.section == 'later' %}<small>follow-ups not due yet, and conversations an AI persona is about to answer</small>{% endif %}
     </div>{% endwith %}{% endifchanged %}{% endif %}
     <div class="gm-row{% if r.unread %} unread{% endif %}{% if st %} desk-{{ st.section }}{% endif %}{% if st or r.desk %} two-line{% endif %}" role="listitem" tabindex="-1"{% if r.desk.colour %} style="--persona: {{ r.desk.colour }}"{% endif %}
@@ -74,7 +74,7 @@
         {% if folder != 'inbox' and m.folder == 'inbox' and not m.archived %}<span class="gm-label">Inbox</span>{% endif %}
         {% for l in r.labels %}<span class="gm-label"{% if l.colour %} style="background: {{ l.colour }}; color: {{ l.fg }}"{% endif %}>{{ l.name }}</span>{% endfor %}
         {% if r.invite %}<span class="gm-label gm-invite">{% icon "event" 14 %}Invitation</span>{% endif %}
-        <span class="gm-s">{{ r.subject|default:"(no subject)" }}</span>{% if folder == 'scheduled' and st.npc %}<span class="gm-snip"> - {% if st.npc.snippet %}{{ st.npc.who }}: {{ st.npc.snippet|truncatechars:140 }}{% else %}SIMEX AI is drafting {{ st.npc.who }}'s answer…{% endif %}</span>{% else %}{% with sn=m.body|snippet_at:hl %}{% if sn %}<span class="gm-snip"> - {{ sn }}</span>{% endif %}{% endwith %}{% endif %}
+        <span class="gm-s">{{ r.subject|default:"(no subject)" }}</span>{% if folder == 'scheduled' and st.npc %}<span class="gm-snip"> - {% if st.npc.snippet %}{{ st.npc.who }}: {{ st.npc.snippet|truncatechars:140 }}{% else %}SimexOS AI is drafting {{ st.npc.who }}'s answer…{% endif %}</span>{% else %}{% with sn=m.body|snippet_at:hl %}{% if sn %}<span class="gm-snip"> - {{ sn }}</span>{% endif %}{% endwith %}{% endif %}
       </span>
         {% if st or r.desk %}<span class="gm-chips">{% comment %}the persona desk: a second line under the subject{% endcomment %}
         {% if r.dir and folder != 'sent' and not filters.dir %}<span class="gm-dir gm-dir-{{ r.dir }}" title="Latest message: from {{ m.from_name|default:m.from_addr }} to {{ m.to_label|name_only|default:'(no one)' }}">{% if r.dir == 'out' %}{% icon "call_made" 14 %}Sent{% else %}{% icon "call_received" 14 %}Received{% endif %}</span>{% endif %}

@@ -5,7 +5,7 @@
 
 #show: report.with(title: d.name, kicker: "Personal feedback · " + d.team,
   subtitle: if d.team_role != none { d.team_role + " · private" } else { "Private" }, generated: d.generated,
-  note: [Private feedback for you alone, from the messages you wrote in SIMEX Mail. Drafted by SIMEX AI and reviewed by
+  note: [Private feedback for you alone, from the messages you wrote in SimexOS Mail. Drafted by SimexOS AI and reviewed by
     ExCon. It is not a grade and is not compared with anyone else's.])
 
 #lead(b.headline)

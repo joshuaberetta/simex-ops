@@ -1,10 +1,10 @@
-"""Rich message bodies (SIMEX Mail's composer: bold, italics, lists, links, colours, images in
+"""Rich message bodies (SimexOS Mail's composer: bold, italics, lists, links, colours, images in
 the text). The HTML comes from a browser's contenteditable, so it is untrusted: clean() rebuilds
 it from an allowlist of tags, attributes and style properties (stdlib parser, no dependency);
 nothing it doesn't know survives, text is always escaped. Images in the text are files of the
 message (MailAttachment / MessageAttachment with a cid) and the HTML refers to them only as
 "cid:<cid>", which is how email carries them too; render() maps each to the file's URL for
-SIMEX Mail. Mail.body / Message.body stay the plain text (search, snippets, SIMEX AI, reports):
+SimexOS Mail. Mail.body / Message.body stay the plain text (search, snippets, SimexOS AI, reports):
 to_text() makes it from the HTML."""
 
 import html as htmlmod
@@ -250,7 +250,7 @@ def to_text(cleaned):
 
 
 def render(cleaned, files, url):
-    """A stored body for SIMEX Mail: each cid: image pointed at its file (files: the Mail's
+    """A stored body for SimexOS Mail: each cid: image pointed at its file (files: the Mail's
     MailAttachments; url(file) its address), images without a file left out."""
     by_cid = {f.cid: f for f in files if getattr(f, "cid", "")}
     return clean(cleaned, image=lambda c: url(by_cid[c]) if c in by_cid else None)

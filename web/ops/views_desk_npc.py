@@ -1,5 +1,5 @@
 """The persona desk with an AI persona's answer not sent yet (ops/npc.py): its Scheduled folder
-and the panel at the foot of the conversation, where a person reads SIMEX AI's draft, edits it,
+and the panel at the foot of the conversation, where a person reads SimexOS AI's draft, edits it,
 sends it now, changes when it goes or cancels it to answer themselves. Desk members and ExCon
 (views_inbox._desk_page)."""
 
@@ -30,7 +30,7 @@ def _who(request):
 @require_POST
 def answer(request, jid):
     """act: save (the text), send (now, with the text), time (in minutes, or at), cancel (a
-    person answers, or nobody), retry (a failed one: SIMEX AI writes it again)."""
+    person answers, or nobody), retry (a failed one: SimexOS AI writes it again)."""
     P = request.POST
     job = get_object_or_404(NpcReply.objects.select_related("npc__sender", "team", "response", "mail"), pk=jid)
     act, who, body = P.get("act", ""), _who(request), (P.get("body") or "")[:TEXT_MAX]
@@ -72,7 +72,7 @@ def answer(request, jid):
         elif act == "retry" and job.status == "failed":
             NpcReply.objects.filter(pk=job.pk, status="failed").update(
                 status="queued", attempts=0, error=None, note="", updated_at=timezone.now())
-            done = "SIMEX AI writes it again."
+            done = "SimexOS AI writes it again."
         else:
             raise npc.JobError("Unknown action.")
     except npc.JobError as e:

@@ -1,4 +1,4 @@
-// Shared alerting for SIMEX Mail (participants) and the ExCon pages: a chime, desktop
+// Shared alerting for SimexOS Mail (participants) and the ExCon pages: a chime, desktop
 // notifications, a flashing tab title and a badge on the tab icon. Everything degrades quietly:
 // without permission there is no desktop notification, without a click yet there is no sound.
 (function () {

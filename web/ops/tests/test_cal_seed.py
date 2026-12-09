@@ -1,4 +1,4 @@
-"""Meetings in the mail (ops/cal_seed.py): SIMEX AI (a fake client) finds meetings already arranged
+"""Meetings in the mail (ops/cal_seed.py): SimexOS AI (a fake client) finds meetings already arranged
 in the teams' mail; ExCon checks and applies them quietly onto the right calendars."""
 
 import json

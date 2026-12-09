@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Trainer · {{ team.name }} · SIMEX</title>
+<title>Trainer · {{ team.name }} · SimexOS</title>
 <link rel="stylesheet" href="{% static 'ops/rp.css' %}">
 <link rel="stylesheet" href="{% static 'ops/apps.css' %}">
 <link rel="stylesheet" href="{% static 'ops/whatsnew.css' %}">
@@ -13,7 +13,7 @@
 </head>
 <body data-rp data-vapid="{{ vapid }}">
 <header class="rp-top">
-  <a href="/inbox/trainer/" class="rp-brand">SIMEX <b>Trainer</b> · {{ team.name }}</a>
+  <a href="/inbox/trainer/" class="rp-brand">SimexOS <b>Trainer</b> · {{ team.name }}</a>
   <span class="rp-me">{{ me.name }}</span>
   {% include "ops/mail/_apps.html" %}
   {% if whatsnew.notes %}<span class="rp-wn" data-wn-bell><button type="button" class="rp-bell" data-wn-toggle title="Notifications: what's new" aria-label="Notifications" aria-expanded="false">✨{% if whatsnew.new %}<span class="wn-dot" data-wn-dot></span>{% endif %}</button>

@@ -1,7 +1,7 @@
 // What's new (ops/whatsnew.py): the notes in a notifications drawer. With something new the
 // drawer stays closed: a small star on its button (data-wn-dot) says so, and opening the
 // drawer marks the notes seen (POST data-wn-url), which takes the star away. A drawer of its own (data-wn-bell: every
-// SIMEX Mail mailbox, the persona desk's beside its notifications bell) opens and closes here; ExCon's is
+// SimexOS Mail mailbox, the persona desk's beside its notifications bell) opens and closes here; ExCon's is
 // its own script's, opened by clicking its button.
 (function () {
   "use strict";

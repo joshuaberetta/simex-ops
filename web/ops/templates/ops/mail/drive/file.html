@@ -1,7 +1,7 @@
 {% extends "ops/mail/base.html" %}{% load static ops %}
 {% block title %}{{ drive.file.name }} · Drive{% endblock %}
 {% block head %}<meta name="simex-page" content="drive"><link rel="stylesheet" href="{% static 'ops/drive.css' %}"><link rel="stylesheet" href="{% static 'ops/preview.css' %}">{% endblock %}
-{% block search %}<div class="dr-brand">{% include "ops/mail/_app_icon.html" with icon="drive" %}<span>SIMEX <b>Drive</b></span></div>{% endblock %}
+{% block search %}<div class="dr-brand">{% include "ops/mail/_app_icon.html" with icon="drive" %}<span>SimexOS <b>Drive</b></span></div>{% endblock %}
 {% block side %}<nav class="gm-side dr-side">
   {% if not drive_write %}<div class="gm-ro-note">{% icon "eye" 20 %}<span>{{ drive.team.name }}'s Drive, read-only.</span></div>{% endif %}
   <ul class="gm-folders">

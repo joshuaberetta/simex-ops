@@ -1,13 +1,13 @@
 {% extends "ops/base.html" %}
-{% block title %}Practice · SIMEX ops{% endblock %}
+{% block title %}Practice · SimexOS{% endblock %}
 {% block body %}
 <div class="bar">
   <h1><a href="/settings/" class="muted">Settings</a> / Practice</h1>
   <span class="small">{% if on %}<span class="status ok">practice is on</span>{% else %}<span class="muted">off</span>{% endif %}</span>
 </div>
-<p class="muted small">Before the exercise (during the DEX), let the teams try SIMEX Mail: they sign in with their login slips, set up their phones (Add to Home Screen, alerts) and get a few built-in practice messages from the practice persona, <b>{{ persona.display_name|default:"SIMEX Practice" }}</b>: a welcome, one with a file and one asking for a reply.
-While practice is on, SIMEX Mail shows the teams and their leaders a "Practice time" bar, and the setup page lists the steps to try. Practice messages always go in SIMEX Mail (whatever the delivery channel), need no live arming and never touch the injects or the schedule. Their subjects start with "Practice:".
-The teams' answers to the practice persona stay out of the Replies tab, SIMEX AI's analyses and every figure. <b>Start afresh</b> (Settings) clears all of it, removes the practice persona and turns practice off.</p>
+<p class="muted small">Before the exercise (during the DEX), let the teams try SimexOS Mail: they sign in with their login slips, set up their phones (Add to Home Screen, alerts) and get a few built-in practice messages from the practice persona, <b>{{ persona.display_name|default:"SIMEX Practice" }}</b>: a welcome, one with a file and one asking for a reply.
+While practice is on, SimexOS Mail shows the teams and their leaders a "Practice time" bar, and the setup page lists the steps to try. Practice messages always go in SimexOS Mail (whatever the delivery channel), need no live arming and never touch the injects or the schedule. Their subjects start with "Practice:".
+The teams' answers to the practice persona stay out of the Replies tab, SimexOS AI's analyses and every figure. <b>Start afresh</b> (Settings) clears all of it, removes the practice persona and turns practice off.</p>
 <div class="cols">
 <section class="col-main">
 <div class="card">
@@ -36,7 +36,7 @@ The teams' answers to the practice persona stay out of the Replies tab, SIMEX AI
 </div>
 <div class="card" id="glossary">
   <h3>Glossary</h3>
-  <p class="small">Shown to the teams, their leaders and the persona desk on SIMEX Mail's Help page, with a search box. One term per line: <code>TERM: what it means</code>. {% if glossary_default %}This is the default list of common humanitarian and UNDAC terms: change it for this exercise.{% else %}{{ glossary_n }} terms.{% endif %} Only participant-facing, general terms: no scenario content.</p>
+  <p class="small">Shown to the teams, their leaders and the persona desk on SimexOS Mail's Help page, with a search box. One term per line: <code>TERM: what it means</code>. {% if glossary_default %}This is the default list of common humanitarian and UNDAC terms: change it for this exercise.{% else %}{{ glossary_n }} terms.{% endif %} Only participant-facing, general terms: no scenario content.</p>
   <form method="post" class="form">{% csrf_token %}<input type="hidden" name="do" value="glossary">
     <textarea name="glossary" rows="16" style="width:100%">{{ glossary_text }}</textarea>
     <button class="btn small primary">Save glossary</button>
@@ -56,10 +56,10 @@ The teams' answers to the practice persona stay out of the Replies tab, SIMEX AI
 <div class="card">
   <h3>Who answers</h3>
   <form method="post" class="form">{% csrf_token %}<input type="hidden" name="do" value="ai">
-    <label class="chk"><input type="checkbox" name="ai" value="1"{% if ai_on %} checked{% endif %}> SIMEX AI answers as the practice persona, within a few minutes, for every team</label>
+    <label class="chk"><input type="checkbox" name="ai" value="1"{% if ai_on %} checked{% endif %}> SimexOS AI answers as the practice persona, within a few minutes, for every team</label>
     <button class="btn small">Save</button>
   </form>
-  <p class="small">{% if ai_answers %}<span class="status ok">SIMEX AI is answering</span>{% elif ai_on %}<span class="status warn">The persona desk answers</span>: SIMEX AI answers only while AI analysis and AI personas are on (Settings; AI personas' scope doesn't matter for practice).{% else %}The persona desk answers, like any persona.{% endif %}</p>
+  <p class="small">{% if ai_answers %}<span class="status ok">SimexOS AI is answering</span>{% elif ai_on %}<span class="status warn">The persona desk answers</span>: SimexOS AI answers only while AI analysis and AI personas are on (Settings; AI personas' scope doesn't matter for practice).{% else %}The persona desk answers, like any persona.{% endif %}</p>
   {% if persona %}<p class="small muted">The persona is on the Senders and AI personas tabs as <code>{{ persona.local_part }}</code>.</p>{% endif %}
 </div>
 <div class="card danger-zone">

@@ -1,4 +1,4 @@
-/* SIMEX Messenger (templates/ops/chat/app.html, messenger.js): an app of its own beside SIMEX Mail,
+/* SimexOS Messenger (templates/ops/chat/app.html, messenger.js): an app of its own beside SimexOS Mail,
    laid out like a messaging app: the chats and one chat side by side on a laptop, one at a time on a
    phone (the chat full screen, its own header, the keyboard pushing only the composer up). */
 .mx *, .mx-excon * { box-sizing: border-box; }

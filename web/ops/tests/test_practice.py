@@ -1,5 +1,5 @@
 """Practice mode (ops/practice.py, PRODUCT-488): built-in practice messages from a practice
-persona, sent with live disarmed, answered by the desk or SIMEX AI, kept out of the figures,
+persona, sent with live disarmed, answered by the desk or SimexOS AI, kept out of the figures,
 cleared by Clear practice mail and Start afresh; the help page's card and glossary."""
 
 import random
@@ -48,7 +48,7 @@ def test_practice_goes_out_with_live_disarmed(excon):
     msgs = Message.objects.filter(kind="practice")
     assert msgs.count() == 3 and all(m.status == "sent" and m.channel == "inapp" for m in msgs)
     box = Mail.objects.filter(team=ta, owner=None, folder="inbox")
-    assert sorted(box.values_list("subject", flat=True)) == ["Practice: Welcome to SIMEX Mail",
+    assert sorted(box.values_list("subject", flat=True)) == ["Practice: Welcome to SimexOS Mail",
                                                              "Practice: a file to open", "Practice: please reply"]
     assert all(m.banner == practice.BANNER for m in box)
     f = box.get(subject="Practice: a file to open").files.get()
@@ -137,7 +137,7 @@ def test_bar_tips_help_card_and_glossary(excon):
     assert "Practice time" not in pa.get("/inbox/").content.decode()
     page = pa.get("/inbox/help/")
     html = page.content.decode()
-    assert "How SIMEX Mail works" in html and "My mail" in html and "From" in html and "OSOCC" in html
+    assert "How Mail works" in html and "My mail" in html and "From" in html and "OSOCC" in html
     assert page.context["glossary"] == glossary.parse(glossary.DEFAULT)
     _on(excon)
     assert "Practice time" in pa.get("/inbox/").content.decode() and "Practice time" in la.get("/inbox/").content.decode()
@@ -152,7 +152,7 @@ def test_bar_tips_help_card_and_glossary(excon):
     assert "Your mailbox and your team" in la.get("/inbox/help/").content.decode()
     d = desk_client()
     desk_help = d.get("/inbox/desk/help/")
-    assert "How SIMEX Mail works" not in desk_help.content.decode() and desk_help.context["glossary"]
+    assert "How Mail works" not in desk_help.content.decode() and desk_help.context["glossary"]
     assert "Practice time" not in d.get("/inbox/desk/").content.decode()
     # ExCon edits the glossary; participants see the new list.
     excon.post("/practice/", {"do": "glossary", "glossary": "OSOCC: On-Site Operations Coordination Centre\nZZ: last"})

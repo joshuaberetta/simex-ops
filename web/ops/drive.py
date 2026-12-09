@@ -209,7 +209,7 @@ def clear(team=None):
     (DriveFolder.objects.all() if team is None else DriveFolder.objects.filter(team=team)).delete()
 
 
-# --- the Files lists (ops/file_index.py) and SIMEX AI's readings (ops/ai_docs.py) -----------------------
+# --- the Files lists (ops/file_index.py) and SimexOS AI's readings (ops/ai_docs.py) -----------------------
 
 def _file_rows(ctx, flt):
     from .file_index import file_type
@@ -238,7 +238,7 @@ def _file_rows(ctx, flt):
 
 
 def team_files():
-    """(team id, sha256, values) of every Drive version, for SIMEX AI's document readings."""
+    """(team id, sha256, values) of every Drive version, for SimexOS AI's document readings."""
     from .models import HAS_FILE
     rows = (DriveVersion.objects.filter(HAS_FILE, file__deleted_at__isnull=True, author__isnull=False).exclude(sha256="")
             .order_by("id").values("id", "sha256", "filename", "content_type", "size", "author_id", "file__team_id",

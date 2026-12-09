@@ -1,4 +1,4 @@
-"""SIMEX Calendar, step 7: the email channel. Invitations by email carry a text/calendar part
+"""SimexOS Calendar, step 7: the email channel. Invitations by email carry a text/calendar part
 (METHOD REQUEST / CANCEL, the UID and SEQUENCE of the event, times in UTC), once per event,
 change and recipient; a guest's iMIP REPLY in a received email sets their answer."""
 

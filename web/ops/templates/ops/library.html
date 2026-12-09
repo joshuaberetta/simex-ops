@@ -1,9 +1,9 @@
 {% extends "ops/base.html" %}
-{% block title %}Library · SIMEX ops{% endblock %}
+{% block title %}Library · SimexOS{% endblock %}
 {% block body %}
 <h1><a href="/injects/" class="muted">Injects</a> / Library</h1>
 <div class="card">
-  <p>The documents the participants have or may be given (baseline documents, inject documents, maps), as text. When the persona desk or ExCon asks for a <b>suggested reply</b>, SIMEX AI searches them, with the injects and role plays, and is told for each one whether <b>this team has it yet</b>: it uses only what the team has, and tells the desk what not to get ahead of.</p>
+  <p>The documents the participants have or may be given (baseline documents, inject documents, maps), as text. When the persona desk or ExCon asks for a <b>suggested reply</b>, SimexOS AI searches them, with the injects and role plays, and is told for each one whether <b>this team has it yet</b>: it uses only what the team has, and tells the desk what not to get ahead of.</p>
   <p class="small muted">{{ counts.total }} document{{ counts.total|pluralize }}: {{ counts.all }} the participants have, {{ counts.with }} released with an inject or role play, {{ counts.no }} not given, {{ counts.ref }} background guidance.</p>
   <form method="post" enctype="multipart/form-data" class="rowform">{% csrf_token %}
     <input type="file" name="file" accept=".json,.gz" required>
@@ -14,7 +14,7 @@
 </div>
 <div class="card">
   <h2>Add background or supporting documents</h2>
-  <p>Guidance notes, handbooks, standards (the EMT handbook, the UNDAC field handbook...) or any document the export lacks: PDF, Word, PowerPoint, Excel, OpenDocument, text or Markdown. The text is read from the file (a scanned PDF without text can't be searched). As <b>Background guidance</b>, SIMEX AI uses it for how things are done (procedures, standards, roles, terms), never as a source of scenario facts, and any team may be assumed to know it; choose another setting for an exercise document.</p>
+  <p>Guidance notes, handbooks, standards (the EMT handbook, the UNDAC field handbook...) or any document the export lacks: PDF, Word, PowerPoint, Excel, OpenDocument, text or Markdown. The text is read from the file (a scanned PDF without text can't be searched). As <b>Background guidance</b>, SimexOS AI uses it for how things are done (procedures, standards, roles, terms), never as a source of scenario facts, and any team may be assumed to know it; choose another setting for an exercise document.</p>
   <form method="post" enctype="multipart/form-data" class="rowform">{% csrf_token %}
     <input type="file" name="files" accept="{{ FILE_TYPES }}" multiple required>
     <select name="release">{% for k, v in RELEASES.items %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>

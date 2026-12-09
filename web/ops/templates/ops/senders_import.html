@@ -1,11 +1,11 @@
 {% extends "ops/base.html" %}
-{% block title %}Senders check · SIMEX ops{% endblock %}
+{% block title %}Senders check · SimexOS{% endblock %}
 {% block body %}
 <h1><a href="/senders/" class="muted">Senders</a> / {{ filename }}</h1>
 <form method="post" action="/senders/import/apply/">{% csrf_token %}
 <div class="card">
   <p><b>{{ counts.add }}</b> to add · <b>{{ counts.update }}</b> to update{% if counts.replaces %} (<span class="warn"><b>{{ counts.replaces }}</b> change values set here, marked <b>changes</b></span>){% endif %} · {{ counts.same }} unchanged{% if counts.skip %} · <span class="warn"><b>{{ counts.skip }}</b> skipped (see below)</span>{% endif %}{% if missing %} · <b>{{ missing|length }}</b> active here but not in the file{% endif %}</p>
-  <p class="small">Untick a row to leave that sender as it is. Usernames (what injects use) are never changed; a new SIMEX Mail address applies to mail sent from now on (mail already sent keeps the address it had).</p>
+  <p class="small">Untick a row to leave that sender as it is. Usernames (what injects use) are never changed; a new SimexOS Mail address applies to mail sent from now on (mail already sent keeps the address it had).</p>
   {% if missing %}<details class="small"><summary>Active here but not in the file: left as they are unless ticked</summary>
     {% for m in missing %}<label class="chk"><input type="checkbox" name="deactivate" value="{{ m.sender.id }}" {% if m.sender.team_leader %}disabled{% endif %}> make <b>{{ m.sender.local_part }}</b> inactive <span class="muted">({{ m.sender.inapp_address }}{% if m.sender.display_name %}, {{ m.sender.display_name }}{% endif %}; {{ m.usage }} inject{{ m.usage|pluralize }}{% if m.sender.team_leader %}; the team leader persona{% endif %})</span></label>{% endfor %}
   </details>{% endif %}

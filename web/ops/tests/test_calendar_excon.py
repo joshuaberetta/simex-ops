@@ -1,4 +1,4 @@
-"""SIMEX Calendar, step 6: ExCon's Meetings, Make a role play, the reports' figures and the Network."""
+"""SimexOS Calendar, step 6: ExCon's Meetings, Make a role play, the reports' figures and the Network."""
 
 import io
 from datetime import timedelta

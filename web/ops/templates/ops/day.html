@@ -1,5 +1,5 @@
 {% extends "ops/base.html" %}{% load ops %}
-{% block title %}{{ label }} · SIMEX ops{% endblock %}
+{% block title %}{{ label }} · SimexOS{% endblock %}
 {% block head %}{% if busy %}<meta http-equiv="refresh" content="15">{% endif %}{% endblock %}
 {% block body %}
 <div class="bar">
@@ -30,7 +30,7 @@
     <span class="small"><span class="status {{ rep.status|status_class }}">{{ rep.status }}</span> · {{ rep.created_at|date:"D j M H:i" }}{% if rep.user %} by {{ rep.user }}{% endif %}{% if rep.model %} · {{ rep.model }}{% endif %}
     {% if rep.status == 'done' %} · <a href="/days/{{ day.id }}/print/{{ rep.id }}/" target="_blank">Print</a>{% endif %}</span></div>
   {% if rep.error %}<p class="err">{{ rep.error }}</p>{% endif %}
-  {% if busy %}<p>SIMEX AI is writing the report. This page refreshes.</p>
+  {% if busy %}<p>SimexOS AI is writing the report. This page refreshes.</p>
   {% elif rep.text %}<div class="report-md">{{ rep.text|report_md }}</div>
   {% elif rep.status == 'done' %}<p class="muted small">No text{% if not ai_enabled %} (AI analysis is off: write it yourself below, from the figures){% endif %}.</p>{% endif %}
   {% if not busy %}<form method="post" action="/days/{{ day.id }}/act/" class="form">{% csrf_token %}
@@ -50,7 +50,7 @@
   <h3>The day's wrap-up report</h3>
   <label>What it should cover (this day's structure)
     <textarea name="instructions" rows="10" placeholder="{{ default_instructions }}">{{ day.report_instructions }}</textarea></label>
-  <p class="hint">Each day's can differ: headings, the questions to answer, what to leave out. Empty: a summary per team, what stood out, what to watch tomorrow. SIMEX AI reads the day's figures, the injects the teams received and what they wrote to the personas within the day's hours, never your notes or the role-play scripts.</p>
+  <p class="hint">Each day's can differ: headings, the questions to answer, what to leave out. Empty: a summary per team, what stood out, what to watch tomorrow. SimexOS AI reads the day's figures, the injects the teams received and what they wrote to the personas within the day's hours, never your notes or the role-play scripts.</p>
   <button class="btn" name="op" value="instructions">Save the instructions</button>
   <button class="btn primary" name="op" value="write" {% if busy %}disabled{% endif %}>{% if ai_enabled %}Write the report{% else %}Start a report (figures only){% endif %}</button>
   {% if not ai_enabled %}<p class="hint">AI analysis is off (<a href="/settings/#ai">Settings</a>): the report keeps the figures and you write the text.</p>{% endif %}

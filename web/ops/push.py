@@ -1,5 +1,5 @@
-"""Push notifications for new SIMEX Mail (Web Push with VAPID): a participant's phone (the
-home-screen app on iPhone) or browser gets "New mail" even with SIMEX Mail closed.
+"""Push notifications for new SimexOS Mail (Web Push with VAPID): a participant's phone (the
+home-screen app on iPhone) or browser gets "New mail" even with SimexOS Mail closed.
 
 Devices subscribe from the mail client (static/ops/mail.js, service worker sw.js) and are
 stored as PushSubscription. Every Mail that lands in a team's inbox is pushed to the team's
@@ -116,7 +116,7 @@ def _run(fn, args):
 
 def notify_people(person_ids, data, app="mail"):
     """Push data (title, body, url, tag) to these people's devices (role-play reminders,
-    ops/roleplay.py; app "chat": the devices with SIMEX Messenger, ops/messenger.py), after the
+    ops/roleplay.py; app "chat": the devices with SimexOS Messenger, ops/messenger.py), after the
     transaction commits."""
     if not (enabled() or _sender) or not person_ids:
         return

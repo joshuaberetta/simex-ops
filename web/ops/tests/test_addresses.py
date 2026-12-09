@@ -1,4 +1,4 @@
-"""Team and member addresses in SIMEX Mail (Senders tab, ops/addresses.py): patterns like the
+"""Team and member addresses in SimexOS Mail (Senders tab, ops/addresses.py): patterns like the
 personas', namesakes and personas never sharing an address, older mail still recognised."""
 
 from ops import addresses, conf
@@ -59,7 +59,7 @@ def test_bad_or_clashing_patterns_are_refused(excon):
     _set(excon, team_local="undac-{team}", team_domain="epeigonia.org")
     r = excon.post("/senders/", {"local_part": "undac-{team}", "domain": "epeigonia.org", "display_name": "X"},
                    follow=True)
-    assert b"address in SIMEX Mail" in r.content and not Sender.objects.filter(local_part="undac-{team}").exists()
+    assert b"address in SimexOS Mail" in r.content and not Sender.objects.filter(local_part="undac-{team}").exists()
 
 
 def test_a_persona_address_is_never_a_members():

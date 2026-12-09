@@ -1,4 +1,4 @@
-"""Low bandwidth (PRODUCT-486): a performance budget for SIMEX Mail's pages and polls, the poll's
+"""Low bandwidth (PRODUCT-486): a performance budget for SimexOS Mail's pages and polls, the poll's
 204 when nothing changed, light mode."""
 import gzip
 import os

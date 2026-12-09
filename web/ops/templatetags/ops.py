@@ -51,7 +51,7 @@ def mailbody(text):
 
 @register.filter
 def richbody(m, base=""):
-    """A Mail's body for SIMEX Mail: its formatting and images (ops/richtext.py), cleaned again
+    """A Mail's body for SimexOS Mail: its formatting and images (ops/richtext.py), cleaned again
     on the way out, else the plain text as paragraphs. Pictures load lazily (only when scrolled to)."""
     if getattr(m, "html", ""):
         from .. import richtext

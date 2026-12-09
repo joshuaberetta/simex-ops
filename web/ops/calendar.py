@@ -1,4 +1,4 @@
-"""SIMEX Calendar (plan: docs/CALENDAR_PLAN.md): meetings and appointments on the calendars of
+"""SimexOS Calendar (plan: docs/CALENDAR_PLAN.md): meetings and appointments on the calendars of
 the mailboxes. A calendar belongs to a mailbox, (team, owner) as Mail: the team's shared
 calendar, a member's or a team leader's own, and the persona desk's, one layer per persona. An
 event belongs to its organiser's mailbox and shows on each calendar with a CalendarAttendee row
@@ -150,7 +150,7 @@ def layers(v):
     team's and (personal mailboxes) their own; a team leader their own, the team's and their
     members' (read-only); ExCon (and the desk) viewing a team every mailbox of that team,
     read-only, the one viewed shown. Another team leader's mailbox (peer) has no calendar here.
-    Each layer's base is the SIMEX Mail address of its mailbox for this viewer."""
+    Each layer's base is the SimexOS Mail address of its mailbox for this viewer."""
     from .views_inbox import leader_name, team_members
     out = []
     write = not v.readonly
@@ -341,7 +341,7 @@ def _thread_url(ev, lay):
 
 
 def as_json(ev, layer, clk, both, row=None, lays=None):
-    """An event as SIMEX Calendar's page uses it: times on the viewer's clock only (a member
+    """An event as SimexOS Calendar's page uses it: times on the viewer's clock only (a member
     with the clock on never gets a real time), the simulation times beside them for the others."""
     guest_row = row is not None and row.role != "organiser"
     out = {"id": ev.id, "uid": ev.uid, "title": ev.title, "location": ev.location, "description": ev.description,
@@ -608,7 +608,7 @@ def _body(ev, kind):
     if ev.description:
         lines += ["", ev.description]
     if kind != "cancel":
-        lines += ["", "Answer Yes, Maybe or No on this invitation, or in SIMEX Calendar."]
+        lines += ["", "Answer Yes, Maybe or No on this invitation, or in SimexOS Calendar."]
     return "\n".join(lines)
 
 
@@ -681,7 +681,7 @@ def _emails_of(row):
 def _ics_files(ev, kind, from_key, team, member, channel):
     """An invitation going by email (the desk's channel for that recipient) carries the event as a
     text/calendar part (ops/ics.py): REQUEST (a change: REQUEST with the next SEQUENCE) or CANCEL,
-    in real UTC. In SIMEX Mail, none: the card shows it."""
+    in real UTC. In SimexOS Mail, none: the card shows it."""
     if channel != "email" or kind not in ("request", "update", "cancel"):
         return []
     from django.conf import settings
@@ -941,7 +941,7 @@ def _answered_on_desk(ev, team):
     if last:
         c = desk.conversation(last.thread, create=True)
         if c.done_upto < last.id:
-            c.done_upto, c.done_by, c.done_at = last.id, "SIMEX Calendar (an answer to an invitation)", timezone.now()
+            c.done_upto, c.done_by, c.done_at = last.id, "SimexOS Calendar (an answer to an invitation)", timezone.now()
             c.save(update_fields=["done_upto", "done_by", "done_at"])
 
 
@@ -1120,7 +1120,7 @@ def _next_rows(v, now, until=None):
 
 
 def poll_info(v, now=None):
-    """For SIMEX Mail's poll: the viewer's events starting within the reminder lead (soon, each
+    """For SimexOS Mail's poll: the viewer's events starting within the reminder lead (soon, each
     once by key, for a toast), the invitations awaiting their answer, and the Calendar tile's
     badge (both). On the viewer's clock (members: the scenario's)."""
     if v.peer:

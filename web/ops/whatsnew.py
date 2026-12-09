@@ -12,11 +12,17 @@ from datetime import date
 from .access import desk_of, is_excon, leader_of, participant_of, rp_of
 
 PARTICIPANT, LEADER, DESK, RP, EXCON = "participant", "leader", "desk", "rp", "excon"
-MAIL = {PARTICIPANT, LEADER, DESK}  # everyone who writes in SIMEX Mail
+MAIL = {PARTICIPANT, LEADER, DESK}  # everyone who writes in SimexOS Mail
 EVERYONE = {PARTICIPANT, LEADER, DESK, RP, EXCON}
 SHOWN = 8  # notes listed in the drawer (the newest)
 
 ENTRIES = [
+    {"key": "2026-12-simexos", "date": date(2026, 12, 9), "who": EVERYONE,
+     "title": "A new name: SimexOS",
+     "body": "The system is now called **SimexOS**, and its apps simply **Mail**, **Messenger**, **Calendar** and "
+             "**Drive** (they were SIMEX Mail, SIMEX Messenger and so on). SimexOS AI is the new name of SIMEX AI, and "
+             "on the persona desk ChatSIMEX is now **AI chat**. Nothing else changes: same addresses, same logins, "
+             "and what you saved on your devices stays."},
     {"key": "2026-12-switch-login", "date": date(2026, 12, 9), "who": {LEADER, DESK, EXCON},
      "title": "Switch between your logins",
      "body": "Hold more than one login (team leader, persona desk, ExCon)? No need for a second browser: open the "

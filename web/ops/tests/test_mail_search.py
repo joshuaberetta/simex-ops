@@ -1,4 +1,4 @@
-"""SIMEX Mail's search (ops/mail_search.py, PRODUCT-482): operators, the advanced search panel,
+"""SimexOS Mail's search (ops/mail_search.py, PRODUCT-482): operators, the advanced search panel,
 the text of attached files (ops/file_text.py), highlighting, and the search carried by the
 thread view's neighbours and back link; always within the viewer's own mailbox."""
 

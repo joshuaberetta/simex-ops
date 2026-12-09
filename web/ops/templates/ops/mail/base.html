@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{% block title %}Inbox{% endblock %} - {{ team.name }} - SIMEX Mail</title>
+<title>{% block title %}Inbox{% endblock %} - {{ team.name }} - SimexOS Mail</title>
 <link rel="stylesheet" href="{% static 'ops/mail.css' %}">
 <link rel="stylesheet" href="{% static 'ops/apps.css' %}">
 <link rel="stylesheet" href="{% static 'ops/whatsnew.css' %}">
 <link rel="stylesheet" href="{% static 'ops/mail_search.css' %}">
 <link rel="manifest" href="/inbox/manifest.webmanifest">
 <link rel="apple-touch-icon" href="{% static 'ops/icon-180.png' %}">
-<meta name="apple-mobile-web-app-title" content="SIMEX Mail">
+<meta name="apple-mobile-web-app-title" content="SimexOS Mail">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="{{ box.colour|default:'#f6f8fc' }}">
 {% block head %}{% endblock %}
@@ -26,9 +26,9 @@
 <body class="gm{% if readonly %} readonly{% endif %}{% if leader_tabs or member_tabs or desk_tabs %} has-tabs{% endif %}{% if v.desk %} desk{% endif %}{% if box %} box-{{ box.kind }}{% endif %}">
 <header class="gm-top">
   <button class="gm-icon-btn" data-toggle-side title="Main menu" aria-label="Main menu">{% icon "menu" 24 %}</button>
-  <a class="gm-logo" href="{{ base }}/" aria-label="SIMEX Mail">
+  <a class="gm-logo" href="{{ base }}/" aria-label="SimexOS Mail">
     <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true"><rect x="1" y="2" width="32" height="22" rx="4" fill="#0b57d0"/><path d="M3 5l14 10L31 5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/></svg>
-    <span>SIMEX <b>Mail</b></span>
+    <span>SimexOS <b>Mail</b></span>
   </a>
   {% if box %}<div class="gm-boxname" title="{{ box.title }}: {{ box.sub }}">{% if box.kind == "leader" %}{% icon "label" 20 %}{% elif box.kind == "desk" %}{% icon "edit" 20 %}{% elif box.kind == "excon" or readonly %}{% icon "eye" 20 %}{% else %}{% icon "inbox" 20 %}{% endif %}<span><b>{{ box.title }}</b><small>{{ box.sub }}</small></span></div>{% endif %}
   {% block search %}<form class="gm-search" method="get" action="{{ base }}/" role="search">
@@ -54,7 +54,7 @@
       </div>
     </div>{{ desk_tabs.bell|json_script:"simex-dn" }}{% endif %}
     {% if whatsnew.notes %}<div class="gm-dn" data-wn-bell>{% comment %}What's new: its own button, apart from the desk's notifications bell{% endcomment %}
-      <button type="button" class="gm-icon-btn" data-wn-toggle title="What's new in SIMEX Mail" aria-label="What's new{% if whatsnew.new %} ({{ whatsnew.new }} new){% endif %}" aria-expanded="false">{% icon "campaign" 22 %}{% if whatsnew.new %}<span class="wn-dot" data-wn-dot></span>{% endif %}</button>
+      <button type="button" class="gm-icon-btn" data-wn-toggle title="What's new in SimexOS" aria-label="What's new{% if whatsnew.new %} ({{ whatsnew.new }} new){% endif %}" aria-expanded="false">{% icon "campaign" 22 %}{% if whatsnew.new %}<span class="wn-dot" data-wn-dot></span>{% endif %}</button>
       <div class="gm-dn-panel" data-wn-panel hidden>
         <div class="gm-dn-head"><b>What's new</b></div>
         {% include "ops/_whatsnew.html" with url="/inbox/whatsnew/seen/" toggle="[data-wn-toggle]" %}
@@ -94,7 +94,7 @@
   {% if lt.peers %}<a href="/inbox/leaders/" class="{% if lt.current == 'peer' %}on{% endif %}">{% icon "eye" 20 %} Team leaders <span class="gm-tab-ro">read-only</span></a>{% endif %}
   {% if lt.npcs %}<a href="/inbox/personas/" class="{% if lt.current == 'npcs' %}on{% endif %}">{% icon "eye" 20 %} AI personas <span class="gm-tab-ro">read-only</span></a>{% endif %}
   <a href="/inbox/dashboard/" class="{% if lt.current == 'dashboard' %}on{% endif %}">{% icon "all" 20 %} Dashboard</a>
-  <a href="/inbox/notes/" class="{% if lt.current == 'notes' %}on{% endif %}" title="Your notes on your team's mail, with SIMEX AI's assessment of each email">{% icon "comment" 20 %} Notes</a>
+  <a href="/inbox/notes/" class="{% if lt.current == 'notes' %}on{% endif %}" title="Your notes on your team's mail, with SimexOS AI's assessment of each email">{% icon "comment" 20 %} Notes</a>
   <a href="/inbox/files/" class="{% if lt.current == 'files' %}on{% endif %}" title="Every file sent in your team's mail and chats">{% icon "attach" 20 %} Files</a>
   <a href="/inbox/calendar/" class="{% if lt.current == 'calendar' %}on{% endif %}">{% icon "event" 20 %} Calendar</a>
   {% if drive_on %}<a href="/inbox/drive/" class="{% if '/drive/' in request.path %}on{% endif %}" title="Your team's shared files and products">{% icon "attach" 20 %} Drive</a>{% endif %}
@@ -105,17 +105,17 @@
   <a href="/inbox/desk/" class="{% if dt.current == 'desk' %}on{% endif %}">{% icon "inbox" 20 %} Persona desk<span class="gm-tab-n" data-tab-desk>{% if dt.unread and dt.current != 'desk' %}{{ dt.unread }}{% endif %}</span></a>
   <a href="/inbox/desk/teams/" class="{% if dt.current == 'teams' %}on{% endif %}">{% icon "eye" 20 %} Teams &amp; team leaders <span class="gm-tab-ro">read-only</span></a>
   <a href="/inbox/desk/dashboard/" class="{% if dt.current == 'dashboard' %}on{% endif %}">{% icon "all" 20 %} Dashboard</a>
-  <a href="/inbox/desk/notes/" class="{% if dt.current == 'notes' %}on{% endif %}" title="Every note written on the desk, with SIMEX AI's assessment of each email the teams wrote">{% icon "comment" 20 %} Notes</a>
-  <a href="/inbox/desk/files/" class="{% if dt.current == 'files' %}on{% endif %}" title="Every file sent in the exercise: email, SIMEX Mail and Messenger">{% icon "attach" 20 %} Files</a>
+  <a href="/inbox/desk/notes/" class="{% if dt.current == 'notes' %}on{% endif %}" title="Every note written on the desk, with SimexOS AI's assessment of each email the teams wrote">{% icon "comment" 20 %} Notes</a>
+  <a href="/inbox/desk/files/" class="{% if dt.current == 'files' %}on{% endif %}" title="Every file sent in the exercise: email, Mail and Messenger">{% icon "attach" 20 %} Files</a>
   <a href="/inbox/desk/network/" class="{% if dt.current == 'network' %}on{% endif %}">{% icon "network" 20 %} Network</a>
   <a href="/inbox/desk/calendar/" class="{% if dt.current == 'calendar' %}on{% endif %}">{% icon "event" 20 %} Calendar</a>
   <a href="/inbox/desk/assign/" class="{% if dt.current == 'assign' %}on{% endif %}">{% icon "person" 20 %} Assign</a>
-  {% if dt.messenger %}<a href="/chat/desk/" title="The chats the personas are in (SIMEX Messenger)">{% icon "comment" 20 %} Messenger</a>{% endif %}
+  {% if dt.messenger %}<a href="/chat/desk/" title="The chats the personas are in (Messenger)">{% icon "comment" 20 %} Messenger</a>{% endif %}
   {% if dt.injects %}<a href="/inbox/desk/injects/" class="{% if dt.current == 'injects' %}on{% endif %}">{% icon "send" 20 %} Injects <span class="gm-tab-ro">read-only</span></a>{% endif %}
-  {% if dt.chat %}<button type="button" class="gm-chat-tab" data-chat-toggle aria-expanded="false" title="Ask SIMEX AI what has been said already, who a persona is, how to answer a team"><svg class="gm-chat-spark" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">{% comment %}SIMEX AI's sparkles, each star its own path so they twinkle in turn on hover (desk_chat.css){% endcomment %}
+  {% if dt.chat %}<button type="button" class="gm-chat-tab" data-chat-toggle aria-expanded="false" title="Ask SimexOS AI what has been said already, who a persona is, how to answer a team"><svg class="gm-chat-spark" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">{% comment %}SimexOS AI's sparkles, each star its own path so they twinkle in turn on hover (desk_chat.css){% endcomment %}
     <path class="s1" d="M11.5 9.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12z"/>
     <path class="s2" d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25z"/>
-    <path class="s3" d="M19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25z"/></svg><span>ChatSIMEX</span></button>{% endif %}
+    <path class="s3" d="M19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25z"/></svg><span>AI chat</span></button>{% endif %}
 </nav>
 {% endwith %}{% elif member_tabs %}{% with mt=member_tabs %}
 <nav class="gm-tabs" aria-label="Mailboxes">
@@ -131,10 +131,10 @@
   <button type="button" class="gm-pill-btn" data-alerts-later>Not now</button>
 </div>
 <div class="gm-alerts" id="gm-install" hidden>
-  {% icon "bell" 20 %} <span><b>Get new-mail notifications on this device.</b> Tap <b>Share</b> <svg class="gm-share" width="16" height="16" viewBox="0 0 24 24" aria-label="(the square with an arrow)"><path fill="currentColor" d="M12 2l4 4-1.4 1.4L13 5.8V15h-2V5.8L9.4 7.4 8 6zM5 10h3v2H6v8h12v-8h-2v-2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1z"/></svg>, then <b>Add to Home Screen</b>, and open SIMEX Mail from your home screen. Then tap <b>Turn on alerts</b> there.</span>
+  {% icon "bell" 20 %} <span><b>Get new-mail notifications on this device.</b> Tap <b>Share</b> <svg class="gm-share" width="16" height="16" viewBox="0 0 24 24" aria-label="(the square with an arrow)"><path fill="currentColor" d="M12 2l4 4-1.4 1.4L13 5.8V15h-2V5.8L9.4 7.4 8 6zM5 10h3v2H6v8h12v-8h-2v-2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1z"/></svg>, then <b>Add to Home Screen</b>, and open SimexOS Mail from your home screen. Then tap <b>Turn on alerts</b> there.</span>
   <button type="button" class="gm-pill-btn" data-install-ok>OK</button>
 </div>
-{% if practice %}<div class="gm-dayover gm-practice" role="status" style="background:#fff3cd;color:#5f4300">{% icon "info" 20 %}<span><b>Practice time.</b> Try SIMEX Mail now: nothing counts, and it is all cleared before the exercise. <a class="gm-link" href="{{ base }}/help/#how">How SIMEX Mail works</a></span></div>{% endif %}
+{% if practice %}<div class="gm-dayover gm-practice" role="status" style="background:#fff3cd;color:#5f4300">{% icon "info" 20 %}<span><b>Practice time.</b> Try Mail now: nothing counts, and it is all cleared before the exercise. <a class="gm-link" href="{{ base }}/help/#how">How Mail works</a></span></div>{% endif %}
 {% if day_closed %}<div class="gm-dayover" role="status">{% icon "clock" 20 %}<span><b>The exercise day is over.</b> It starts again at {{ day_closed.until|time:"H:i" }}{% if day_closed.day.title %} ({{ day_closed.day.title }}){% endif %}. Nothing new comes in until then; what you write still goes.</span></div>{% endif %}
 {% if simex_js.offline %}<div class="gm-offline" data-offline-bar role="status" hidden>{% comment %}offline (mail_offline.js): the copy on this device, the Outbox{% endcomment %}
   {% icon "cloud_off" 20 %}<span data-offline-text></span>
@@ -171,7 +171,7 @@
         {% icon "person" %}<span class="gm-flabel">Assigned to me</span><span class="gm-count">{% if m.attention %}{{ m.attention }}{% elif m.n %}<span class="muted">{{ m.n }}</span>{% endif %}</span></a></li>{% endwith %}
       {% with m=desk_side.mine.watching %}<li><a href="{{ base }}/?folder=watching" class="{% if folder == 'watching' and not q %}on{% endif %}{% if m.attention %} bold{% endif %}" title="Conversations you answered in, set a follow-up on or follow, and don't have: {{ m.n }}{% if m.attention %}, {{ m.attention }} needing attention{% endif %}">
         {% icon "eye" %}<span class="gm-flabel">Following</span><span class="gm-count">{% if m.attention %}{{ m.attention }}{% elif m.n %}<span class="muted">{{ m.n }}</span>{% endif %}</span></a></li>{% endwith %}
-      {% with m=desk_side.scheduled %}{% if m.n or folder == 'scheduled' %}<li><a href="{{ base }}/?folder=scheduled" class="{% if folder == 'scheduled' and not q %}on{% endif %}{% if m.held %} bold{% endif %}" title="AI personas' answers not sent yet: read SIMEX AI's draft, edit it, send it now, change when it goes or answer yourself{% if m.held %}; {{ m.held }} waiting for a person{% endif %}">
+      {% with m=desk_side.scheduled %}{% if m.n or folder == 'scheduled' %}<li><a href="{{ base }}/?folder=scheduled" class="{% if folder == 'scheduled' and not q %}on{% endif %}{% if m.held %} bold{% endif %}" title="AI personas' answers not sent yet: read SimexOS AI's draft, edit it, send it now, change when it goes or answer yourself{% if m.held %}; {{ m.held }} waiting for a person{% endif %}">
         {% icon "clock" %}<span class="gm-flabel">Scheduled</span><span class="gm-count">{% if m.held %}{{ m.held }}{% elif m.n %}<span class="muted">{{ m.n }}</span>{% endif %}</span></a></li>{% endif %}{% endwith %}
     </ul>{% endif %}
     <ul class="gm-folders">
@@ -225,7 +225,7 @@
     </div>{% endif %}
     <div class="gm-side-foot">
       <div class="gm-side-team">{% icon "label" 18 %} {% if v.desk %}Persona desk · {% if me %}{{ me.name }}{% else %}ExCon{% endif %}{% elif v.leader_box %}{{ team.name }} · team leader{% elif v.member_box %}{{ v.owner.name }} · {{ team.name }}{% else %}{{ team.name }}{% endif %}</div>
-      <p>Exercise mail for the UNDAC SIMEX. Not a real emergency. <a href="{{ base }}/help/" class="gm-link">How to use SIMEX Mail</a>{% if not v.desk %} · <a href="{{ base }}/help/#glossary" class="gm-link">Glossary</a>{% endif %}</p>
+      <p>Exercise mail for the UNDAC SIMEX. Not a real emergency. <a href="{{ base }}/help/" class="gm-link">How to use Mail</a>{% if not v.desk %} · <a href="{{ base }}/help/#glossary" class="gm-link">Glossary</a>{% endif %}</p>
       <p><button type="button" class="gm-link gm-light-btn" data-light-toggle aria-pressed="{% if light %}true{% else %}false{% endif %}" title="For a slow connection: pictures in messages load only when you ask, nothing is saved ahead, new mail is checked less often">{% if light %}Light mode is on (less data) · turn off{% else %}Slow connection? Light mode{% endif %}</button></p>
       <p class="gm-source">Open source (AGPL-3.0). <a href="{{ SOURCE_URL }}" class="gm-link" target="_blank" rel="noopener">Source code</a></p>
     </div>
