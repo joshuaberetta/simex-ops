@@ -236,6 +236,7 @@
         $("button", c).onclick = () => { this.files.splice(i, 1); this.renderFiles(); };
         box.appendChild(c);
       });
+      if (this.opts.onFiles) this.opts.onFiles(this);
     }
     load(d) {
       this.tried = false;
@@ -307,7 +308,7 @@
         try {
           const r = await post(`${BASE}/draft/`, this.data(false), ctl.signal);
           if (this.key !== key) return;  // the window was cleared or opened on another message meanwhile
-          if (r.status === 410) return;  // sent or discarded meanwhile: no new draft
+          if (r.status === 410) { if (this.opts.onGone) this.opts.onGone(this); return; }  // sent or discarded meanwhile: no new draft
           if (!r.ok) { this.dirty = true; return; }  // signed out or offline: saved on a later try
           const j = await r.json();
           if (OFF.on) OFF.dropDraft(key);  // a copy kept on this device while offline: the server has it now
@@ -363,6 +364,24 @@
       if (this.opts.onSent) this.opts.onSent(j);
       location.reload();
     }
+    // What compose_dock.js keeps of it while going from page to page (its files and the pictures
+    // in its text: kept(), in IndexedDB), and the composer made again from that on the next page.
+    snapshot() {
+      const el = this.form.elements;
+      return { key: this.key, id: el.draft_id.value, in_reply_to: el.in_reply_to.value, forward_of: el.forward_of.value,
+               from: el.from ? el.from.value : "", to: this.keys.to.slice(), cc: this.keys.cc.slice(), bcc: this.keys.bcc.slice(),
+               subject: el.subject.value, html: this.rte.el.innerHTML, body: this.rte.text(),
+               dirty: !!(this.dirty || this.saving || this.rte.pending().length), tried: !!this.tried };
+    }
+    kept() { return { files: this.files.slice(), inline: this.rte.kept() }; }
+    restore(s, kept) {
+      this.load(s);
+      this.rte.adopt((kept && kept.inline) || []);
+      if (kept && kept.files && kept.files.length) { this.files = kept.files.slice(); this.renderFiles(); }
+      this.tried = !!(s.tried || s.id);
+      this.dirty = !!s.dirty && !this.empty();
+    }
+    destroy() { clearInterval(this.timer); if (this.rte.sizer) this.rte.sizer.parentNode.removeChild(this.rte.sizer); }
     async discard() {
       await this.saving;
       const id = this.form.elements.draft_id.value, params = [["action", "discard"], ["draft_key", this.key]];
@@ -374,38 +393,9 @@
     }
   }
 
-  // floating window
-  const win = $("#compose");
-  let floating = null;
-  if (win && !CFG.readonly) {
-    floating = new Composer($("form", win), { onClose: () => { win.hidden = true; } });
-    const open = (d) => {
-      win.hidden = false; win.classList.remove("min");
-      floating.load(d || {});
-      if (d && d.files) { floating.files = d.files; floating.renderFiles(); floating.dirty = true; }
-      $(".gm-compose-title", win).textContent = (d && d.subject) || "New Message";
-      setTimeout(() => $('[data-chip-input="to"]', win).focus(), 30);
-    };
-    window.simexCompose = open;
-    $$("[data-compose]").forEach((b) => b.onclick = () => open());
-    $("[data-compose-minimize]", win).onclick = (e) => { e.stopPropagation(); win.classList.toggle("min"); win.classList.remove("full"); };
-    $("[data-compose-expand]", win).onclick = (e) => { e.stopPropagation(); win.classList.toggle("full"); win.classList.remove("min"); };
-    $("[data-compose-close]", win).onclick = async (e) => {
-      e.stopPropagation(); floating.local = false; await floating.save(); win.hidden = true;
-      if (floating.local) snack("You're offline: the draft is kept on this device, in your Outbox");
-      else if (floating.form.elements.draft_id.value) snack("Draft saved");
-    };
-    if (OFF.on) {  // the Outbox's Open: a draft kept offline, or a message that couldn't be sent
-      OFF.open = (item, one, many) => open({
-        key: item.key, id: one(item, "draft_id"), subject: one(item, "subject"), body: one(item, "body"), html: one(item, "html"),
-        from: one(item, "from"), in_reply_to: one(item, "in_reply_to"), forward_of: one(item, "forward_of"),
-        to: one(item, "to").split(",").filter(Boolean), cc: one(item, "cc").split(",").filter(Boolean),
-        bcc: one(item, "bcc").split(",").filter(Boolean), files: many("files").map((b) => (b instanceof File ? b : new File([b], "file"))),
-      });
-    }
-    $(".gm-compose-head", win).onclick = () => { if (win.classList.contains("min")) win.classList.remove("min"); };
-    $("[name=subject]", win).addEventListener("input", (e) => { $(".gm-compose-title", win).textContent = e.target.value || "New Message"; });
-  }
+  // The compose windows (several, docked at the bottom right, kept from page to page): compose_dock.js.
+  window.SimexMail = { Composer, CFG, BASE, OFF, snack, csrf };
+  const dock = () => window.simexDock;
 
   // --- list page ------------------------------------------------------------------------------------
   const bulk = $("[data-bulk]");
@@ -467,7 +457,7 @@
       const row = b.closest(".gm-row");
       const act = b.dataset.rowAction;
       const params = new URLSearchParams([["action", act], ["threads", row.dataset.thread]]);
-      if (act === "discard") params.append("draft_ids", row.dataset.draft);
+      if (act === "discard") { params.append("draft_ids", row.dataset.draft); if (dock()) dock().forget([row.dataset.draft]); }
       await post(`${BASE}/action/`, params);
       if (act === "read" || act === "unread") { location.reload(); return; }
       row.remove();
@@ -498,7 +488,7 @@
     let hiddenAt = 0;
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) { hiddenAt = Date.now(); return; }
-      if (hiddenAt && Date.now() - hiddenAt > 5000 && !boxes().some((b) => b.checked) && (!win || win.hidden)) location.reload();
+      if (hiddenAt && Date.now() - hiddenAt > 5000 && !boxes().some((b) => b.checked) && !(dock() && dock().busy())) location.reload();
     });
     window.simexListAct = (act) => { if (focus >= 0) { const b = $(`[data-row-action="${act}"]`, rows[focus]); if (b) b.click(); } };
     window.simexListToggle = () => { if (focus >= 0) { const c = $('input[name="threads"]', rows[focus]); c.checked = !c.checked; sync(); } };
@@ -688,17 +678,34 @@
       // scrolls while it is written; pop in puts it back under the conversation.
       const title = () => { $("[data-reply-title]", box).textContent = inline.form.elements.subject.value || "Reply"; };
       inline.form.elements.subject.addEventListener("input", title);
+      const relayout = () => { if (dock()) dock().layout(); };  // a popped out reply sits in the dock's row
       const pop = (on) => {
         box.classList.toggle("popped", on); box.classList.remove("min");
         document.body.classList.toggle("reply-popped", on);
         inline.rte.focus();
         if (!on) box.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        relayout();
       };
-      const shut = () => { box.hidden = true; box.classList.remove("popped", "min"); document.body.classList.remove("reply-popped"); $("[data-reply-actions]").hidden = false; };
+      const shut = () => { box.hidden = true; box.classList.remove("popped", "min"); document.body.classList.remove("reply-popped"); $("[data-reply-actions]").hidden = false; relayout(); };
       $("[data-reply-popout]", box).onclick = () => pop(true);
       $("[data-reply-popin]", box).onclick = (e) => { e.stopPropagation(); pop(false); };
-      $("[data-reply-minimize]", box).onclick = (e) => { e.stopPropagation(); box.classList.toggle("min"); };
-      $("[data-reply-head]", box).onclick = () => box.classList.remove("min");
+      $("[data-reply-minimize]", box).onclick = (e) => { e.stopPropagation(); box.classList.toggle("min"); relayout(); };
+      $("[data-reply-head]", box).onclick = () => { box.classList.remove("min"); relayout(); };
+      // A reply being written goes with the page to the next (compose_dock.js: there, a window in
+      // the dock; back in this conversation, here again, as it was).
+      window.simexInline = {
+        composer: inline, box, thread: tdata.thread,
+        open: () => !box.hidden && !inline.sending,
+        state: () => ({ mode: $(".gm-inline-form", box).dataset.mode || "reply", popped: box.classList.contains("popped"), min: box.classList.contains("min") }),
+        restore: (s, kept) => {
+          inline.restore(s, kept);
+          $(".gm-inline-form", box).dataset.mode = s.mode || "reply";
+          box.hidden = false; $("[data-reply-actions]").hidden = true;
+          title();
+          box.classList.toggle("popped", !!s.popped); box.classList.toggle("min", !!(s.popped && s.min));
+          document.body.classList.toggle("reply-popped", !!s.popped);
+        },
+      };
       $("[data-reply-close]", box).onclick = async (e) => { e.stopPropagation(); await inline.save(); shut(); if (inline.form.elements.draft_id.value) snack("Draft saved"); };
       window.simexReplyPopped = () => !box.hidden && box.classList.contains("popped");
       inline.opts.onClose = shut;
@@ -788,7 +795,7 @@
     const t = e.target;
     if (e.key === "Escape") {
       $$("[data-fmore][open]").forEach((d) => { d.open = false; });
-      if (win && !win.hidden) { $("[data-compose-close]", win).click(); }
+      if (dock() && dock().escape()) { /* the window last written in: saved and closed */ }
       else if (window.simexReplyPopped && window.simexReplyPopped()) { $("[data-reply-close]").click(); }
       if (t.matches && t.matches("input, textarea, [contenteditable]")) t.blur();
       return;
@@ -1108,9 +1115,9 @@
           N.alert({ title: `${m.from}${more}`, body: m.subject, url: `${location.origin}${url}`, tag: `mail-${m.id}`,
                     flashText: `New message from ${m.from}`, desktop: !pushing() });
         }
-        if (!m.other && CFG.folder === "inbox" && bulk && !$$('input[name="threads"]:checked').length && (!win || win.hidden)) {
+        if (!m.other && CFG.folder === "inbox" && bulk && !$$('input[name="threads"]:checked').length && !(dock() && dock().busy())) {
           setTimeout(() => {  // show the new row; the alert comes back after the reload
-            if ($$('input[name="threads"]:checked').length || (win && !win.hidden) || $("[data-composer] [data-rte]:focus")) return;
+            if ($$('input[name="threads"]:checked').length || (dock() && dock().busy()) || $("[data-composer] [data-rte]:focus")) return;
             sessionStorage.setItem("simex-snack-new", JSON.stringify({ text: `New message from ${m.from}: ${m.subject}${more}`, url }));
             location.reload();
           }, 4000);

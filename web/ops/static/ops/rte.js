@@ -338,6 +338,16 @@
     pending() {  // [{cid, file}]: the images in the text the server doesn't have yet
       return this.cids().filter((c) => this.blobs.has(c) && !this.sent.has(c)).map((c) => ({ cid: c, file: this.blobs.get(c).file }));
     }
+    kept() { return this.cids().filter((c) => this.blobs.has(c)).map((c) => ({ cid: c, file: this.blobs.get(c).file })); }  // the pictures only this device has
+    adopt(list) {  // after set(): those pictures again (compose_dock.js kept them going from page to page); any other left from then goes
+      for (const { cid, file } of list) {
+        if (!file || this.blobs.has(cid)) continue;
+        const url = URL.createObjectURL(file);
+        this.blobs.set(cid, { file, url });
+        for (const img of this.el.querySelectorAll("img[data-cid]")) if (img.dataset.cid === cid) img.src = url;
+      }
+      this.tidy();
+    }
     saved(cids) { this.sent = new Set(cids.filter((c) => this.blobs.has(c))); }  // the draft has exactly these
     size() { return this.cids().reduce((s, c) => s + (this.blobs.has(c) ? this.blobs.get(c).file.size : 0), 0); }
   }

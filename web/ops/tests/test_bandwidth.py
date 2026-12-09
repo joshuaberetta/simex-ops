@@ -12,7 +12,8 @@ from ops.tests.test_ops import deliver_now, participant
 # Budgets: pages as they travel (gzip; Cloudflare compresses text on the way) and as the browser
 # parses them; fail a change that makes them much heavier, so it is looked at.
 LIST_KB, THREAD_KB, LIST_GZ_KB, THREAD_GZ_KB, POLL_BYTES, POLL_SAME = 200, 150, 30, 25, 1500, 0
-STATIC_KB = {"mail.js": 90, "mail.css": 100, "mail_offline.js": 40, "rte.js": 40, "messenger.js": 90, "messenger.css": 45}
+STATIC_KB = {"mail.js": 90, "mail.css": 100, "mail_offline.js": 40, "rte.js": 40, "messenger.js": 90, "messenger.css": 45,
+             "compose_dock.js": 25}
 
 
 def _many(team, n=60):
