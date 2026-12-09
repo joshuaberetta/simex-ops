@@ -170,6 +170,11 @@
     {% if dump_db_size %}<p class="small muted">Database: {{ dump_db_size|filesizeformat }} (the dump is about that size, a little less).</p>{% endif %}
   {% endif %}
 </div>
+<div class="card" id="practice">
+  <h3>Practice</h3>
+  <p class="small">Before the exercise, let the teams try SIMEX Mail: a few built-in practice messages from a practice persona, answered by SIMEX AI or the persona desk, with tips on the setup page, a "How SIMEX Mail works" card and the glossary on the Help page. No live arming needed; Start afresh clears it all.</p>
+  <p class="small">{% if cfg.practice_mode == '1' %}<span class="status ok">practice is on</span>{% else %}<span class="muted">off</span>{% endif %} · <a href="/practice/">Practice and glossary</a></p>
+</div>
 <div class="card danger-zone" id="afresh">
   <h3>Start afresh before going live</h3>
   <p class="small">Clears everything the testing left behind, for every team: every mailbox (team inboxes, leaders', members' own, the persona desk), the replies with their AI analysis,

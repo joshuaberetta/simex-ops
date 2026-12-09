@@ -1,5 +1,6 @@
 {% extends "ops/mail/base.html" %}{% load ops %}
 {% block title %}Set up this device{% endblock %}
+{% block head %}<style>.gm-practice-tips { background: #fff8e1; border-radius: 12px; padding: 4px 16px 8px; margin: 16px 0; } .gm-practice-tips li.done { color: #137333; }</style>{% endblock %}
 {% block main %}
 <article class="gm-guide gm-setup" data-setup data-app-url="{{ app_url }}">
   <h1>Welcome{% if me %}, {{ me.name }}{% endif %}</h1>
@@ -26,6 +27,12 @@
     <h2>All set</h2>
     <p>Alerts are on for this device. To stop them, use the bell at the top, or sign out.</p>
   </section>
+  {% if practice_tips %}<section class="gm-practice-tips" data-practice-tips>
+    <h2>Practice: try SIMEX Mail now</h2>
+    <p>Before the exercise you can try everything. Nothing counts, and it is all cleared before the exercise starts.{% if not practice_tips.any %} The practice messages haven't arrived yet: they will soon.{% endif %}</p>
+    <ol>{% for s in practice_tips.steps %}<li{% if s.done %} class="done"{% endif %}>{% if s.done %}<b aria-label="Done">✓</b> {% endif %}{{ s.text }}{% if s.wait and not s.done %} <span class="muted">(not here yet)</span>{% endif %}</li>{% endfor %}</ol>
+  </section>{% endif %}
+  {% if not v.desk %}<p>New to SIMEX Mail? <a class="gm-link" href="{{ v.base }}/help/#how">How SIMEX Mail works</a>, with a <a class="gm-link" href="{{ v.base }}/help/#glossary">glossary</a> of the terms used in the exercise.</p>{% endif %}
   <p><a class="gm-pill-btn" href="{{ v.base }}/">Open my mailbox</a></p>
 </article>
 {% endblock %}

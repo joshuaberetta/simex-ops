@@ -17,6 +17,7 @@ from . import views_leader as lead
 from . import views_network as net
 from . import views_notes as nv
 from . import views_npc as npc
+from . import views_practice as prc
 from . import views_report as rp
 from . import views_days as dys
 from . import views_learning as lrn
@@ -360,6 +361,7 @@ urlpatterns = [
     path("log/<int:mid>/", x.message_page),
     path("log/<int:mid>/withdraw/", x.message_withdraw),
     path("settings/", x.settings_page),
+    path("practice/", prc.page),  # practice mode before the exercise (ops/practice.py)
     path("settings/arm/", x.settings_arm),
     path("settings/pause/", x.settings_pause),
     path("settings/channel/", x.settings_channel),

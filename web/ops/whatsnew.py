@@ -17,6 +17,17 @@ EVERYONE = {PARTICIPANT, LEADER, DESK, RP, EXCON}
 SHOWN = 8  # notes listed in the drawer (the newest)
 
 ENTRIES = [
+    {"key": "2026-12-practice", "date": date(2026, 12, 9), "who": {PARTICIPANT, LEADER},
+     "title": "Practice, How SIMEX Mail works and a glossary",
+     "body": "Before the exercise, ExCon may turn on **practice**: a few messages starting with \"Practice:\" to try "
+             "SIMEX Mail with (open a file, reply, search). Nothing counts, and it is cleared before the exercise. "
+             "**Help** (the question mark at the top) now opens with a short **How SIMEX Mail works** and a "
+             "searchable **glossary** of the terms used in the exercise (OSOCC, 3W, sitrep...)."},
+    {"key": "2026-12-practice-excon", "date": date(2026, 12, 9), "who": {EXCON, DESK},
+     "title": "Practice mode before the exercise",
+     "body": "**Settings → Practice**: let the teams try SIMEX Mail during the DEX with three built-in practice messages "
+             "from the practice persona (no live arming), answered by SIMEX AI or the persona desk, and see who has "
+             "tried it. Start afresh clears it all. The same page edits the glossary on SIMEX Mail's Help page."},
     {"key": "2026-12-light-mode", "date": date(2026, 12, 9), "who": MAIL,
      "title": "Light mode, for a slow connection",
      "body": "At the bottom of the left-hand menu, **Light mode** saves data: pictures in messages load only when you "
