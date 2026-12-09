@@ -40,7 +40,7 @@ from django.utils.http import content_disposition_header
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from . import (addresses, answered, conf, delivery, desk, desk_ai, inbound, mail_filters, push, render as rnd, richtext, signin,
+from . import (addresses, answered, conf, delivery, desk, desk_ai, inbound, mail_filters, mail_search, push, render as rnd, richtext, signin,
                simclock, suggest_leader)
 from .access import desk_of, is_excon, leader_of, login_required_any, participant_of, rp_of, trainer_of
 from .models import (CalendarEvent, Mail, MailAction, MailAttachment, MailLabel, MessageAttachment, Person, PushSubscription, Response,
@@ -599,6 +599,24 @@ def persona_locals(sender):
     return [rnd.fill(sender.local_part, rnd.team_ctx(t)).lower() for t in Team.objects.all()]
 
 
+def search_sim_dates(v):
+    """A search's before: / after: are simulation dates: a team member, while the clock is on."""
+    return sees_sim_only(v) and simclock.now() is not None
+
+
+def search_of(request):
+    """(q, its mail_search.Query, "&q=..." for the links that carry it: rows, the thread view's
+    neighbours and back link)."""
+    from urllib.parse import quote
+    q = (request.GET.get("q") or "").strip()[:mail_search.MAX_LEN]
+    return q, mail_search.parse(q), ("&q=" + quote(q) if q else "")
+
+
+def search_folder(q, folder):
+    """A search from the Inbox (or a leader's Replies) looks in all mail, as Gmail does."""
+    return "all" if q and folder in ("inbox", "replies") else folder
+
+
 def _folder_qs(v, folder, q="", filters=None):
     qs = v.mails()
     label = label_of(v, folder)
@@ -634,9 +652,9 @@ def _folder_qs(v, folder, q="", filters=None):
             qs = qs.filter(thread__in=v.mails().filter(folder="sent").values("thread")).exclude(folder="drafts")
         else:  # all
             qs = qs.exclude(folder="drafts")
-    if q:
-        qs = qs.filter(Q(subject__icontains=q) | Q(body__icontains=q) | Q(from_name__icontains=q)
-                       | Q(from_addr__icontains=q) | Q(to_label__icontains=q))
+    if q:  # the search box's words and operators (ops/mail_search.py), within this mailbox only
+        sq = q if isinstance(q, mail_search.Query) else mail_search.parse(q)
+        qs = sq.narrow(v, qs, sim_dates=search_sim_dates(v))
     if filters:  # the desk's persona, team and live/test filters (mail_filters)
         qs = filters.narrow(qs)
     return qs
@@ -1163,9 +1181,14 @@ def inbox(request, v):
     if v.desk and order in ("newest", "sections"):
         request.session["desk_order"] = order
         v.desk_newest = order == "newest"
-    q = (request.GET.get("q") or "").strip()
+    if request.GET.get("adv"):  # the advanced search panel: its fields as the search box's text
+        from urllib.parse import urlencode
+        q = mail_search.compose(request.GET)
+        return redirect(f"{v.base}/?" + urlencode([("folder", folder)] + ([("q", q)] if q else [])
+                                                  + mail_filters.Filters(v, request.GET, folder).params()))
+    q, sq, sqs = search_of(request)
     flt = mail_filters.Filters(v, request.GET, folder)
-    rows = conversations(v, "all" if q and folder in ("inbox", "replies") else folder, q, flt)
+    rows = sq.apply(conversations(v, search_folder(q, folder), sq if q else "", flt))
     bar = flt.bar(rows, q)  # counts over the unfiltered list
     rows = flt.apply(rows)
     try:
@@ -1178,7 +1201,7 @@ def inbox(request, v):
     if q and page == 1:
         last = MailAction.objects.filter(**v.box, person=v.person, action="search").order_by("-at").first()
         if not (last and last.detail.get("q") == q[:200] and last.at > timezone.now() - timedelta(minutes=2)):
-            track(v, "search", q=q[:200], folder=folder, results=total)
+            track(v, "search", q=q[:200], folder=folder, results=total, search=sq.describe())
     if flt.active and page == 1 and v.person and not v.readonly and not v.desk:  # a filter view (mail_filters), once per change
         last = MailAction.objects.filter(**v.box, person=v.person, action="filter").order_by("-at").first()
         if not (last and last.detail.get("filters") == flt.describe() and last.detail.get("folder") == folder
@@ -1189,7 +1212,8 @@ def inbox(request, v):
         counts = Counter(r["state"]["section"] for r in rows)
         sections = {key: {"name": name, "n": counts.get(key, 0)} for key, name in desk.SECTIONS}
     return render(request, "ops/mail/list.html", _ctx(
-        v, folder=folder, q=q, rows=rows[start:start + PAGE], sections=sections, filters=bar, fq=flt.qs, fparams=flt.params(),
+        v, folder=folder, q=q, rows=rows[start:start + PAGE], sections=sections, filters=bar, fq=flt.qs + sqs, fq_filters=flt.qs, fparams=flt.params(),
+        msearch=sq, search_team=answered.applies(v), search_sim=search_sim_dates(v), hl=sq.highlights(),
         desk_order=("newest" if v.desk_newest else "sections") if not q and desk_orderable(v, folder) else "", desk_ai=desk_ai.enabled(), total=total, first=start + 1 if total else 0,
         last=min(start + PAGE, total), page=page, has_prev=page > 1, has_next=start + PAGE < total, today=timezone.localdate()))
 
@@ -1268,9 +1292,11 @@ def thread_view(request, v, thread):
         _team_notes(mails, v.team)
         if not ahead:
             _seen(v)
-    # Neighbours in the folder list (as filtered, mail_filters), for j/k and the arrows.
+    # Neighbours in the folder list (as filtered, mail_filters, and searched, mail_search), for j/k and the arrows.
     flt = mail_filters.Filters(v, request.GET, folder)
-    rows = flt.apply(conversations(v, folder, filters=flt), keep_thread=thread)
+    q, sq, sqs = search_of(request)
+    rows = flt.apply(sq.apply(conversations(v, search_folder(q, folder), sq if q else "", filters=flt), keep_thread=thread),
+                     keep_thread=thread)
     keys = [r["thread"] for r in rows]
     i = keys.index(thread) if thread in keys else -1
     prev_t = keys[i - 1] if i > 0 else None
@@ -1347,7 +1373,8 @@ def thread_view(request, v, thread):
                  "writing": f"{v.base}/t/{thread}/writing/" if answered.applies(v) else "",
                  **desk_js}
     return render(request, "ops/mail/thread.html", _ctx(
-        v, folder=folder, fq=flt.qs, mails=mails, subject=subject, thread=thread, prev_t=prev_t, next_t=next_t,
+        v, folder=folder, fq=flt.qs + sqs, fq_filters=flt.qs, fparams=flt.params(), q=q, hl=sq.highlights(),
+        msearch=sq, search_team=answered.applies(v), search_sim=search_sim_dates(v), mails=mails, subject=subject, thread=thread, prev_t=prev_t, next_t=next_t,
         pos=i + 1, total=len(keys), last=last, thread_js=thread_js, can_reply=can_reply, notes=notes,
         team_answer=team_answer, team_mail=team_mail, writers=answered.writers(v, thread),
         cal_events=calendar.thread_events(v, mails), cal_create=not v.readonly and not v.peer,
@@ -2211,7 +2238,7 @@ def push_subscribe(request, v):
     return JsonResponse({"ok": True})
 
 
-MAIL_ASSETS = ("ops/mail.css", "ops/apps.css", "ops/whatsnew.css", "ops/notify.js", "ops/rte.js", "ops/mail_offline.js",
+MAIL_ASSETS = ("ops/mail.css", "ops/apps.css", "ops/whatsnew.css", "ops/mail_search.css", "ops/mail_search.js", "ops/notify.js", "ops/rte.js", "ops/mail_offline.js",
                "ops/mail.js", "ops/apps.js", "ops/whatsnew.js", "ops/icon-192.png", "ops/drive.css", "ops/drive.js",
                "ops/icons.svg", "ops/accounts.js", "ops/preview.js", "ops/preview.css")
 

@@ -15,7 +15,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.db import close_old_connections, connection
 
-from ops import ai, blobstore, calendar, delivery, desk, inbound, messenger_desk, npc, roleplay
+from ops import ai, blobstore, calendar, delivery, desk, file_text, inbound, messenger_desk, npc, roleplay
 
 log = logging.getLogger("simex.scheduler")
 AI_IDLE_SECONDS = 15
@@ -75,6 +75,7 @@ class Command(BaseCommand):
             desk.tick()
             calendar.tick()
             messenger_desk.tick()
+            file_text.tick()
             if not opts["no_ai"]:
                 npc.tick()
                 ai.tick()
@@ -107,6 +108,10 @@ class Command(BaseCommand):
                 calendar.tick()  # SIMEX Calendar's reminders, persona meetings nobody has
             except Exception:
                 log.exception("calendar tick failed")
+            try:
+                file_text.tick()  # the text of new files in SIMEX Mail, for search (ops/file_text.py)
+            except Exception:
+                log.exception("file text tick failed")
             if blobstore.enabled() and not moved_all:  # files still in the database: a few each tick into the store
                 try:
                     n, _ = blobstore.migrate(batch=MIGRATE_BATCH, limit=MIGRATE_BATCH, log=lambda m: None)

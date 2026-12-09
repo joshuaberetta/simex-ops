@@ -1,0 +1,36 @@
+{% load ops %}{% comment %}The advanced search panel (ops/mail_search.py, PRODUCT-482), a dropdown from the search box: its inputs
+belong to the GET form #gm-adv after the search form; the view turns them into the search box's words (mail_search.compose).{% endcomment %}
+{% with s=msearch.form %}
+<details class="gm-adv" data-fmore>
+  <summary class="gm-icon-btn" title="Search options" aria-label="Search options">{% icon "tune" 22 %}</summary>
+  <div class="gm-adv-panel" role="group" aria-label="Search options">
+    <input type="hidden" name="adv" value="1" form="gm-adv">
+    <input type="hidden" name="folder" value="{{ folder }}" form="gm-adv">
+    {% for name, val in fparams %}<input type="hidden" name="{{ name }}" value="{{ val }}" form="gm-adv">{% endfor %}
+    <label class="gm-adv-row"><span>From</span><input name="s_from" value="{{ s.from }}" form="gm-adv" autocomplete="off" placeholder="Name or address"></label>
+    <label class="gm-adv-row"><span>To</span><input name="s_to" value="{{ s.to }}" form="gm-adv" autocomplete="off" placeholder="Name or address"></label>
+    <label class="gm-adv-row"><span>Subject</span><input name="s_subject" value="{{ s.subject }}" form="gm-adv" autocomplete="off"></label>
+    <label class="gm-adv-row"><span>Has the words</span><input name="s_words" value="{{ s.words }}" form="gm-adv" autocomplete="off" placeholder="Also found in the text of attached files"></label>
+    {% if labels %}<label class="gm-adv-row"><span>Label</span><select name="s_label" form="gm-adv"><option value="">Any</option>{% for l in labels %}<option value="{{ l.name }}"{% if s.label|lower == l.name|lower %} selected{% endif %}>{{ l.name }}</option>{% endfor %}</select></label>{% endif %}
+    <div class="gm-adv-row"><span>Date</span><span class="gm-adv-dates">
+      <label>after <input type="date" name="s_after" value="{{ s.after }}" form="gm-adv"></label>
+      <label>before <input type="date" name="s_before" value="{{ s.before }}" form="gm-adv"></label></span></div>
+    {% if search_sim %}<p class="gm-adv-note">Dates are the exercise's dates, as your mail shows them.</p>{% endif %}
+    <div class="gm-adv-row"><span>Answered</span><select name="s_answered" form="gm-adv">
+      <option value="">Either</option>
+      <option value="yes"{% if s.answered == 'yes' %} selected{% endif %}>{% if search_team %}Answered by the team{% else %}Answered{% endif %}</option>
+      <option value="no"{% if s.answered == 'no' %} selected{% endif %}>{% if search_team %}Nobody answered yet{% else %}Not answered yet{% endif %}</option>
+    </select></div>
+    <div class="gm-adv-checks">
+      <label><input type="checkbox" name="s_file" value="1" form="gm-adv"{% if s.has_file %} checked{% endif %}> Has files</label>
+      <label><input type="checkbox" name="s_unread" value="1" form="gm-adv"{% if s.unread %} checked{% endif %}> Unread</label>
+      <label><input type="checkbox" name="s_starred" value="1" form="gm-adv"{% if s.starred %} checked{% endif %}> Starred</label>
+    </div>
+    <p class="gm-adv-note">You can also type these in the search box: <code>from:</code> <code>to:</code> <code>subject:</code> <code>label:</code> <code>has:file</code> <code>is:unread</code> <code>is:starred</code> <code>after:2026-03-05</code> <code>before:</code> <code>answered:yes</code> (or <code>no</code>). Put a name with spaces in quotes: <code>from:"Jane Doe"</code>.</p>
+    <div class="gm-adv-btns">
+      {% if q %}<a class="gm-pill-btn" href="{{ base }}/?folder={{ folder }}{{ fq_filters }}">Clear search</a>{% endif %}
+      <button class="gm-pill-btn primary" form="gm-adv">Search</button>
+    </div>
+  </div>
+</details>
+{% endwith %}

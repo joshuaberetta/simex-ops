@@ -35,6 +35,12 @@ ENTRIES = [
      "body": "Click an attachment that is a PDF, a picture or a Word, Excel or PowerPoint file to see it over the page, "
              "without downloading it; **Download** is there too, and the arrow on the attachment still downloads it at "
              "once. Documents show their text only. The Drive's file page has **Preview**, and so do the Files lists."},
+    {"key": "2026-12-better-search", "date": date(2026, 12, 9), "who": MAIL | {EXCON},
+     "title": "Search by sender, date, label, files and who answered",
+     "body": "The **search options** button at the right of the search box opens a form: from, to, subject, words, "
+             "label, dates, has files, unread, starred and **answered** or not (by anyone in your team). Or type "
+             "`from:ocha`, `label:\"Follow up\"`, `has:file`, `after:2026-03-05`, `answered:no` in the box. Search now "
+             "also finds words inside attached documents, and the words found are marked in the list and the message."},
     {"key": "2026-12-light-mode", "date": date(2026, 12, 9), "who": MAIL,
      "title": "Light mode, for a slow connection",
      "body": "At the bottom of the left-hand menu, **Light mode** saves data: pictures in messages load only when you "

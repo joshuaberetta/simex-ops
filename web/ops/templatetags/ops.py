@@ -200,6 +200,20 @@ def snippet(text, n=110):
 
 
 @register.filter
+def snippet_at(text, terms, n=140):
+    """A list row's snippet: as snippet, or, when a searched word (terms, mail_search's
+    highlights) is found only further on, the words around it."""
+    t = " ".join((text or "").split())
+    low = t.lower()
+    at = min((i for i in (low.find(w.lower()) for w in (terms or []) if w) if i >= 0), default=-1)
+    if at < 0 or at + 40 <= n:
+        return snippet(t, n)
+    start = max(0, at - 40)
+    start = t.rfind(" ", 0, start) + 1 if " " in t[:start] else start
+    return "…" + t[start:start + n] + ("…" if start + n < len(t) else "")
+
+
+@register.filter
 def name_only(label):
     """'CNN <cnn@x>' -> 'CNN'."""
     return (label or "").split(" <")[0].strip('"')

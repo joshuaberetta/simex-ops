@@ -152,4 +152,4 @@
 </div>
 {{ thread_js|json_script:"thread-data" }}
 {% endblock %}
-{% block scripts %}{% if notes %}<script src="{% static 'ops/notes.js' %}"></script>{% endif %}<script src="{% static 'ops/preview.js' %}"></script>{% endblock %}
+{% block scripts %}{% if hl %}{{ hl|json_script:"simex-hl" }}{% endif %}{% if notes %}<script src="{% static 'ops/notes.js' %}"></script>{% endif %}<script src="{% static 'ops/preview.js' %}"></script>{% endblock %}

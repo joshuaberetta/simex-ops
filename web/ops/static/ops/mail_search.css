@@ -1,0 +1,32 @@
+/* SIMEX Mail's search (ops/mail_search.py, PRODUCT-482): the advanced search panel under the search
+   box (a <details>, closed by mail.js's [data-fmore] handling) and the searched words marked. */
+.gm-search { position: relative; }
+.gm-adv { flex: none; }
+.gm-adv > summary { list-style: none; }
+.gm-adv > summary::-webkit-details-marker { display: none; }
+.gm-adv[open] > summary { background: rgba(11, 87, 208, .12); color: #0b57d0; }
+.gm-adv-panel { position: absolute; z-index: 40; left: 0; right: 0; top: calc(100% + 4px); background: #fff; border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .2); padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; color: var(--ink);
+  font-size: 14px; max-height: calc(100vh - 90px); overflow-y: auto; }
+.gm-adv-row { display: flex; align-items: center; gap: 12px; }
+.gm-adv-row > span:first-child { flex: 0 0 120px; color: var(--muted); font-size: 13px; }
+.gm-adv-row input:not([type=checkbox]), .gm-adv-row select { flex: 1; min-width: 0; border: 0; border-bottom: 1px solid #c4c7c5;
+  font: 14px var(--font); padding: 6px 2px; background: none; color: var(--ink); }
+.gm-adv-row input:focus, .gm-adv-row select:focus { outline: none; border-bottom: 2px solid #0b57d0; }
+.gm-adv-dates { display: flex; flex-wrap: wrap; gap: 8px 16px; flex: 1; color: var(--muted); font-size: 13px; }
+.gm-adv-dates label { display: inline-flex; align-items: center; gap: 6px; }
+.gm-adv-dates input { border: 1px solid #c4c7c5; border-radius: 6px; padding: 4px 6px; font: 14px var(--font); }
+.gm-adv-checks { display: flex; flex-wrap: wrap; gap: 8px 20px; padding-left: 132px; }
+.gm-adv-checks label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.gm-adv-note { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.gm-adv-note code { background: #f1f3f4; border-radius: 4px; padding: 0 3px; font-size: 12px; }
+.gm-adv-btns { display: flex; justify-content: flex-end; gap: 8px; }
+.gm-adv-btns .gm-pill-btn { padding: 6px 20px; text-decoration: none; color: inherit; }
+.gm-adv-btns .gm-pill-btn.primary { color: #fff; }
+.gm-search-err { color: #b3261e; }
+mark.gm-hl { background: #fde68a; color: inherit; border-radius: 2px; padding: 0 1px; }
+@media (max-width: 760px) {
+  .gm-adv-panel { position: fixed; left: 8px; right: 8px; top: 56px; }
+  .gm-adv-row > span:first-child { flex-basis: 90px; }
+  .gm-adv-checks { padding-left: 0; }
+}
