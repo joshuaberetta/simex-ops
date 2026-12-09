@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="{% static 'ops/mail.css' %}">
 <link rel="stylesheet" href="{% static 'ops/apps.css' %}">
 <link rel="stylesheet" href="{% static 'ops/whatsnew.css' %}">
+<link rel="stylesheet" href="{% static 'ops/mail_search.css' %}">
 <link rel="manifest" href="/inbox/manifest.webmanifest">
 <link rel="apple-touch-icon" href="{% static 'ops/icon-180.png' %}">
 <meta name="apple-mobile-web-app-title" content="SIMEX Mail">
@@ -34,8 +35,9 @@
     <button class="gm-icon-btn" aria-label="Search">{% icon "search" 24 %}</button>
     <input name="q" value="{{ q|default:'' }}" placeholder="Search {{ box.search|default:'mail' }}" autocomplete="off" data-search>
     {% for name, val in fparams %}<input type="hidden" name="{{ name }}" value="{{ val }}">{% endfor %}{% comment %}a filter view stays on (mail_filters){% endcomment %}
-    {% if q %}<a class="gm-icon-btn" href="{{ base }}/?folder={{ folder }}{{ fq }}" aria-label="Clear search">{% icon "close" 22 %}</a>{% endif %}
-  </form>{% endblock %}
+    {% if q %}<a class="gm-icon-btn" href="{{ base }}/?folder={{ folder }}{{ fq_filters }}" aria-label="Clear search">{% icon "close" 22 %}</a>{% endif %}
+    {% if msearch %}{% include "ops/mail/_search_panel.html" %}{% endif %}
+  </form>{% if msearch %}<form id="gm-adv" method="get" action="{{ base }}/"></form>{% endif %}{% endblock %}
   <div class="gm-top-right">
     {% if sim.on %}<div class="gm-simclock{% if sim.both %} both{% endif %}" data-simclock title="{% if sim.both %}Simulation date and time (what the teams see), and the real time{% else %}Date and time in the exercise scenario{% endif %}">
       <span class="gm-cal" aria-hidden="true"><span data-sim-mon>{{ sim.now|date:"M" }}</span><b data-sim-day>{{ sim.now|date:"j" }}</b></span>
@@ -269,6 +271,7 @@
 <script src="{% static 'ops/mail.js' %}"></script>
 <script src="{% static 'ops/apps.js' %}"></script>
 <script src="{% static 'ops/whatsnew.js' %}"></script>
+<script src="{% static 'ops/mail_search.js' %}"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

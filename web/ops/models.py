@@ -893,6 +893,19 @@ class InjectReview(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
 
+class FileText(models.Model):
+    """The text of a file in SIMEX Mail, read in code for search (ops/file_text.py, PRODUCT-482):
+    one per content (sha256), or per inject document a Mail links to without a copy
+    (attachment_id, no sha256). Derived from the files: never shown, only matched, and always
+    through the viewer's own mails (ops/mail_search.py)."""
+    sha256 = models.CharField(max_length=64, blank=True, default="", db_index=True)
+    attachment_id = models.IntegerField(null=True, blank=True, db_index=True)  # an inject Attachment (no FK: a cache)
+    status = models.CharField(max_length=10, default="done")  # done | none (no text) | failed
+    text = models.TextField(blank=True, default="")
+    note = models.CharField(max_length=300, blank=True, default="")
+    updated_at = models.DateTimeField(auto_now=True)
+
+
 class DocumentAnalysis(models.Model):
     """A file a team sent (attached by a member or the leader, in SIMEX Mail or by email) read
     by the model (ops/ai_docs.py): what it is and an estimate of how likely it was written with
