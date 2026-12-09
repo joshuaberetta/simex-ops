@@ -3,6 +3,7 @@
 <header class="ws-head">
   <a href="{{ root }}" class="ws-home">{% include "ops/website/_engine_logo.html" with small=True %}</a>
   {% include "ops/website/_engine_form.html" with small=True %}
+  {% include "ops/website/_engine_account.html" %}
 </header>
 <nav class="ws-tabs" aria-label="Kinds of result">
   {% for k, label in kinds %}<a href="?q={{ q|urlencode }}{% if k %}&amp;kind={{ k }}{% endif %}"{% if k == kind %} class="on" aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}

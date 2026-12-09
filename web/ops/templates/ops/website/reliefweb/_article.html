@@ -1,0 +1,13 @@
+{% load ops %}<article class="rw-article{% if p.featured %} has-preview{% endif %}">
+  <header>{% with c=p|webtag:"country" %}{% if c %}<p class="rw-country">{{ c }}</p>{% endif %}{% endwith %}
+    <h3 class="rw-article-title"><a href="{{ base }}{{ p.path }}">{{ p.title|default:"(no title)" }}</a></h3></header>
+  <div class="rw-article-content">
+    {% if p.featured %}<img src="{{ base }}files/{{ p.featured.path }}" alt="" loading="lazy" class="rw-thumb">{% endif %}
+    {% if p.excerpt %}<p>{{ p.excerpt|truncatechars:260 }}</p>{% endif %}
+  </div>
+  <footer><dl class="rw-meta">
+    {% with f=p|webtag:"format" %}{% if f %}<dt class="kw-sr">Format</dt><dd class="rw-format">{{ f }}</dd>{% endif %}{% endwith %}
+    {% with s=p|webtag:"source" %}{% if s %}<dt>Source</dt><dd>{{ s }}</dd>{% endif %}{% endwith %}
+    {% if p.published_at %}<dt>Posted</dt><dd><time>{{ p.published_at|date:"j M Y" }}</time></dd>{% endif %}
+  </dl></footer>
+</article>

@@ -53,7 +53,8 @@ from .models import Message, Site, WebFile, WebMenuItem, WebPage
 FORMAT = "simex-site/1"
 KINDS = ("page", "post", "report", "dataset")
 FORMATS = ("html", "md", "wp")
-THEMES = {"portal": "Portal (a header menu and a dark title band)", "news": "News", "reports": "Reports",
+THEMES = {"gov": "Government portal (an official banner, the national colour, sections as cards)",
+          "portal": "Portal (a header menu and a dark title band)", "news": "News", "reports": "Reports",
           "data": "Data portal", "reliefweb": "Reports portal in the style of ReliefWeb",
           "hdx": "Data portal in the style of HDX"}
 MAX_BUNDLE = 1024 * 1024 * 1024
@@ -62,7 +63,7 @@ MAX_JSON = 50 * 1024 * 1024
 SITE = "/__site__/"  # how a stored page refers to its own site
 WEB = "/__web__/"  # ... and to the web's other sites (written /@<key>/... in a bundle)
 RESERVED = ("files/", "enter/", "leave/", "__site__/", "__web__/")
-RESERVED_KEYS = {"search", "enter", "leave", "files", "static", "web", "lucky"}  # the start page's own paths
+RESERVED_KEYS = {"search", "enter", "leave", "signout", "files", "static", "web", "lucky"}  # the start page's own paths
 
 
 class SiteError(Exception):

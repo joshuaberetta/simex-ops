@@ -1,0 +1,9 @@
+{% load ops %}<article class="hx-item">
+  <h3 class="hx-item-title"><a href="{{ base }}{{ p.path }}">{{ p.title|default:"(no title)" }}</a></h3>
+  {% with o=p|webtag:"organisation"|default:p.byline %}{% if o %}<p class="hx-org">{{ o }}</p>{% endif %}{% endwith %}
+  {% if p.excerpt %}<p class="hx-desc">{{ p.excerpt|truncatechars:240 }}</p>{% endif %}
+  <div class="hx-item-foot">
+    <span class="hx-formats">{% for f in p|webformats %}<span class="hx-chip">{{ f }}</span>{% endfor %}</span>
+    {% if p.published_at %}<span class="hx-updated">Updated {{ p.published_at|date:"j F Y" }}</span>{% endif %}
+  </div>
+</article>

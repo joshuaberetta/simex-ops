@@ -1,0 +1,35 @@
+{% load ops %}{# The start page's and results' top right, as on a search engine's: Mail and Messenger, the app drawer (the same tiles as Mail's: views_inbox.apps), the account or Sign in (views_website._account). #}
+<div class="ws-account">
+  {% for l in account.links %}<a href="{{ l.url }}" class="ws-top-link">{{ l.name }}</a>{% endfor %}
+  {% if account.tiles %}
+  <div class="sx-apps" data-apps>
+    <button type="button" class="sx-apps-btn" data-apps-toggle aria-haspopup="true" aria-expanded="false" aria-controls="sx-apps-panel" title="SimexOS apps" aria-label="SimexOS apps">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></g></svg>
+    </button>
+    <div class="sx-apps-panel" id="sx-apps-panel" data-apps-panel hidden>
+      <div class="sx-apps-head"><b>SimexOS apps</b><button type="button" class="sx-apps-close" data-apps-close aria-label="Close">&times;</button></div>
+      <ul class="sx-apps-grid" role="menu" aria-label="SimexOS apps">
+        {% for t in account.tiles %}<li role="none"><a href="{{ t.url }}" class="sx-app" role="menuitem" data-app="{{ t.key }}">
+          <span class="sx-app-ic">{% include "ops/mail/_app_icon.html" with icon=t.icon A=account.A %}{% if t.n %}<span class="sx-app-n" aria-label="{{ t.n }} unread">{{ t.n }}</span>{% endif %}</span>
+          <span class="sx-app-name">{{ t.name }}</span></a></li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+  {% endif %}
+  {% if account.name %}
+  <div class="ws-me" data-me>
+    <button type="button" class="ws-avatar" data-me-toggle aria-haspopup="true" aria-expanded="false" aria-controls="ws-me-panel" title="{{ account.name }} ({{ account.username }})" style="background: {{ account.name|avatar_colour }}">{{ account.name|initial }}<span class="ws-sr">Your account: {{ account.name }}</span></button>
+    <div class="ws-me-panel" id="ws-me-panel" data-me-panel hidden>
+      <p class="ws-me-user">{{ account.username }}</p>
+      <span class="ws-avatar ws-avatar-big" aria-hidden="true" style="background: {{ account.name|avatar_colour }}">{{ account.name|initial }}</span>
+      <p class="ws-me-hi">Hi, {{ account.name }}!</p>
+      <p class="ws-me-what">{{ account.what }}</p>
+      <a href="{{ account.home }}" class="ws-me-open">Open SimexOS</a>
+      <form method="post" action="{{ root }}signout/">{% csrf_token %}<button class="ws-me-out">Sign out</button></form>
+      <p class="ws-me-small">Signing out also closes the websites on this device.</p>
+    </div>
+  </div>
+  {% else %}
+  <a href="{{ account.signin }}" class="ws-signin">Sign in</a>
+  {% endif %}
+</div>

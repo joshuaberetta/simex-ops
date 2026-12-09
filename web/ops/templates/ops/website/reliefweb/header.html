@@ -1,0 +1,22 @@
+{# The "reliefweb" theme: a reports portal in the manner of ReliefWeb (OCHA's common design): a dark blue global bar, the white site header with the logo, the menu and the search box, the slogan under it. #}
+<header class="rw-header-all">
+  <div class="rw-global"><div class="sk-wrap rw-global-in">
+    {% if social %}<ul>{% for n in social %}<li><a href="{{ n.url }}"{% if not n.local %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ n.title }}</a></li>{% endfor %}</ul>{% endif %}
+  </div></div>
+  <div class="rw-site"><div class="sk-wrap rw-site-in">
+    <a class="rw-logo" href="{{ base }}" title="Front page">
+      {% if site.icon %}<img src="{{ base }}files/{{ site.icon }}" alt="" class="rw-logo-icon">{% else %}<span class="rw-logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="38" height="38"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="3.2"/><path d="M8 26c6-3 9-12 24-14M9 15c7 1 13 7 14 21" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></span>{% endif %}
+      <span class="rw-logo-name">{{ site.name }}</span>
+    </a>
+    <nav class="rw-nav" id="kw-nav" aria-label="Main">
+      <ul>{% for n in nav %}{% include "ops/website/_menu_item.html" with n=n %}{% endfor %}</ul>
+    </nav>
+    <form class="rw-search" action="{{ base }}" method="get" role="search">
+      <label class="kw-sr" for="kw-s">What are you looking for?</label>
+      <input id="kw-s" type="search" name="s" value="{{ q }}" placeholder="What are you looking for?" autocomplete="off">
+      <button><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.2 15.2 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span class="kw-sr">Search</span></button>
+    </form>
+    <button class="kw-menu-toggle rw-menu-toggle" type="button" aria-expanded="false" aria-controls="kw-nav">Menu</button>
+  </div></div>
+  {% if site.tagline %}<div class="rw-slogan"><div class="sk-wrap"><span>{{ site.tagline }}</span></div></div>{% endif %}
+</header>

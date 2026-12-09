@@ -1,6 +1,6 @@
 {% extends "ops/website/base.html" %}
 {% block main %}
-{% if page %}
+{% if skin and page %}{% include skin_dir|add:"page.html" %}{% elif page %}
 <article class="kw-entry kw-{{ page.kind }}">
   {% if page.kind != "page" %}{% if page.published_at or page.byline %}<p class="kw-meta">{% if page.byline %}<span class="kw-byline">{{ page.byline }}</span>{% if page.published_at %} · {% endif %}{% endif %}{% if page.published_at %}{{ page.published_at|date:"F j, Y" }}{% endif %}</p>{% endif %}{% endif %}
   <div class="kw-content">{{ html|safe }}</div>
@@ -16,7 +16,7 @@
 {% else %}
 <p>Nothing here yet.</p>
 {% endif %}
-{% if listing %}
+{% if listing and not skin %}
 <div class="kw-listing">
   {% if listing.facets %}
   <form class="kw-filter" method="get">
