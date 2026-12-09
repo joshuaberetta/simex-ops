@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('ops', '0056_mcp_tokens'),
+        ('ops', '0058_file_text'),
     ]
 
     operations = [

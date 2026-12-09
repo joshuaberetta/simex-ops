@@ -9,7 +9,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('ops', '0057_web_pending'),
+        ('ops', '0059_web_pending'),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
