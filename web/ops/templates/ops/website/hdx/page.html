@@ -1,0 +1,77 @@
+{% load ops %}{# A page of the "hdx" theme: a dataset search with its filters, a dataset with its resources, or a plain page. #}
+{% if listing %}
+<section class="hx-searchband">
+  <div class="sk-wrap">
+    <h1>{{ page.title }}</h1>
+    {% if html %}<div class="kw-content hx-intro-text">{{ html|safe }}</div>{% endif %}
+    <form class="hx-bigsearch" method="get" role="search">
+      {% for k, v in listing.chosen.items %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+      <label class="kw-sr" for="hx-q">Search {{ page.title|lower }}</label>
+      <input id="hx-q" type="search" name="q" value="{{ listing.q }}" placeholder="Search {{ page.title|lower }}">
+      <button>Search</button>
+    </form>
+  </div>
+</section>
+<div class="sk-wrap hx-listing{% if listing.facets %} has-filters{% endif %}">
+  {% if listing.facets %}
+  <aside class="hx-filters" aria-label="Filters">
+    <div class="hx-filters-head"><h2>Filters</h2>{% if listing.chosen %}<a href="{{ listing.clear }}">Clear all</a>{% endif %}</div>
+    {% for f in listing.facets %}{% if f.links %}
+    <details class="hx-facet" open>
+      <summary>{{ f.label }}</summary>
+      <ul>{% for l in f.links|slice:":12" %}<li><a href="{{ l.href }}"{% if l.on %} class="on" aria-current="true"{% endif %}><span class="hx-box" aria-hidden="true"></span><span class="hx-v">{{ l.value }}</span><small>{{ l.count }}</small></a></li>{% endfor %}</ul>
+    </details>
+    {% endif %}{% endfor %}
+  </aside>
+  {% endif %}
+  <section class="hx-results" aria-label="Results">
+    <div class="hx-results-head">
+      <p><b>{{ items.paginator.count }}</b> {{ page.title|lower }} found{% if listing.q %} for “{{ listing.q }}”{% endif %}</p>
+      {% if listing.chosen %}<div class="hx-chosen">{% for f in listing.facets %}{% for l in f.links %}{% if l.on %}<a href="{{ l.href }}" class="hx-pill" title="Remove this filter">{{ l.value }} <b aria-hidden="true">×</b></a>{% endif %}{% endfor %}{% endfor %}</div>{% endif %}
+    </div>
+    {% for p in items %}{% include "ops/website/hdx/_dataset.html" %}{% empty %}<p class="hx-none">No results. Try other words or fewer filters.</p>{% endfor %}
+    {% if items.has_other_pages %}<nav class="hx-pager" aria-label="Pages">{% if items.has_previous %}<a href="?{% for k, v in listing.chosen.items %}{{ k }}={{ v|urlencode }}&amp;{% endfor %}q={{ listing.q|urlencode }}&amp;page={{ items.previous_page_number }}">‹ Previous</a>{% endif %}<span>Page {{ items.number }} of {{ items.paginator.num_pages }}</span>{% if items.has_next %}<a href="?{% for k, v in listing.chosen.items %}{{ k }}={{ v|urlencode }}&amp;{% endfor %}q={{ listing.q|urlencode }}&amp;page={{ items.next_page_number }}">Next ›</a>{% endif %}</nav>{% endif %}
+  </section>
+</div>
+{% elif page.kind != "page" %}
+<div class="hx-crumbs"><div class="sk-wrap"><ol>
+  <li><a href="{{ base }}">Home</a></li>
+  {% for c in crumbs %}<li><a href="{{ base }}{{ c.path }}">{{ c.title }}</a></li>{% empty %}{% if page.kind == "dataset" %}<li>Datasets</li>{% endif %}{% endfor %}
+  <li aria-current="page">{{ page.title|truncatechars:50 }}</li>
+</ol></div></div>
+<div class="sk-wrap hx-dataset">
+  <header class="hx-ds-head">
+    <h1>{{ page.title|default:"(no title)" }}</h1>
+    <p class="hx-ds-meta">{% with o=page|webtag:"organisation"|default:page.byline %}{% if o %}<span class="hx-org-badge">{{ o|slice:":1" }}</span><b>{{ o }}</b>{% endif %}{% endwith %}{% if page.published_at %}<span>Updated {{ page.published_at|date:"j F Y" }}</span>{% endif %}</p>
+  </header>
+  <div class="hx-ds-grid">
+    <div class="hx-ds-main">
+      {% if hero %}<img src="{{ hero }}" alt="" class="hx-hero-img">{% endif %}
+      <div class="kw-content hx-body">{{ html|safe }}</div>
+      {% if attached %}
+      <section class="hx-resources">
+        <h2>Data and Resources <span>({{ attached|length }})</span></h2>
+        <ul>{% for a in attached %}
+          <li class="hx-res">
+            <span class="hx-res-fmt">{{ a.format }}</span>
+            <div class="hx-res-text"><b>{{ a.name }}</b>{% if a.description %}<p>{{ a.description }}</p>{% endif %}<small>{{ a.file.size|filesizeformat }}</small></div>
+            <a href="{{ base }}files/{{ a.file.path }}" class="hx-btn">Download</a>
+          </li>{% endfor %}</ul>
+      </section>
+      {% endif %}
+    </div>
+    {% if details or tags %}
+    <aside class="hx-ds-side">
+      {% if details %}<section class="hx-info"><h2>Additional Information</h2><table>{% for label, value in details %}<tr><th scope="row">{{ label }}</th><td>{{ value }}</td></tr>{% endfor %}</table></section>{% endif %}
+      {% for label, values in tags %}<section class="hx-taggroup"><h2>{{ label }}</h2><p>{% for v in values %}<span class="hx-tag">{{ v }}</span>{% endfor %}</p></section>{% endfor %}
+    </aside>
+    {% endif %}
+  </div>
+</div>
+{% else %}
+<section class="hx-searchband hx-plainband"><div class="sk-wrap"><h1>{{ page.title|default:site.name }}</h1></div></section>
+<div class="sk-wrap hx-plain">
+  <div class="kw-content hx-body">{{ html|safe }}</div>
+  {% if subpages %}<div class="hx-subpages">{% for p in subpages %}{% include "ops/website/hdx/_dataset.html" %}{% endfor %}</div>{% endif %}
+</div>
+{% endif %}

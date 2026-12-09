@@ -1,0 +1,30 @@
+{# The "gov" theme (a government portal): an official banner, the emblem and the search box, the menu in the site's colour (Site.colour). #}
+<a class="kw-sr gv-skip" href="#main">Skip to the content</a>
+<div class="gv-official">
+  <div class="sk-wrap gv-official-in">
+    <span class="gv-flag" aria-hidden="true"></span>
+    <span>An official government website</span>
+  </div>
+</div>
+<header class="gv-header">
+  <div class="sk-wrap gv-header-in">
+    <a class="gv-brand" href="{{ base }}">
+      {% if site.icon %}<img src="{{ base }}files/{{ site.icon }}" alt="" class="gv-emblem">{% else %}<span class="gv-emblem gv-emblem-letter" aria-hidden="true">{{ site.name|slice:":1" }}</span>{% endif %}
+      <span class="gv-brand-text"><span class="gv-name">{{ site.name }}</span>{% if site.tagline %}<span class="gv-tagline">{{ site.tagline }}</span>{% endif %}</span>
+    </a>
+    <form class="gv-search" action="{{ base }}" method="get" role="search">
+      <label class="kw-sr" for="kw-s">Search {{ site.name }}</label>
+      <input id="kw-s" type="search" name="s" value="{{ q }}" placeholder="Search {{ site.name }}">
+      <button><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.2 15.2 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span class="kw-sr">Search</span></button>
+    </form>
+    <button class="kw-menu-toggle gv-menu-toggle" type="button" aria-expanded="false" aria-controls="kw-nav"><span aria-hidden="true">☰</span> Menu</button>
+  </div>
+</header>
+<nav class="gv-nav" id="kw-nav" aria-label="Primary">
+  <div class="sk-wrap">
+    <ul>
+      <li><a href="{{ base }}"{% if is_front %} aria-current="page"{% endif %}>Home</a></li>
+      {% for n in nav %}{% include "ops/website/_menu_item.html" with n=n %}{% endfor %}
+    </ul>
+  </div>
+</nav>

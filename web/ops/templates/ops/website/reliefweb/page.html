@@ -1,0 +1,63 @@
+{% load ops %}{# A page of the "reliefweb" theme: a river of updates with its filters, a report, or a plain page. #}
+<div class="sk-wrap rw-page">
+{% if listing %}
+  <header class="rw-river-head">
+    <nav class="rw-views" aria-label="Views"><a href="?" aria-current="page">{{ page.title }}</a></nav>
+    <h1 class="kw-sr">{{ page.title }}</h1>
+  </header>
+  {% if html %}<div class="kw-content rw-intro-text">{{ html|safe }}</div>{% endif %}
+  <form class="rw-river-search" method="get" role="search">
+    {% for k, v in listing.chosen.items %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+    <label for="rw-q">Search for {{ page.title|lower }} with keywords</label>
+    <div><input id="rw-q" type="search" name="q" value="{{ listing.q }}" placeholder="Search for {{ page.title|lower }} with keywords"><button>Search</button></div>
+  </form>
+  <div class="rw-river{% if listing.facets %} has-filters{% endif %}">
+    {% if listing.facets %}
+    <section class="rw-filters" aria-labelledby="rw-filters-title">
+      <h2 id="rw-filters-title">Refine the list with filters</h2>
+      {% if listing.chosen %}<div class="rw-chosen">{% for f in listing.facets %}{% for l in f.links %}{% if l.on %}<a href="{{ l.href }}" class="rw-chip" title="Remove this filter"><span>{{ f.label }}:</span> {{ l.value }} <b aria-hidden="true">×</b></a>{% endif %}{% endfor %}{% endfor %}<a href="{{ listing.clear }}" class="rw-clear">Clear all</a></div>{% endif %}
+      {% for f in listing.facets %}{% if f.links %}
+      <details class="rw-facet" open>
+        <summary>{{ f.label }}</summary>
+        <ul>{% for l in f.links|slice:":12" %}<li><a href="{{ l.href }}"{% if l.on %} class="on" aria-current="true"{% endif %}><span>{{ l.value }}</span> <small>{{ l.count }}</small></a></li>{% endfor %}</ul>
+      </details>
+      {% endif %}{% endfor %}
+    </section>
+    {% endif %}
+    <section class="rw-list" aria-label="List">
+      <p class="rw-results">{% if items.paginator.count %}Showing <b>{{ items.start_index }}</b> - <b>{{ items.end_index }}</b> of <b>{{ items.paginator.count }}</b> results{% else %}No results{% endif %}</p>
+      <div class="rw-articles">{% for p in items %}{% include "ops/website/reliefweb/_article.html" %}{% empty %}<p class="rw-none">No results found. Try other words or fewer filters.</p>{% endfor %}</div>
+      {% if items.has_other_pages %}<nav class="rw-pager" aria-label="Pages">{% if items.has_previous %}<a href="?{% for k, v in listing.chosen.items %}{{ k }}={{ v|urlencode }}&amp;{% endfor %}q={{ listing.q|urlencode }}&amp;page={{ items.previous_page_number }}">‹ Previous</a>{% endif %}<span>Page {{ items.number }} of {{ items.paginator.num_pages }}</span>{% if items.has_next %}<a href="?{% for k, v in listing.chosen.items %}{{ k }}={{ v|urlencode }}&amp;{% endfor %}q={{ listing.q|urlencode }}&amp;page={{ items.next_page_number }}">Next ›</a>{% endif %}</nav>{% endif %}
+    </section>
+  </div>
+{% elif page.kind != "page" %}
+  <article class="rw-report">
+    <header class="rw-report-head">
+      {% with c=page|webtag:"country" %}{% if c %}<p class="rw-country rw-country-above">{{ c }}</p>{% endif %}{% endwith %}
+      <h1 class="rw-title">{{ page.title|default:"(no title)" }}</h1>
+      <dl class="rw-meta">
+        {% with f=page|webtag:"format" %}{% if f %}<dt>Format</dt><dd class="rw-format">{{ f }}</dd>{% endif %}{% endwith %}
+        {% with s=page|webtag:"source" %}{% if s %}<dt>Source</dt><dd>{{ s }}</dd>{% endif %}{% endwith %}
+        {% for label, value in details %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% empty %}{% if page.published_at %}<dt>Posted</dt><dd>{{ page.published_at|date:"j M Y" }}</dd>{% endif %}{% endfor %}
+      </dl>
+    </header>
+    {% if hero %}<img src="{{ hero }}" alt="" class="rw-hero-img">{% endif %}
+    <div class="kw-content rw-body">{{ html|safe }}</div>
+    {% if attached %}
+    <section class="rw-attachments">
+      <h2>Attachments</h2>
+      <ul>{% for a in attached %}<li><a href="{{ base }}files/{{ a.file.path }}" class="rw-download"><span class="rw-dl-icon" aria-hidden="true">↓</span><span>{{ a.name }} <small>({{ a.format }} | {{ a.file.size|filesizeformat }})</small></span></a>{% if a.description %}<p>{{ a.description }}</p>{% endif %}</li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+    {% if tags %}
+    <footer class="rw-report-foot"><dl class="rw-meta rw-meta-block">
+      {% for label, values in tags %}<dt>{{ label }}</dt><dd>{{ values|join:", " }}</dd>{% endfor %}
+    </dl></footer>
+    {% endif %}
+  </article>
+{% else %}
+  <h1 class="rw-title">{{ page.title|default:site.name }}</h1>
+  <div class="kw-content rw-body">{{ html|safe }}</div>
+  {% if subpages %}<div class="rw-articles rw-subpages">{% for p in subpages %}{% include "ops/website/reliefweb/_article.html" %}{% endfor %}</div>{% endif %}
+{% endif %}
+</div>

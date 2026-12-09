@@ -17,6 +17,12 @@ EVERYONE = {PARTICIPANT, LEADER, DESK, RP, EXCON}
 SHOWN = 8  # notes listed in the drawer (the newest)
 
 ENTRIES = [
+    {"key": "2026-12-web-looks", "date": date(2026, 12, 9), "who": {PARTICIPANT, LEADER, DESK, EXCON},
+     "title": "The websites' new look",
+     "body": "The government portal looks like a government site now (its sections as cards, where you are on every "
+             "page, the latest news), and ReliefWeb and HDX look more like the real ones, with filters you click. "
+             "On the websites' start page, the top right has **Mail**, the app drawer (the grid) and your account, "
+             "or **Sign in**."},
     {"key": "2026-12-simexos", "date": date(2026, 12, 9), "who": EVERYONE,
      "title": "A new name: SimexOS",
      "body": "The system is now called **SimexOS**, and its apps simply **Mail**, **Messenger**, **Calendar** and "

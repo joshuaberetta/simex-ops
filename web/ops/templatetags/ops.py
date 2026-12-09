@@ -400,3 +400,29 @@ def squeeze(parser, token):
     nodelist = parser.parse(("endsqueeze",))
     parser.delete_first_token()
     return _SqueezeNode(nodelist)
+
+
+@register.filter
+def webtag(page, key):
+    """A scenario website page's tag (meta.tags[key]: one value or a list) as text, "A, B"."""
+    from ops import website
+    tags = (page.meta or {}).get("tags") if isinstance(getattr(page, "meta", None), dict) else None
+    return ", ".join(website.tag_values(tags.get(key))) if isinstance(tags, dict) else ""
+
+
+@register.filter
+def webformats(page):
+    """A report's or dataset's file formats, for its list entry: its files' (meta.files), else
+    its format tag."""
+    meta = page.meta if isinstance(getattr(page, "meta", None), dict) else {}
+    out = []
+    for f in meta.get("files") or []:
+        if isinstance(f, dict) and isinstance(f.get("file"), str):
+            fmt = str(f.get("format") or f["file"].rsplit(".", 1)[-1]).upper()[:12]
+            if fmt and fmt not in out:
+                out.append(fmt)
+    if not out:
+        from ops import website
+        tags = meta.get("tags") if isinstance(meta.get("tags"), dict) else {}
+        out = [v.upper()[:12] for v in website.tag_values(tags.get("format"))]
+    return out

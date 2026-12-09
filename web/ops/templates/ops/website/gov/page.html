@@ -1,0 +1,103 @@
+{# A page of the "gov" theme: the front page's banner, else crumbs and a title band; the text beside the section's pages; pages under it as cards; news as cards. #}
+{% if is_front %}
+<section class="gv-hero{% if hero %} has-image{% endif %}"{% if hero %} style="background-image: linear-gradient(90deg, rgba(0,0,0,.72), rgba(0,0,0,.25)), url('{{ hero }}')"{% endif %}>
+  <div class="sk-wrap">
+    <h1>{{ page.title|default:site.name }}</h1>
+    {% if lead %}<p class="gv-lead">{{ lead }}</p>{% endif %}
+    <form class="gv-hero-search" action="{{ base }}" method="get" role="search">
+      <label class="kw-sr" for="gv-hs">Search {{ site.name }}</label>
+      <input id="gv-hs" type="search" name="s" placeholder="What are you looking for?">
+      <button>Search</button>
+    </form>
+  </div>
+</section>
+{% else %}
+<div class="gv-crumbs"><div class="sk-wrap">
+  <ol aria-label="You are here">
+    <li><a href="{{ base }}">Home</a></li>
+    {% for c in crumbs %}<li><a href="{{ base }}{{ c.path }}">{{ c.title }}</a></li>{% endfor %}
+    <li aria-current="page">{{ page.title|truncatechars:60 }}</li>
+  </ol>
+</div></div>
+<div class="gv-titleband"><div class="sk-wrap">
+  {% if page.kind != "page" %}<p class="gv-kind">{% if page.kind == "report" %}Publication{% elif page.kind == "dataset" %}Data{% else %}News{% endif %}</p>{% endif %}
+  <h1>{{ page.title|default:"(no title)" }}</h1>
+  {% if page.kind == "page" and lead %}<p class="gv-lead">{{ lead }}</p>{% endif %}
+  {% if page.kind != "page" and page.published_at or page.kind != "page" and page.byline %}<p class="gv-meta">{% if page.published_at %}<time>{{ page.published_at|date:"j F Y" }}</time>{% endif %}{% if page.byline %}{% if page.published_at %} · {% endif %}{{ page.byline }}{% endif %}</p>{% endif %}
+</div></div>
+{% endif %}
+
+<div class="sk-wrap gv-body{% if siblings or tags or details or latest %} has-side{% endif %}">
+  <div class="gv-content">
+    {% if hero and not is_front %}<img src="{{ hero }}" alt="" class="gv-featured">{% endif %}
+    <div class="kw-content">{{ html|safe }}</div>
+    {% if attached %}
+    <section class="gv-files">
+      <h2>{% if page.kind == "dataset" %}Data and resources{% else %}Documents{% endif %}</h2>
+      <ul>{% for a in attached %}
+        <li><a href="{{ base }}files/{{ a.file.path }}" class="gv-file"><span class="gv-format">{{ a.format }}</span><span><b>{{ a.name }}</b><small>{{ a.format }}, {{ a.file.size|filesizeformat }}{% if a.description %} · {{ a.description }}{% endif %}</small></span></a></li>
+      {% endfor %}</ul>
+    </section>
+    {% endif %}
+{% if listing %}
+<section class="gv-listing">
+  {% if listing.facets %}
+  <form class="gv-filter" method="get">
+    <input type="search" name="q" value="{{ listing.q }}" placeholder="Filter …" aria-label="Filter">
+    {% for f in listing.facets %}{% if f.values %}
+    <label>{{ f.label }} <select name="{{ f.key }}"><option value="">All</option>{% for v, c, on in f.values %}<option value="{{ v }}"{% if on %} selected{% endif %}>{{ v }} ({{ c }})</option>{% endfor %}</select></label>
+    {% endif %}{% endfor %}
+    <button>Filter</button>{% if listing.chosen or listing.q %} <a href="?">Clear</a>{% endif %}
+  </form>
+  {% endif %}
+  <ul class="gv-news">{% for p in items %}
+    <li class="gv-news-item">
+      <a href="{{ base }}{{ p.path }}">
+        {% if p.featured %}<img src="{{ base }}files/{{ p.featured.path }}" alt="" loading="lazy">{% else %}<span class="gv-news-pic" aria-hidden="true"></span>{% endif %}
+        <span class="gv-news-body">{% if p.published_at %}<time>{{ p.published_at|date:"j F Y" }}</time>{% endif %}<span class="gv-news-title">{{ p.title|default:"(no title)" }}</span><span class="gv-news-text">{{ p.excerpt|truncatechars:180 }}</span></span>
+      </a>
+    </li>
+  {% empty %}<li class="gv-none">Nothing yet.</li>{% endfor %}</ul>
+  {% if items.has_other_pages %}<nav class="gv-pager">{% if items.has_previous %}<a href="?{% for k, v in listing.chosen.items %}{{ k }}={{ v|urlencode }}&amp;{% endfor %}q={{ listing.q|urlencode }}&amp;page={{ items.previous_page_number }}">← Newer</a>{% endif %}<span>Page {{ items.number }} of {{ items.paginator.num_pages }}</span>{% if items.has_next %}<a href="?{% for k, v in listing.chosen.items %}{{ k }}={{ v|urlencode }}&amp;{% endfor %}q={{ listing.q|urlencode }}&amp;page={{ items.next_page_number }}">Older →</a>{% endif %}</nav>{% endif %}
+</section>
+{% endif %}
+  </div>
+  {% if siblings or tags or details or latest %}
+  <aside class="gv-side" aria-label="{% if latest %}Latest news{% else %}In this section{% endif %}">
+    {% if latest %}
+    <section class="gv-box">
+      <h2>Latest news</h2>
+      <ul class="gv-news-mini">{% for p in latest %}<li><a href="{{ base }}{{ p.path }}">{{ p.title }}</a>{% if p.published_at %}<time>{{ p.published_at|date:"j F Y" }}</time>{% endif %}</li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+    {% if siblings %}
+    <nav class="gv-box gv-section-nav" aria-label="In this section">
+      <h2>{% if section.path == site.front %}Explore{% else %}<a href="{{ base }}{{ section.path }}">{{ section.title }}</a>{% endif %}</h2>
+      <ul>{% for s in siblings %}<li><a href="{{ base }}{{ s.path }}"{% if s.id == page.id %} aria-current="page"{% endif %}>{{ s.title }}</a></li>{% endfor %}</ul>
+    </nav>
+    {% endif %}
+    {% if tags or details %}
+    <section class="gv-box">
+      <h2>Details</h2>
+      <dl class="gv-details">
+        {% for label, value in details %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}
+        {% for label, values in tags %}<dt>{{ label }}</dt><dd>{{ values|join:", " }}</dd>{% endfor %}
+      </dl>
+    </section>
+    {% endif %}
+  </aside>
+  {% endif %}
+</div>
+
+{% if subpages %}
+<section class="gv-cards-band">
+  <div class="sk-wrap">
+    <h2>{% if is_front %}Services and information{% else %}In this section{% endif %}</h2>
+    <ul class="gv-cards">{% for s in subpages %}
+      <li><a href="{{ base }}{{ s.path }}" class="gv-card"><span class="gv-card-title">{{ s.title }}</span>{% if s.excerpt %}<span class="gv-card-text">{{ s.excerpt|truncatechars:150 }}</span>{% endif %}</a></li>
+    {% endfor %}</ul>
+  </div>
+</section>
+{% endif %}
+
+

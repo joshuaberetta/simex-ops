@@ -1,0 +1,8 @@
+<footer class="rw-footer">
+  <div class="sk-wrap">
+    <ul class="rw-foot-menu">{% for n in nav %}<li><a href="{{ n.url }}"{% if not n.local %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ n.title }}</a></li>{% endfor %}</ul>
+    {% if social %}<ul class="rw-foot-social">{% for n in social %}<li><a href="{{ n.url }}"{% if not n.local %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ n.title }}</a></li>{% endfor %}</ul>{% endif %}
+    <p class="rw-foot-name"><b>{{ site.name }}</b>{% if site.tagline %} · {{ site.tagline }}{% endif %}</p>
+    <p class="kw-small">{% include "ops/website/_leave.html" %}</p>
+  </div>
+</footer>

@@ -1,7 +1,8 @@
 {% include "ops/website/_engine_head.html" %}
 <body class="ws-page ws-start">
 <header class="ws-top">
-  {% if excon %}<a href="/websites/">Websites (ExCon)</a>{% else %}<form action="{{ root }}leave/" method="post">{% csrf_token %}<button class="ws-link">Sign out of the websites</button></form>{% endif %}
+  {% if excon %}<a href="{{ account.excon_sites }}" class="ws-top-link ws-top-left">Websites (ExCon)</a>{% endif %}
+  {% include "ops/website/_engine_account.html" %}
 </header>
 <main class="ws-centre">
   {% include "ops/website/_engine_logo.html" %}
@@ -15,6 +16,6 @@
     {% endfor %}
   </nav>
 </main>
-<footer class="ws-foot"><span>{{ engine_tagline }}</span><span><a href="{{ SOURCE_URL }}">Source code</a> (AGPL-3.0)</span></footer>
+<footer class="ws-foot"><span>{{ engine_tagline }}</span><span>{% if not excon %}<form action="{{ root }}leave/" method="post" class="ws-inline">{% csrf_token %}<button class="ws-link">Leave the websites</button></form> · {% endif %}<a href="{{ SOURCE_URL }}">Source code</a> (AGPL-3.0)</span></footer>
 </body>
 </html>

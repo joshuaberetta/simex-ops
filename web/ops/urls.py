@@ -93,6 +93,7 @@ portal_patterns = [
     path("search/", web.engine),
     path("enter/", web.portal_enter),
     path("leave/", web.portal_leave),
+    path("signout/", web.portal_signout),  # the account menu's Sign out (SIMEX's, not the sites' passwords)
     path("<slug:key>/", include(site_patterns)),
 ]
 

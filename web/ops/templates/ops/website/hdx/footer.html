@@ -1,0 +1,8 @@
+<footer class="hx-footer">
+  <div class="sk-wrap hx-foot-in">
+    <div class="hx-foot-brand"><span class="hx-foot-name">{{ site.name }}</span>{% if site.tagline %}<span>{{ site.tagline }}</span>{% endif %}</div>
+    <nav class="hx-foot-nav" aria-label="Footer"><ul>{% for n in nav %}<li><a href="{{ n.url }}"{% if not n.local %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ n.title }}</a></li>{% endfor %}</ul></nav>
+    {% if social %}<ul class="hx-foot-social">{% for n in social %}<li><a href="{{ n.url }}"{% if not n.local %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ n.title }}</a></li>{% endfor %}</ul>{% endif %}
+  </div>
+  <div class="hx-foot-base"><div class="sk-wrap kw-small">{% include "ops/website/_leave.html" %}</div></div>
+</footer>

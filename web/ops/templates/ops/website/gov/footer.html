@@ -1,0 +1,17 @@
+<footer class="gv-footer">
+  <div class="sk-wrap">
+    <div class="gv-foot-cols">
+      {% for n in nav %}<section>
+        <h2><a href="{{ n.url }}"{% if not n.local %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ n.title }}</a></h2>
+        {% if n.children %}<ul>{% for c in n.children|slice:":6" %}<li><a href="{{ c.url }}"{% if not c.local %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ c.title }}</a></li>{% endfor %}{% if n.children|length > 6 %}<li><a href="{{ n.url }}" class="gv-more">All {{ n.children|length }} →</a></li>{% endif %}</ul>{% endif %}
+      </section>{% endfor %}
+    </div>
+    {% if social %}<ul class="gv-social" aria-label="Follow us">{% for n in social %}<li><a href="{{ n.url }}"{% if not n.local %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ n.title }}</a></li>{% endfor %}</ul>{% endif %}
+  </div>
+  <div class="gv-foot-base">
+    <div class="sk-wrap gv-foot-base-in">
+      <span class="gv-foot-brand">{% if site.icon %}<img src="{{ base }}files/{{ site.icon }}" alt="" width="28" height="28">{% endif %}© {{ site.name }}{% if site.tagline %} · {{ site.tagline }}{% endif %}</span>
+      <span class="kw-small">{% include "ops/website/_leave.html" %}</span>
+    </div>
+  </div>
+</footer>

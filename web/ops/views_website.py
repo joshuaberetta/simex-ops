@@ -6,6 +6,7 @@ everyone out of it; none: ExCon only), and a password entered opens every site t
 opens them all and also previews what isn't on the sites yet. ExCon manages them at /websites/."""
 
 import hashlib
+from urllib.parse import quote, urlencode
 from functools import wraps
 
 from django.conf import settings
@@ -22,6 +23,7 @@ import json
 
 from . import conf, website, website_edit
 from .access import excon_required, is_excon
+from .views_inbox import SignOut
 from django.utils import timezone
 
 from .models import McpToken, Site, WebFile, WebPage, audit
@@ -91,9 +93,16 @@ def site_view(view):
     return wrapper
 
 
+# Themes with templates of their own (templates/ops/website/<theme>/: header, page, footer) and
+# a stylesheet of their own (static/ops/website_<theme>.css); the others are the portal's.
+SKINS = {"gov", "reliefweb", "hdx"}
+
+
 def _ctx(request, site, base, **kw):
     excon, root = is_excon(request.user), website.root_of(request)
+    skin = site.theme if site.theme in SKINS else ""
     return {"site": site, "base": base, "root": root, "excon": excon, "q": request.GET.get("s", ""),
+            "skin": skin, "skin_dir": f"ops/website/{skin}/" if skin else "",
             "nav": website.menu(site, "primary", base, excon, root),
             "social": website.menu(site, "social", base, excon, root),
             "site_css": website.display(site.css, base, root), **kw}
@@ -101,7 +110,51 @@ def _ctx(request, site, base, **kw):
 
 def _engine(request):
     return {"root": website.root_of(request), "engine": conf.get("web_search_name") or "Search",
-            "engine_tagline": conf.get("web_search_tagline"), "excon": is_excon(request.user)}
+            "engine_tagline": conf.get("web_search_tagline"), "excon": is_excon(request.user),
+            "account": _account(request)}
+
+
+def _app_url(path):
+    """An app's address from the web's hosts: Mail's, Messenger's and sign-in on the mail host (but
+    ExCon's views of a team), the rest on PUBLIC_URL (middleware.MailHost)."""
+    if path.startswith(("http://", "https://")):
+        return path
+    if settings.MAIL_URL and path.startswith(("/inbox/", "/chat/", "/login/")) and not path.startswith(("/inbox/as/", "/inbox/file/")):
+        return settings.MAIL_URL + path
+    return settings.PUBLIC_URL.rstrip("/") + path
+
+
+def _account(request):
+    """The start page's top right, as on a search engine's: links to the visitor's mail and
+    Messenger, the app drawer (views_inbox.apps, the same tiles as Mail's) and their
+    account (sign out), or Sign in, which comes back here."""
+    user = request.user
+    if not user.is_authenticated:
+        here = request.build_absolute_uri(website.root_of(request))
+        return {"signin": f"{_app_url('/login/')}?next={quote(here, safe='')}"}
+    from .views_inbox import apps
+    from .models import ROLES
+    tiles = apps(None, request)
+    for t in tiles:
+        t["url"], t["on"] = _app_url(t["url"]), False
+    person = getattr(user, "person", None)
+    name = (person.name if person else "") or user.get_full_name() or user.username
+    if person and person.team_id:
+        what = f"{person.team.name} · {ROLES.get(person.role, person.role).replace(' (ExCon)', '')}"
+    elif person:
+        what = ROLES.get(person.role, person.role).replace(" (ExCon)", "")
+    else:
+        what = "ExCon" if is_excon(user) else user.username
+    mail = next((t for t in tiles if t["icon"].startswith("mail")), None)
+    chat = next((t for t in tiles if t["key"] == "chat"), None)
+    links = [{"name": "Mail", "url": mail["url"]}] if mail else []
+    if chat:
+        links.append({"name": "Messenger", "url": chat["url"]})
+    if not links and is_excon(user):
+        links.append({"name": "ExCon", "url": _app_url("/")})
+    return {"name": name, "what": what, "username": user.username, "tiles": tiles, "links": links,
+            "home": (mail or (tiles[0] if tiles else {"url": _app_url("/")}))["url"], "excon_sites": _app_url("/websites/"),
+            "A": {"day": timezone.localtime().day}}
 
 
 def _bookmarks(request, sites):
@@ -139,6 +192,17 @@ def portal_enter(request):
     return render(request, "ops/website/door.html", ctx, status=403)
 
 
+class PortalSignOut(SignOut):
+    """The start page's Sign out (the account menu): signs out of SimexOS like Mail's, then
+    back to the start page (its password box)."""
+
+    def get_default_redirect_url(self):
+        return website.root_of(self.request)
+
+
+portal_signout = PortalSignOut.as_view()
+
+
 @require_POST
 def portal_leave(request):
     for k in [k for k in request.session.keys() if k.startswith("web:")]:
@@ -169,7 +233,7 @@ def engine(request):
         "kinds": [("", "All"), ("post", "News"), ("report", "Reports"), ("dataset", "Data")]})
 
 
-start.web_site = engine.web_site = portal_enter.web_site = portal_leave.web_site = True
+start.web_site = engine.web_site = portal_enter.web_site = portal_leave.web_site = portal_signout.web_site = True
 
 
 @site_view
@@ -237,11 +301,57 @@ def page(request, site, base, path=""):
     tags = [(str(k).replace("_", " ").capitalize(), website.tag_values(v))
             for k, v in (meta.get("tags") or {}).items() if website.tag_values(v)] if isinstance(meta.get("tags"), dict) else []
     details = [d for d in meta.get("details") or [] if isinstance(d, list) and len(d) == 2]
+    if lst and site.theme in SKINS:
+        _facet_links(lst)
     return render(request, "ops/website/page.html", _ctx(
         request, site, base, page=p, title=p.title, html=website.display(p.html, base, website.root_of(request)),
-        listing=lst, items=items,
+        listing=lst, items=items, **(_around(site, p, excon) if site.theme in SKINS else {}),
         attached=attached, tags=tags, details=details, hidden=website.why_hidden(p) if excon else "",
         hero=f"{base}files/{p.featured.path}" if p.featured else ""))
+
+
+def _around(site, p, excon):
+    """Where a page sits, for the themes with templates of their own: its parents (crumbs, the
+    front page left out: it is Home), its pages under it (subpages) or else the pages beside it
+    (siblings, under `section`), and on the front page the latest news posts."""
+    shown = website.visible(site, excon).defer("source", "html", "text")
+    crumbs, seen, up = [], {p.id}, p.parent_id
+    while up and up not in seen and len(crumbs) < 8:
+        seen.add(up)
+        parent = shown.filter(id=up).first()
+        if parent is None:
+            break
+        if parent.path != site.front:
+            crumbs.insert(0, parent)
+        up = parent.parent_id
+    order = ("menu_order", "title")
+    subpages = list(shown.filter(parent=p, kind="page").order_by(*order)[:60])
+    section, siblings = None, []
+    if not subpages and p.parent_id and p.path != site.front:
+        section = shown.filter(id=p.parent_id).first()
+        if section is not None:
+            siblings = list(shown.filter(parent=section, kind="page").order_by(*order)[:40])
+    latest = list(shown.filter(kind="post").select_related("featured").order_by("-published_at")[:3]) \
+        if p.path == site.front else []
+    return {"crumbs": crumbs, "subpages": subpages, "section": section, "siblings": siblings, "latest": latest,
+            "is_front": p.path == site.front,
+            "lead": p.excerpt if p.excerpt and " ".join(p.excerpt.split()) not in " ".join((p.text or "").split()) else ""}
+
+
+def _facet_links(lst):
+    """A listing's filters as links (choosing a value, or taking it off again), keeping the others
+    and the words searched for."""
+    chosen, q = lst["chosen"], lst["q"]
+    for f in lst["facets"]:
+        links = []
+        for v, c, on in f["values"]:
+            params = {**{k: x for k, x in chosen.items() if k != f["key"]}, **({} if on else {f["key"]: v})}
+            if q:
+                params["q"] = q
+            links.append({"value": v, "count": c, "on": on, "href": "?" + urlencode(params)})
+        f["links"] = links
+    lst["clear"] = "?" + urlencode({"q": q}) if q else "?"
+    lst["clear_q"] = "?" + urlencode(chosen)
 
 
 @site_view
@@ -349,6 +459,8 @@ def admin_site(request, key):
             messages.error(request, f"Another site already uses {host}.")
             return redirect(f"/websites/{key}/")
         site.password, site.host, site.active = P.get("password", "").strip(), host, P.get("active") == "1"
+        if P.get("theme") in website.THEMES:
+            site.theme = P["theme"]
         if P.get("front") and WebPage.objects.filter(site=site, path=P["front"]).exists():
             site.front = P["front"]
         site.save()
@@ -358,6 +470,7 @@ def admin_site(request, key):
     shown = set(website.visible(site).values_list("id", flat=True))
     menus = sorted(set(site.menu_items.values_list("menu", flat=True)) | {"primary"})
     return render(request, "ops/website_site.html", {
+        "themes": website.THEMES,
         "edited": website.edited_since_import(site),
         "files": WebFile.objects.filter(site=site).defer("data").order_by("path"),
         "revisions": site.revisions.select_related("page")[:30],

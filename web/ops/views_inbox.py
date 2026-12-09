@@ -72,6 +72,10 @@ class ThrottledLogin(LoginView):
     def get_template_names(self):
         return ["ops/mail/login.html" if getattr(self.request, "mail_host", False) else "ops/login.html"]
 
+    def get_success_url_allowed_hosts(self):
+        # The scenario websites' start page sends Sign in here and asks to come back (views_website._account).
+        return {*super().get_success_url_allowed_hosts(), *settings.WEB_HOSTS}
+
     def get_context_data(self, **kwargs):
         from . import accounts
         # The other logins remembered in this browser: "Continue as", no password (ops/accounts.py).

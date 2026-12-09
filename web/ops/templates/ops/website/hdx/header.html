@@ -1,0 +1,18 @@
+{# The "hdx" theme: a data portal in the manner of the Humanitarian Data Exchange: a white header with the logo, the menu and a search box. #}
+<header class="hx-header">
+  <div class="sk-wrap hx-header-in">
+    <a class="hx-logo" href="{{ base }}">
+      {% if site.icon %}<img src="{{ base }}files/{{ site.icon }}" alt="" class="hx-logo-icon">{% else %}<span class="hx-logo-mark" aria-hidden="true"><i></i><i></i><i></i></span>{% endif %}
+      <span class="hx-logo-text"><span class="hx-logo-name">{{ site.name }}</span>{% if site.tagline %}<span class="hx-logo-tag">{{ site.tagline }}</span>{% endif %}</span>
+    </a>
+    <nav class="hx-nav" id="kw-nav" aria-label="Main">
+      <ul>{% for n in nav %}{% include "ops/website/_menu_item.html" with n=n %}{% endfor %}</ul>
+    </nav>
+    <form class="hx-search" action="{{ base }}" method="get" role="search">
+      <label class="kw-sr" for="kw-s">Search {{ site.name }}</label>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.2 15.2 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <input id="kw-s" type="search" name="s" value="{{ q }}" placeholder="Search for data" autocomplete="off">
+    </form>
+    <button class="kw-menu-toggle hx-menu-toggle" type="button" aria-expanded="false" aria-controls="kw-nav">Menu</button>
+  </div>
+</header>
