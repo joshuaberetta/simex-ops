@@ -1,0 +1,28 @@
+/* Previews of attachments and files (preview.js, ops/preview.py). */
+.pv-back { position: fixed; inset: 0; z-index: 1000; background: rgba(32, 33, 36, .72); display: flex; align-items: center;
+  justify-content: center; padding: 24px; }
+.pv-box { background: #fff; color: #202124; border-radius: 8px; box-shadow: 0 8px 32px rgba(0, 0, 0, .35); width: min(1000px, 100%);
+  height: min(92vh, 1100px); display: flex; flex-direction: column; overflow: hidden; }
+.pv-head { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; border-bottom: 1px solid #e0e0e0; }
+.pv-name { flex: 1; min-width: 0; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pv-acts { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.pv-btn { display: inline-block; padding: 6px 12px; border: 1px solid #dadce0; border-radius: 16px; color: #1a73e8; font-size: 13px;
+  text-decoration: none; background: #fff; white-space: nowrap; }
+.pv-btn:hover { background: #f1f3f4; }
+.pv-btn.primary { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+.pv-x { border: 0; background: none; font-size: 26px; line-height: 1; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; color: #5f6368; }
+.pv-x:hover { background: #f1f3f4; }
+.pv-body { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; background: #f1f3f4; }
+.pv-body iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+.pv-body.pv-image { align-items: center; justify-content: center; overflow: auto; background: #202124; }
+.pv-body.pv-image img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.pv-wait { position: absolute; top: 40%; left: 0; right: 0; text-align: center; color: #5f6368; margin: 0; }
+.pv-image .pv-wait { color: #e8eaed; }
+.gm-file.pv-able { cursor: zoom-in; }
+@media (max-width: 640px) {
+  .pv-back { padding: 0; }
+  .pv-box { height: 100%; border-radius: 0; }
+  .pv-head { flex-wrap: wrap; padding: 6px 6px 6px 12px; }
+  .pv-name { flex-basis: calc(100% - 48px); }
+  .pv-acts { width: 100%; justify-content: flex-end; }
+}

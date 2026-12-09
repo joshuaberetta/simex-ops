@@ -17,6 +17,11 @@ EVERYONE = {PARTICIPANT, LEADER, DESK, RP, EXCON}
 SHOWN = 8  # notes listed in the drawer (the newest)
 
 ENTRIES = [
+    {"key": "2026-12-file-previews", "date": date(2026, 12, 9), "who": EVERYONE - {RP},
+     "title": "Preview PDFs, pictures and documents",
+     "body": "Click an attachment that is a PDF, a picture or a Word, Excel or PowerPoint file to see it over the page, "
+             "without downloading it; **Download** is there too, and the arrow on the attachment still downloads it at "
+             "once. Documents show their text only. The Drive's file page has **Preview**, and so do the Files lists."},
     {"key": "2026-12-light-mode", "date": date(2026, 12, 9), "who": MAIL,
      "title": "Light mode, for a slow connection",
      "body": "At the bottom of the left-hand menu, **Light mode** saves data: pictures in messages load only when you "

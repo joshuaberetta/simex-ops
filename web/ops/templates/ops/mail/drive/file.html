@@ -1,6 +1,6 @@
 {% extends "ops/mail/base.html" %}{% load static ops %}
 {% block title %}{{ drive.file.name }} · Drive{% endblock %}
-{% block head %}<meta name="simex-page" content="drive"><link rel="stylesheet" href="{% static 'ops/drive.css' %}">{% endblock %}
+{% block head %}<meta name="simex-page" content="drive"><link rel="stylesheet" href="{% static 'ops/drive.css' %}"><link rel="stylesheet" href="{% static 'ops/preview.css' %}">{% endblock %}
 {% block search %}<div class="dr-brand">{% include "ops/mail/_app_icon.html" with icon="drive" %}<span>SIMEX <b>Drive</b></span></div>{% endblock %}
 {% block side %}<nav class="gm-side dr-side">
   {% if not drive_write %}<div class="gm-ro-note">{% icon "eye" 20 %}<span>{{ drive.team.name }}'s Drive, read-only.</span></div>{% endif %}
@@ -20,7 +20,8 @@
     <div class="dr-filetitle"><h1>{{ f.name }}</h1>
       <p class="dr-hint">{% if f.deleted_at %}<b>In the Trash.</b> {% endif %}{% if f.product %}<span class="dr-badge dr-product">{% icon "star" 14 %} Product{% if f.activity %} for {{ f.activity.title }}{% if f.output %}: {{ f.output }}{% endif %}{% endif %}</span> {% endif %}Created by {{ f.created_by.name|default:"someone" }} · {{ drive.versions|length }} version{{ drive.versions|length|pluralize }}{% if cur %} · {{ cur.size|filesizeformat }}{% endif %}</p></div>
     <div class="dr-actions">
-      {% if cur %}<a class="gm-pill-btn primary" href="{{ drive_base }}/v/{{ cur.id }}/">{% icon "download" 18 %} Download</a>{% endif %}
+      {% if cur %}{% with pk=f.name|preview_kind %}{% if pk %}<a class="gm-pill-btn" href="{{ drive_base }}/v/{{ cur.id }}/?preview=1" target="_blank" rel="noopener" data-preview="{{ drive_base }}/v/{{ cur.id }}/" data-preview-kind="{{ pk }}" data-preview-name="{{ f.name }}" data-preview-dl="{{ drive_base }}/v/{{ cur.id }}/">{% icon "eye" 18 %} Preview</a>{% endif %}{% endwith %}
+      <a class="gm-pill-btn primary" href="{{ drive_base }}/v/{{ cur.id }}/">{% icon "download" 18 %} Download</a>{% endif %}
       {% if drive_write %}
       <form method="post" action="{{ drive_base }}/act/">{% csrf_token %}<input type="hidden" name="op" value="product"><input type="hidden" name="kind" value="file"><input type="hidden" name="id" value="{{ f.id }}"><input type="hidden" name="on" value="{% if f.product %}0{% else %}1{% endif %}"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="gm-pill-btn" title="A product is a deliverable your team hands in: ExCon sees it in its list of products">{% icon "star" 18 %} {% if f.product %}Not a product{% else %}Mark as a product{% endif %}</button></form>
       {% endif %}
@@ -51,7 +52,7 @@
     <ol class="dr-versions">{% for d in drive.versions %}
       <li><div><b>{% if forloop.first %}Current{% else %}Version {{ forloop.revcounter }}{% endif %}</b> · {{ d.author.name|default:"someone" }} · {{ d.shown|date:"D j M, H:i" }} · {{ d.size|filesizeformat }}{% if d.filename != f.name %} · uploaded as “{{ d.filename }}”{% endif %}
         {% if d.note %}<div class="dr-note">{{ d.note }}</div>{% endif %}</div>
-        <a class="gm-link" href="{{ drive_base }}/v/{{ d.id }}/">Download</a></li>
+        <span>{% with pk=d.filename|preview_kind %}{% if pk %}<a class="gm-link" href="{{ drive_base }}/v/{{ d.id }}/?preview=1" target="_blank" rel="noopener" data-preview="{{ drive_base }}/v/{{ d.id }}/" data-preview-kind="{{ pk }}" data-preview-name="{{ d.filename }}" data-preview-dl="{{ drive_base }}/v/{{ d.id }}/">Preview</a> · {% endif %}{% endwith %}<a class="gm-link" href="{{ drive_base }}/v/{{ d.id }}/">Download</a></span></li>
     {% endfor %}</ol>
   </section>
 
@@ -76,3 +77,4 @@
   </section>{% endif %}
 </div>
 {% endwith %}{% endblock %}
+{% block scripts %}<script src="{% static 'ops/preview.js' %}"></script>{% endblock %}

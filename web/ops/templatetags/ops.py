@@ -223,6 +223,13 @@ def file_kind(name):
             "zip": "zip"}.get(ext, "file")
 
 
+@register.filter
+def preview_kind(name):
+    """pdf | image | text | "" : the preview a file of that name is offered (ops/preview.py)."""
+    from ..preview import kind
+    return kind(name)
+
+
 # Material Design icon paths (Apache 2.0), inlined so nothing loads from a CDN.
 ICONS = {
     "done": "M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z",

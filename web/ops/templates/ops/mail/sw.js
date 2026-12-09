@@ -139,7 +139,8 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET" || url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/static/")) { e.respondWith(staticFile(req)); return; }
   if (!url.pathname.startsWith("/inbox/")) return;
-  if (req.mode === "navigate") { e.respondWith(page(e)); return; }
+  // A file's preview (ops/preview.py, ?preview=) in its window or a new tab is a file, not a page.
+  if (req.mode === "navigate" && !url.searchParams.has("preview")) { e.respondWith(page(e)); return; }
   if (req.headers.get("X-Simex-Prefetch")) return;
   if (FILE.test(url.pathname) || DRAFT.test(url.pathname)) e.respondWith(data(e));
 });

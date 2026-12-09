@@ -1,6 +1,6 @@
 {% extends "ops/mail/base.html" %}{% load ops static %}
 {% block title %}Files{% endblock %}
-{% block head %}<link rel="stylesheet" href="{% static 'ops/files.css' %}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'ops/files.css' %}"><link rel="stylesheet" href="{% static 'ops/preview.css' %}">{% endblock %}
 {% block search %}<div class="gm-search-space">{% if who == 'desk' %}Persona desk{% else %}{{ team.name }}{% endif %} · Files</div>{% endblock %}
 {% block side %}{% endblock %}
 {% block main %}
@@ -11,3 +11,4 @@
   {% include "ops/_files_rows.html" %}
 </div>
 {% endblock %}
+{% block scripts %}<script src="{% static 'ops/preview.js' %}"></script>{% endblock %}

@@ -1,6 +1,6 @@
 {% extends "ops/mail/base.html" %}{% load ops static %}
 {% block title %}{{ subject|default:"(no subject)" }}{% endblock %}
-{% block head %}{% if notes %}<link rel="stylesheet" href="{% static 'ops/notes.css' %}">{% endif %}{% endblock %}
+{% block head %}{% if notes %}<link rel="stylesheet" href="{% static 'ops/notes.css' %}">{% endif %}<link rel="stylesheet" href="{% static 'ops/preview.css' %}">{% endblock %}
 {% block main %}
 <div class="gm-toolbar">
   <a class="gm-icon-btn" href="{{ base }}/?folder={{ folder }}{{ fq }}" title="Back to {{ folder }}" aria-label="Back" data-back>{% icon "back" %}</a>
@@ -108,12 +108,12 @@
         <div class="gm-files">
           <div class="gm-files-head">{{ m.attached|length }} attachment{{ m.attached|length|pluralize }}</div>
           {% for a in m.attached %}
-          <a class="gm-file" href="{{ m.file_base|default:base }}/file/{{ a.id }}/" download title="Download {{ a.filename }}">
+          {% with pk=a.filename|preview_kind url=m.file_base|default:base %}<a class="gm-file{% if pk %} pv-able{% endif %}" href="{{ url }}/file/{{ a.id }}/" download title="{% if pk %}Preview{% else %}Download{% endif %} {{ a.filename }}"{% if pk %} data-preview="{{ url }}/file/{{ a.id }}/" data-preview-kind="{{ pk }}" data-preview-name="{{ a.filename }}"{% endif %}>
             <span class="gm-file-icon {{ a.filename|file_kind }}">{{ a.filename|file_kind|upper }}</span>
             <span class="gm-file-name">{{ a.filename }}</span>
             <span class="gm-file-size">{{ a.size|kb }}</span>
-            <span class="gm-file-dl">{% icon "download" 18 %}</span>
-          </a>
+            <span class="gm-file-dl"{% if pk %} data-preview-skip title="Download {{ a.filename }}"{% endif %}>{% icon "download" 18 %}</span>
+          </a>{% endwith %}
           {% endfor %}
         </div>
         {% endif %}
@@ -152,4 +152,4 @@
 </div>
 {{ thread_js|json_script:"thread-data" }}
 {% endblock %}
-{% block scripts %}{% if notes %}<script src="{% static 'ops/notes.js' %}"></script>{% endif %}{% endblock %}
+{% block scripts %}{% if notes %}<script src="{% static 'ops/notes.js' %}"></script>{% endif %}<script src="{% static 'ops/preview.js' %}"></script>{% endblock %}

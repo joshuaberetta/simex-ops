@@ -328,7 +328,7 @@ def inbox_figures(team, kind, delivered, deliv, cells):
     members.sort(key=lambda m: (-m["wrote"], -m["read"]))
     total_wrote = sum(m["wrote"] for m in members)
 
-    # Documents: did they open an inject's files before answering it (in-app: downloads are recorded)?
+    # Documents: did they open an inject's files before answering it (in-app: downloads and previews are recorded)?
     msgs = list(delivered.filter(channel="inapp").prefetch_related("files"))
     with_files = {}
     for m in msgs:
@@ -336,7 +336,7 @@ def inbox_figures(team, kind, delivered, deliv, cells):
             with_files.setdefault(m.inject_id, []).append(m.id)
     first_dl = {}
     for mid, at in Event.objects.filter(message_id__in=[i for ids in with_files.values() for i in ids],
-                                        type="download").values_list("message__inject_id", "at"):
+                                        type__in=("download", "preview")).values_list("message__inject_id", "at"):
         first_dl[mid] = min(at, first_dl.get(mid, at))
     documents = []
     for iid, _ in with_files.items():

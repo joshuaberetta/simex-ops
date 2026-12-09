@@ -77,8 +77,15 @@ def download(request, v, vid):
     team = _team(v)
     d = get_object_or_404(DriveVersion.objects.select_related("file"), pk=vid, file__team=team)
     name = re.sub(r"[\r\n]+", " ", d.file.name if d.id == d.file.current().id else d.filename)
-    from . import blobstore
+    from . import blobstore, preview
     from .views_inbox import prefetching
+    if preview.wanted(request):  # a preview in the page (ops/preview.py), never from Spaces
+        data = d.content()
+        if data is None:
+            raise Http404
+        if not prefetching(request):
+            track(v, "drive_preview", [], file=d.file_id, version=d.id)
+        return preview.respond(request, data, name)
     if not prefetching(request):
         track(v, "drive_download", [], file=d.file_id, version=d.id)
     direct = blobstore.redirect(request, d, name)
