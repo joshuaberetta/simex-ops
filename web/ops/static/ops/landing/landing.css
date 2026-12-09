@@ -96,6 +96,18 @@ figure figcaption { color: var(--slate); font-size: 0.92rem; margin-top: 12px; m
 .copy h3 { margin-bottom: 12px; font-size: 1.35rem; }
 .phase .split:first-of-type .copy { padding-left: 0; }
 
+/* who uses it */
+.who { padding: 56px 0 8px; }
+.roles { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.roles a { display: block; height: 100%; padding: 16px 18px 18px; background: var(--sheet); border: 1px solid var(--rule); border-top: 4px solid var(--ink); border-radius: 6px; color: var(--ink); text-decoration: none; }
+.roles a:hover { border-top-color: var(--hivis); box-shadow: 0 8px 24px -16px rgba(21, 36, 59, 0.45); }
+.roles b { display: block; font: 650 1.08rem var(--display); margin-bottom: 4px; }
+.roles span { display: block; color: var(--slate); font-size: 0.93rem; line-height: 1.45; }
+.phase-head .intro { margin-top: 14px; }
+.phones, .wide { margin: -16px 0 64px; }
+.phones img { border: 0; box-shadow: none; background: none; }
+.phones figcaption, .wide figcaption { max-width: 72ch; }
+
 /* rules */
 .rules { padding: 56px 0; border-top: 2px solid var(--ink); margin-top: 24px; }
 .rules-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 28px; }
@@ -104,7 +116,7 @@ figure figcaption { color: var(--slate); font-size: 0.92rem; margin-top: 12px; m
 
 /* features */
 .features { padding: 64px 0 40px; border-top: 1px solid var(--rule); }
-.feature-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin-top: 32px; }
+.feature-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 32px; margin-top: 32px; }
 .group h3 { font-size: 1.05rem; padding-bottom: 10px; border-bottom: 2px solid var(--ink); margin-bottom: 4px; }
 .group ul { list-style: none; margin: 0; padding: 0; }
 .group li { padding: 9px 0 9px 16px; border-bottom: 1px solid #e3e8ec; font-size: 0.93rem; line-height: 1.45; position: relative; }
@@ -136,14 +148,14 @@ figure figcaption { color: var(--slate); font-size: 0.92rem; margin-top: 12px; m
   .hero { grid-template-columns: minmax(0, 1fr); gap: 40px; padding-top: 48px; }
   .split, .split.reverse { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .split.reverse .copy { order: 0; }
-  .feature-cols { grid-template-columns: 1fr 1fr; }
+  .feature-cols, .roles { grid-template-columns: 1fr 1fr; }
   .top nav { display: none; }
 }
 @media (max-width: 640px) {
   body { font-size: 16px; }
   .wrap { width: calc(100% - 32px); }
   .phase-head { grid-template-columns: 1fr; gap: 12px; }
-  .rules-grid, .feature-cols, .road { grid-template-columns: minmax(0, 1fr); }
+  .rules-grid, .feature-cols, .road, .roles { grid-template-columns: minmax(0, 1fr); }
   .stage + .stage { padding-left: 0; border-left: 0; border-top: 1px dashed var(--rule); padding-top: 24px; }
   .signin > a:first-child { display: none; }
   .foot-in { grid-template-columns: 1fr; }
