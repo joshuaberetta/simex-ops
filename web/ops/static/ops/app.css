@@ -356,3 +356,9 @@ table.list.fig td, table.list.fig th { padding: 5px 8px; }
 .fb-rate input { margin: 0; }
 .fb-rate label:has(input:checked) { background: #1a73e8; color: #fff; border-color: #1a73e8; }
 .grid.learning th { text-align: left; }
+/* Websites: changing a site (website_site.html, website_page.html) */
+form.stack { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; align-items: flex-start; }
+form.stack label { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+textarea.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; width: 100%; }
+.webedit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 16px; width: 100%; }
+.webedit-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }

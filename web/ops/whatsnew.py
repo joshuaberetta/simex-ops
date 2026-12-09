@@ -57,6 +57,11 @@ ENTRIES = [
      "title": "A clean app for the next exercise",
      "body": "**Settings → New exercise** deletes everything but ExCon's own logins (the Settings too, if you ask), "
              "so the next exercise starts from nothing on the same app. Download a backup and a database dump first."},
+    {"key": "2026-12-web-editing", "date": date(2026, 12, 9), "who": {EXCON},
+     "title": "Write the websites here, or from your AI app",
+     "body": "On **Injects → Websites**, open a site to add and edit pages (Markdown), upload pictures and documents, "
+             "change its menus, or make a new site. New pages are drafts until you publish them, and every change "
+             "can be undone. Or make a key under **AI apps** and let Claude or another AI app do it through MCP."},
     {"key": "2026-12-web-start", "date": date(2026, 12, 9), "who": {EXCON},
      "title": "A start page for the websites, with a search engine",
      "body": "The websites' own address opens like a browser's new tab: a search engine over all the sites and a "

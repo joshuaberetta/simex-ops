@@ -1,0 +1,92 @@
+"""The websites' MCP server (ops/mcp.py), on the made-up site of test_website.py."""
+
+import base64
+import json
+
+from django.contrib.auth.models import User
+from django.test import Client
+
+from ops import mcp
+from ops.models import Audit, McpToken, WebFile, WebPage, WebRevision
+from ops.tests.test_website import PNG, load, visitor
+
+
+def rpc(c, key, method, params=None, id_=1):
+    body = {"jsonrpc": "2.0", "method": method, "params": params or {}}
+    if id_ is not None:
+        body["id"] = id_
+    return c.post("/mcp/", json.dumps(body), content_type="application/json",
+                  **({"HTTP_AUTHORIZATION": f"Bearer {key}"} if key else {}))
+
+
+def tool(c, auth, tool_name, **args):
+    r = rpc(c, auth, "tools/call", {"name": tool_name, "arguments": args}).json()["result"]
+    return r["structuredContent"], r["isError"]
+
+
+def excon_key():
+    u = User.objects.get(username="undac")
+    return mcp.new_token(u, "test")[0]
+
+
+def test_only_an_excon_key_opens_it(excon):
+    c = Client()
+    assert rpc(c, None, "ping").status_code == 401
+    assert rpc(c, "smx_wrong", "ping").status_code == 401
+    assert c.get("/mcp/").status_code == 405
+    key = excon_key()
+    r = rpc(c, key, "initialize", {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t"}}).json()
+    assert r["result"]["protocolVersion"] == "2025-06-18" and "drafts" in r["result"]["instructions"].lower()
+    assert rpc(c, key, "notifications/initialized", id_=None).status_code == 202
+    names = {t["name"] for t in rpc(c, key, "tools/list").json()["result"]["tools"]}
+    assert {"list_sites", "save_page", "publish_page", "upload_file", "undo_change", "create_site"} <= names
+    McpToken.objects.update(revoked_at="2030-01-01T00:00Z")
+    assert rpc(c, key, "ping").status_code == 401
+    member = User.objects.create_user("someone", password="x")
+    assert rpc(c, mcp.new_token(member)[0], "ping").status_code == 401  # not ExCon
+
+
+def test_an_ai_app_writes_a_page_a_participant_sees_once_published(excon):
+    load()
+    c, key = Client(), excon_key()
+    sites, err = tool(c, key, "list_sites")
+    assert not err and sites["sites"][0]["key"] == "testweb"
+    out, err = tool(c, key, "upload_file", site="testweb", path="photos/clinic.png",
+                    data_base64=base64.b64encode(PNG).decode())
+    assert not err and WebFile.objects.get(path="photos/clinic.png").content() == PNG
+    out, err = tool(c, key, "save_page", site="testweb", path="news/clinic/", title="Clinic opens", kind="post",
+                    body="Open **today**. ![Clinic](/files/photos/clinic.png)", date="2035-05-18T10:00",
+                    release={"serial": "3-14"})
+    assert not err and out["status"] == "draft" and out["saved"] == "created as a draft"
+    p = WebPage.objects.get(path="news/clinic/")
+    assert p.format == "md" and 'src="/__site__/files/photos/clinic.png"' in p.html and p.release_serial == "3-14"
+    assert WebRevision.objects.get(page=p).via == "mcp" and Audit.objects.filter(user="undac", action="web_page_create").exists()
+    out, err = tool(c, key, "save_page", site="testweb", path="news/clinic/", status="publish", featured="photos/none.png")
+    assert err and "no file" in out["error"]
+    tool(c, key, "save_page", site="testweb", path="news/clinic/", release={})
+    out, _ = tool(c, key, "publish_page", site="testweb", path="news/clinic/", publish=True)
+    assert out["on_site"] and "Clinic opens" in visitor().get("/web/testweb/news/").content.decode()
+    found, _ = tool(c, key, "search", query="clinic")
+    assert found["results"][0]["path"] == "news/clinic/"
+    page, _ = tool(c, key, "get_page", site="testweb", path="news/clinic/")
+    assert page["body"].startswith("Open **today**") and page["url"].endswith("/web/testweb/news/clinic/")
+    changes, _ = tool(c, key, "list_changes", site="testweb", path="news/clinic/")
+    assert [x["action"] for x in changes["changes"]] == ["publish", "edit", "create"]
+    tool(c, key, "undo_change", site="testweb", change_id=changes["changes"][0]["id"])
+    assert WebPage.objects.get(path="news/clinic/").status == "draft"
+    out, _ = tool(c, key, "set_menu", site="testweb", menu="social", entries=[{"title": "Clinic", "page": "news/clinic/"}])
+    assert out["entries_saved"] == 1
+    out, err = tool(c, key, "create_site", key="radio", name="Radio One", theme="news")
+    assert not err and out["key"] == "radio"
+    out, err = tool(c, key, "get_page", site="nowhere", path="x/")
+    assert err and "list_sites" in out["error"]
+
+
+def test_excon_makes_and_revokes_keys(excon):
+    r = excon.post("/websites/", {"mcp_new": "My laptop"})
+    page = excon.get("/websites/").content.decode()
+    t = McpToken.objects.get(name="My laptop")
+    assert "smx_" in page and t.prefix in page
+    assert "smx_" not in excon.get("/websites/").content.decode().replace(t.prefix, "")  # shown once
+    excon.post("/websites/", {"mcp_revoke": t.id})
+    assert McpToken.objects.get(id=t.id).revoked_at

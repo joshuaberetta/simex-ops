@@ -1,0 +1,365 @@
+"""The MCP server for the scenario websites (/mcp/): an ExCon admin's AI app (Claude, ChatGPT, any
+MCP client) reads and changes the sites through it, with a key from Injects → Websites → AI apps
+(McpToken, sent as "Authorization: Bearer <key>"). Streamable HTTP without streams: each POST is
+one JSON-RPC message answered with JSON (initialize, tools/list, tools/call, ping); nothing is
+pushed, so GET is refused.
+
+Every change goes through website_edit.py, as ExCon's own edits on the Websites page do: checked
+and cleaned like a bundle, a revision kept (undo_change), the audit trail written with the login
+and "mcp". Pages made here are drafts: only publish_page puts one on the site, and the
+instructions tell the app to call it only when its user asks."""
+
+import base64
+import binascii
+import hashlib
+import json
+import secrets
+
+from django.conf import settings
+from django.http import HttpResponse, JsonResponse
+from django.utils import timezone
+from django.views.decorators.csrf import csrf_exempt
+
+from . import website, website_edit
+from .access import is_excon
+from .models import McpToken, Site, WebFile, WebPage, WebRevision
+
+PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05")
+MAX_LIST = 300
+
+INSTRUCTIONS = """You are helping an ExCon (exercise control) admin of a humanitarian simulation exercise (SIMEX) \
+write the simulated websites participants browse during the exercise: a government portal, news, a reports portal \
+like ReliefWeb, a data portal like HDX. Everything on them is fiction for training.
+
+Rules:
+- Only participant-facing content. Never put on a site expected outcomes, MEL/MIL rows, ExCon notes, role-play \
+scripts or anything participants must not know yet, unless the page waits for its inject (release.serial).
+- Keep to the scenario's facts the admin gives you or the sites already hold (read related pages first with \
+search or get_page). Don't invent figures, officials' names or events without saying so to the admin.
+- New pages are drafts. Call publish_page only when the admin asks to publish. Saving a page that is already \
+published changes the live site at once: say so before you do it.
+- A page can wait: release.at (exercise time, "2035-05-19T08:00") or release.serial (an inject's MEL serial, \
+shown once that inject has been delivered).
+- Text: format "md" (Markdown) for new pages. Links to the same site's pages start with "/" ("/government/"), \
+to another site of the web with "/@<key>/" ("/@reliefweb/reports/"), pictures and documents of the site are \
+"/files/<path>" (upload_file first). Reports and datasets carry meta.tags (facets such as source, country, format), \
+meta.details ([label, value] pairs) and meta.files (attachments: {"file", "name", "format", "description"}). \
+A page with meta.list ({"kind": "report", "facets": ["source"]}) lists every page of that kind.
+- After changes, give the admin the page's preview address (url) to check, and remind them that undo_change \
+can put a page back."""
+
+
+def _token_user(request):
+    h = request.headers.get("Authorization", "")
+    if not h.startswith("Bearer "):
+        return None, None
+    digest = hashlib.sha256(h[7:].strip().encode()).hexdigest()
+    t = McpToken.objects.filter(digest=digest, revoked_at__isnull=True).select_related("user").first()
+    if not t or not is_excon(t.user):
+        return None, None
+    if not t.last_used_at or (timezone.now() - t.last_used_at).total_seconds() > 60:
+        McpToken.objects.filter(id=t.id).update(last_used_at=timezone.now())
+    return t.user, t
+
+
+def new_token(user, name=""):
+    """(the key, shown once; its McpToken)."""
+    key = "smx_" + secrets.token_urlsafe(32)
+    t = McpToken.objects.create(user=user, name=str(name or "")[:80], prefix=key[:10],
+                                digest=hashlib.sha256(key.encode()).hexdigest())
+    return key, t
+
+
+def endpoint_url():
+    return settings.PUBLIC_URL.rstrip("/") + "/mcp/"
+
+
+# ---------------------------------------------------------------------------- tools
+
+class ToolError(Exception):
+    pass
+
+
+def _site(args):
+    s = Site.objects.filter(key=str(args.get("site") or "")).first()
+    if not s:
+        raise ToolError(f"no site {args.get('site')!r}: list_sites gives their keys")
+    return s
+
+
+def _page(site, path):
+    p = WebPage.objects.filter(site=site, path=website.page_path(path)).select_related("featured", "parent").first()
+    if not p:
+        raise ToolError(f"no page {path!r} on {site.key}: list_pages gives their paths")
+    return p
+
+
+def _url(site, path=""):
+    host = website.portal_host()
+    base = f"https://{host}/{site.key}/" if host else settings.PUBLIC_URL.rstrip("/") + f"/web/{site.key}/"
+    if site.host:
+        base = f"https://{site.host}/"
+    return base + ("" if path == site.front else path)
+
+
+def _summary(p, shown):
+    return {"path": p.path, "title": p.title, "kind": p.kind, "status": p.status,
+            "on_site": p.id in shown, "not_on_site_because": "" if p.id in shown else website.why_hidden(p),
+            "release": {k: v for k, v in (("at", website_edit._iso(p.release_at)), ("serial", p.release_serial)) if v},
+            "changed_here": website_edit._iso(p.edited_at), "url": _url(p.site, p.path)}
+
+
+def t_list_sites(user, a):
+    out = []
+    for s in Site.objects.all():
+        st = website.stats(s)
+        out.append({"key": s.key, "name": s.name, "tagline": s.tagline, "theme": s.theme, "front": s.front,
+                    "switched_on": s.active, "has_password": bool(s.password), "pages": st["pages"],
+                    "on_site": st["shown"], "files": st["files"], "url": _url(s),
+                    "changed_here_since_upload": website_edit._iso(website.edited_since_import(s))})
+    return {"sites": out, "themes": website.THEMES}
+
+
+def t_list_pages(user, a):
+    site = _site(a)
+    qs = WebPage.objects.filter(site=site).defer("html", "source").order_by("kind", "path")
+    if a.get("kind"):
+        qs = qs.filter(kind=a["kind"])
+    if a.get("status"):
+        qs = qs.filter(status=a["status"])
+    shown = set(website.visible(site).values_list("id", flat=True))
+    return {"site": site.key, "front": site.front, "pages": [_summary(p, shown) for p in qs[:MAX_LIST]]}
+
+
+def t_get_page(user, a):
+    site = _site(a)
+    p = _page(site, a.get("path"))
+    shown = set(website.visible(site).filter(id=p.id).values_list("id", flat=True))
+    return {**website_edit.page_fields(p), **_summary(p, shown)}
+
+
+def t_search(user, a):
+    sites = [_site(a)] if a.get("site") else list(Site.objects.all())
+    res = website.web_search(sites, str(a.get("query") or ""), excon=True, kind=a.get("kind") or "", limit=40)
+    return {"results": [{"site": r["site"].key, "path": r["page"].path, "title": r["page"].title, "kind": r["page"].kind,
+                         "status": r["page"].status, "snippet": website.to_text(r["snippet"])} for r in res]}
+
+
+def t_save_page(user, a):
+    site = _site(a)
+    path = website.page_path(a.get("path"))
+    page = WebPage.objects.filter(site=site, path=path).first() if path else None
+    data = {k: a[k] for k in website_edit.FIELDS if k in a and k not in ("path", "status")}
+    data["path"] = a.get("new_path") or a.get("path")
+    if page is None:
+        data["status"] = "draft"
+        data.setdefault("format", "md")
+    p = website_edit.save_page(site, data, user.username, via="mcp", page=page)
+    shown = set(website.visible(site).filter(id=p.id).values_list("id", flat=True))
+    return {"saved": "changed" if page else "created as a draft", **_summary(p, shown),
+            "note": "live on the site now" if p.id in shown else "not on the site yet"}
+
+
+def t_publish_page(user, a):
+    site = _site(a)
+    p = website_edit.set_status(_page(site, a.get("path")), bool(a.get("publish", True)), user.username, via="mcp")
+    shown = set(website.visible(site).filter(id=p.id).values_list("id", flat=True))
+    return _summary(p, shown)
+
+
+def t_delete_page(user, a):
+    site = _site(a)
+    p = _page(site, a.get("path"))
+    website_edit.delete_page(p, user.username, via="mcp")
+    rev = WebRevision.objects.filter(site=site, path=p.path, action="delete").first()
+    return {"deleted": p.path, "undo_change_id": rev.id if rev else None}
+
+
+def t_list_changes(user, a):
+    site = _site(a)
+    qs = WebRevision.objects.filter(site=site)
+    if a.get("path"):
+        qs = qs.filter(path=website.page_path(a["path"]))
+    return {"changes": [{"id": r.id, "at": website_edit._iso(r.at), "action": r.action, "path": r.path, "by": r.by,
+                         "via": r.via} for r in qs[:int(a.get("limit") or 30)]]}
+
+
+def t_undo_change(user, a):
+    site = _site(a)
+    rev = WebRevision.objects.filter(site=site, id=a.get("change_id")).first()
+    if not rev:
+        raise ToolError("no such change: list_changes gives their ids")
+    p = website_edit.restore(rev, user.username, via="mcp")
+    return {"restored": rev.path, "exists_now": bool(p)}
+
+
+def t_list_files(user, a):
+    site = _site(a)
+    qs = WebFile.objects.filter(site=site).defer("data").order_by("path")
+    if a.get("folder"):
+        qs = qs.filter(path__startswith=website.safe_path(a["folder"]).rstrip("/") + "/")
+    return {"files": [{"path": f.path, "link": f"/files/{f.path}", "type": f.content_type, "bytes": f.size}
+                      for f in qs[:MAX_LIST]]}
+
+
+def t_upload_file(user, a):
+    site = _site(a)
+    if a.get("text") is not None:
+        data = str(a["text"]).encode("utf-8")
+    else:
+        try:
+            data = base64.b64decode(str(a.get("data_base64") or ""), validate=True)
+        except (binascii.Error, ValueError):
+            raise ToolError("data_base64 isn't base64")
+    f = website_edit.add_file(site, a.get("path"), data, user.username, via="mcp")
+    return {"path": f.path, "link": f"/files/{f.path}", "bytes": f.size, "type": f.content_type}
+
+
+def t_delete_file(user, a):
+    site = _site(a)
+    f = WebFile.objects.filter(site=site, path=website.safe_path(a.get("path"))).first()
+    if not f:
+        raise ToolError("no such file: list_files gives their paths")
+    website_edit.delete_file(f, user.username, via="mcp")
+    return {"deleted": f.path}
+
+
+def t_get_menu(user, a):
+    site = _site(a)
+    return {"menu": a.get("menu") or "primary", "entries": website_edit.menu_tree(site, a.get("menu") or "primary")}
+
+
+def t_set_menu(user, a):
+    site = _site(a)
+    entries = a.get("entries")
+    if not isinstance(entries, list):
+        raise ToolError("entries must be a list")
+    n = website_edit.set_menu(site, a.get("menu") or "primary", entries, user.username, via="mcp")
+    return {"menu": a.get("menu") or "primary", "entries_saved": n}
+
+
+def t_create_site(user, a):
+    s = website_edit.create_site(a.get("key"), a.get("name"), a.get("theme") or "portal", a.get("tagline") or "",
+                                 user.username, via="mcp")
+    return {"key": s.key, "front": s.front, "url": _url(s),
+            "note": "only ExCon can open it until it has a password (set on the Websites page)"}
+
+
+_S = {"type": "string"}
+_SITE = {"site": {"type": "string", "description": "The site's key (list_sites)"}}
+_PATH = {"path": {"type": "string", "description": "The page's address under the site, e.g. government/health/"}}
+PAGE_FIELDS = {
+    "title": _S, "kind": {"type": "string", "enum": list(website.KINDS)},
+    "format": {"type": "string", "enum": list(website.FORMATS), "description": "md (Markdown) for new pages"},
+    "body": {"type": "string", "description": "The text, in its format"},
+    "date": {"type": "string", "description": "The date shown on posts, reports and datasets: 2035-05-19T08:00 (exercise time)"},
+    "excerpt": {"type": "string", "description": "The summary in lists (empty: the start of the text)"},
+    "featured": {"type": "string", "description": "A file's path: the picture behind the title"},
+    "parent": {"type": "string", "description": "The parent page's path"},
+    "order": {"type": "integer"},
+    "release": {"type": "object", "properties": {"at": _S, "serial": _S},
+                "description": "On the site only from this exercise time and/or once this inject (MEL serial) is delivered"},
+    "meta": {"type": "object", "description": "tags {name: value or [values]}, details [[label, value]], files "
+                                             "[{file, name, format, description}], list {kind, facets, per_page}"}}
+
+TOOLS = [
+    ("list_sites", "The websites: key, name, theme, how many pages, whether they're open (password, switch).", {}, [],
+     t_list_sites, True),
+    ("list_pages", "A site's pages: path, title, kind, draft or published, on the site now or why not.",
+     {**_SITE, "kind": {"type": "string", "enum": list(website.KINDS)}, "status": {"type": "string", "enum": ["publish", "draft"]}},
+     ["site"], t_list_pages, True),
+    ("get_page", "One page with all its fields (text as written, tags, attachments, release).", {**_SITE, **_PATH},
+     ["site", "path"], t_get_page, True),
+    ("search", "Search every site (or one) for pages with these words, drafts included.",
+     {"query": _S, **_SITE, "kind": {"type": "string", "enum": list(website.KINDS)}}, ["query"], t_search, True),
+    ("save_page", "Create a page (a draft) or change one: give only the fields to change. Changing a published page "
+                  "changes the live site at once. new_path moves it.",
+     {**_SITE, **_PATH, "new_path": _S, **PAGE_FIELDS}, ["site", "path"], t_save_page, False),
+    ("publish_page", "Put a draft on the site (publish true) or take a page off it (false). Only when the admin asks.",
+     {**_SITE, **_PATH, "publish": {"type": "boolean"}}, ["site", "path"], t_publish_page, False),
+    ("delete_page", "Delete a page (undo_change brings it back).", {**_SITE, **_PATH}, ["site", "path"], t_delete_page, False),
+    ("list_changes", "Changes made in the app (by ExCon or AI apps), newest first, with ids for undo_change.",
+     {**_SITE, **_PATH, "limit": {"type": "integer"}}, ["site"], t_list_changes, True),
+    ("undo_change", "Put a page back as it was before a change (a page that change created is deleted).",
+     {**_SITE, "change_id": {"type": "integer"}}, ["site", "change_id"], t_undo_change, False),
+    ("list_files", "A site's pictures and documents, with the link to use in pages.",
+     {**_SITE, "folder": _S}, ["site"], t_list_files, True),
+    ("upload_file", "Put a picture or document on the site at files/<path> (replacing one there): data_base64 for "
+                    "binary files, or text for CSV and other text. Then use it as /files/<path>.",
+     {**_SITE, "path": {"type": "string", "description": "e.g. photos/valley.jpg"}, "data_base64": _S, "text": _S},
+     ["site", "path"], t_upload_file, False),
+    ("delete_file", "Delete a file no page uses.", {**_SITE, "path": _S}, ["site", "path"], t_delete_file, False),
+    ("get_menu", "A site's menu (primary: the header's; social: the footer's).", {**_SITE, "menu": _S}, ["site"],
+     t_get_menu, True),
+    ("set_menu", "Replace a site's menu: entries [{title, page (a path) or url, children: [...]}]; another site of "
+                 "the web is url /@<key>/.",
+     {**_SITE, "menu": _S, "entries": {"type": "array", "items": {"type": "object"}}}, ["site", "entries"], t_set_menu, False),
+    ("create_site", "A new, empty site (ExCon only until it has a password) with a draft front page home/.",
+     {"key": {"type": "string", "description": "lower-case letters, digits, dashes: its address /<key>/"}, "name": _S,
+      "tagline": _S, "theme": {"type": "string", "enum": list(website.THEMES)}}, ["key", "name"], t_create_site, False),
+]
+BY_NAME = {t[0]: t for t in TOOLS}
+
+
+def tool_list():
+    return [{"name": n, "description": d, "inputSchema": {"type": "object", "properties": props, "required": req},
+             "annotations": {"readOnlyHint": ro, "destructiveHint": n in ("delete_page", "delete_file", "set_menu")}}
+            for n, d, props, req, _fn, ro in TOOLS]
+
+
+def call(user, name, args):
+    """(result dict, is_error)."""
+    t = BY_NAME.get(name)
+    if not t:
+        return {"error": f"no tool {name}"}, True
+    try:
+        return t[4](user, args if isinstance(args, dict) else {}), False
+    except (ToolError, website.SiteError) as e:
+        return {"error": str(e)}, True
+
+
+# ---------------------------------------------------------------------------- the endpoint
+
+def _rpc(id_, result=None, error=None):
+    out = {"jsonrpc": "2.0", "id": id_}
+    out["error" if error else "result"] = error or result
+    return JsonResponse(out)
+
+
+@csrf_exempt
+def endpoint(request):
+    if request.method != "POST":
+        r = HttpResponse("POST JSON-RPC messages here (MCP, streamable HTTP, no streams).", status=405,
+                         content_type="text/plain")
+        r["Allow"] = "POST"
+        return r
+    user, _token = _token_user(request)
+    if not user:
+        r = JsonResponse({"error": "a key from SIMEX ops (Injects → Websites → AI apps) as 'Authorization: Bearer <key>'"},
+                         status=401)
+        r["WWW-Authenticate"] = 'Bearer realm="simex-websites"'
+        return r
+    try:
+        msg = json.loads(request.body or b"")
+    except ValueError:
+        return _rpc(None, error={"code": -32700, "message": "parse error"})
+    if not isinstance(msg, dict) or msg.get("jsonrpc") != "2.0" or not isinstance(msg.get("method"), str):
+        return _rpc(msg.get("id") if isinstance(msg, dict) else None, error={"code": -32600, "message": "invalid request"})
+    method, params, id_ = msg["method"], msg.get("params") or {}, msg.get("id")
+    if id_ is None:  # a notification (initialized, cancelled): nothing to answer
+        return HttpResponse(status=202)
+    if method == "initialize":
+        asked = params.get("protocolVersion")
+        return _rpc(id_, {"protocolVersion": asked if asked in PROTOCOLS else PROTOCOLS[0],
+                          "capabilities": {"tools": {"listChanged": False}},
+                          "serverInfo": {"name": "simex-websites", "title": "SIMEX websites", "version": "1"},
+                          "instructions": INSTRUCTIONS})
+    if method == "ping":
+        return _rpc(id_, {})
+    if method == "tools/list":
+        return _rpc(id_, {"tools": tool_list()})
+    if method == "tools/call":
+        result, err = call(user, params.get("name"), params.get("arguments") or {})
+        return _rpc(id_, {"content": [{"type": "text", "text": json.dumps(result, ensure_ascii=False, indent=1)}],
+                          "structuredContent": result, "isError": err})
+    return _rpc(id_, error={"code": -32601, "message": f"no method {method}"})

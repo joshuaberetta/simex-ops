@@ -2,7 +2,9 @@
 {% block title %}{{ site.name }} · Websites · SIMEX ops{% endblock %}
 {% block body %}
 <h1><a href="/injects/" class="muted">Injects</a> / <a href="/websites/" class="muted">Websites</a> / {{ site.name }}</h1>
+{% if edited %}<div class="flash warn"><b>Changed here since its last upload</b> ({{ edited|date:"j M H:i" }}). <a href="/websites/{{ site.key }}/bundle/">Download its bundle</a> and put it in the exercise repository (<code>sites/{{ site.key }}/</code>), or the next upload refuses until you tick <i>Replace the changes made in the app</i>.</div>{% endif %}
 <div class="card">
+  <p><a href="/websites/{{ site.key }}/pages/new/" class="btn primary">New page</a> <a href="/websites/{{ site.key }}/bundle/" class="btn">Download bundle</a></p>
   <p><a href="/web/{{ site.key }}/" target="_blank">Open the site</a>{% if site.host %} at <b>{{ site.host }}</b>{% endif %}. {{ stats.pages }} page{{ stats.pages|pluralize }}{% for k, n in stats.kinds.items %}{% if forloop.first %} ({% else %}, {% endif %}{{ n }} {{ k }}{{ n|pluralize }}{% if forloop.last %}){% endif %}{% endfor %}, {{ stats.shown }} on the site now; {{ stats.menus }} menu entr{{ stats.menus|pluralize:"y,ies" }}; {{ stats.files }} file{{ stats.files|pluralize }} ({{ stats.bytes|filesizeformat }}).</p>
   <form method="post" class="rowform">{% csrf_token %}
     <label>Password <input name="password" value="{{ site.password }}" size="20" autocomplete="off" placeholder="none: ExCon only"></label>
@@ -16,11 +18,41 @@
 <table class="list">
   <thead><tr><th>Page</th><th>Address</th><th>On the site?</th></tr></thead>
   {% for p, shown, why in rows %}
-  <tr><td><a href="/web/{{ site.key }}/{{ p.path }}" target="_blank">{{ p.title|default:"(no title)" }}</a> <span class="small muted">{{ p.kind }}</span></td>
+  <tr><td><a href="/websites/{{ site.key }}/pages/{{ p.id }}/">{{ p.title|default:"(no title)" }}</a> <span class="small muted">{{ p.kind }}{% if p.edited_at %} · changed here {{ p.edited_at|date:"j M H:i" }}{% if p.edited_by %} by {{ p.edited_by }}{% endif %}{% endif %}</span> <a href="/web/{{ site.key }}/{{ p.path }}" target="_blank" class="small">view</a></td>
     <td class="small"><code>{{ p.path }}</code>{% if p.path == site.front %} · front page{% endif %}{% if p.meta.list %} · lists {{ p.meta.list.kind }}s{% endif %}</td>
     <td class="small">{% if shown %}yes{% else %}<b>{{ why|default:"no" }}</b>{% endif %}</td></tr>
   {% empty %}<tr><td colspan="3" class="muted">No pages.</td></tr>{% endfor %}
 </table>
+<div class="card" id="files">
+  <h3>Files</h3>
+  <form method="post" action="/websites/{{ site.key }}/files/" enctype="multipart/form-data" class="rowform">{% csrf_token %}
+    <label>Folder <input name="folder" size="16" placeholder="photos"></label>
+    <input type="file" name="file" multiple required>
+    <button class="btn">Upload</button>
+  </form>
+  <p class="small muted">Use a file in a page as <code>/files/&lt;folder&gt;/&lt;name&gt;</code> (Markdown: <code>![a caption](/files/photos/valley.jpg)</code>). A file with the same name is replaced.</p>
+  <table class="list">{% for f in files %}
+    <tr><td class="small"><a href="/web/{{ site.key }}/files/{{ f.path }}" target="_blank">{{ f.path }}</a></td><td class="small muted">{{ f.size|filesizeformat }}</td>
+      <td><form method="post" action="/websites/{{ site.key }}/files/">{% csrf_token %}<input type="hidden" name="delete" value="{{ f.path }}"><button class="btn small" onclick="return confirm('Delete {{ f.path|escapejs }}?')">Delete</button></form></td></tr>
+  {% empty %}<tr><td class="muted">No files.</td></tr>{% endfor %}</table>
+</div>
+<div class="card" id="menus">
+  <h3>Menus</h3>
+  <p class="small muted">Each entry is <code>{"title": "…", "page": "welcome/"}</code> or <code>{"title": "…", "url": "https://…"}</code> (another site of the web: <code>"/@reliefweb/"</code>), with <code>"children": [...]</code> for a sub-menu.</p>
+  {% for name, entries in menus %}
+  <form method="post" class="stack">{% csrf_token %}<input type="hidden" name="menu" value="{{ name }}">
+    <label><b>{{ name }}</b><textarea name="entries" rows="8" class="mono" spellcheck="false">{{ entries }}</textarea></label>
+    <button class="btn">Save the {{ name }} menu</button>
+  </form>
+  {% endfor %}
+</div>
+<div class="card" id="changes">
+  <h3>Recent changes made here</h3>
+  <table class="list">{% for r in revisions %}
+    <tr><td class="small">{{ r.at|date:"j M H:i" }}</td><td class="small">{{ r.action }} <code>/{{ r.path }}</code></td><td class="small muted">{{ r.by }}{% if r.via == "mcp" %} (AI app){% endif %}</td>
+      <td><form method="post" action="/websites/{{ site.key }}/changes/{{ r.id }}/restore/">{% csrf_token %}<button class="btn small" title="The page as it was before this change">Undo</button></form></td></tr>
+  {% empty %}<tr><td class="muted small">None: the site is as its last upload made it.</td></tr>{% endfor %}</table>
+</div>
 <form method="post" class="rowform card">{% csrf_token %}
   <label>Delete this site and its files: type <code>{{ site.key }}</code> <input name="delete" size="14" autocomplete="off"></label>
   <button class="btn">Delete</button>

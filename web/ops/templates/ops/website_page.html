@@ -1,0 +1,44 @@
+{% extends "ops/base.html" %}
+{% block title %}{% if page %}{{ page.title|default:page.path }}{% else %}New page{% endif %} · {{ site.name }} · SIMEX ops{% endblock %}
+{% block body %}
+<h1><a href="/injects/" class="muted">Injects</a> / <a href="/websites/" class="muted">Websites</a> / <a href="/websites/{{ site.key }}/" class="muted">{{ site.name }}</a> / {% if page %}{{ page.title|default:page.path }}{% else %}New page{% endif %}</h1>
+{% if page %}
+<div class="card">
+  <p>{% if page.status == "publish" %}<b>Published</b>{% if hidden %}: {{ hidden }}{% else %}: on the site{% endif %}{% else %}<b>Draft</b>: only ExCon sees it{% endif %}.
+    <a href="/web/{{ site.key }}/{{ page.path }}" target="_blank">View it</a>{% if page.edited_at %} · changed here {{ page.edited_at|date:"j M H:i" }}{% if page.edited_by %} by {{ page.edited_by }}{% endif %}{% endif %}</p>
+  <form method="post" class="rowform">{% csrf_token %}
+    {% if page.status == "publish" %}<button class="btn" name="do" value="unpublish">Back to draft</button>{% else %}<button class="btn primary" name="do" value="publish">Publish</button>{% endif %}
+    <button class="btn" name="do" value="delete" onclick="return confirm('Delete this page? Recent changes on the site\'s page can bring it back.')">Delete</button>
+  </form>
+</div>
+{% endif %}
+<form method="post" class="card stack">{% csrf_token %}
+  <div class="webedit-grid">
+    <label>Title <input name="title" value="{{ f.title }}" required></label>
+    <label>Address (under the site) <input name="path" value="{{ f.path }}" required placeholder="news/new-clinic/"></label>
+    <label>Kind <select name="kind">{% for k in kinds %}<option{% if k == f.kind %} selected{% endif %}>{{ k }}</option>{% endfor %}</select></label>
+    <label>Text format <select name="format">{% for k in formats %}<option value="{{ k }}"{% if k == f.format %} selected{% endif %}>{% if k == "md" %}Markdown{% elif k == "wp" %}WordPress{% else %}HTML{% endif %}</option>{% endfor %}</select></label>
+    <label>Date shown <input name="date" value="{{ f.date }}" placeholder="2035-05-19T08:00"></label>
+    <label>Parent <select name="parent"><option value="">None</option>{% for p, t in parents %}<option value="{{ p }}"{% if p == f.parent %} selected{% endif %}>{{ t|default:p }} ({{ p }})</option>{% endfor %}</select></label>
+    <label>Picture behind the title <select name="featured"><option value="">None</option>{% for p in files %}<option{% if p == f.featured %} selected{% endif %}>{{ p }}</option>{% endfor %}</select></label>
+    <label>Order <input name="order" type="number" value="{{ f.order }}"></label>
+    <label>On the site from <input name="release_at" value="{{ f.release.at }}" placeholder="2035-05-19T08:00 (exercise time)"></label>
+    <label>Or once this inject is delivered <input name="release_serial" value="{{ f.release.serial }}" placeholder="P-03"></label>
+  </div>
+  <label>Text <textarea name="body" rows="22" class="mono" spellcheck="true">{{ f.body }}</textarea></label>
+  <p class="small muted">Markdown: <code>**bold**</code>, <code>## Heading</code>, <code>- item</code>, <code>[a link](/another-page/)</code>, <code>![a picture](/files/photos/x.jpg)</code>, tables. Links to this site's pages start with <code>/</code>; to another site of the web, <code>/@reliefweb/…</code>.</p>
+  <label>Summary in lists (empty: the start of the text) <textarea name="excerpt" rows="2">{{ f.excerpt }}</textarea></label>
+  <label>Tags, details, attachments, listing (JSON) <textarea name="meta" rows="8" class="mono" spellcheck="false">{{ meta }}</textarea></label>
+  <p class="small muted"><code>{"tags": {"source": "OCHA", "country": ["…"]}, "details": [["Posted", "19 May 2035"]], "files": [{"file": "reports/sitrep.pdf", "name": "Download report (PDF)"}], "list": {"kind": "report", "facets": ["source"]}}</code></p>
+  <button class="btn primary">{% if page %}Save{% else %}Save as a draft{% endif %}</button>
+</form>
+{% if revisions %}
+<div class="card">
+  <h3>This page's changes</h3>
+  <table class="list">{% for r in revisions %}
+    <tr><td class="small">{{ r.at|date:"j M H:i" }}</td><td class="small">{{ r.action }}</td><td class="small muted">{{ r.by }}{% if r.via == "mcp" %} (AI app){% endif %}</td>
+      <td><form method="post" action="/websites/{{ site.key }}/changes/{{ r.id }}/restore/">{% csrf_token %}<button class="btn small" title="The page as it was before this change">Undo</button></form></td></tr>
+  {% endfor %}</table>
+</div>
+{% endif %}
+{% endblock %}

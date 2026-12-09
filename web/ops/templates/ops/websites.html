@@ -7,8 +7,34 @@
   <p>Sites are kept in the private exercise repository, never here. Export one as a <b>site bundle</b> (a .zip) and upload it. Uploading a site again makes it what the bundle says: pages, menus and files are replaced, and the password, host and on/off switch stay as they are.</p>
   <form method="post" enctype="multipart/form-data" class="rowform">{% csrf_token %}
     <input type="file" name="bundle" accept=".zip" required>
+    <label class="chk" title="A site changed in the app since its last upload is refused unless this is ticked"><input type="checkbox" name="replace_edits" value="1"> Replace the changes made in the app</label>
     <button class="btn primary">Upload a site</button>
   </form>
+</div>
+<div class="card">
+  <h3>A new site</h3>
+  <p class="small muted">An empty site, made here: add its pages and files on its page, or from an AI app (5.18). Only ExCon can open it until it has a password. Download its bundle to keep it in the exercise repository.</p>
+  <form method="post" class="rowform">{% csrf_token %}<input type="hidden" name="new_site" value="1">
+    <label>Key <input name="key" size="14" required pattern="[a-z0-9][a-z0-9-]*" placeholder="news"></label>
+    <label>Name <input name="name" required placeholder="The Daily News"></label>
+    <label>Tagline <input name="tagline"></label>
+    <label>Look <select name="theme">{% for k, label in themes.items %}<option value="{{ k }}">{{ label }}</option>{% endfor %}</select></label>
+    <button class="btn">Create</button>
+  </form>
+</div>
+<div class="card" id="ai-apps">
+  <h3>AI apps</h3>
+  <p class="small">Change the sites from your own AI app (Claude, ChatGPT or any app that takes an MCP server): it can read every page, write and change pages, upload pictures and documents, edit menus and make new sites. Pages it makes are drafts until you, or the app when you ask it to, publish them; every change is in each site's <b>Recent changes</b>, with Undo. Whatever you ask it about goes to that app's provider.</p>
+  <p class="small">Server: <code>{{ mcp_url }}</code>, with your key as <code>Authorization: Bearer &lt;key&gt;</code>. Claude Code: <code>claude mcp add --transport http simex-websites {{ mcp_url }} --header "Authorization: Bearer &lt;key&gt;"</code>. Claude Desktop and others: see the manual (5.18).</p>
+  {% if mcp_new_key %}<div class="flash warn">Your new key, shown only now: copy it into your AI app. <code style="user-select: all">{{ mcp_new_key }}</code></div>{% endif %}
+  <form method="post" class="rowform">{% csrf_token %}
+    <label>A new key for <input name="mcp_new" placeholder="Claude on my laptop" maxlength="80"></label>
+    <button class="btn">Make a key</button>
+  </form>
+  <table class="list">{% for k in mcp_keys %}
+    <tr><td class="small"><code>{{ k.prefix }}…</code> {{ k.name }}</td><td class="small muted">{{ k.user.username }} · made {{ k.created_at|date:"j M H:i" }}{% if k.last_used_at %} · used {{ k.last_used_at|date:"j M H:i" }}{% else %} · never used{% endif %}</td>
+      <td><form method="post">{% csrf_token %}<button class="btn small" name="mcp_revoke" value="{{ k.id }}">Revoke</button></form></td></tr>
+  {% empty %}<tr><td class="small muted">No keys yet.</td></tr>{% endfor %}</table>
 </div>
 <div class="card">
   <h3>Start page</h3>

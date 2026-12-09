@@ -1760,6 +1760,22 @@ class WebRevision(models.Model):
         ordering = ["-at", "-id"]
 
 
+class McpToken(models.Model):
+    """An ExCon login's key for an AI app (Claude, ChatGPT...) to change the scenario websites
+    through the MCP server (ops/mcp.py, /mcp/). Only its sha256 is kept: the key is shown once.
+    Revoked, or its login no longer ExCon's, it opens nothing."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="mcp_tokens")
+    name = models.CharField(max_length=80, blank=True, default="")
+    prefix = models.CharField(max_length=12)  # the key's start, to tell keys apart
+    digest = models.CharField(max_length=64, unique=True)
+    created_at = models.DateTimeField(default=timezone.now)
+    last_used_at = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
 class WebMenuItem(models.Model):
     """An entry of one of a website's menus (primary: the header's; social: the footer's): one of
     its pages or a URL."""

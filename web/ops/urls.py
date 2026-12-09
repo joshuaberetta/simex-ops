@@ -1,5 +1,6 @@
 from django.urls import include, path
 
+from . import mcp
 from . import views_ai as a
 from . import views_cal_seed as cs
 from . import views_meetings as mt
@@ -227,7 +228,14 @@ urlpatterns = [
     path("attachments/<int:aid>/delete/", x.attachment_delete),
     path("library/", sg.library),
     path("websites/", web.admin),  # ExCon's page for the scenario websites (ops/website.py)
+    path("mcp/", mcp.endpoint),  # the websites' MCP server for ExCon's AI apps (ops/mcp.py), by key, not session
+    path("mcp", mcp.endpoint),
     path("websites/<str:key>/", web.admin_site),
+    path("websites/<str:key>/pages/new/", web.admin_page),
+    path("websites/<str:key>/pages/<int:pid>/", web.admin_page),
+    path("websites/<str:key>/files/", web.admin_files),
+    path("websites/<str:key>/changes/<int:rid>/restore/", web.admin_restore),
+    path("websites/<str:key>/bundle/", web.admin_bundle),
     path("library/<int:did>/", sg.library_doc),
     path("library/<int:did>/text/", sg.library_text),
     path("suggestions/", sg.excon_suggestion),

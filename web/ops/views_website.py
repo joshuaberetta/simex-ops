@@ -17,9 +17,13 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.crypto import constant_time_compare
 from django.views.decorators.http import require_POST
 
-from . import conf, website
+import json
+
+from . import conf, website, website_edit
 from .access import excon_required, is_excon
-from .models import Site, WebFile, WebPage
+from django.utils import timezone
+
+from .models import McpToken, Site, WebFile, WebPage, audit
 
 TRIES = 20  # wrong passwords per address and site in 10 minutes
 PER_PAGE = 10  # the search engine's results a page
@@ -270,7 +274,7 @@ def admin(request):
         up = request.FILES["bundle"]
         try:
             bundle, z, files = website.read_bundle(up.file)
-            n = website.apply(bundle, z, files)
+            n = website.apply(bundle, z, files, replace_edits=request.POST.get("replace_edits") == "1")
         except website.SiteError as e:
             messages.error(request, f"{up.name} not imported: {e}.")
             return redirect("/websites/")
@@ -280,8 +284,35 @@ def admin(request):
                                   + (f", {n['files_removed']} removed" if n["files_removed"] else "") + ")."
                                   + ("" if s.password else " Set its password to open it."))
         return redirect(f"/websites/{s.key}/")
+    if request.method == "POST" and request.POST.get("mcp_new") is not None:
+        from . import mcp
+        key, t = mcp.new_token(request.user, request.POST.get("mcp_new", "").strip() or "AI app")
+        audit("mcp_key_new", json.dumps({"name": t.name, "prefix": t.prefix}), request.user.username)
+        request.session["mcp_new_key"] = key
+        return redirect("/websites/#ai-apps")
+    if request.method == "POST" and request.POST.get("mcp_revoke"):
+        t = McpToken.objects.filter(id=request.POST["mcp_revoke"], revoked_at__isnull=True).first()
+        if t:
+            McpToken.objects.filter(id=t.id).update(revoked_at=timezone.now())
+            audit("mcp_key_revoke", json.dumps({"name": t.name, "prefix": t.prefix, "of": t.user.username}),
+                  request.user.username)
+            messages.success(request, f"The key {t.prefix}… ({t.name}) no longer works.")
+        return redirect("/websites/#ai-apps")
+    if request.method == "POST" and request.POST.get("new_site"):
+        P = request.POST
+        try:
+            s = website_edit.create_site(P.get("key"), P.get("name"), P.get("theme"), P.get("tagline", ""),
+                                         user=request.user.username)
+        except website.SiteError as e:
+            messages.error(request, f"Not created: {e}.")
+            return redirect("/websites/")
+        messages.success(request, f"{s.name} created, with a draft front page. Add pages, then set its password.")
+        return redirect(f"/websites/{s.key}/")
     sites = [(s, website.stats(s)) for s in Site.objects.all()]
+    from . import mcp
     return render(request, "ops/websites.html", {
+        "themes": website.THEMES, "mcp_url": mcp.endpoint_url(), "mcp_new_key": request.session.pop("mcp_new_key", ""),
+        "mcp_keys": McpToken.objects.filter(revoked_at__isnull=True).select_related("user"),
         "tab": "injects", "sites": sites, "portal": website.portal_host(),
         "engine": conf.get("web_search_name"), "engine_tagline": conf.get("web_search_tagline")})
 
@@ -291,6 +322,15 @@ def admin_site(request, key):
     site = get_object_or_404(Site, key=key)
     if request.method == "POST":
         P = request.POST
+        if P.get("menu"):
+            try:
+                n = website_edit.set_menu(site, P["menu"], json.loads(P.get("entries") or "[]"),
+                                          user=request.user.username)
+            except (ValueError, website.SiteError) as e:
+                messages.error(request, f"Menu not saved: {e}.")
+            else:
+                messages.success(request, f"Menu {P['menu']} saved: {n} entries.")
+            return redirect(f"/websites/{key}/#menus")
         if P.get("delete"):
             if P["delete"] != site.key:
                 messages.error(request, "Type the site's key to delete it.")
@@ -314,8 +354,117 @@ def admin_site(request, key):
         return redirect(f"/websites/{key}/")
     pages = WebPage.objects.filter(site=site).defer("source", "html", "text").order_by("kind", "path")
     shown = set(website.visible(site).values_list("id", flat=True))
+    menus = sorted(set(site.menu_items.values_list("menu", flat=True)) | {"primary"})
     return render(request, "ops/website_site.html", {
+        "edited": website.edited_since_import(site),
+        "files": WebFile.objects.filter(site=site).defer("data").order_by("path"),
+        "revisions": site.revisions.select_related("page")[:30],
+        "menus": [(m, json.dumps(website_edit.menu_tree(site, m), indent=1, ensure_ascii=False)) for m in menus],
         "tab": "injects", "site": site, "stats": website.stats(site), "WEB_HOSTS": settings.WEB_HOSTS,
         "portal": website.portal_host(),
         "rows": [(p, p.id in shown, website.why_hidden(p)) for p in pages],
         "choices": WebPage.objects.filter(site=site, kind="page").order_by("path").values_list("path", "title")})
+
+
+# ---------------------------------------------------------------------------- ExCon: changing a site
+
+def _who(request):
+    return request.user.username
+
+
+@excon_required
+def admin_page(request, key, pid=None):
+    """ExCon's page editor: a new page (a draft), or one of the site's."""
+    site = get_object_or_404(Site, key=key)
+    page = get_object_or_404(WebPage, site=site, id=pid) if pid else None
+    if request.method == "POST":
+        P = request.POST
+        try:
+            if P.get("do") == "delete" and page:
+                website_edit.delete_page(page, _who(request))
+                messages.success(request, f"{page.title or page.path} deleted (Recent changes can bring it back).")
+                return redirect(f"/websites/{key}/")
+            if P.get("do") in ("publish", "unpublish") and page:
+                website_edit.set_status(page, P["do"] == "publish", _who(request))
+                messages.success(request, "Published: on the site now (once released)." if P["do"] == "publish"
+                                 else "Back to draft: off the site.")
+                return redirect(f"/websites/{key}/pages/{page.id}/")
+            meta = json.loads(P.get("meta") or "{}")
+            data = {"path": P.get("path", ""), "title": P.get("title", ""), "kind": P.get("kind", "page"),
+                    "format": P.get("format", "md"), "body": P.get("body", ""), "date": P.get("date", ""),
+                    "excerpt": P.get("excerpt", ""), "featured": P.get("featured", ""), "parent": P.get("parent", ""),
+                    "order": P.get("order") or 0, "meta": meta,
+                    "release": {"at": P.get("release_at", ""), "serial": P.get("release_serial", "").strip()}}
+            if not page:
+                data["status"] = "draft"
+            page = website_edit.save_page(site, data, _who(request), page=page)
+        except ValueError as e:
+            messages.error(request, f"Not saved: the extra fields (meta) aren't valid JSON ({e}).")
+            return render(request, "ops/website_page.html", _page_ctx(site, page, P))
+        except website.SiteError as e:
+            messages.error(request, f"Not saved: {e}.")
+            return render(request, "ops/website_page.html", _page_ctx(site, page, P))
+        messages.success(request, "Saved." + (" It's a draft: Publish puts it on the site." if page.status != "publish" else ""))
+        return redirect(f"/websites/{key}/pages/{page.id}/")
+    return render(request, "ops/website_page.html", _page_ctx(site, page))
+
+
+def _page_ctx(site, page, posted=None):
+    f = website_edit.page_fields(page) if page else {"format": "md", "kind": "page", "status": "draft", "release": {},
+                                                       "meta": {}, "order": 0}
+    if posted is not None:
+        f = {**f, **{k: posted.get(k, "") for k in ("path", "title", "kind", "format", "body", "date", "excerpt",
+                                                   "featured", "parent", "order")},
+             "release": {"at": posted.get("release_at", ""), "serial": posted.get("release_serial", "")}}
+        meta = posted.get("meta", "{}")
+    else:
+        meta = json.dumps(f.get("meta") or {}, indent=1, ensure_ascii=False)
+    return {"tab": "injects", "site": site, "page": page, "f": f, "meta": meta, "kinds": website.KINDS,
+            "formats": website.FORMATS, "hidden": website.why_hidden(page) if page else "",
+            "files": WebFile.objects.filter(site=site).defer("data").order_by("path").values_list("path", flat=True),
+            "parents": WebPage.objects.filter(site=site).exclude(id=page.id if page else None).order_by("path")
+            .values_list("path", "title"),
+            "revisions": page.revisions.all()[:20] if page else []}
+
+
+@excon_required
+@require_POST
+def admin_files(request, key):
+    site = get_object_or_404(Site, key=key)
+    try:
+        if request.POST.get("delete"):
+            f = get_object_or_404(WebFile, site=site, path=request.POST["delete"])
+            website_edit.delete_file(f, _who(request))
+            messages.success(request, f"{f.path} deleted.")
+        else:
+            ups = request.FILES.getlist("file")
+            folder = website.safe_path(request.POST.get("folder", "").strip("/"))
+            for up in ups:
+                website_edit.add_file(site, f"{folder}/{up.name}" if folder else up.name, up.read(), _who(request))
+            messages.success(request, f"{len(ups)} file{'s' * (len(ups) != 1)} uploaded.")
+    except website.SiteError as e:
+        messages.error(request, f"{e}.")
+    return redirect(f"/websites/{key}/#files")
+
+
+@excon_required
+@require_POST
+def admin_restore(request, key, rid):
+    site = get_object_or_404(Site, key=key)
+    rev = get_object_or_404(site.revisions, id=rid)
+    try:
+        p = website_edit.restore(rev, _who(request))
+    except website.SiteError as e:
+        messages.error(request, f"Not restored: {e}.")
+        return redirect(f"/websites/{key}/#changes")
+    messages.success(request, f"/{rev.path} is back as it was before that change.")
+    return redirect(f"/websites/{key}/pages/{p.id}/" if p else f"/websites/{key}/")
+
+
+@excon_required
+def admin_bundle(request, key):
+    """The site as a bundle, to keep in the exercise repository."""
+    site = get_object_or_404(Site, key=key)
+    r = HttpResponse(website_edit.export_bundle(site), content_type="application/zip")
+    r["Content-Disposition"] = f'attachment; filename="{site.key}.zip"'
+    return r

@@ -88,3 +88,32 @@ def test_the_bundle_comes_back_and_an_upload_asks_before_replacing_edits():
     n = website.apply(bundle, zz, files, replace_edits=True)
     assert n["pages"] == 14 and WebPage.objects.get(site__key="testweb", path="extra/").status == "draft"
     load()  # uploaded since: no edits to lose
+
+
+def test_excon_edits_a_site_on_the_websites_page(excon):
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    load()
+    assert b"New page" in excon.get("/websites/testweb/").content
+    r = excon.post("/websites/testweb/pages/new/", {"title": "Clinic opens", "path": "clinic/", "kind": "post",
+                                                    "format": "md", "body": "Open **today**.", "meta": "{}"})
+    p = WebPage.objects.get(site__key="testweb", path="clinic/")
+    assert r.status_code == 302 and r["Location"] == f"/websites/testweb/pages/{p.id}/" and p.status == "draft"
+    assert b"Not saved" in excon.post("/websites/testweb/pages/new/", {"title": "x", "path": "clinic/", "meta": "{}"}).content
+    assert b"JSON" in excon.post(f"/websites/testweb/pages/{p.id}/", {"title": "x", "path": "clinic/", "meta": "{"}).content
+    excon.post(f"/websites/testweb/pages/{p.id}/", {"do": "publish"})
+    assert WebPage.objects.get(id=p.id).status == "publish"
+    excon.post("/websites/testweb/files/", {"folder": "photos", "file": SimpleUploadedFile("a.png", PNG)})
+    assert WebFile.objects.filter(site__key="testweb", path="photos/a.png").exists()
+    page = excon.get("/websites/testweb/").content.decode()
+    assert "Changed here since its last upload" in page and "photos/a.png" in page
+    excon.post("/websites/testweb/", {"menu": "social", "entries": '[{"title": "Clinic", "page": "clinic/"}]'})
+    assert we.menu_tree(Site.objects.get(key="testweb"), "social") == [{"title": "Clinic", "page": "clinic/"}]
+    r = excon.get("/websites/testweb/bundle/")
+    assert r["Content-Type"] == "application/zip" and b"site.json" in r.content
+    rev = WebRevision.objects.filter(page=p, action="publish").first()
+    excon.post(f"/websites/testweb/changes/{rev.id}/restore/")
+    assert WebPage.objects.get(id=p.id).status == "draft"
+    excon.post(f"/websites/testweb/pages/{p.id}/", {"do": "delete"})
+    assert not WebPage.objects.filter(id=p.id).exists()
+    r = excon.post("/websites/", {"new_site": "1", "key": "radio", "name": "Radio One", "theme": "news"})
+    assert r["Location"] == "/websites/radio/" and Site.objects.get(key="radio").theme == "news"
