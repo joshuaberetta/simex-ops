@@ -50,7 +50,7 @@
   {% for s, st in sites %}
   <tr><td><a href="/websites/{{ s.key }}/">{{ s.name }}</a><div class="small muted">{{ s.key }}{% if s.imported_at %} · imported {{ s.imported_at|date:"j M H:i" }}{% endif %}</div></td>
     <td class="small"><a href="/web/{{ s.key }}/" target="_blank">{% if s.host %}{{ s.host }}{% elif portal %}{{ portal }}/{{ s.key }}/{% else %}/web/{{ s.key }}/{% endif %}</a></td>
-    <td class="small">{{ st.pages }} page{{ st.pages|pluralize }} ({{ st.shown }} on the site), {{ st.files }} file{{ st.files|pluralize }} ({{ st.bytes|filesizeformat }})</td>
+    <td class="small">{{ st.pages }} page{{ st.pages|pluralize }} ({{ st.shown }} on the site), {{ st.files }} file{{ st.files|pluralize }} ({{ st.bytes|filesizeformat }}){% if st.waiting %} · <b class="warn">{{ st.waiting }} change{{ st.waiting|pluralize }} waiting for approval</b>{% endif %}</td>
     <td class="small">{% if not s.active %}<b>switched off</b>{% elif s.password %}anyone with the password{% else %}ExCon only (no password){% endif %}</td></tr>
   {% empty %}<tr><td colspan="4" class="muted">No websites yet: upload a site bundle above.</td></tr>{% endfor %}
 </table>

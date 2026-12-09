@@ -36,8 +36,8 @@ Rules:
 scripts or anything participants must not know yet, unless the page waits for its inject (release.serial).
 - Keep to the scenario's facts the admin gives you or the sites already hold (read related pages first with \
 search or get_page). Don't invent figures, officials' names or events without saying so to the admin.
-- New pages are drafts. Call publish_page only when the admin asks to publish. Saving a page that is already \
-published changes the live site at once: say so before you do it.
+- New pages are drafts; a change to a published page waits for approval while the site keeps showing the page \
+as it was. Call publish_page (which publishes drafts and applies waiting changes) only when the admin asks.
 - A page can wait: release.at (exercise time, "2035-05-19T08:00") or release.serial (an inject's MEL serial, \
 shown once that inject has been delivered).
 - Text: format "md" (Markdown) for new pages. Links to the same site's pages start with "/" ("/government/"), \
@@ -103,7 +103,7 @@ def _url(site, path=""):
 
 
 def _summary(p, shown):
-    return {"path": p.path, "title": p.title, "kind": p.kind, "status": p.status,
+    return {"path": p.path, "title": p.title, "kind": p.kind, "status": p.status, "change_waiting": bool(p.pending),
             "on_site": p.id in shown, "not_on_site_because": "" if p.id in shown else website.why_hidden(p),
             "release": {k: v for k, v in (("at", website_edit._iso(p.release_at)), ("serial", p.release_serial)) if v},
             "changed_here": website_edit._iso(p.edited_at), "url": _url(p.site, p.path)}
@@ -135,7 +135,11 @@ def t_get_page(user, a):
     site = _site(a)
     p = _page(site, a.get("path"))
     shown = set(website.visible(site).filter(id=p.id).values_list("id", flat=True))
-    return {**website_edit.page_fields(p), **_summary(p, shown)}
+    out = {**website_edit.page_fields(p), **_summary(p, shown)}
+    if p.pending:
+        out["waiting_for_approval"] = {"by": p.pending_by, "at": website_edit._iso(p.pending_at),
+                                       "fields": {k: new for k, _now, new in website_edit.pending_changes(p)}}
+    return out
 
 
 def t_search(user, a):
@@ -154,15 +158,29 @@ def t_save_page(user, a):
     if page is None:
         data["status"] = "draft"
         data.setdefault("format", "md")
+    if page is not None and page.status == "publish":  # a live page: held for approval
+        p = website_edit.propose(page, data, user.username, via="mcp")
+        shown = set(website.visible(site).filter(id=p.id).values_list("id", flat=True))
+        return {"saved": "held for approval", **_summary(p, shown),
+                "changes_waiting": [k for k, _now, _new in website_edit.pending_changes(p)],
+                "note": "the page is published, so the site shows it unchanged until the change is approved: "
+                        "publish_page when the admin asks, or Approve on the Websites page"}
     p = website_edit.save_page(site, data, user.username, via="mcp", page=page)
     shown = set(website.visible(site).filter(id=p.id).values_list("id", flat=True))
     return {"saved": "changed" if page else "created as a draft", **_summary(p, shown),
-            "note": "live on the site now" if p.id in shown else "not on the site yet"}
+            "note": "on the site now" if p.id in shown else "not on the site yet (a draft until publish_page)"}
 
 
 def t_publish_page(user, a):
     site = _site(a)
-    p = website_edit.set_status(_page(site, a.get("path")), bool(a.get("publish", True)), user.username, via="mcp")
+    p = _page(site, a.get("path"))
+    publish = bool(a.get("publish", True))
+    if p.pending and publish:
+        p = website_edit.approve(p, user.username, via="mcp")
+    elif p.pending:
+        website_edit.discard(p, user.username, via="mcp")
+    if (p.status == "publish") != publish:
+        p = website_edit.set_status(p, publish, user.username, via="mcp")
     shown = set(website.visible(site).filter(id=p.id).values_list("id", flat=True))
     return _summary(p, shown)
 
@@ -272,10 +290,11 @@ TOOLS = [
      ["site", "path"], t_get_page, True),
     ("search", "Search every site (or one) for pages with these words, drafts included.",
      {"query": _S, **_SITE, "kind": {"type": "string", "enum": list(website.KINDS)}}, ["query"], t_search, True),
-    ("save_page", "Create a page (a draft) or change one: give only the fields to change. Changing a published page "
-                  "changes the live site at once. new_path moves it.",
+    ("save_page", "Create a page (a draft) or change one: give only the fields to change; new_path moves it. A change "
+                  "to a draft applies at once; a change to a published page waits for approval (publish_page applies it).",
      {**_SITE, **_PATH, "new_path": _S, **PAGE_FIELDS}, ["site", "path"], t_save_page, False),
-    ("publish_page", "Put a draft on the site (publish true) or take a page off it (false). Only when the admin asks.",
+    ("publish_page", "Put a draft, or a published page's waiting change, on the site (publish true); or take a page "
+                     "off it and drop its waiting change (false). Only when the admin asks.",
      {**_SITE, **_PATH, "publish": {"type": "boolean"}}, ["site", "path"], t_publish_page, False),
     ("delete_page", "Delete a page (undo_change brings it back).", {**_SITE, **_PATH}, ["site", "path"], t_delete_page, False),
     ("list_changes", "Changes made in the app (by ExCon or AI apps), newest first, with ids for undo_change.",

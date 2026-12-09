@@ -1738,6 +1738,11 @@ class WebPage(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     edited_at = models.DateTimeField(null=True, blank=True)  # last changed in the app, not by a bundle
     edited_by = models.CharField(max_length=150, blank=True, default="")
+    # A change an AI app proposed to a published page (website_edit.propose): its fields, waiting
+    # for ExCon to approve them (they go live) or discard them; the page stays as it is meanwhile.
+    pending = models.JSONField(default=dict, blank=True)
+    pending_by = models.CharField(max_length=150, blank=True, default="")
+    pending_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["site", "kind", "path"]

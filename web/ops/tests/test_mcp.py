@@ -90,3 +90,24 @@ def test_excon_makes_and_revokes_keys(excon):
     assert "smx_" not in excon.get("/websites/").content.decode().replace(t.prefix, "")  # shown once
     excon.post("/websites/", {"mcp_revoke": t.id})
     assert McpToken.objects.get(id=t.id).revoked_at
+
+
+def test_an_ai_apps_change_to_a_live_page_waits_for_approval(excon):
+    load()
+    c, key = Client(), excon_key()
+    out, err = tool(c, key, "save_page", site="testweb", path="taxis/", title="Cabs and buses")
+    assert not err and out["saved"] == "held for approval" and out["changes_waiting"] == ["title"]
+    assert WebPage.objects.get(path="taxis/").title == "Taxis"
+    assert "Taxis" in visitor().get("/web/testweb/taxis/").content.decode()
+    page = excon.get(f"/websites/testweb/pages/{WebPage.objects.get(path='taxis/').id}/").content.decode()
+    assert "waiting for approval" in page and "Cabs and buses" in page
+    assert "1 change waiting" in excon.get("/websites/").content.decode()
+    tool(c, key, "publish_page", site="testweb", path="taxis/", publish=True)
+    p = WebPage.objects.get(path="taxis/")
+    assert p.title == "Cabs and buses" and not p.pending and p.status == "publish"
+    tool(c, key, "save_page", site="testweb", path="taxis/", title="Again")
+    excon.post(f"/websites/testweb/pages/{p.id}/", {"do": "discard"})
+    assert WebPage.objects.get(id=p.id).title == "Cabs and buses" and not WebPage.objects.get(id=p.id).pending
+    tool(c, key, "save_page", site="testweb", path="taxis/", title="Third")
+    excon.post(f"/websites/testweb/pages/{p.id}/", {"do": "approve"})
+    assert WebPage.objects.get(id=p.id).title == "Third"

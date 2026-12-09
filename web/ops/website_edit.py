@@ -66,10 +66,8 @@ def _check_files(site, page):
     return have
 
 
-@transaction.atomic
-def save_page(site, data, user="", via="web", page=None):
-    """Create a page (page None: a draft unless data says publish) or change one (only the fields
-    data gives). Returns the page. Raises SiteError."""
+def _checked(site, data, page):
+    """(the fields merged over the page's, checked; the page's fields before; files; parent)."""
     data = {k: v for k, v in (data or {}).items() if k in FIELDS}
     before = page_fields(page) if page else {}
     merged = {**before, **data}
@@ -83,6 +81,14 @@ def save_page(site, data, user="", via="web", page=None):
         parent = WebPage.objects.filter(site=site, path=pg["parent"]).exclude(id=page.id if page else None).first()
         if not parent:
             raise SiteError(f"no page /{pg['parent']} to be its parent")
+    return merged, pg, before, files, parent
+
+
+@transaction.atomic
+def save_page(site, data, user="", via="web", page=None):
+    """Create a page (page None: a draft unless data says publish) or change one (only the fields
+    data gives). Returns the page. Raises SiteError."""
+    merged, pg, before, files, parent = _checked(site, data, page)
     p = page or WebPage(site=site)
     p.path, p.kind, p.format, p.title, p.status = pg["path"], pg["kind"], pg["format"], pg["title"], pg["status"]
     p.source, p.published_at, p.menu_order, p.meta = pg["body"], pg["date"], pg["order"], pg["meta"]
@@ -95,6 +101,43 @@ def save_page(site, data, user="", via="web", page=None):
     _revision(site, p, "edit" if page else "create", before, user, via)
     _mark(site, user)
     return p
+
+
+def propose(page, data, user="", via="mcp"):
+    """A change to a published page, held for ExCon (WebPage.pending): checked now, applied by
+    approve(). A second proposal replaces the first. Returns the page."""
+    merged, pg, before, files, parent = _checked(page.site, {**(page.pending or {}), **(data or {})}, page)
+    page.pending = {k: merged.get(k) for k in FIELDS}
+    page.pending_by, page.pending_at = str(user or ""), timezone.now()
+    page.save(update_fields=["pending", "pending_by", "pending_at", "updated_at"])
+    audit("web_page_propose", json.dumps({"site": page.site.key, "path": page.path, "via": via}), user)
+    return page
+
+
+def pending_changes(page):
+    """[(field, now, proposed)] of a page's pending change."""
+    if not page.pending:
+        return []
+    now = page_fields(page)
+    return [(k, now.get(k), page.pending.get(k)) for k in FIELDS if page.pending.get(k) != now.get(k)]
+
+
+@transaction.atomic
+def approve(page, user="", via="web"):
+    """The pending change goes live (a revision keeps the page as it was)."""
+    if not page.pending:
+        raise SiteError("nothing is waiting on this page")
+    data = dict(page.pending)
+    WebPage.objects.filter(id=page.id).update(pending={}, pending_by="", pending_at=None)
+    page.pending = {}
+    return save_page(page.site, data, user, via, page=page)
+
+
+def discard(page, user="", via="web"):
+    if page.pending:
+        audit("web_page_discard", json.dumps({"site": page.site.key, "path": page.path, "via": via}), user)
+    WebPage.objects.filter(id=page.id).update(pending={}, pending_by="", pending_at=None)
+    page.pending = {}
 
 
 @transaction.atomic

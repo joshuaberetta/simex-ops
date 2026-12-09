@@ -12,6 +12,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.core.cache import cache
 from django.core.paginator import Paginator
+from django.db.models import Count
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.crypto import constant_time_compare
@@ -308,7 +309,8 @@ def admin(request):
             return redirect("/websites/")
         messages.success(request, f"{s.name} created, with a draft front page. Add pages, then set its password.")
         return redirect(f"/websites/{s.key}/")
-    sites = [(s, website.stats(s)) for s in Site.objects.all()]
+    waiting = dict(WebPage.objects.exclude(pending={}).values_list("site_id").annotate(n=Count("id")).values_list("site_id", "n"))
+    sites = [(s, {**website.stats(s), "waiting": waiting.get(s.id, 0)}) for s in Site.objects.all()]
     from . import mcp
     return render(request, "ops/websites.html", {
         "themes": website.THEMES, "mcp_url": mcp.endpoint_url(), "mcp_new_key": request.session.pop("mcp_new_key", ""),
@@ -384,6 +386,14 @@ def admin_page(request, key, pid=None):
                 website_edit.delete_page(page, _who(request))
                 messages.success(request, f"{page.title or page.path} deleted (Recent changes can bring it back).")
                 return redirect(f"/websites/{key}/")
+            if P.get("do") in ("approve", "discard") and page:
+                if P["do"] == "approve":
+                    page = website_edit.approve(page, _who(request))
+                    messages.success(request, "The waiting change is on the page now.")
+                else:
+                    website_edit.discard(page, _who(request))
+                    messages.success(request, "The waiting change is dropped.")
+                return redirect(f"/websites/{key}/pages/{page.id}/")
             if P.get("do") in ("publish", "unpublish") and page:
                 website_edit.set_status(page, P["do"] == "publish", _who(request))
                 messages.success(request, "Published: on the site now (once released)." if P["do"] == "publish"
@@ -424,7 +434,8 @@ def _page_ctx(site, page, posted=None):
             "files": WebFile.objects.filter(site=site).defer("data").order_by("path").values_list("path", flat=True),
             "parents": WebPage.objects.filter(site=site).exclude(id=page.id if page else None).order_by("path")
             .values_list("path", "title"),
-            "revisions": page.revisions.all()[:20] if page else []}
+            "revisions": page.revisions.all()[:20] if page else [],
+            "pending": website_edit.pending_changes(page) if page else []}
 
 
 @excon_required

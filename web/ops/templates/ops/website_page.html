@@ -12,6 +12,15 @@
   </form>
 </div>
 {% endif %}
+{% if pending %}
+<div class="flash warn">
+  <p><b>A change is waiting for approval</b>, proposed by {{ page.pending_by|default:"an AI app" }} on {{ page.pending_at|date:"j M H:i" }}. The site shows the page as it is until you approve it.</p>
+  <table class="list">{% for field, now, new in pending %}
+    <tr><td class="small"><b>{{ field }}</b></td><td class="small"><div class="muted">Now</div><pre class="mono" style="white-space: pre-wrap; max-height: 16em; overflow: auto">{{ now|default:"(empty)" }}</pre></td><td class="small"><div class="muted">Proposed</div><pre class="mono" style="white-space: pre-wrap; max-height: 16em; overflow: auto">{{ new|default:"(empty)" }}</pre></td></tr>
+  {% endfor %}</table>
+  <form method="post" class="rowform">{% csrf_token %}<button class="btn primary" name="do" value="approve">Approve: put it on the site</button> <button class="btn" name="do" value="discard">Discard</button></form>
+</div>
+{% endif %}
 <form method="post" class="card stack">{% csrf_token %}
   <div class="webedit-grid">
     <label>Title <input name="title" value="{{ f.title }}" required></label>
