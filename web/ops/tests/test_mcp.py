@@ -151,3 +151,20 @@ def test_the_app_reads_only_what_participants_have(excon):
     assert {d["title"] for d in out["documents"]} == {"Country profile", "Sitrep 3"}
     out, _ = tool(c, key, "delivered_injects")
     assert [i["serial"] for i in out["injects"]] == ["3-14"] and out["injects"][0]["subject"] == "Floods rising"
+
+
+def test_a_big_picture_is_made_to_fit():
+    import io
+
+    import pytest
+    Image = pytest.importorskip("PIL.Image")
+    from ops import web_media
+    buf = io.BytesIO()
+    Image.new("RGB", (3000, 1500), (40, 120, 60)).save(buf, "JPEG", quality=95)
+    data, note = web_media.fit(buf.getvalue())
+    assert web_media.image_info(data)["width"] == 2000 and "2000×1000" in note
+    small, note = web_media.fit(buf.getvalue(), max_side=800)
+    assert web_media.image_info(small) == {"type": "jpeg", "width": 800, "height": 400}
+    tiny = io.BytesIO()
+    Image.new("RGB", (100, 50)).save(tiny, "PNG")
+    assert web_media.fit(tiny.getvalue()) == (tiny.getvalue(), "")

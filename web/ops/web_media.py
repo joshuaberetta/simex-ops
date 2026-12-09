@@ -1,13 +1,15 @@
 """Pictures and documents an AI app sends the scenario websites (ops/mcp.py upload_file): from
 base64, text or a public web address (fetch: http(s) only, every address the name resolves to
 public, redirects checked the same way, size and time capped: never the app's own network), and
-what a picture is (image_info: its type and size from its own header, no image library), so the
-app is told when one is too big for a page."""
+what a picture is (image_info: its type and size from its own header). fit() makes a picture too
+big for a page smaller (Pillow, if installed: else it stays as it is and the app is told)."""
 
 import ipaddress
 import socket
 import struct
 from urllib.parse import urljoin, urlsplit
+
+import io
 
 import httpx
 
@@ -113,3 +115,40 @@ def advice(data):
     big = max(info["width"], info["height"]) > BIG_SIDE or len(data) > BIG_BYTES
     return (f"{info['width']}×{info['height']} px, {len(data) // 1024} KB: larger than a page needs; a version "
             f"about 1600 px wide as JPEG (under 500 KB) loads faster") if big else ""
+
+
+MAX_PIXELS = 60_000_000  # larger: refused unread (a decompression bomb)
+FIT_SIDE = 2000
+
+
+def fit(data, max_side=FIT_SIDE):
+    """(bytes, note): a PNG, JPEG or WebP picture larger than max_side (or BIG_BYTES) made to fit,
+    turned upright, in its own format; anything else as it is. Note says what was done, or ""."""
+    info = image_info(data)
+    if not info or info["type"] == "gif":
+        return data, ""
+    side = max(info["width"], info["height"])
+    if side <= max_side and len(data) <= BIG_BYTES:
+        return data, ""
+    try:
+        from PIL import Image, ImageOps
+    except ImportError:
+        return data, ""
+    Image.MAX_IMAGE_PIXELS = MAX_PIXELS
+    try:
+        im = Image.open(io.BytesIO(data))
+        im = ImageOps.exif_transpose(im)
+        im.thumbnail((max_side, max_side))
+        out = io.BytesIO()
+        if info["type"] == "jpeg":
+            im.convert("RGB").save(out, "JPEG", quality=85, optimize=True, progressive=True)
+        elif info["type"] == "webp":
+            im.save(out, "WEBP", quality=85)
+        else:
+            im.save(out, "PNG", optimize=True)
+    except (OSError, ValueError, Image.DecompressionBombError):
+        return data, ""
+    new = out.getvalue()
+    if len(new) >= len(data) and side <= max_side:
+        return data, ""
+    return new, f"made {im.width}×{im.height} px, {len(new) // 1024} KB (from {info['width']}×{info['height']} px, {len(data) // 1024} KB)"

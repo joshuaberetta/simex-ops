@@ -182,8 +182,11 @@ def restore(rev, user="", via="web"):
 
 
 @transaction.atomic
-def add_file(site, path, data, user="", via="web", title=""):
-    """A picture or document on the site at files/<path> (replacing the one there). Returns it."""
+def add_file(site, path, data, user="", via="web", title="", max_side=None):
+    """A picture or document on the site at files/<path> (replacing the one there); a picture too
+    big for a page made to fit (web_media.fit). Returns it, with .fitted saying what was done."""
+    from . import web_media
+    data, fitted = web_media.fit(data, max_side or web_media.FIT_SIDE) if data else (data, "")
     p = website.safe_path(path)
     if not p:
         raise SiteError(f"{path!r} is not a usable file path (letters, digits, - _ . / only)")
@@ -201,6 +204,7 @@ def add_file(site, path, data, user="", via="web", title=""):
     f.save()
     audit("web_file_add", json.dumps({"site": site.key, "path": p, "via": via, "bytes": len(data)}), user)
     _mark(site, user)
+    f.fitted = fitted
     return f
 
 

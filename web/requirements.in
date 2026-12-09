@@ -11,3 +11,4 @@ anthropic[bedrock]
 pywebpush
 segno
 pypdf
+pillow

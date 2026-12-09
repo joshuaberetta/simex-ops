@@ -241,12 +241,19 @@ def t_upload_file(user, a):
     ext = (a.get("path") or "").rsplit(".", 1)[-1].lower()
     if info and ext not in {"png": ("png",), "gif": ("gif",), "webp": ("webp",)}.get(info["type"], ("jpg", "jpeg")):
         raise ToolError(f"that's a {info['type'].upper()} picture: give the path the .{info['type'].replace('jpeg', 'jpg')} ending")
-    f = website_edit.add_file(site, a.get("path"), data, user.username, via="mcp")
+    try:
+        side = min(max(int(a.get("max_width") or 0), 200), 4000) if a.get("max_width") else None
+    except (TypeError, ValueError):
+        side = None
+    f = website_edit.add_file(site, a.get("path"), data, user.username, via="mcp", max_side=side)
     out = {"path": f.path, "link": f"/files/{f.path}", "bytes": f.size, "type": f.content_type}
     if info:
-        out["picture"] = {"width": info["width"], "height": info["height"]}
-        if web_media.advice(data):
-            out["note"] = web_media.advice(data)
+        kept = web_media.image_info(f.content() or b"") or info
+        out["picture"] = {"width": kept["width"], "height": kept["height"]}
+        if f.fitted:
+            out["note"] = f.fitted
+        elif web_media.advice(f.content() or b""):
+            out["note"] = web_media.advice(f.content() or b"")
     return out
 
 
@@ -368,10 +375,11 @@ TOOLS = [
      {**_SITE, "folder": _S}, ["site"], t_list_files, True),
     ("upload_file", "Put a picture or document on the site at files/<path> (replacing one there): data_base64 for "
                     "binary files (a picture you made), url for one on the public web (only if its licence allows), "
-                    "or text for CSV and other text. Then use it as /files/<path>. Pictures for a page: JPEG or PNG, "
-                    "about 1600 px wide for the picture behind a title, 800 px in the text.",
+                    "or text for CSV and other text. Then use it as /files/<path>. A picture larger than max_width "
+                    "(default 2000 px) is made smaller; JPEG for photos, PNG for maps and logos.",
      {**_SITE, "path": {"type": "string", "description": "e.g. photos/valley.jpg"}, "data_base64": _S, "text": _S,
-      "url": {"type": "string", "description": "a public http(s) address to fetch the file from"}},
+      "url": {"type": "string", "description": "a public http(s) address to fetch the file from"},
+      "max_width": {"type": "integer", "description": "a picture's largest side in px (default 2000; e.g. 800 for one in the text)"}},
      ["site", "path"], t_upload_file, False),
     ("delete_file", "Delete a file no page uses.", {**_SITE, "path": _S}, ["site", "path"], t_delete_file, False),
     ("get_menu", "A site's menu (primary: the header's; social: the footer's).", {**_SITE, "menu": _S}, ["site"],

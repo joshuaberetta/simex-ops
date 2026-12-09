@@ -93,6 +93,8 @@ openpyxl==3.1.5
     # via -r web/requirements.in
 opentelemetry-api==1.45.2
     # via anthropic
+pillow==13.0.0
+    # via -r web/requirements.in
 propcache==0.5.4
     # via
     #   aiohttp
