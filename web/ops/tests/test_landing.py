@@ -37,6 +37,7 @@ def test_the_app_is_unchanged_on_its_own_host(settings, client):
 def test_its_screenshots_are_there():
     page = open(os.path.join(settings.BASE_DIR, "ops", "templates", "ops", "landing.html")).read()
     root = os.path.join(settings.BASE_DIR, "ops", "static", "ops", "landing")
-    for name in ("network", "injects", "inbox", "desk", "dashboard", "reply", "doc_d", "report_c"):
+    for name in ("network", "injects", "inbox", "desk", "dashboard", "reply", "doc_d", "report_c", "phones", "chat",
+                 "calendar", "drive", "gov", "hub", "leader", "assign", "suggest", "npcs", "roleplay", "learning", "slips"):
         assert f"ops/landing/{name}.webp" in page
         assert os.path.getsize(os.path.join(root, f"{name}.webp")) < 300 * 1024, name
