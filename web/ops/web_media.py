@@ -1,0 +1,115 @@
+"""Pictures and documents an AI app sends the scenario websites (ops/mcp.py upload_file): from
+base64, text or a public web address (fetch: http(s) only, every address the name resolves to
+public, redirects checked the same way, size and time capped: never the app's own network), and
+what a picture is (image_info: its type and size from its own header, no image library), so the
+app is told when one is too big for a page."""
+
+import ipaddress
+import socket
+import struct
+from urllib.parse import urljoin, urlsplit
+
+import httpx
+
+MAX_FETCH = 25 * 1024 * 1024
+TIMEOUT = 20
+MAX_REDIRECTS = 3
+BIG_SIDE = 2400  # wider or taller than this: too big for a page, say so
+BIG_BYTES = 3 * 1024 * 1024
+
+
+class FetchError(Exception):
+    pass
+
+
+def _public(host):
+    try:
+        infos = socket.getaddrinfo(host, None)
+    except (socket.gaierror, UnicodeError):
+        raise FetchError(f"{host} doesn't resolve")
+    for info in infos:
+        ip = ipaddress.ip_address(info[4][0].split("%")[0])
+        if not ip.is_global or ip.is_multicast:
+            raise FetchError(f"{host} is not a public address")
+
+
+def fetch(url):
+    """(bytes, content type) of a public web address. Raises FetchError."""
+    for _ in range(MAX_REDIRECTS + 1):
+        parts = urlsplit(url)
+        if parts.scheme not in ("http", "https") or not parts.hostname:
+            raise FetchError("only http(s) addresses")
+        if parts.port not in (None, 80, 443):
+            raise FetchError("only the usual ports")
+        _public(parts.hostname)
+        try:
+            with httpx.stream("GET", url, timeout=TIMEOUT, follow_redirects=False,
+                              headers={"User-Agent": "simex-websites/1"}) as r:
+                if r.status_code in (301, 302, 303, 307, 308) and r.headers.get("location"):
+                    url = urljoin(url, r.headers["location"])
+                    continue
+                if r.status_code != 200:
+                    raise FetchError(f"the address answered {r.status_code}")
+                if int(r.headers.get("content-length") or 0) > MAX_FETCH:
+                    raise FetchError(f"larger than {MAX_FETCH // (1024 * 1024)} MB")
+                data = bytearray()
+                for chunk in r.iter_bytes():
+                    data += chunk
+                    if len(data) > MAX_FETCH:
+                        raise FetchError(f"larger than {MAX_FETCH // (1024 * 1024)} MB")
+                return bytes(data), r.headers.get("content-type", "").split(";")[0].strip()
+        except httpx.HTTPError as e:
+            raise FetchError(f"couldn't fetch it ({e.__class__.__name__})")
+    raise FetchError("too many redirects")
+
+
+def image_info(data):
+    """{"type", "width", "height"} of a PNG, JPEG, GIF or WebP, else None."""
+    try:
+        if data[:8] == b"\x89PNG\r\n\x1a\n":
+            w, h = struct.unpack(">II", data[16:24])
+            return {"type": "png", "width": w, "height": h}
+        if data[:6] in (b"GIF87a", b"GIF89a"):
+            w, h = struct.unpack("<HH", data[6:10])
+            return {"type": "gif", "width": w, "height": h}
+        if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+            kind = data[12:16]
+            if kind == b"VP8 ":
+                w, h = struct.unpack("<HH", data[26:30])
+                return {"type": "webp", "width": w & 0x3FFF, "height": h & 0x3FFF}
+            if kind == b"VP8L":
+                b = data[21:25]
+                return {"type": "webp", "width": 1 + (((b[1] & 0x3F) << 8) | b[0]),
+                        "height": 1 + (((b[3] & 0xF) << 10) | (b[2] << 2) | ((b[1] & 0xC0) >> 6))}
+            if kind == b"VP8X":
+                return {"type": "webp", "width": 1 + int.from_bytes(data[24:27], "little"),
+                        "height": 1 + int.from_bytes(data[27:30], "little")}
+            return {"type": "webp", "width": 0, "height": 0}
+        if data[:2] == b"\xff\xd8":
+            i = 2
+            while i + 9 < len(data):
+                if data[i] != 0xFF:
+                    i += 1
+                    continue
+                marker = data[i + 1]
+                if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                    h, w = struct.unpack(">HH", data[i + 5:i + 9])
+                    return {"type": "jpeg", "width": w, "height": h}
+                if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7:
+                    i += 2
+                    continue
+                i += 2 + struct.unpack(">H", data[i + 2:i + 4])[0]
+            return {"type": "jpeg", "width": 0, "height": 0}
+    except (struct.error, IndexError):
+        return None
+    return None
+
+
+def advice(data):
+    """A note on a picture too big for a web page, or ""."""
+    info = image_info(data)
+    if not info:
+        return ""
+    big = max(info["width"], info["height"]) > BIG_SIDE or len(data) > BIG_BYTES
+    return (f"{info['width']}×{info['height']} px, {len(data) // 1024} KB: larger than a page needs; a version "
+            f"about 1600 px wide as JPEG (under 500 KB) loads faster") if big else ""

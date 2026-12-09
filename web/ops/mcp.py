@@ -221,16 +221,33 @@ def t_list_files(user, a):
 
 
 def t_upload_file(user, a):
+    from . import web_media
     site = _site(a)
-    if a.get("text") is not None:
+    if a.get("url"):
+        try:
+            data, ctype = web_media.fetch(str(a["url"]))
+        except web_media.FetchError as e:
+            raise ToolError(f"{a['url']}: {e}")
+        if not a.get("path"):
+            raise ToolError("give the path to keep it at (e.g. photos/market.jpg)")
+    elif a.get("text") is not None:
         data = str(a["text"]).encode("utf-8")
     else:
         try:
             data = base64.b64decode(str(a.get("data_base64") or ""), validate=True)
         except (binascii.Error, ValueError):
             raise ToolError("data_base64 isn't base64")
+    info = web_media.image_info(data)
+    ext = (a.get("path") or "").rsplit(".", 1)[-1].lower()
+    if info and ext not in {"png": ("png",), "gif": ("gif",), "webp": ("webp",)}.get(info["type"], ("jpg", "jpeg")):
+        raise ToolError(f"that's a {info['type'].upper()} picture: give the path the .{info['type'].replace('jpeg', 'jpg')} ending")
     f = website_edit.add_file(site, a.get("path"), data, user.username, via="mcp")
-    return {"path": f.path, "link": f"/files/{f.path}", "bytes": f.size, "type": f.content_type}
+    out = {"path": f.path, "link": f"/files/{f.path}", "bytes": f.size, "type": f.content_type}
+    if info:
+        out["picture"] = {"width": info["width"], "height": info["height"]}
+        if web_media.advice(data):
+            out["note"] = web_media.advice(data)
+    return out
 
 
 def t_delete_file(user, a):
@@ -304,8 +321,11 @@ TOOLS = [
     ("list_files", "A site's pictures and documents, with the link to use in pages.",
      {**_SITE, "folder": _S}, ["site"], t_list_files, True),
     ("upload_file", "Put a picture or document on the site at files/<path> (replacing one there): data_base64 for "
-                    "binary files, or text for CSV and other text. Then use it as /files/<path>.",
-     {**_SITE, "path": {"type": "string", "description": "e.g. photos/valley.jpg"}, "data_base64": _S, "text": _S},
+                    "binary files (a picture you made), url for one on the public web (only if its licence allows), "
+                    "or text for CSV and other text. Then use it as /files/<path>. Pictures for a page: JPEG or PNG, "
+                    "about 1600 px wide for the picture behind a title, 800 px in the text.",
+     {**_SITE, "path": {"type": "string", "description": "e.g. photos/valley.jpg"}, "data_base64": _S, "text": _S,
+      "url": {"type": "string", "description": "a public http(s) address to fetch the file from"}},
      ["site", "path"], t_upload_file, False),
     ("delete_file", "Delete a file no page uses.", {**_SITE, "path": _S}, ["site", "path"], t_delete_file, False),
     ("get_menu", "A site's menu (primary: the header's; social: the footer's).", {**_SITE, "menu": _S}, ["site"],

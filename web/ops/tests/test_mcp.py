@@ -111,3 +111,23 @@ def test_an_ai_apps_change_to_a_live_page_waits_for_approval(excon):
     tool(c, key, "save_page", site="testweb", path="taxis/", title="Third")
     excon.post(f"/websites/testweb/pages/{p.id}/", {"do": "approve"})
     assert WebPage.objects.get(id=p.id).title == "Third"
+
+
+def test_pictures_are_sized_up_and_fetched_only_from_the_public_web(excon, monkeypatch):
+    import struct
+    from ops import web_media
+    load()
+    c, key = Client(), excon_key()
+    big = b"\x89PNG\r\n\x1a\n" + b"\x00\x00\x00\rIHDR" + struct.pack(">II", 4000, 3000) + b"0" * 40
+    out, err = tool(c, key, "upload_file", site="testweb", path="photos/big.png", data_base64=base64.b64encode(big).decode())
+    assert not err and out["picture"] == {"width": 4000, "height": 3000} and "1600 px" in out["note"]
+    out, err = tool(c, key, "upload_file", site="testweb", path="photos/wrong.jpg", data_base64=base64.b64encode(big).decode())
+    assert err and ".png" in out["error"]
+    for url in ("http://127.0.0.1/x.png", "http://10.0.0.5/x.png", "http://169.254.169.254/latest", "file:///etc/passwd",
+                "http://localhost:8000/x.png"):
+        out, err = tool(c, key, "upload_file", site="testweb", path="photos/x.png", url=url)
+        assert err, url
+    monkeypatch.setattr(web_media, "fetch", lambda url: (PNG, "image/png"))
+    out, err = tool(c, key, "upload_file", site="testweb", path="photos/web.png", url="https://example.org/x.png")
+    assert not err and WebFile.objects.get(path="photos/web.png").content() == PNG
+    assert web_media.image_info(b"\xff\xd8\xff\xc0\x00\x11\x08\x02\x58\x03\x20" + b"0" * 20) == {"type": "jpeg", "width": 800, "height": 600}
