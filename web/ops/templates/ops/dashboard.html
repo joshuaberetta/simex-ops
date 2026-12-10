@@ -62,6 +62,17 @@
 <p class="muted small">Funnel, in injects: delivered to the team, read (in-app) or opened (email, a lower bound), answered, graded. Dots: hover for the reply's summary, click to open it.</p>
 {% else %}<p class="muted">No active teams.</p>{% endif %}
 
+{% if ahead %}
+<h2 id="pacing">Coming up <a href="/injects/pacing/" class="small">pacing</a></h2>
+<table class="list small">
+  <thead><tr><th>Team</th>{% for c in ahead.0.cells %}<th>{% if forloop.first %}This hour{% else %}+{{ forloop.counter0 }} h{% endif %}</th>{% endfor %}<th></th></tr></thead>
+  {% for row in ahead %}<tr><td>{{ row.team.name }}</td>
+    {% for c in row.cells %}<td title="{% for i in c.injects %}{{ i.mel_id }} {{ i.send_at|date:'H:i' }}&#10;{% endfor %}">{% if c.n %}<b>{{ c.demanding }}</b> <span class="muted">of {{ c.n }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>{% endfor %}
+    <td>{% if row.burst %}<a class="flag check" href="/injects/pacing/">burst coming</a>{% endif %}</td></tr>{% endfor %}
+</table>
+<p class="muted small">Injects needing an answer (of all) due to reach each team in the next hours. A burst is more than {{ pace.1 }} needing an answer within {{ pace.0 }} minutes.</p>
+{% endif %}
+
 {% if by_role %}
 <h2 id="team-roles">By team role</h2>
 <div class="scroll">

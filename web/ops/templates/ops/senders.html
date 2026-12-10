@@ -25,6 +25,8 @@ The <b>team leader</b> persona (e.g. <code>undac-{team}-tl</code>) is played by 
         <label class="chk small" title="Each team's leader plays this persona in SimexOS Mail (one persona, e.g. undac-{team}-tl)"><input type="checkbox" name="team_leader" value="1" {% if x.team_leader %}checked{% endif %}> team leader</label>
         {% if not x.team_leader %}<select name="colour" class="colour-pick" title="Its colour on the persona desk" style="border-left: 14px solid {{ x.desk_colour }}"><option value="">auto colour</option>{% for bg, fg in colours.items %}<option value="{{ bg }}" style="background: {{ bg }}; color: {{ fg }}" {% if x.colour == bg %}selected{% endif %}>{{ bg }}</option>{% endfor %}</select>{% endif %}
         <label class="chk small" title="When the username changes, update the injects that use it"><input type="checkbox" name="rename_injects" value="1" checked> rename in injects</label>
+        <details class="sig"{% if x.signature %} title="{{ x.signature|striptags }}"{% endif %}><summary class="small">signature{% if x.signature %} ✓{% endif %}</summary>
+          <textarea name="signature" rows="4" cols="48" placeholder="Under the persona desk's messages as this persona: lines of text, or HTML (bold, links)">{{ x.signature }}</textarea></details>
         <button class="btn small">Save</button>
       </form>
       <form method="post" action="/senders/{{ x.id }}/delete/" class="inline">{% csrf_token %}<button class="link" data-confirm="Delete sender {{ x.local_part }}? Injects using it keep the username.">delete</button></form>

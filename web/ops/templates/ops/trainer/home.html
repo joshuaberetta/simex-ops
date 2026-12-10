@@ -28,6 +28,7 @@
 <main class="rp-main">
 {% for m in messages %}<p class="tr-flash {{ m.tags }}">{{ m }}</p>{% endfor %}
 
+{% if recording_on %}<p><a class="rp-btn rec" href="/inbox/trainer/record/">● Record a meeting</a> <small class="muted">or <b>Record</b> on a meeting below</small></p>{% endif %}
 <h2 class="rp-h">Meetings <small>{% if day == today %}today{% else %}{{ day|date:"l j F" }}{% endif %}</small>
   <span class="tr-days"><a href="?day={{ prev|date:'Y-m-d' }}">‹</a>{% if day != today %} <a href="?">today</a>{% endif %} <a href="?day={{ next|date:'Y-m-d' }}">›</a></span></h2>
 {% for m in meetings %}
@@ -41,6 +42,7 @@
       {% for k, n in statuses %}<button class="rp-btn{% if m.mark.status == k %} primary{% endif %} tr-{{ k }}" name="status" value="{{ k }}">{{ n }}</button>{% endfor %}
       <input name="note" placeholder="Note (optional)" value="">
     </form>
+    {% if recording_on %}<a class="rp-link tr-rec" href="/inbox/trainer/record/?{% if m.kind == 'event' %}event{% else %}slot{% endif %}={{ m.id }}">● Record</a>{% endif %}
   </div>
 </div>
 {% empty %}<p class="rp-empty">No meetings on {{ team.name }}'s calendars or role plays {% if day == today %}today{% else %}that day{% endif %}.</p>{% endfor %}

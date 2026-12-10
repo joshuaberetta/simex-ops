@@ -21,7 +21,7 @@ from django.views.decorators.http import require_POST
 
 from . import conf, roleplay, signin
 from .access import excon_required
-from .models import (RP_STATUSES, Person, PushSubscription, RolePlay, RolePlayFile, RolePlaySeen, RolePlaySlot, Sender,
+from .models import (RP_STATUSES, Person, PushSubscription, Recording, RolePlay, RolePlayFile, RolePlaySeen, RolePlaySlot, Sender,
                      Team, audit)
 
 MAX_FILE_MB = 20
@@ -196,6 +196,7 @@ def play_page(request, pid):
     return render(request, "ops/roleplay/play.html", {
         "tab": "roleplay", "play": play, "slots": slots, "candidates": cands, "teams": Team.objects.filter(active=True),
         "statuses": RP_STATUSES, "files": play.files.all(), "max_mb": MAX_FILE_MB,
+        "recordings": Recording.objects.filter(slot__play=play).select_related("team").defer("data", "transcript", "segments"),
         "linked": linked, "by_name": by_name,
         "persona_choices": Sender.objects.filter(team_leader=False).order_by("local_part"),
         "checks": [{**c, "label": roleplay.CHECKS[c["kind"]]} for c in roleplay.checks(list(_slots().filter(play=play)))

@@ -27,7 +27,7 @@ from django.db import transaction
 from django.db.models import F, Q
 from django.utils import timezone
 
-from . import ai, conf, days, delivery, inbound, names, notices
+from . import ai, conf, days, delivery, inbound, memory, names, notices
 from . import render as rnd
 from .models import Inject, Message, NpcProfile, NpcReply, NpcSandbox, Response, Sender, Team, audit
 
@@ -757,7 +757,7 @@ def write(job):
     r, p = job.response, job.npc
     local = p.sender.local_part
     parts = [ai.scenario_clock(), f"You are answering {r.team.name}. The conversation, oldest first:",
-             conversation_text(r, local), earlier_text(r, local), names.block(r),
+             conversation_text(r, local), earlier_text(r, local), memory.block(r.team, local), names.block(r),
              "Write your answer to the team's latest message(s), after your last answer."]
     if r.channel == "chat":
         parts.append("This is a chat in SimexOS Messenger, like WhatsApp: answer as you would in a chat, short and "

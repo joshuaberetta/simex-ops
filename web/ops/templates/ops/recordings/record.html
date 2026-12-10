@@ -1,0 +1,36 @@
+{% extends "ops/rp/base.html" %}{% load static %}
+{% block title %}Record{% endblock %}
+{% block brand %}{% if trainer %}<a href="/inbox/trainer/" class="rp-brand">SimexOS <b>Trainer</b> · {{ team.name }}</a>{% else %}<a href="/inbox/rp/" class="rp-brand">SimexOS <b>Role play</b></a>{% endif %}{% endblock %}
+{% block tabs %}{% if trainer %}<a href="/inbox/trainer/">Today</a>{% else %}<a href="/inbox/rp/" class="on">My role plays</a><a href="/inbox/rp/help/">Briefing &amp; FAQ</a>{% endif %}{% endblock %}
+{% block main %}
+<link rel="stylesheet" href="{% static 'ops/recorder.css' %}">
+<p><a href="{{ back }}" class="rp-link">‹ Back</a></p>
+<h2 class="rp-h">Record <small>{{ what }}</small></h2>
+{% if not on %}
+<p class="rec-off">Recording is switched off. Exercise Control turns it on (Role play & learning → Recordings).</p>
+{% else %}
+<form class="rec" data-rec method="post" enctype="multipart/form-data">{% csrf_token %}
+  {% if event %}<input type="hidden" name="event" value="{{ event.id }}">{% endif %}{% if slot %}<input type="hidden" name="slot" value="{{ slot.id }}">{% endif %}
+  <div class="rec-notice"><b>Read this to the team first:</b> “{{ notice }}”</div>
+  <label class="rec-consent"><input type="checkbox" name="consent" value="1" data-rec-consent> I told the team this conversation is recorded.</label>
+  <div class="rec-fields">
+    <label>Team <select name="team">{% for t in teams %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}</select></label>
+    <label>Kind <select name="kind">{% for k, label in kinds.items %}<option value="{{ k }}"{% if k == kind %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label class="wide">Title <input name="title" value="{{ title }}" maxlength="200"></label>
+  </div>
+  <div class="rec-deck">
+    <button type="button" class="rec-btn" data-rec-start disabled><span class="dot"></span> Start recording</button>
+    <button type="button" class="rec-btn stop" data-rec-stop hidden><span class="sq"></span> Stop</button>
+    <span class="rec-time" data-rec-time>0:00</span>
+    <span class="rec-level"><span data-rec-level></span></span>
+  </div>
+  <p class="rec-hint">Keep this page open while you record: the phone stays awake. With a speakerphone or a VTC, put the phone near the speaker. Stop at the end: the recording goes to Exercise Control by itself.</p>
+  <div class="rec-or">or <label class="rp-link">upload a recording<input type="file" accept="audio/*,video/webm,video/mp4" capture data-rec-file hidden></label> (up to {{ max_mb }} MB)</div>
+  <div class="rec-status" data-rec-status hidden></div>
+</form>
+{% endif %}
+{% if done %}<h3 class="rp-h">Sent from this phone</h3>
+<ul class="rec-done">{% for r in done %}<li>{{ r.started_at|date:"D H:i" }} · {{ r.title|default:"Recording" }} · {% if r.seconds >= 60 %}{% widthratio r.seconds 60 1 %} min{% else %}{{ r.seconds }} s{% endif %}{% if r.status == "done" %} · transcribed{% elif r.status == "failed" %} · not transcribed (ExCon will look){% else %} · received{% endif %}</li>{% endfor %}</ul>
+<p class="rec-hint">Only Exercise Control listens to recordings and reads their transcripts.</p>{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'ops/recorder.js' %}" defer></script>{% endblock %}

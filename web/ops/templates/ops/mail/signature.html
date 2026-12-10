@@ -1,0 +1,62 @@
+{% extends "ops/mail/base.html" %}{% load ops %}
+{% block title %}Signature{% endblock %}
+{% block head %}<style>
+.gm-sigs { max-width: 760px; margin: 8px 40px 24px; }
+.gm-sigs h1 { font-size: 22px; font-weight: 400; margin: 0 0 4px; }
+.gm-sigs > p { color: #444; margin: 0 0 12px; line-height: 1.5; }
+.gm-sig { border: 1px solid #dadce0; border-radius: 12px; padding: 12px 16px; margin: 0 0 16px; background: #fff; }
+.gm-sig h2 { font-size: 15px; font-weight: 500; margin: 0 0 2px; }
+.gm-sig .addr { color: #5f6368; font-size: 13px; margin: 0 0 8px; }
+.gm-sig .gm-rte { min-height: 90px; border: 1px solid #c4c7c5; border-radius: 8px; padding: 8px 10px; outline: none; }
+.gm-sig .gm-rte:focus { border-color: #0b57d0; box-shadow: 0 0 0 1px #0b57d0; }
+.gm-sig .gm-rte:empty::before { content: attr(data-placeholder); color: #80868b; }
+.gm-sig .gm-rte-bar { position: static; margin: 6px 0 0; }
+.gm-sig-foot { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+.gm-sig-foot .saved { color: #188038; font-size: 13px; }
+.gm-sig-foot .gm-link-btn { background: none; border: 0; padding: 4px 6px; color: #0b57d0; font: inherit; font-size: 14px; cursor: pointer; }
+.gm-sig-foot .gm-link-btn:hover { text-decoration: underline; }
+@media (max-width: 700px) { .gm-sigs { margin: 8px 12px 24px; } }
+</style>{% endblock %}
+{% block main %}
+<div class="gm-toolbar"><a class="gm-icon-btn" href="{{ base }}/" aria-label="Back to Inbox">{% icon "back" %}</a></div>
+<section class="gm-sigs">
+  <h1>Your signature</h1>
+  <p>It goes under every new message, reply and forward you write, and you can change or delete it in each message before sending. {% if rows|length > 1 %}Each address you write from has its own: changing the From in a message swaps it.{% endif %} Formatting is fine; pictures aren't kept.</p>
+  {% for r in rows %}
+  <form class="gm-sig" method="post" action="{{ base }}/signature/" data-sig-form>{% csrf_token %}
+    <input type="hidden" name="kind" value="{{ r.kind }}"><input type="hidden" name="html">
+    <h2>{{ r.label }}</h2>
+    {% if r.addr %}<div class="addr">{{ r.addr }}</div>{% endif %}
+    <div class="gm-rte" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Signature: {{ r.label }}" data-rte data-placeholder="No signature. For example: your name, your role, your team.">{{ r.html|safe }}</div>
+    {% include "ops/mail/_rte_bar.html" %}
+    <div class="gm-sig-foot">
+      <button class="gm-pill-btn primary">Save</button>
+      {% if not r.html %}<button type="button" class="gm-link-btn" data-sig-sample>Start from an example</button>{% endif %}
+      <button type="button" class="gm-link-btn" data-sig-clear>No signature</button>
+      <span class="saved" data-sig-saved hidden>Saved</span>
+    </div>
+  </form>
+  {% endfor %}
+  <template data-sig-example>{{ sample|safe }}</template>
+</section>
+{% endblock %}
+{% block scripts %}<script>
+(() => {
+  const example = document.querySelector("[data-sig-example]").innerHTML;
+  document.querySelectorAll("[data-sig-form]").forEach((form) => {
+    const el = form.querySelector("[data-rte]");
+    const rte = new window.SimexEditor(el, form.querySelector("[data-rte-bar]"), {});
+    const saved = form.querySelector("[data-sig-saved]");
+    el.addEventListener("input", () => { saved.hidden = true; });
+    const sample = form.querySelector("[data-sig-sample]");
+    if (sample) sample.onclick = () => { el.innerHTML = example; el.focus(); sample.hidden = true; };
+    form.querySelector("[data-sig-clear]").onclick = () => { el.innerHTML = ""; form.requestSubmit(); };
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      form.elements.html.value = rte.html();
+      const r = await fetch(form.action, { method: "POST", body: new FormData(form), headers: { "X-Requested-With": "fetch" } });
+      if (r.ok) { const j = await r.json(); el.innerHTML = j.html; saved.hidden = false; }
+    });
+  });
+})();
+</script>{% endblock %}

@@ -10,7 +10,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from . import learning, push, signin, trainers
+from . import learning, push, signin, trainers, recordings
 from .access import excon_required, trainer_required
 from .models import Attendance, CalendarEvent, LearningActivity, LearningFeedback, LearningObjective, Person, RolePlaySlot, audit
 
@@ -38,7 +38,7 @@ def home(request):
         "members": Person.objects.participants().filter(team=team, active=True), "feedback": fb,
         "root": f"/inbox/as/{team.id}", "vapid": push.public_key(),
         "app_url": signin.path(request.user) + "?app=1" if signin.can_use(request.user) else "",
-        "attendance": trainers.attendance_figures(team)})
+        "attendance": trainers.attendance_figures(team), "recording_on": recordings.enabled()})
 
 
 @trainer_required

@@ -1,0 +1,67 @@
+{% extends "ops/base.html" %}
+{% block title %}Persona memories · SimexOS{% endblock %}
+{% block head %}<style>
+.mem { margin: 0 0 14px; }
+.mem h3 { margin: 0 0 2px; font-size: 16px; }
+.mem .meta { color: #5f6368; font-size: 12px; margin-bottom: 8px; }
+.mem .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 18px; }
+.mem .cols h4 { margin: 6px 0 2px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #5f6368; }
+.mem ul { margin: 0; padding-left: 18px; font-size: 13px; }
+.mem .sum { font-size: 14px; margin: 0 0 6px; }
+.mem details summary { cursor: pointer; font-size: 13px; color: #0b57d0; margin-top: 8px; }
+.mem textarea { width: 100%; font: 13px/1.4 inherit; }
+.mem .edit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px 16px; margin-top: 6px; }
+.mem .edit-grid label { font-size: 12px; color: #5f6368; display: block; }
+.mem .acts { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.mem .edited { background: #fef7e0; border-radius: 4px; padding: 0 4px; }
+</style>{% endblock %}
+{% block body %}
+<h1><a href="/npcs/" class="muted">AI personas</a> / Memories</h1>
+<p class="muted">What each persona remembers of each team: who in the team it deals with and the name each goes by, what it told them, what it promised and what they asked for, and the tone between them. SimexOS AI brings a memory up to date after each exchange, reading only the messages between that persona and that team (never notes, role plays, injects still to come or other teams' mail). AI personas, Suggest a reply and AI chat read it before they write, so a persona keeps its story straight across days. Correct anything here: the next update keeps your changes unless a newer message changes them.</p>
+
+<form method="post" class="card rowform">{% csrf_token %}
+  <label class="chk"><input type="checkbox" name="ai_memory" value="1"{% if on %} checked{% endif %} onchange="this.form.submit()"> Keep the personas' memories up to date</label>
+  <input type="hidden" name="ai_memory_form" value="1">
+  <span class="small muted">{% if not ai_on %}AI analysis is off (Settings → AI analysis): memories wait until it is on.{% else %}One short reading per conversation update, with the fast model.{% endif %}</span>
+</form>
+
+<form method="get" class="rowform">
+  <select name="persona"><option value="">Every persona</option>{% for p in personas %}<option value="{{ p }}"{% if p == persona %} selected{% endif %}>{{ p }}</option>{% endfor %}</select>
+  <select name="team"><option value="">Every team</option>{% for t in teams %}<option value="{{ t.id }}"{% if team == t.id|stringformat:"s" %} selected{% endif %}>{{ t.name }}</option>{% endfor %}</select>
+  <button class="btn small">Show</button>
+</form>
+
+{% for m in mems %}
+<div class="card mem" id="m{{ m.id }}">
+  <h3>{{ m.name }} <span class="muted">·</span> {{ m.team.name }}</h3>
+  <div class="meta"><code>{{ m.persona }}</code> · {{ m.seen }} message{{ m.seen|pluralize }} read{% if m.read_at %} · updated {{ m.read_at|date:"D j M H:i" }}{% endif %}{% if m.status == "failed" %} · <b class="warn">last update failed: {{ m.error|truncatechars:120 }}</b>{% elif m.status == "queued" %} · <b>being read again</b>{% endif %}{% if m.edited_by %} · <span class="edited">edited by {{ m.edited_by }} {{ m.edited_at|date:"j M H:i" }}</span>{% endif %}</div>
+  {% if m.summary %}<p class="sum">{{ m.summary }}</p>{% else %}<p class="sum muted">Nothing yet: SimexOS AI reads the conversation on its next pass.</p>{% endif %}
+  <div class="cols">
+    <div><h4>People of {{ m.team.name }}</h4><ul>{% for p in m.people %}<li><b>{{ p.name }}</b>{% if p.known_as %} ({{ p.known_as }}){% endif %}{% if p.about %}: {{ p.about }}{% endif %}</li>{% empty %}<li class="muted">none yet</li>{% endfor %}</ul></div>
+    <div><h4>It told them</h4><ul>{% for x in m.told %}<li>{{ x }}</li>{% empty %}<li class="muted">nothing yet</li>{% endfor %}</ul></div>
+    <div><h4>It promised (not done yet)</h4><ul>{% for x in m.promised %}<li>{{ x }}</li>{% empty %}<li class="muted">nothing open</li>{% endfor %}</ul></div>
+    <div><h4>They asked or promised</h4><ul>{% for x in m.asked %}<li>{{ x }}</li>{% empty %}<li class="muted">nothing open</li>{% endfor %}</ul></div>
+  </div>
+  {% if m.tone %}<p class="small"><b>Tone:</b> {{ m.tone }}</p>{% endif %}
+  <details><summary>Correct it</summary>
+    <form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ m.id }}"><input type="hidden" name="act" value="save">
+      <div class="edit-grid">
+        <label>Summary<textarea name="summary" rows="3">{{ m.summary }}</textarea></label>
+        <label>Tone<textarea name="tone" rows="3">{{ m.tone }}</textarea></label>
+        <label>People, one a line: <i>Name (goes by): role</i><textarea name="people" rows="4">{{ m.people_text }}</textarea></label>
+        <label>It told them, one a line<textarea name="told" rows="4">{{ m.told|join:"&#10;" }}</textarea></label>
+        <label>It promised, one a line<textarea name="promised" rows="3">{{ m.promised|join:"&#10;" }}</textarea></label>
+        <label>They asked or promised, one a line<textarea name="asked" rows="3">{{ m.asked|join:"&#10;" }}</textarea></label>
+      </div>
+      <div class="acts"><button class="btn primary small">Save</button></div>
+    </form>
+  </details>
+  <div class="acts">
+    <form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ m.id }}"><button class="btn small" name="act" value="rebuild" data-confirm="Read the whole conversation again from the start? Your corrections go.">Rebuild</button></form>
+    <form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ m.id }}"><button class="btn small" name="act" value="forget" data-confirm="Forget everything {{ m.name }} remembers of {{ m.team.name }}?">Forget</button></form>
+  </div>
+</div>
+{% empty %}
+<p class="muted">No memories yet. One starts when a team writes to a persona{% if not on %} (and memories are on){% endif %}.</p>
+{% endfor %}
+{% endblock %}

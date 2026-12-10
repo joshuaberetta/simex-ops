@@ -131,7 +131,7 @@
         if (e.key === "Enter" && !(e.metaKey || e.ctrlKey) && e.target.matches("input:not([type=submit]):not([type=button])")) e.preventDefault();
       });
       $("[data-discard]", form).onclick = () => this.discard();
-      if (form.elements.from) { form.elements.from.addEventListener("change", () => this.paintFrom()); this.paintFrom(); }
+      if (form.elements.from) { form.elements.from.addEventListener("change", () => { this.paintFrom(); this.putSig(); }); this.paintFrom(); }
       this.key = newKey();
       this.timer = setInterval(() => { if (this.dirty && !this.saving) this.save(); }, 4000);
     }
@@ -255,8 +255,38 @@
         if (!sel.value) sel.value = fallback;  // a persona no longer on the list
         this.paintFrom();
       }
+      if (!d.id && !d.key) this.putSig(true);  // a new message, reply or forward: the signature under it
       this.files = []; this.renderFiles();
       this.dirty = false;
+    }
+    // The signature (ops/signatures.py, CFG.sigs: the From's key -> HTML) in a block of its own
+    // (data-sig), put under a new message and swapped when the From changes; once there it is
+    // only text, written over or deleted as the writer likes.
+    sigFor() {
+      const sigs = CFG.sigs || {}, from = this.form.elements.from;
+      const key = from ? from.value : "";
+      return (key in sigs ? sigs[key] : sigs[""]) || "";
+    }
+    putSig(fresh) {
+      const el = this.rte.el, html = this.sigFor();
+      const old = el.querySelector("[data-sig]");
+      if (old) {
+        if (html) old.innerHTML = html;
+        else { const gap = old.previousElementSibling; old.remove(); if (gap && gap.innerHTML === "<br>" && !gap.previousElementSibling) gap.remove(); }
+        return;
+      }
+      if (!html || (!fresh && !this.bodyEmpty())) return;
+      const block = document.createElement("div");
+      block.dataset.sig = "1";
+      block.innerHTML = html;
+      const gap = () => { const g = document.createElement("div"); g.innerHTML = "<br>"; return g; };
+      if (this.bodyEmpty()) { el.innerHTML = ""; el.append(gap(), gap(), block); }
+      else el.insertBefore(block, el.children[1] || null);  // a forward: above the forwarded message, after the first line
+    }
+    bodyEmpty() {  // nothing written but the signature
+      const box = this.rte.el.cloneNode(true);
+      box.querySelectorAll("[data-sig]").forEach((x) => x.remove());
+      return !(box.innerText || box.textContent || "").trim() && !box.querySelector("img");
     }
     paintFrom() {  // which address it goes from, plain to see: the team's or the member's own (the desk: the persona's colour)
       const sel = this.form.elements.from;
@@ -292,7 +322,7 @@
       if (this.opts.onClose) this.opts.onClose(true);
       snack("You're offline: the message is in your Outbox and will be sent as soon as you're back online.", null, true);
     }
-    empty() { return !this.keys.to.length && !this.keys.cc.length && !this.form.elements.subject.value.trim() && !this.rte.text() && !this.rte.hasImages(); }
+    empty() { return !this.keys.to.length && !this.keys.cc.length && !this.form.elements.subject.value.trim() && this.bodyEmpty(); }
     // One save at a time: on a slow connection a save still on its way when the next one was
     // due used to go without the draft's id and start another draft (Drafts filled with
     // fragments of one message). The session key (this.key) makes a retry after a lost answer

@@ -51,6 +51,7 @@
         const v = n.style && n.style.getPropertyValue(p);
         if (v && !/url|expression|var\(/i.test(v)) el.style.setProperty(p, v);
       }
+      if (tag === "DIV" && n.dataset && n.dataset.sig) el.dataset.sig = "1";  // the signature (mail.js swaps it with the From)
       if ((tag === "TD" || tag === "TH") && n.getAttribute("colspan")) el.setAttribute("colspan", n.getAttribute("colspan"));
       cleanNode(n, el);
       out.appendChild(el);

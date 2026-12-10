@@ -1,6 +1,7 @@
 from django.urls import include, path
 
-from . import mcp, oauth
+from . import mcp, oauth, views_memory, views_pacing
+from . import views_recordings as recv
 from . import views_accounts as acc
 from . import views_ai as a
 from . import views_assistant as asv
@@ -49,6 +50,7 @@ mail_patterns = [
     path("poll/", p.poll),
     path("file/<int:fid>/", p.mail_file),
     path("help/", p.guide),
+    path("signature/", p.signature),  # the signatures of the identities written as here (ops/signatures.py)
     path("push/", p.push_subscribe),
     path("labels/", p.labels_save),
     # SimexOS Calendar (views_calendar.py): this mailbox's calendar
@@ -167,6 +169,7 @@ urlpatterns = [
     path("inbox/trainer/attend/", trn.attend),
     path("inbox/trainer/feedback/", trn.feedback),
     path("inbox/trainer/message/", trn.message),
+    path("inbox/trainer/record/", recv.trainer_record),  # a meeting or sitting recorded (ops/recordings.py)
     path("inbox/rp/", rpp.home),
     path("inbox/rp/setup/", rpp.setup),
     path("inbox/rp/help/", rpp.briefing),
@@ -174,6 +177,7 @@ urlpatterns = [
     path("inbox/rp/push/", rpp.push_subscribe),
     path("inbox/rp/play/<int:pid>/", rpp.play),
     path("inbox/rp/slot/<int:sid>/status/", rpp.slot_status),
+    path("inbox/rp/slot/<int:sid>/record/", recv.rp_record),
     path("inbox/rp/file/<int:fid>/", rpp.file_get),
     path("inbox/", include(mail_patterns)),
     # The Assistant (views_assistant.py): the participants' ChatGPT-style app, and ExCon's /assistants/.
@@ -236,6 +240,7 @@ urlpatterns = [
     # ExCon
     path("injects/", x.injects),
     path("injects/bulk/", x.injects_bulk),
+    path("injects/pacing/", views_pacing.page),
     path("injects/new/", x.inject_new),
     path("injects/<int:iid>/", x.inject_page),
     path("injects/<int:iid>/status/", x.inject_status),
@@ -288,6 +293,10 @@ urlpatterns = [
     path("senders/export/", x.senders_export),
     path("senders/<int:sid>/delete/", x.sender_delete),
     path("npcs/", npc.npcs_page),
+    path("memories/", views_memory.page),
+    path("recordings/", recv.page),
+    path("recordings/<int:rid>/", recv.detail),
+    path("recordings/<int:rid>/audio/", recv.audio),
     path("npcs/import/", npc.npcs_import),
     path("npcs/import/apply/", npc.npcs_import_apply),
     path("npcs/export/", npc.npcs_export),

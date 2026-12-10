@@ -68,6 +68,10 @@ def clear_team(team, scope="all", deliveries=False):
             desk.prune()  # the desk's state of conversations no longer on it
         from . import mail_notes
         mail_notes.prune()  # SimexOS AI's readings of conversations no longer there
+        if scope != "members":
+            from . import memory, recordings
+            memory.prune(team)  # what the personas remember of it
+            recordings.clear(team)  # its recorded calls and meetings
         if deliveries:
             msgs = Message.objects.filter(Q(team=team) | Q(inbox_team=team)).exclude(kind="login")
             if scope == "members":
@@ -116,6 +120,9 @@ def start_afresh(reschedule=True):
         DeskConversation.objects.all().delete()  # the persona desk's to-answer state
         from .models import ThreadReview
         ThreadReview.objects.all().delete()  # SimexOS AI's readings of conversations (notes went with their Mail)
+        from . import memory, recordings
+        memory.prune()  # what the personas remember of each team
+        recordings.clear()  # recorded calls, VTCs and meetings
         DeskChat.objects.all().delete()  # AI chat: the desk's chats with SimexOS AI
         from . import assistant
         assistant.clear()  # the participants' chats with the Assistant, and their files

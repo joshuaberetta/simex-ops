@@ -40,7 +40,7 @@ from datetime import timedelta
 from django.db.models import Q
 from django.utils import timezone
 
-from . import ai, inbound, kb, names, roleplay, simclock
+from . import ai, inbound, kb, memory, names, roleplay, simclock
 from .models import Inject, KbDocument, Mail, NpcProfile, ReplySuggestion, RolePlay, RolePlaySlot
 from .render import fill, sender_by_local, team_ctx
 
@@ -420,6 +420,7 @@ def request_block(s):
     parts = [clock_block(tl), f"The team: {r.team.name}.", persona_block(r, tl),
              "THE CONVERSATION (the team's latest message last):\n\n" + conv,
              names.block(r),
+             memory.block(r.team, r.persona),  # what the persona remembers of this team (ops/memory.py)
              ai.team_block(r.team, None, limit=8),
              mail_block(r, s.thread),
              "This persona's own injects:\n" + own_injects(r, tl),

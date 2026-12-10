@@ -1,0 +1,39 @@
+{% extends "ops/base.html" %}{% load ops %}
+{% block title %}{{ label }} · Recordings · SimexOS{% endblock %}
+{% block body %}
+<h1><a href="/recordings/" class="muted">Recordings</a> / {{ label }}</h1>
+<p class="muted">{{ kinds|get:r.kind }} with <b>{{ r.team.name|default:"?" }}</b>, {{ r.started_at|date:"l j F H:i" }}{% if r.seconds %}, {% widthratio r.seconds 60 1 %} min{% endif %} · recorded by {{ r.author_name|default:"?" }}{% if r.consent %} (the team was told){% endif %}{% if play_key %} · role play <a href="/roleplay/{{ r.slot.play.id }}/">{{ play_key }}</a>{% endif %}{% if r.event %} · meeting “{{ r.event.title }}”{% endif %}</p>
+
+<div class="card">
+  <form method="post" class="rowform">{% csrf_token %}<input type="hidden" name="act" value="title">
+    <label>Title <input name="title" value="{{ r.title }}" size="40"></label><button class="btn small">Save</button></form>
+  {% if has_file %}<audio controls preload="metadata" src="/recordings/{{ r.id }}/audio/" style="width:100%;margin:8px 0"></audio>
+  <p class="small"><a href="/recordings/{{ r.id }}/audio/?download=1">Download</a> ({{ r.size|filesizeformat }}, {{ r.content_type }})</p>{% endif %}
+</div>
+
+{% if r.read_status == "done" %}
+<div class="card">
+  <h3>SimexOS AI's reading</h3>
+  <p>{{ r.summary }}</p>
+  {% if r.points %}<h4>Key points</h4><ul>{% for x in r.points %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+  {% if r.asks %}<h4>The team asked for</h4><ul>{% for x in r.asks %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+  {% if r.commitments %}<h4>The team committed to</h4><ul>{% for x in r.commitments %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+  <form method="post">{% csrf_token %}<button class="btn small" name="act" value="read"{% if not ai_on %} disabled{% endif %}>Read again</button></form>
+</div>
+{% elif r.read_status == "queued" %}<p class="muted">SimexOS AI is reading the transcript.</p>
+{% elif r.read_status == "failed" %}<p class="warn">SimexOS AI couldn't read it: {{ r.error }}</p>{% endif %}
+
+<div class="card">
+  <h3>Transcript {% if r.transcript_model %}<span class="small muted">{{ r.transcript_model }}{% if r.language %} · {{ r.language }}{% endif %}</span>{% endif %}</h3>
+  {% if r.status == "queued" or r.status == "transcribing" %}<p class="muted">Being transcribed{% if r.error %} (last try: {{ r.error }}){% endif %}…</p>
+  {% elif r.status == "failed" %}<p class="warn">It couldn't be transcribed: {{ r.error }}</p>
+  {% elif r.status == "none" %}<p class="muted">No transcription service is set: type or paste what was said below.</p>{% endif %}
+  {% if r.segments %}<details><summary class="small">With times</summary><table class="list small">{% for s in r.segments %}<tr><td class="muted">{{ s.start|floatformat:0 }} s</td><td>{{ s.text }}</td></tr>{% endfor %}</table></details>{% endif %}
+  <form method="post">{% csrf_token %}<input type="hidden" name="act" value="transcript">
+    <textarea name="transcript" rows="14" style="width:100%">{{ r.transcript }}</textarea>
+    <button class="btn">Save the transcript</button>
+    {% if has_file and service %}<button class="btn" name="act" value="again" formnovalidate>Transcribe again</button>{% endif %}
+  </form>
+</div>
+<form method="post" class="card">{% csrf_token %}<button class="btn" name="act" value="delete" data-confirm="Delete this recording and its transcript?">Delete</button></form>
+{% endblock %}

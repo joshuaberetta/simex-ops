@@ -7,6 +7,7 @@ always open; the others open or fold as the browser remembers (app.js, localStor
 GROUPS = [
     ("run", "Run the exercise", [
         ("injects", "Injects", "/injects/"),
+        ("pacing", "Pacing", "/injects/pacing/"),
         ("replies", "Replies", "/replies/"),
         ("compose", "Compose", "/compose/"),
         ("log", "Log", "/log/"),
@@ -31,6 +32,7 @@ GROUPS = [
     ("train", "Role play & learning", [
         ("roleplay", "Role play", "/roleplay/"),
         ("learning", "Learning", "/learning/"),
+        ("recordings", "Recordings", "/recordings/"),
     ]),
     ("content", "Scenario content", [
         ("import", "Import", "/import/"),
@@ -42,6 +44,7 @@ GROUPS = [
         ("people", "People & logins", "/people/"),
         ("senders", "Senders", "/senders/"),
         ("npcs", "AI personas", "/npcs/"),
+        ("memories", "Persona memories", "/memories/"),
         ("tests", "Test runs", "/tests/"),
         ("practice", "Practice", "/practice/"),
         ("settings", "Settings", "/settings/"),

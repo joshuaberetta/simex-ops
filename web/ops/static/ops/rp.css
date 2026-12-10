@@ -52,3 +52,6 @@ a { color: var(--accent); text-decoration: none; }
 .rp-more { margin: 16px 2px; }
 .rp-foot { text-align: center; color: var(--muted); font-size: 13px; padding: 16px; }
 .rp-foot form { display: inline; }
+/* Record a sitting or a meeting (ops/recordings.py) */
+.rp-btn.rec, a.rp-btn.rec { color: #c5221f; border-color: #f3b5b0; text-decoration: none; }
+.tr-rec { color: #c5221f; font-weight: 600; text-decoration: none; display: inline-block; margin-top: 4px; }

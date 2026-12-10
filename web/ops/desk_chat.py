@@ -620,6 +620,11 @@ def persona_brief(sc, s):
                              + _clip(" ".join((m.body or "").split()), 220))
     elif not s.team_leader:
         lines.append("They haven't written to any team in scope on the desk yet.")
+    from . import memory  # what the persona remembers of each team in scope (ops/memory.py)
+    for t in sc.teams[:6]:
+        mem = memory.block(t, fill(s.local_part, team_ctx(t)).lower())
+        if mem:
+            lines.append(mem)
     st = desk.states([t for t in threads if t])
     waiting = [(t, x) for t, x in st.items() if x.get("waiting")]
     if waiting:

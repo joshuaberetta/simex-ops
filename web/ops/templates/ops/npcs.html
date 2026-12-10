@@ -4,6 +4,7 @@
 {% block body %}
 <div class="bar">
   <h1>AI personas</h1>
+  <a class="btn" href="/memories/" title="What each persona remembers of each team">Memories</a>
   <span class="small muted">{% if not on %}<span class="pill warn">Off</span> nothing answers on its own (<a href="/settings/#npc">Settings</a>){% else %}<span class="pill safe">On</span> for {% if scope == 'all' %}every team{% else %}the Test team only{% endif %} (<a href="/settings/#npc">Settings</a>){% endif %}
     · {% if not ai_available %}no AI provider configured{% elif not ai_enabled %}AI analysis is off (<a href="/settings/#ai">Settings</a>){% else %}about ${{ ai_spent|floatformat:2 }} of ${{ ai_cap|floatformat:2 }} today{% endif %}</span>
 </div>

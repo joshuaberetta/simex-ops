@@ -12,15 +12,10 @@ ROADMAP = [
     ("Next", [
         ("Run it at the venue", "A local server for exercises with no reliable internet: the whole system on one "
                                 "machine in the training room."),
-        ("Calls and VTCs on the record", "Record and transcribe the phone calls, video calls and meetings role "
-                                         "players have with the teams, so they count in the review like the mail."),
-        ("Memory for people and personas", "AI personas that remember what each participant told them and keep "
-                                           "their story straight across days."),
-        ("Pacing check", "A warning before too many urgent injects reach one team in the same hour."),
         ("Story library", "A library of stories and curveballs, and a composer that helps script writers build "
                           "a MEL from them."),
-        ("Signatures and simpler passwords", "Email signatures in SimexOS Mail, and passwords participants can "
-                                             "type on a phone."),
+        ("Simpler passwords", "Passwords participants can type on a phone."),
+        ("Calls inside SimexOS", "Phone and video calls to personas from within SimexOS, recorded by design."),
     ]),
     ("Later", [
         ("A living scenario", "A stakeholder model of the government, agencies and organisations and how they "

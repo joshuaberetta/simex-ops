@@ -14,7 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 from django.db.models import F, Q
 from django.utils import timezone
 
-from . import ai, inbound, notices, render, web_reads
+from . import ai, inbound, notices, recordings, render, web_reads
 from .models import (AiCall, DocumentAnalysis, Event, ExerciseReport, Grade, Inject, InjectDraft, Mail, MailAction, MailLabel, Message,
                      Person, PushSubscription, Report, Response,
                      RubricCriterion, Team)
@@ -250,6 +250,7 @@ def team_figures(team, kind, grid=None):
         "calendar": calendar_figures(team),
         "assistant": assistant_figures(team, mine),
         "websites": web_reads.figures(team),
+        "calls": recordings.report_figures(team),  # recorded calls, VTCs and meetings (ops/recordings.py)
         **learning_figures(team),
     }
 
@@ -510,6 +511,7 @@ def exercise_figures(kind, team_figs, grid=None):
                         "labels": len(f.get("inbox", {}).get("labels", []))},
                      "calendar": f.get("calendar"),
                      "assistant": {k: v for k, v in (f.get("assistant") or {}).items() if k != "questions_sample"} or None,
+                     "calls": {k: v for k, v in (f.get("calls") or {}).items() if k != "conversations"} or None,
                      "websites": {k: v for k, v in (f.get("websites") or {}).items()
                                   if k not in ("searches_sample", "by_member", "most_read", "files_downloaded")} or None}
                   for f in team_figs],
@@ -635,6 +637,9 @@ Where FIGURES.attendance shows missed meetings, say so where it matters. Two to 
 deployment would: how much, by how many members (numbered, never named) and what for (questions_sample). Using it \
 is neither good nor bad in itself: mention it in a sentence where it explains the work (research on the websites, \
 drafting documents), never as a finding about AI-written messages.
+- FIGURES.calls (when present) is SimexOS AI's reading of the team's recorded phone calls, video calls and \
+face-to-face meetings (from speech-to-text transcripts, which make mistakes): use what the team asked for, \
+decided and committed to there as you would its messages, and say where a call explains the mail.
 - FIGURES.websites (when present) is what the team read on the exercise's websites (the government portal, \
 ReliefWeb, HDX...): page views, the pages most read and when the team first opened each, what it searched for and \
 how many members read there (numbered, never named). Use it where it explains the work (a fact found there, or a \

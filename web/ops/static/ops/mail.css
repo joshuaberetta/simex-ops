@@ -40,6 +40,7 @@ button { font: inherit; color: inherit; }
   box-shadow: var(--shadow); text-align: center; z-index: 30; }
 .gm-acc-name { font-size: 20px; margin-bottom: 4px; }
 .gm-acc-mail { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+.gm-acc-sig { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; margin: -8px 0 14px; }
 .gm-pill-btn { display: inline-block; border: 1px solid #747775; border-radius: 20px; padding: 8px 20px; background: #fff; cursor: pointer; }
 /* Other logins in this browser (ops/accounts.py, _accounts.html) */
 .gm-acc-others { margin: 16px -8px 0; background: #fff; border-radius: 16px; overflow: hidden; text-align: left; }

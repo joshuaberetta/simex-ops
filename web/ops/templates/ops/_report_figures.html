@@ -70,6 +70,13 @@
 {{ a.messages_sent_within_2h_of_asking_it }} of your messages to the scenario's organisations were sent within two hours of their writer asking the Assistant.</p>
 {% if a.by_member %}<p class="small muted">{% for m in a.by_member %}{{ m.name }}: {{ m.questions }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}{% endif %}{% endwith %}
 
+{% with w=f.websites %}{% if w %}<h4>The websites</h4>
+<p class="small">{{ w.page_views }} page view{{ w.page_views|pluralize }} ({{ w.pages_read }} page{{ w.pages_read|pluralize }}), {{ w.searches }} search{{ w.searches|pluralize:"es" }}, {{ w.downloads }} download{{ w.downloads|pluralize }}, by {{ w.members_who_read }} member{{ w.members_who_read|pluralize }}{% if w.leader_read %} and the team leader{% endif %}.{% if w.most_read %} Most read: {% for p in w.most_read|slice:":5" %}{{ p.page }} <span class="muted">({{ p.site }}, {{ p.views }})</span>{% if not forloop.last %} · {% endif %}{% endfor %}.{% endif %}</p>{% endif %}{% endwith %}
+
+{% with c=f.calls %}{% if c %}<h4>Calls and meetings (recorded)</h4>
+<p class="small">{{ c.count }} recorded conversation{{ c.count|pluralize }}, {{ c.minutes }} min in all.</p>
+{% if c.conversations %}<ul class="small">{% for x in c.conversations %}<li><b>{{ x.kind }}</b>{% if x.minutes %}, {{ x.minutes }} min{% endif %}{% if x.summary %}: {{ x.summary }}{% endif %}</li>{% endfor %}</ul>{% endif %}{% endif %}{% endwith %}
+
 {% if f.excon_ai_drafts %}<p class="small"><b>Drafted with AI by ExCon:</b> of the messages you received,
 {% if f.excon_ai_drafts.injects %}{{ f.excon_ai_drafts.injects }} inject{{ f.excon_ai_drafts.injects|pluralize }}{% endif %}{% if f.excon_ai_drafts|get:"follow-ups" %}, {{ f.excon_ai_drafts|get:"follow-ups" }} follow-up{{ f.excon_ai_drafts|get:"follow-ups"|pluralize }}{% endif %}{% if f.excon_ai_drafts.answers %}, {{ f.excon_ai_drafts.answers }} answer{{ f.excon_ai_drafts.answers|pluralize }}{% endif %} started as an AI draft that ExCon reviewed.</p>{% endif %}
 

@@ -15,6 +15,7 @@
       {% elif s.status == 'ready' %}<span class="rp-badge ok">In position</span> <button name="status" value="done" class="rp-btn primary">Done</button>
       {% elif s.status == 'done' %}<span class="rp-badge">Done</span> <button name="status" value="pending" class="rp-link">undo</button>
       {% else %}<span class="rp-badge">{{ statuses|get:s.status }}</span>{% endif %}
+      {% if recording_on and s.status != 'skipped' %}<a class="rp-btn rec" href="/inbox/rp/slot/{{ s.id }}/record/" title="Record the conversation (the team is told first)">● Record</a>{% endif %}
     </form>
   </div>
 </article>

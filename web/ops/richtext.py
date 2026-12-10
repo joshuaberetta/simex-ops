@@ -24,6 +24,7 @@ DROP = {"script", "style", "head", "title", "iframe", "object", "embed", "svg", 
         "textarea", "select", "option", "button", "form", "input", "video", "audio", "canvas", "frame", "frameset",
         "applet", "link", "meta", "base", "xml"}
 ATTRS = {"a": {"href", "title"}, "img": {"src", "alt", "width", "height", "data-cid"},
+         "div": {"data-sig"},  # the signature's block (ops/signatures.py), so a change of From swaps it
          "td": {"colspan", "rowspan"}, "th": {"colspan", "rowspan"}, "font": {"color"}, "ol": {"start"}}
 STYLES = {"color", "background-color", "font-weight", "font-style", "text-decoration", "text-decoration-line",
           "text-align", "font-size", "margin-left", "padding-left"}
@@ -122,6 +123,8 @@ class _Cleaner(HTMLParser):
                         continue
                     elif k == "color" and not STYLE_VALUE.match(v):
                         continue
+                    elif k == "data-sig":
+                        v = "1"
                     kept.append((k, v[:2000]))
             if tag == "a":
                 kept += [("target", "_blank"), ("rel", "noopener noreferrer")]

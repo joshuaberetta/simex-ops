@@ -12,7 +12,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from . import ai, ai_docs, checks, conf, delivery, desk_ai, mail_notes  # noqa: F401 (desk_ai, mail_notes: their instructions)
+from . import ai, ai_docs, checks, conf, delivery, desk_ai, mail_notes, pacing  # noqa: F401 (desk_ai, mail_notes: their instructions)
 from .access import excon_required
 from .models import (AiCall, AiGrade, AiReport, DocumentAnalysis, Event, Grade, Inject, InjectDraft, InjectReview, Mail, MailAction, MailAttachment, Message,
                      Person, ReplyAnalysis, Response, Sender, Team, TeamRole, audit)
@@ -209,7 +209,8 @@ def dashboard(request):
         **data, "tab": "dashboard", "kind": kind, "source": source,
         "heat_rows": heat_rows, "heat_legend": [(f"{round(i * 100 / len(HEAT))}–{round((i + 1) * 100 / len(HEAT))}%", bg, ink)
                                                 for i, (bg, ink) in enumerate(HEAT)],
-        "disagree": disagree[:20], "report": report, **ai_status(reps, analyses)})
+        "disagree": disagree[:20], "report": report, "ahead": pacing.ahead() if kind == "live" else [],
+        "pace": pacing.settings(), **ai_status(reps, analyses)})
 
 
 def ai_status(reps=None, analyses=None):

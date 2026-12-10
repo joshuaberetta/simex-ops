@@ -22,7 +22,7 @@ MODELS = [Group, get_user_model(), m.Setting, m.Team, m.TeamRole, m.Person, m.Th
           m.Grade, m.ImportBatch, m.Audit, m.ReplyAnalysis, m.AiGrade, m.AiReport, m.InjectDraft, m.AiCall,
           m.ExerciseReport, m.Report, m.MailAction, m.NpcProfile, m.NpcReply, m.NpcSandbox,
           m.RolePlay, m.RolePlaySlot, m.RolePlayFile, m.RolePlaySeen, m.LoginEvent, m.DocumentAnalysis, m.DeskConversation,
-          m.KbDocument, m.ReplySuggestion, m.LeaderSuggestion, m.DeskWatch, m.DeskDefault, m.DeskPref,
+          m.KbDocument, m.ReplySuggestion, m.LeaderSuggestion, m.DeskWatch, m.DeskDefault, m.DeskPref, m.Signature, m.PersonaMemory,
           m.CalendarSeed, m.CalendarEvent, m.CalendarAttendee, m.CalendarSeedItem,
           m.PushSubscription, m.InjectReview, m.AttachmentImport, m.Notice, m.NoticeState, m.DeskNotice,
           m.WhatsNewSeen, m.DeskChat, m.DeskChatTurn, m.AssistantChat, m.AssistantTurn, m.AssistantFile,
@@ -30,13 +30,13 @@ MODELS = [Group, get_user_model(), m.Setting, m.Team, m.TeamRole, m.Person, m.Th
           m.RoomChange, m.Site, m.WebFile, m.WebPage, m.WebRevision, m.WebMenuItem, m.OAuthClient, m.McpToken, m.OAuthCode,
           m.ExerciseDay, m.DayReport, m.LearningObjective, m.LearningActivity,
           m.DriveFolder, m.DriveFile, m.DriveVersion, m.DriveComment,
-          m.ActivityTeam, m.LearningFeedback, m.Attendance, m.FileText]
+          m.ActivityTeam, m.LearningFeedback, m.Attendance, m.FileText, m.Recording]
 
 
 # Rows serialized at a time: few for tables holding files, so a large exercise's backup (hundreds
 # of MB) is streamed out instead of built in memory (the web instance has 1 GB).
 BATCH, FILE_BATCH = 500, 5
-FILE_MODELS = {m.Attachment, m.MessageAttachment, m.MailAttachment, m.ResponseAttachment, m.RolePlayFile, m.PostAttachment, m.WebFile, m.DriveVersion,
+FILE_MODELS = {m.Recording, m.Attachment, m.MessageAttachment, m.MailAttachment, m.ResponseAttachment, m.RolePlayFile, m.PostAttachment, m.WebFile, m.DriveVersion,
                m.AssistantFile}
 
 

@@ -21,7 +21,7 @@ from django.utils import timezone
 from django.utils.http import content_disposition_header
 from django.views.decorators.http import require_POST
 
-from . import (activity, reqcache, addresses, ai, ai_docs, legacy_import, backup, checks, reset, conf, simclock, delivery, desk, documents, importer, inbound, logins, mailer,
+from . import (activity, pacing, reqcache, addresses, ai, ai_docs, legacy_import, backup, checks, reset, conf, simclock, delivery, desk, documents, importer, inbound, logins, mailer,
                notices, render as rnd, roster, signin)
 from . import senders_import as senders_import_mod
 from .access import excon_required
@@ -81,6 +81,7 @@ def injects(request):
     day, status, q = request.GET.get("day", ""), request.GET.get("status", ""), request.GET.get("q", "")
     flagged = request.GET.get("flag", "")
     rows = list(Inject.objects.all().order_by("send_at", "seq"))
+    paced = pacing.flags(rows)  # bursts of injects needing an answer (ops/pacing.py), over the whole schedule
     rows.sort(key=lambda i: (i.send_at is None, i.send_at or timezone.now(), i.seq))
     days = sorted({local_day(i.send_at) for i in rows if i.send_at})
     if day:
@@ -96,7 +97,7 @@ def injects(request):
     ai_stats = {"unsent": 0, "checked": 0, "queued": 0}
     for i in rows:
         fs = files.get(i.id, [])
-        i.flags = checks.inject_flags(i, fs, senders)
+        i.flags = checks.inject_flags(i, fs, senders) + (paced.get(i.id, []) if checks.unsent(i) else [])
         if not checks.unsent(i):
             continue
         ai_stats["unsent"] += 1
@@ -601,6 +602,9 @@ def senders_page(request):
             x.category, x.notes = (P.get("category") or "").strip()[:60], (P.get("notes") or "").strip()
         if "organisation" in P:  # shown to the teams (SimexOS Calendar, the address book)
             x.organisation = (P.get("organisation") or "").strip()[:200]
+        if "signature" in P:  # under the desk's messages as this persona (ops/signatures.py)
+            from . import signatures
+            x.signature = signatures.from_form(P.get("signature"))
         x.colour = P.get("colour") if P.get("colour") in LABEL_COLOURS else x.colour if "colour" not in P else ""
         clash = next((o for o in Sender.objects.exclude(pk=x.pk) if o.inapp_address == x.inapp_address), None)
         if clash:

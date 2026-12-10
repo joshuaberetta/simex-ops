@@ -83,6 +83,9 @@ class Command(BaseCommand):
         if not opts["no_ai"] and ai.available():
             threading.Thread(target=ai_loop, args=(stop,), daemon=True, name="ai").start()
         threading.Thread(target=inbound_loop, args=(stop,), daemon=True, name="inbound").start()
+        from ops import recordings, transcribe
+        if transcribe.available():  # recorded calls and meetings: their transcripts (ops/recordings.py)
+            threading.Thread(target=recordings.loop, args=(stop,), daemon=True, name="transcribe").start()
         log.info("scheduler started (tick %ss)", settings.TICK_SECONDS)
         swept = time.time()  # the first sweep a while after a start, not with every deploy
         moved_all = False  # files left in the database (BLOB_STORE switched to a store): moved by the scheduler

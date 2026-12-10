@@ -17,6 +17,27 @@ EVERYONE = {PARTICIPANT, LEADER, DESK, RP, EXCON}
 SHOWN = 8  # notes listed in the drawer (the newest)
 
 ENTRIES = [
+    {"key": "2026-12-recordings", "date": date(2026, 12, 10), "who": {RP, EXCON},
+     "title": "Record calls, VTCs and meetings",
+     "body": "When ExCon turns it on (Role play & learning → **Recordings**), each sitting has **● Record**: read the "
+             "notice to the team, tick that you told them, and record from your phone. It is transcribed and goes to "
+             "ExCon only. Team trainers record their team's meetings the same way."},
+    {"key": "2026-12-memories", "date": date(2026, 12, 10), "who": {DESK, EXCON},
+     "title": "Personas remember each team",
+     "body": "Each persona now keeps a memory of each team: who it deals with and the names they go by, what it told "
+             "them and promised, what they asked for, and the tone. SimexOS AI updates it after each exchange; AI "
+             "personas, Suggest a reply and AI chat read it. ExCon reads and corrects it: AI personas → **Memories**."},
+    {"key": "2026-12-signatures", "date": date(2026, 12, 10), "who": {PARTICIPANT, LEADER, DESK, EXCON},
+     "title": "Email signatures",
+     "body": "Set your signature once and it goes under every message, reply and forward you write: your initial at "
+             "the top right → **Your signature**. With your own mailbox, the team's address and yours each have one, "
+             "and changing From swaps it. On the persona desk, each persona's signature (set by ExCon on Senders) "
+             "comes with its From."},
+    {"key": "2026-12-pacing", "date": date(2026, 12, 10), "who": {EXCON},
+     "title": "Pacing: too many urgent injects at once",
+     "body": "Injects → **Pacing** shows how many injects reach each team hour by hour, and the bursts where more than "
+             "3 needing an answer land within an hour (both numbers are yours to set). Injects in a burst get a "
+             "**busy** flag on the list, and the Dashboard shows what's coming in the next hours."},
     {"key": "2026-12-web-tile", "date": date(2026, 12, 10), "who": {PARTICIPANT, LEADER, DESK},
      "title": "The websites in the app drawer",
      "body": "The app drawer (the grid at the top right) has **Web**: the exercise's websites, their start page and "

@@ -43,6 +43,7 @@ SimexOS Mail is your team's mailbox for the exercise. Everything here is **exerc
 - Open the conversation and click **Reply** (to the sender), **Reply all** (everyone on it) or **Forward**, at the bottom or on a message.
 - Write your answer and click **Send**. Attach files with the **paperclip** next to Send (up to the limit shown if too large).
 - **Formatting and pictures:** the bar under your message has **bold**, *italics*, underline, strikethrough, text colour, bulleted and numbered lists, quotes, links and **remove formatting** (or Ctrl+B, Ctrl+I, Ctrl+U, Ctrl+K for a link; ⌘ on a Mac). The **T** button next to Send shows or hides the bar. To put a **picture in the text**, paste it (e.g. a screenshot), drop it on the message, or use the picture button next to the paperclip; big photos are made smaller for you. A picture in the text is part of the message, not an attachment; to send the file itself, use the paperclip.
+- **Your signature:** click your initial at the top right, then **Your signature**. Write it once (your name, your role, your team; bold and links are fine) and it goes under every new message, reply and forward you write. You can change or delete it in a message before sending. With your own mailbox there is one for the team's address and one for your own, and changing **From** in a message swaps it.
 - **Pop out** (the arrow at the top right of the reply) moves your reply into a window at the bottom right, so you can scroll through the conversation while you write. Its top bar minimises it, puts it back under the conversation, or saves it to Drafts and closes it.
 
 ## Writing a new message
@@ -97,6 +98,8 @@ SimexOS Mail keeps what you open on your device. When the connection drops, a ye
 
 ## What ExCon sees
 Your team leader and ExCon can read your team inbox and your My mail (read-only: they never mark anything read for you). SimexOS Mail records what your team does in it, for the debrief: who reads and writes what and when, which files you open, and how you organise the mailbox (stars, labels, archive, searches, filters, drafts). Your team's debrief report describes how the team handled its mail, without naming anyone.
+
+**Calls and meetings.** ExCon may record your phone calls, video calls and face-to-face meetings with role players, and your team's meetings, for the review. Whoever records tells you first. Only ExCon listens to the recordings and reads their transcripts. Your pages on the exercise's websites (opened while signed in) and your searches there are kept too, for the debrief.
 
 ## Problems
 Can't sign in, or something looks wrong? Ask ExCon. They can reset your password. Don't share your login with other teams.

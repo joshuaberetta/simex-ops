@@ -36,11 +36,12 @@ from django.db.models import Count, Prefetch, Q
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.html import escape
 from django.utils.http import content_disposition_header
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from . import (addresses, answered, conf, delivery, desk, desk_ai, inbound, mail_filters, mail_search, push, render as rnd, richtext, signin,
+from . import (addresses, answered, conf, delivery, desk, desk_ai, inbound, mail_filters, mail_search, push, render as rnd, richtext, signatures, signin,
                simclock, suggest_leader)
 from .access import desk_of, is_excon, leader_of, login_required_any, participant_of, rp_of, trainer_of
 from .models import (CalendarEvent, Mail, MailAction, MailAttachment, MailLabel, MessageAttachment, Person, PushSubscription, Response,
@@ -1176,7 +1177,9 @@ def _ctx(v, **extra):
                      # Offline (sw.js, mail_offline.js): pages kept on this device for this login, an Outbox.
                      "uid": v.user.id if v.user else None, "offline": offline_here(v),
                      "prefetch": int(conf.get("offline_prefetch") or 0) if offline_here(v) and not c["light"] else 0,
-                     "light": c["light"]}
+                     "light": c["light"],
+                     # Signatures (ops/signatures.py): the From's key -> its HTML, put under a new message by mail.js.
+                     "sigs": signatures.for_composer(v), "sigUrl": f"{v.base}/signature/" if signatures.kinds_for(v) else ""}
     return c
 
 
@@ -1520,6 +1523,30 @@ def setup(request, v):
     from . import practice
     return render(request, "ops/mail/setup.html", _ctx(v, folder="", app_url=signin.path(request.user) + "?app=1",
                                                        practice_tips=practice.tips(v)))
+
+
+@mailbox_view
+def signature(request, v):
+    """Your signatures (ops/signatures.py): one per identity you write as in this mailbox."""
+    kinds = signatures.kinds_for(v)
+    if not kinds:
+        raise Http404
+    if request.method == "POST":
+        kind = request.POST.get("kind", "")
+        if kind not in dict(kinds):
+            raise Http404
+        sig = signatures.save(v.person, kind, request.POST.get("html", ""))
+        if request.headers.get("X-Requested-With") == "fetch":
+            return JsonResponse({"ok": True, "html": sig.html if sig else ""})
+        return redirect(f"{v.base}/signature/")
+    mine = signatures.of(v.person)
+    name, team = v.person.name, v.team.name
+    sample = (f"<div><b>{escape(name)}</b></div><div>{escape(v.person.team_role.name if v.person.team_role else 'Team leader' if v.person.is_leader else 'Team member')}"
+              f" · {escape(team)}</div>")
+    rows = [{"kind": k, "label": label, "html": richtext.clean(mine[k].html) if k in mine else "",  # cleaned again on display
+             "addr": team_address(v.team) if k == "team" else member_address(v.person) if k == "me"
+             else (rnd.leader_persona(v.team) or {}).get("addr", "")} for k, label in kinds]
+    return render(request, "ops/mail/signature.html", _ctx(v, folder="", rows=rows, sample=sample))
 
 
 @mailbox_view

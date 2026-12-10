@@ -875,6 +875,14 @@ def tick(limit=BATCH):
     n += mail_notes.tick(limit - n)  # conversations: a summary, each email the team wrote assessed
     if n >= limit:
         return n
+    from . import memory
+    n += memory.tick(limit - n)  # each persona's memory of each team, after each exchange
+    if n >= limit:
+        return n
+    from . import recordings
+    n += recordings.tick(limit - n)  # transcripts of recorded calls and meetings
+    if n >= limit:
+        return n
     for inj in pending_reviews()[:limit - n]:
         if not under_cap():
             return n

@@ -51,6 +51,8 @@
     <button name="rebuild" value="1" class="btn" data-confirm="Replace every sitting with those read from &quot;{{ play.time_text }}&quot; ({{ play.duration }})?">Rebuild from the time text</button></p>
 </form>
 
+{% if recordings %}<h2 id="recordings">Recordings</h2>
+<table class="list small">{% for r in recordings %}<tr><td>{{ r.started_at|date:"D j M H:i" }}</td><td>{{ r.team.name }}</td><td><a href="/recordings/{{ r.id }}/">{{ r.title|default:"Recording" }}</a></td><td>{{ r.author_name }}</td><td>{% if r.read_status == "done" %}{{ r.summary|truncatechars:100 }}{% else %}{{ r.status }}{% endif %}</td></tr>{% endfor %}</table>{% endif %}
 <h2 id="files">Files</h2>
 <div class="card">
   {% for f in files %}<div class="rowform"><a href="/roleplay/files/{{ f.id }}/">{{ f.filename }}</a> <span class="small muted">{{ f.size|kb }}</span>

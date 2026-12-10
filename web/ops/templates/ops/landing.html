@@ -100,7 +100,7 @@
   <div class="split">
     <div class="copy">
       <h3>SimexOS Mail</h3>
-      <p>A shared team inbox and each person's own mailbox, with search across attachments, labels, stars, filters, rich text and pictures, several drafts docked side by side, and file previews. Each row shows who in the team answered it, so nobody answers twice. Participants only ever see the scenario's time.</p>
+      <p>A shared team inbox and each person's own mailbox, with search across attachments, labels, stars, filters, rich text and pictures, signatures, several drafts docked side by side, and file previews. Each row shows who in the team answered it, so nobody answers twice. Participants only ever see the scenario's time.</p>
     </div>
     <figure>
       <a class="zoom" href="{% static 'ops/landing/inbox.webp' %}"><img src="{% static 'ops/landing/inbox.webp' %}" loading="lazy" width="2000" height="778" alt="SimexOS Mail: Team A's shared inbox with conversations from the personas, showing which member answered each one."></a>
@@ -233,6 +233,16 @@
       <figcaption>Two personas answer on their own, two stay with the desk.</figcaption>
     </figure>
   </div>
+  <div class="split reverse">
+    <div class="copy">
+      <h3>Personas that remember</h3>
+      <p>Every persona keeps a memory of each team it deals with: who it talks to and the name each goes by, what it told them, what it promised and what they asked for, and the tone between them. SimexOS AI updates it after each exchange, from that persona's messages with that team only, and the AI personas, Suggest a reply and the desk's AI chat read it before they write. Exercise control can read and correct any of it, so a persona's story stays straight across days and whoever plays it.</p>
+    </div>
+    <figure>
+      <a class="zoom" href="{% static 'ops/landing/memories.webp' %}"><img src="{% static 'ops/landing/memories.webp' %}" loading="lazy" width="2000" height="1250" alt="Persona memories: the Governor of Marbel's and the Logistics Cluster coordinator's memories of Team A, each with the team's people, what it told them, what it promised, what they asked for and the tone."></a>
+      <figcaption>What two personas remember of Team A. Exercise control has corrected the Governor's.</figcaption>
+    </figure>
+  </div>
 </section>
 
 <section id="roleplay" class="phase wrap">
@@ -251,6 +261,16 @@
       <figcaption>Day 1's sittings: press points done, the customs role play in progress across the teams.</figcaption>
     </figure>
   </div>
+  <div class="split">
+    <div class="copy">
+      <h3>Calls and meetings on the record</h3>
+      <p>A role player or a team trainer records the phone call, video call or meeting from their own phone, after telling the team. The recording is transcribed (by a speech-to-text service, or one running at the venue), and SimexOS AI picks out what the team asked for, decided and committed to. Exercise control listens, reads and corrects; the team's report includes its recorded conversations next to its mail.</p>
+    </div>
+    <figure>
+      <a class="zoom" href="{% static 'ops/landing/recording.webp' %}"><img src="{% static 'ops/landing/recording.webp' %}" loading="lazy" width="2000" height="1250" alt="A recorded phone call with the provincial governor: the audio, SimexOS AI's summary, the key points, what the team asked for and committed to, and the transcript."></a>
+      <figcaption>Team B's call with the governor: transcribed, summarised, ready for the debrief.</figcaption>
+    </figure>
+  </div>
 </section>
 
 <section id="control" class="phase wrap">
@@ -267,6 +287,16 @@
     <figure>
       <a class="zoom" href="{% static 'ops/landing/injects.webp' %}"><img src="{% static 'ops/landing/injects.webp' %}" loading="lazy" width="2000" height="1306" alt="Exercise control, its pages in a side menu of groups that fold (Run the exercise, Teams, Analysis, Role play &amp; learning, Scenario content, Setup), showing the Injects list: the day's injects with send times, senders, recipients and status, and a draft flagged for a missing document."></a>
       <figcaption>The day's injects. The draft at the bottom is held back: its document is missing and it has no send time.</figcaption>
+    </figure>
+  </div>
+  <div class="split reverse">
+    <div class="copy">
+      <h3>Pacing</h3>
+      <p>How many injects reach each team, hour by hour, and where too many that need an answer land together. The pressure may be meant; now it is seen before it goes out. Each inject in a burst is flagged on the list, and the dashboard warns of a burst coming in the next hours.</p>
+    </div>
+    <figure>
+      <a class="zoom" href="{% static 'ops/landing/pacing.webp' %}"><img src="{% static 'ops/landing/pacing.webp' %}" loading="lazy" width="2000" height="1250" alt="The Pacing page: a row per team and a column per hour, the busier hours darker, two bursts outlined in red, and the list of bursts with their injects."></a>
+      <figcaption>Day 1, hour by hour: Team A and Team B get five injects needing an answer between 10:00 and 10:30.</figcaption>
     </figure>
   </div>
   <div class="split reverse">
@@ -374,6 +404,7 @@
         <li>Scheduled injects in the app or by real email, with live arming, a pause for everything and overdue warnings</li>
         <li>Test runs to a test team, follow-ups in the same thread, withdrawal of a mistaken delivery</li>
         <li>Rule checks and an AI review of each inject before it goes</li>
+        <li>A pacing check: injects per team hour by hour, with bursts of urgent ones flagged</li>
         <li>A simulation clock, exercise days with opening hours and a wrap-up report each day</li>
         <li>Notifications for every reply, flag, failed delivery and waiting team</li>
         <li>Compose as any persona to any team, member or leader</li>
@@ -385,7 +416,7 @@
       <h3>For participants</h3>
       <ul>
         <li>SimexOS Mail: team inbox, personal mailboxes, labels, stars, filters and full search including attachments</li>
-        <li>Rich text, pictures, several drafts open at once, file previews</li>
+        <li>Rich text, pictures, signatures per address, several drafts open at once, file previews</li>
         <li>Installs on phones, push alerts, works offline and sends once back online</li>
         <li>A light mode and small pages for poor connections</li>
         <li>Messenger for team, direct and group chat, also offline</li>
@@ -404,8 +435,10 @@
         <li>Suggest a reply, grounded in what that team has been given so far</li>
         <li>AI chat for the desk: who is who, what a team has been told, what is pending</li>
         <li>AI personas with their own profiles, timing and a person's hand on every answer</li>
+        <li>A memory per persona and team, kept up to date and corrected by exercise control</li>
         <li>Persona-to-persona mail and meetings</li>
         <li>Role-play sittings imported from the MEL, with scripts, players, reminders and attendance</li>
+        <li>Calls, VTCs and meetings recorded on a phone, transcribed and summarised</li>
         <li>Notes on any conversation, by the desk, team leaders or exercise control</li>
       </ul>
     </div>
@@ -441,6 +474,7 @@
         <li>Dashboards by team and by team role, and the live network of who writes to whom</li>
         <li>An exercise summary on demand, and end-of-exercise reports for each team and for control</li>
         <li>Detailed offline debrief reports per team, leader and member</li>
+        <li>Who read what on the scenario websites, and the recorded calls, in each team's report</li>
         <li>Learning objectives and activities tracked per team, mentor feedback, team trainers</li>
       </ul>
     </div>

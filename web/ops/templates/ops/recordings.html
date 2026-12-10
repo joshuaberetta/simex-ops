@@ -1,0 +1,44 @@
+{% extends "ops/base.html" %}{% load ops %}
+{% block title %}Recordings · SimexOS{% endblock %}
+{% block body %}
+<h1>Recordings <span class="muted">{{ totals.count }}</span></h1>
+<p class="muted">Phone calls, video calls and face-to-face meetings with the teams, recorded by the role players and team trainers on their phones (a sitting's <b>Record</b>, or a meeting's on the trainer's page), transcribed, then read by SimexOS AI: a summary, the key points, what the team asked for and committed to. Only ExCon listens to them and reads them; the team's report gets SimexOS AI's reading of its conversations. {{ totals.seconds|floatformat:0 }} seconds recorded in all.</p>
+
+<form method="post" class="card form">{% csrf_token %}<input type="hidden" name="settings" value="1">
+  <label class="chk"><input type="checkbox" name="recordings_enabled" value="1"{% if on %} checked{% endif %}> <b>Role players and trainers may record</b> (a <b>Record</b> button on each sitting and meeting)</label>
+  <label>What the recorder reads out to the team first<textarea name="recording_notice" rows="2">{{ notice }}</textarea></label>
+  <p class="small muted">Transcripts: {% if service %}by <b>{{ service }}</b> (the recording's audio goes there; set by <code>TRANSCRIBE_URL</code> / <code>TRANSCRIBE_KEY</code>){% else %}<b>no transcription service is set</b> (<code>TRANSCRIBE_KEY</code> for OpenAI's, or <code>TRANSCRIBE_URL</code> for one at the venue): type or paste each transcript on its page{% endif %}. SimexOS AI's readings: {% if ai_on %}on{% else %}off (Settings → AI analysis){% endif %}.</p>
+  <button class="btn">Save</button>
+</form>
+
+<form method="get" class="rowform">
+  <select name="team" onchange="this.form.submit()"><option value="">Every team</option>{% for t in teams %}<option value="{{ t.id }}"{% if team == t.id|stringformat:"s" %} selected{% endif %}>{{ t.name }}</option>{% endfor %}</select>
+</form>
+<table class="list">
+  <thead><tr><th>When</th><th>Team</th><th>Conversation</th><th>Length</th><th>Recorded by</th><th>Transcript</th><th>SimexOS AI</th></tr></thead>
+  {% for r in rows %}
+  <tr><td class="small">{{ r.started_at|date:"D j M H:i" }}</td><td>{{ r.team.name|default:"—" }}</td>
+    <td><a href="/recordings/{{ r.id }}/">{{ r.title|default:"(untitled)" }}</a> <span class="small muted">{{ kinds|get:r.kind }}</span></td>
+    <td class="small">{% if r.seconds %}{% widthratio r.seconds 60 1 %} min{% else %}—{% endif %}</td>
+    <td class="small">{{ r.author_name|default:"—" }}</td>
+    <td class="small">{% if r.status == "done" %}done{% elif r.status == "manual" %}typed{% elif r.status == "none" %}<b>to type</b>{% elif r.status == "failed" %}<b class="warn">failed</b>{% else %}{{ r.status }}…{% endif %}</td>
+    <td class="small">{% if r.read_status == "done" %}{{ r.summary|truncatechars:90 }}{% elif r.read_status == "queued" %}reading…{% elif r.read_status == "failed" %}<b class="warn">failed</b>{% else %}—{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="7" class="muted">No recordings yet.</td></tr>{% endfor %}
+</table>
+{% if rows.has_other_pages %}<p>{% if rows.has_previous %}<a href="?team={{ team }}&page={{ rows.previous_page_number }}">‹ newer</a>{% endif %} {% if rows.has_next %}<a href="?team={{ team }}&page={{ rows.next_page_number }}">older ›</a>{% endif %}</p>{% endif %}
+
+<form method="post" enctype="multipart/form-data" class="card form">{% csrf_token %}
+  <h3>Add a recording, or the notes of a conversation</h3>
+  <div class="rowform">
+    <label>Team <select name="team" required>{% for t in teams %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}</select></label>
+    <label>Kind <select name="kind">{% for k, label in kinds.items %}<option value="{{ k }}">{{ label }}</option>{% endfor %}</select></label>
+    <label>When <input type="datetime-local" name="started_at" value="{{ now }}"></label>
+    <label>Minutes <input name="minutes" size="4" inputmode="numeric"></label>
+    <label>Title <input name="title" size="30" placeholder="Call with the Governor"></label>
+  </div>
+  <label>A recording <input type="file" name="audio" accept="audio/*,video/webm,video/mp4"></label>
+  <label class="chk"><input type="checkbox" name="consent" value="1"> The team was told it was recorded</label>
+  <label>…or what was said (notes or a transcript)<textarea name="transcript" rows="4"></textarea></label>
+  <button class="btn">Add</button>
+</form>
+{% endblock %}

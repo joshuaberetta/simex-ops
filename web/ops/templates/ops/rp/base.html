@@ -15,18 +15,18 @@
 </head>
 <body data-rp data-v="{{ v }}" data-vapid="{{ vapid }}">
 <header class="rp-top">
-  <a href="/inbox/rp/" class="rp-brand">SimexOS <b>Role play</b></a>
+  {% block brand %}<a href="/inbox/rp/" class="rp-brand">SimexOS <b>Role play</b></a>{% endblock %}
   <span class="rp-me">{{ me.name }}</span>
   {% include "ops/mail/_apps.html" %}
   {% if whatsnew.notes %}<span class="rp-wn" data-wn-bell><button type="button" class="rp-bell" data-wn-toggle title="Notifications: what's new" aria-label="Notifications" aria-expanded="false">✨{% if whatsnew.new %}<span class="wn-dot" data-wn-dot></span>{% endif %}</button>
     <div class="rp-wn-panel" data-wn-panel hidden>{% include "ops/_whatsnew.html" with url="/inbox/whatsnew/seen/" toggle="[data-wn-toggle]" %}</div></span>{% endif %}
   <button type="button" class="rp-bell" data-alerts title="Alerts on this device" aria-label="Alerts">🔔</button>
 </header>
-<nav class="rp-tabs">
+<nav class="rp-tabs">{% block tabs %}
   <a href="/inbox/rp/" class="{% if tab == 'home' %}on{% endif %}">My role plays</a>
   <a href="/inbox/rp/help/" class="{% if tab == 'briefing' %}on{% endif %}">Briefing &amp; FAQ</a>
   {% if leader %}<a href="/inbox/">My mail</a>{% endif %}
-</nav>
+{% endblock %}</nav>
 <div class="rp-alert" data-alert-bar hidden>
   <span>Turn on alerts to be reminded before each role play, even with the screen locked.</span>
   <button type="button" class="rp-btn primary" data-alerts-on>Turn on alerts</button>
@@ -45,5 +45,6 @@
 <script src="{% static 'ops/rp.js' %}" defer></script>
 <script src="{% static 'ops/apps.js' %}" defer></script>
 <script src="{% static 'ops/whatsnew.js' %}" defer></script>
+{% block scripts %}{% endblock %}
 </body>
 </html>

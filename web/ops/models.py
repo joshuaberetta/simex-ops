@@ -152,6 +152,8 @@ class Sender(models.Model):
     # The organisation it speaks for, as the teams see it (SimexOS Calendar's guests, the address
     # book): participant-facing, unlike notes and category.
     organisation = models.CharField(max_length=200, blank=True, default="")
+    # Its signature (ops/signatures.py), clean HTML: put under the desk's messages as this persona.
+    signature = models.TextField(blank=True, default="")
     area = models.ForeignKey("ThematicArea", null=True, blank=True, on_delete=models.SET_NULL, related_name="personas")  # ops/learning.py
 
     class Meta:
@@ -540,6 +542,37 @@ class ThreadReview(models.Model):
         constraints = [models.UniqueConstraint(fields=["box", "thread"], name="thread_review_unique")]
 
 
+class PersonaMemory(models.Model):
+    """What a persona remembers of one team (ops/memory.py, PRODUCT-477): who in the team it deals
+    with and what they go by, what it told them, what it promised and what they asked or promised,
+    and the tone between them; kept up to date by SimexOS AI after each exchange (upto_response /
+    upto_message: the last Response and Message read), read by AI personas, Suggest a reply and AI
+    chat, inspected and edited by ExCon at /memories/ (edited_by: ExCon's edits are kept by the
+    next update). One per persona (its filled username) and team: teams never cross."""
+    persona = models.CharField(max_length=120)
+    team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name="+")
+    summary = models.TextField(blank=True, default="")
+    people = models.JSONField(default=list, blank=True)  # [{"name", "known_as", "about"}]
+    told = models.JSONField(default=list, blank=True)  # what the persona told the team
+    promised = models.JSONField(default=list, blank=True)  # what the persona promised, still open
+    asked = models.JSONField(default=list, blank=True)  # what the team asked for or promised, still open
+    tone = models.TextField(blank=True, default="")  # the relationship and the tone between them
+    upto_response = models.IntegerField(default=0)
+    upto_message = models.IntegerField(default=0)
+    seen = models.IntegerField(default=0)  # messages read so far
+    status = models.CharField(max_length=10, blank=True, default="")  # "" | queued | done | failed
+    model = models.CharField(max_length=120, blank=True, default="")
+    error = models.TextField(blank=True, default="")
+    attempts = models.IntegerField(default=0)
+    edited_by = models.CharField(max_length=150, blank=True, default="")
+    edited_at = models.DateTimeField(null=True, blank=True)
+    read_at = models.DateTimeField(null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["persona", "team"], name="one_memory_per_persona_team")]
+
+
 class MailReview(models.Model):
     """SimexOS AI's assessment of one email the team side wrote (a ThreadReview's), as a reviewer's
     comment: good | fair | poor, a sentence or two, and short issues ("No body text")."""
@@ -647,6 +680,21 @@ class DeskPref(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="desk_pref")
     only_mine = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
+
+
+class Signature(models.Model):
+    """A person's email signature in SimexOS Mail (ops/signatures.py, `<base>/signature/`), one per
+    identity they write as: kind team (from the team's address), me (their own address) or leader
+    (as the team leader persona). Clean HTML without pictures, and its text. Setup: kept through
+    Start afresh, in backups."""
+    person = models.ForeignKey(Person, on_delete=models.CASCADE, related_name="signatures")
+    kind = models.CharField(max_length=10)
+    html = models.TextField(blank=True, default="")
+    text = models.TextField(blank=True, default="")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["person", "kind"], name="one_signature_per_kind")]
 
 
 class DeskNotice(models.Model):
@@ -2114,3 +2162,45 @@ class Attendance(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     author_name = models.CharField(max_length=150, blank=True, default="")
     at = models.DateTimeField(default=timezone.now)
+
+
+class Recording(FileContent):
+    """A recording of a call, VTC or meeting with a team (ops/recordings.py, PRODUCT-475): made on a
+    role player's or a team trainer's phone (or uploaded) for a role-play sitting or a calendar
+    event, transcribed (ops/transcribe.py) and read by SimexOS AI (summary, points, asks,
+    commitments) for ExCon and the reports. ExCon's only: its recorder sees that it went, not
+    what it says. consent: the recorder confirmed the team was told. Cleared by Start afresh."""
+    filename = models.CharField(max_length=300)
+    content_type = models.CharField(max_length=120, default="audio/webm")
+    size = models.IntegerField(default=0)
+    data = models.BinaryField(null=True, blank=True)
+    sha256 = models.CharField(max_length=64, blank=True, default="", db_index=True)
+    team = models.ForeignKey(Team, null=True, blank=True, on_delete=models.CASCADE, related_name="+")
+    slot = models.ForeignKey("RolePlaySlot", null=True, blank=True, on_delete=models.SET_NULL, related_name="recordings")
+    event = models.ForeignKey("CalendarEvent", null=True, blank=True, on_delete=models.SET_NULL, related_name="recordings")
+    kind = models.CharField(max_length=10, default="call")  # call | vtc | meeting | f2f
+    title = models.CharField(max_length=200, blank=True, default="")
+    person = models.ForeignKey(Person, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")  # who recorded
+    author_name = models.CharField(max_length=150, blank=True, default="")
+    started_at = models.DateTimeField(default=timezone.now)
+    seconds = models.IntegerField(default=0)
+    consent = models.BooleanField(default=False)
+    status = models.CharField(max_length=12, default="queued")  # queued | transcribing | done | failed | none (no provider) | manual
+    transcript = models.TextField(blank=True, default="")
+    segments = models.JSONField(default=list, blank=True)  # [{"start": s, "end": s, "text": ...}]
+    language = models.CharField(max_length=20, blank=True, default="")
+    transcript_model = models.CharField(max_length=120, blank=True, default="")
+    error = models.TextField(blank=True, default="")
+    attempts = models.IntegerField(default=0)
+    # SimexOS AI's reading of the transcript
+    read_status = models.CharField(max_length=10, blank=True, default="")  # "" | queued | done | failed
+    summary = models.TextField(blank=True, default="")
+    points = models.JSONField(default=list, blank=True)
+    asks = models.JSONField(default=list, blank=True)
+    commitments = models.JSONField(default=list, blank=True)
+    read_model = models.CharField(max_length=120, blank=True, default="")
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["-started_at", "-id"]
+

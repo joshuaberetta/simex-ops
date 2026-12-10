@@ -22,7 +22,9 @@ def _seen(person):
 
 def _ctx(request, **extra):
     person = request.rp_person
+    from . import recordings
     return {"me": person, "leader": person.role == "tl", "vapid": push.public_key(), "v": roleplay.version(),
+            "recording_on": recordings.enabled(),
             "app_url": signin.path(request.user) + "?app=1" if signin.can_use(request.user) else "", **extra}
 
 
