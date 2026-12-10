@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="{% static 'ops/app.css' %}">
 {% if excon %}<link rel="stylesheet" href="{% static 'ops/whatsnew.css' %}">{% endif %}
 {% block head %}{% endblock %}
-</head>
+{% include "ops/_favicon.html" %}</head>
 <body class="{% if participant %}participant{% endif %}{% if excon %} excon{% endif %}">
 {% if excon %}<script>if (localStorage.getItem("excon-notices-pinned") === "1") document.body.classList.add("nt-pinned");</script>{% endif %}
 <header class="top">

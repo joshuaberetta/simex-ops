@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="{% static 'ops/trainer.css' %}">
 <link rel="manifest" href="/inbox/manifest.webmanifest">
 <meta name="theme-color" content="#1f2937">
-</head>
+{% include "ops/_favicon.html" %}</head>
 <body data-rp data-vapid="{{ vapid }}">
 <header class="rp-top">
   <a href="/inbox/trainer/" class="rp-brand">SimexOS <b>Trainer</b> · {{ team.name }}</a>

@@ -1,7 +1,7 @@
 {% load static %}<!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sign in · SimexOS</title><link rel="stylesheet" href="{% static 'ops/app.css' %}"></head>
+<title>Sign in · SimexOS</title><link rel="stylesheet" href="{% static 'ops/app.css' %}">{% include "ops/_favicon.html" %}</head>
 <body class="login">
 <form method="post" class="card loginbox">{% csrf_token %}
   <div class="login-head">
