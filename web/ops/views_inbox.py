@@ -1374,7 +1374,7 @@ def thread_view(request, v, thread):
             mail_notes.ensure(v.team.id if v.team else None, v.owner.id if v.owner else None, thread, mails)
         notes = mail_notes.panel(v, nacc, thread, mails)
     desk_state = desk.states([thread], v.user).get(thread) if v.desk else None
-    from . import calendar
+    from . import calendar, memory
     cards = calendar.cards(v, mails)  # SimexOS Calendar: the invitation cards
     for m in mails:
         m.cal = cards.get(m.id)
@@ -1411,6 +1411,7 @@ def thread_view(request, v, thread):
         cal_events=calendar.thread_events(v, mails), cal_create=not v.readonly and not v.peer,
         desk_chips=desk_chips(mails, {}, dict(Team.objects.values_list("id", "name"))) if v.desk else None,
         desk_state=desk_state, desk_npc=_desk_npc(desk_state, v),
+        memories=memory.for_thread(mails) if v.desk else [], mem_excon=v.desk and is_excon(v.user),  # what the personas remember of the team (ops/memory.py)
         desk_conv=desk.conversation(thread) if v.desk else None, desk_ai=v.desk and desk_ai.enabled(),
         desk_watching=v.desk and desk.watching(thread, v.user),
         leader_suggest=v.leader_box and can_reply and suggest_leader.enabled()

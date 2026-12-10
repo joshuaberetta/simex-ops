@@ -23,7 +23,7 @@ from django.utils import timezone
 
 from . import ai, conf
 from . import render as rnd
-from .models import Message, PersonaMemory, Response, Team
+from .models import Message, PersonaMemory, Response, Sender, Team
 
 log = logging.getLogger(__name__)
 
@@ -275,6 +275,30 @@ def block(team, persona):
     return (f"WHAT {ai.persona_label(mem.persona).upper()} REMEMBERS OF {team.name.upper()} (its memory, kept up to date "
             f"by SimexOS AI and ExCon, as of {when}; the conversation itself is newer where they differ):\n"
             + memory_text(mem))
+
+
+def for_thread(mails):
+    """The persona desk's view beside a conversation: the memory of each (persona, team) the
+    desk's copies of it are between, most recent mail first; [] when none has one yet."""
+    pairs, seen = [], set()
+    leaders = leader_locals()
+    for m in sorted(mails, key=lambda x: -x.id):
+        k = (m.desk_team_id, (m.persona or "").lower())
+        if m.desk_team_id and k[1] and k[1] not in leaders and k not in seen:
+            seen.add(k)
+            pairs.append(k)
+    if not pairs:
+        return []
+    have = {(x.team_id, x.persona): x for x in PersonaMemory.objects.filter(
+        team_id__in={t for t, _ in pairs}, persona__in={p for _, p in pairs}).select_related("team")}
+    out = []
+    for k in pairs:
+        mem = have.get(k)
+        if mem and (mem.summary or mem.people or mem.told or mem.promised or mem.asked):
+            s = Sender.objects.filter(local_part=mem.persona).only("display_name").first()
+            mem.label = (s.display_name if s else "") or mem.persona
+            out.append(mem)
+    return out
 
 
 def prune(team=None):

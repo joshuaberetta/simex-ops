@@ -17,6 +17,11 @@ EVERYONE = {PARTICIPANT, LEADER, DESK, RP, EXCON}
 SHOWN = 8  # notes listed in the drawer (the newest)
 
 ENTRIES = [
+    {"key": "2026-12-desk-memory", "date": date(2026, 12, 10), "who": {DESK},
+     "title": "What the persona remembers, beside the conversation",
+     "body": "At the top of each conversation, **What … remembers of Team A** (click it to open) gives the persona's "
+             "memory of that team: who you've been dealing with and their names, what the persona told them and "
+             "promised, what they asked for, and the tone. Read it before you answer as a persona someone else played."},
     {"key": "2026-12-recordings", "date": date(2026, 12, 10), "who": {RP, EXCON},
      "title": "Record calls, VTCs and meetings",
      "body": "When ExCon turns it on (Role play & learning → **Recordings**), each sitting has **● Record**: read the "

@@ -1179,3 +1179,15 @@ a.gm-label.gm-injectchip:hover { background: #f3e8fd; }
 .builtby .builtby-un img { height: 20px; }
 .builtby .builtby-sep { opacity: 0.4; }
 .gm-source .builtby-sep { display: none; }
+/* What a persona remembers of the team (ops/memory.py, _memory.html): beside a desk conversation */
+.gm-memory { margin: 8px 0 10px; border: 1px solid #e3d7f7; background: #faf7ff; border-radius: 12px; padding: 0 14px; font-size: 13px; }
+.gm-memory summary { cursor: pointer; padding: 9px 0; list-style: none; display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.gm-memory summary::-webkit-details-marker { display: none; }
+.gm-memory summary small { color: var(--muted); }
+.gm-memory[open] summary { border-bottom: 1px solid #ece4fa; }
+.gm-memory-sum { margin: 8px 0; font-size: 14px; line-height: 1.45; }
+.gm-memory-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 4px 16px; }
+.gm-memory h4 { margin: 6px 0 2px; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #6b5a8e; }
+.gm-memory ul { margin: 0 0 4px; padding-left: 16px; }
+.gm-memory-tone { margin: 6px 0; }
+.gm-memory-foot { color: var(--muted); font-size: 12px; margin: 6px 0 10px; }

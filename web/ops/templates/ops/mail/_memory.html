@@ -1,0 +1,13 @@
+{% comment %}What a persona remembers of the team (ops/memory.py), beside a conversation on the persona desk: read-only; ExCon corrects it at /memories/.{% endcomment %}
+<details class="gm-memory" data-memory>
+  <summary><span class="gm-memory-ic" aria-hidden="true">🧠</span> What <b>{{ mem.label }}</b> remembers of <b>{{ mem.team.name }}</b><small>{% if mem.read_at %} · updated {{ mem.read_at|date:"D H:i" }}{% endif %}{% if mem.edited_by %} · corrected by ExCon{% endif %}</small></summary>
+  {% if mem.summary %}<p class="gm-memory-sum">{{ mem.summary }}</p>{% endif %}
+  <div class="gm-memory-cols">
+    {% if mem.people %}<div><h4>People</h4><ul>{% for p in mem.people %}<li><b>{{ p.name }}</b>{% if p.known_as %} ({{ p.known_as }}){% endif %}{% if p.about %}: {{ p.about }}{% endif %}</li>{% endfor %}</ul></div>{% endif %}
+    {% if mem.told %}<div><h4>Told them</h4><ul>{% for x in mem.told %}<li>{{ x }}</li>{% endfor %}</ul></div>{% endif %}
+    {% if mem.promised %}<div><h4>Promised, not done yet</h4><ul>{% for x in mem.promised %}<li>{{ x }}</li>{% endfor %}</ul></div>{% endif %}
+    {% if mem.asked %}<div><h4>They asked or promised</h4><ul>{% for x in mem.asked %}<li>{{ x }}</li>{% endfor %}</ul></div>{% endif %}
+  </div>
+  {% if mem.tone %}<p class="gm-memory-tone"><b>Tone:</b> {{ mem.tone }}</p>{% endif %}
+  <p class="gm-memory-foot">Kept up to date by SimexOS AI from this persona's messages with {{ mem.team.name }} only; Suggest a reply and AI chat read it too. {% if mem_excon %}<a href="/memories/?persona={{ mem.persona }}&team={{ mem.team.id }}#m{{ mem.id }}">Correct it</a>{% else %}Something wrong? Tell ExCon.{% endif %}</p>
+</details>

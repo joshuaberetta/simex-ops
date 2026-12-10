@@ -60,6 +60,13 @@ def test_a_memory_per_persona_and_team_kept_up_to_date(excon, fake):
     ai.tick()
     assert "EDITED BY EXCON" in SEEN[-1] and "Any news on fuel?" in SEEN[-1] and "Is the N1 road open?" not in SEEN[-1]
 
+    # the persona desk sees it beside the conversation, read-only; the team never does
+    dc = desk_client()
+    page = dc.get(f"/inbox/desk/t/{got.thread}/").content.decode()
+    assert "remembers of" in page and "km 40" in page and "Correct it</a>" not in page
+    assert "Correct it</a>" in excon.get(f"/inbox/desk/t/{got.thread}/").content.decode()
+    assert "remembers of" not in pa.get(f"/inbox/t/{got.thread}/").content.decode()
+
     r2 = excon.get("/memories/")
     assert r2.status_code == 200 and b"Cooperative" in r2.content
     assert excon.post("/memories/", {"id": mem.id, "act": "rebuild"}).status_code == 302
