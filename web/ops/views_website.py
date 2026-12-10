@@ -21,7 +21,7 @@ from django.views.decorators.http import require_POST
 
 import json
 
-from . import conf, website, website_edit
+from . import conf, web_reads, website, website_edit
 from .access import excon_required, is_excon
 from .views_inbox import SignOut
 from django.utils import timezone
@@ -225,6 +225,8 @@ def engine(request):
         r["crumbs"] = [r["site"].name] + [x for x in r["page"].path.strip("/").split("/") if x][:3]
         r["colour"] = r["site"].colour or "#5f6368"
         r["icon"] = f"{bases[r['site'].id]}files/{r['site'].icon}" if r["site"].icon else ""
+    if q and not request.GET.get("page"):
+        web_reads.record(request, "web_search", q=q, kind=kind, results=len(results))
     if request.GET.get("lucky") and results:
         return redirect(results[0]["url"])
     pages = Paginator(results, PER_PAGE).get_page(request.GET.get("page"))
@@ -269,6 +271,8 @@ def page(request, site, base, path=""):
     if "s" in request.GET:
         q = request.GET.get("s", "").strip()
         results = website.search(site, q, excon) if q else []
+        if q:
+            web_reads.record(request, "web_search", site, q=q, results=len(results))
         return render(request, "ops/website/search.html", _ctx(request, site, base, results=results,
                                                                title=f"Search results for “{q}”"))
     path = path or site.front
@@ -303,6 +307,9 @@ def page(request, site, base, path=""):
     details = [d for d in meta.get("details") or [] if isinstance(d, list) and len(d) == 2]
     if lst and site.theme in SKINS:
         _facet_links(lst)
+    if not excon:  # who read what, for the debrief (ops/web_reads.py)
+        web_reads.record(request, "web_page", site, path=p.path, title=p.title, kind=p.kind,
+                         page=items.number if items is not None and items.number > 1 else None)
     return render(request, "ops/website/page.html", _ctx(
         request, site, base, page=p, title=p.title, html=website.display(p.html, base, website.root_of(request)),
         listing=lst, items=items, **(_around(site, p, excon) if site.theme in SKINS else {}),
@@ -360,6 +367,8 @@ def file(request, site, base, path):
     data = f.content() if f else None
     if data is None:
         raise Http404
+    if not f.content_type.startswith("image/"):  # a document downloaded, not a page's picture
+        web_reads.record(request, "web_file", site, file=f.path)
     r = HttpResponse(data, content_type=f.content_type or "application/octet-stream")
     inline = f.content_type.startswith("image/") or f.content_type == "application/pdf"
     name = f.path.rsplit("/", 1)[-1].replace('"', "")
@@ -477,7 +486,7 @@ def admin_site(request, key):
         "menus": [(m, json.dumps(website_edit.menu_tree(site, m), indent=1, ensure_ascii=False)) for m in menus],
         "tab": "injects", "site": site, "stats": website.stats(site), "WEB_HOSTS": settings.WEB_HOSTS,
         "portal": website.portal_host(),
-        "rows": [(p, p.id in shown, website.why_hidden(p)) for p in pages],
+        "rows": [(p, p.id in shown, website.why_hidden(p)) for p in pages], "reads": web_reads.site_reads(site),
         "choices": WebPage.objects.filter(site=site, kind="page").order_by("path").values_list("path", "title")})
 
 

@@ -24,6 +24,20 @@
     <td class="small">{% if shown %}yes{% else %}<b>{{ why|default:"no" }}</b>{% endif %}</td></tr>
   {% empty %}<tr><td colspan="3" class="muted">No pages.</td></tr>{% endfor %}
 </table>
+<div class="card" id="reads">
+  <h3>Read by the teams</h3>
+  {% if reads %}
+  <p class="small muted">{{ reads.views }} page view{{ reads.views|pluralize }} and {{ reads.downloads }} download{{ reads.downloads|pluralize }} by members and team leaders signed in (ExCon's and the desk's reading isn't counted). The teams in the order they first opened each page.</p>
+  <table class="list">
+    <thead><tr><th>Page</th><th>Views</th><th>First opened by</th></tr></thead>
+    {% for r in reads.pages|slice:":40" %}
+    <tr><td class="small">{{ r.title|default:r.path }} <code class="muted">{{ r.path }}</code></td><td class="small">{{ r.views }}</td>
+      <td class="small">{% for t, at in r.teams %}{{ t }} <span class="muted">{{ at|date:"j M H:i" }}</span>{% if not forloop.last %} · {% endif %}{% endfor %}</td></tr>
+    {% endfor %}
+  </table>
+  {% if reads.searches %}<p class="small"><b>Latest searches:</b> {% for t, q, at in reads.searches %}“{{ q }}” <span class="muted">({{ t }}, {{ at|date:"j M H:i" }})</span>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+  {% else %}<p class="small muted">Nobody in the teams has opened this site yet.</p>{% endif %}
+</div>
 <div class="card" id="files">
   <h3>Files</h3>
   <form method="post" action="/websites/{{ site.key }}/files/" enctype="multipart/form-data" class="rowform">{% csrf_token %}

@@ -17,6 +17,15 @@ EVERYONE = {PARTICIPANT, LEADER, DESK, RP, EXCON}
 SHOWN = 8  # notes listed in the drawer (the newest)
 
 ENTRIES = [
+    {"key": "2026-12-web-tile", "date": date(2026, 12, 10), "who": {PARTICIPANT, LEADER, DESK},
+     "title": "The websites in the app drawer",
+     "body": "The app drawer (the grid at the top right) has **Web**: the exercise's websites, their start page and "
+             "its search engine, one tap away."},
+    {"key": "2026-12-web-reads", "date": date(2026, 12, 10), "who": {EXCON},
+     "title": "Who read what on the websites",
+     "body": "Pages opened, searches and documents downloaded on the websites by members and team leaders are now "
+             "kept for the debrief: a site's page (Injects → Websites) shows **Read by the teams**, each person's "
+             "activity has **Websites**, and the team reports get the figures."},
     {"key": "2026-12-assistant", "date": date(2026, 12, 9), "who": {PARTICIPANT, LEADER, EXCON},
      "title": "The Assistant: your AI helper",
      "body": "A new app in the app drawer (the grid at the top right): **Assistant**. Ask SimexOS AI anything, as you "

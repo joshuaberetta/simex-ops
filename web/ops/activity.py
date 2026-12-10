@@ -103,7 +103,9 @@ ACTION_TEXT = {"star": "Starred", "unstar": "Unstarred", "read": "Marked read", 
                "search": "Searched", "filter": "Filtered the list", "draft": "Saved a draft", "send": "Sent",
                "cal_create": "Added an event", "cal_update": "Changed an event", "cal_cancel": "Deleted an event",
                "cal_rsvp": "Answered an invitation"}
-GROUPS = {"signin": "Sign-ins", "mail": "In Mail", "read": "Reading", "sent": "Sent", "assistant": "Assistant"}
+WEB_TEXT = {"web_page": "Opened", "web_search": "Searched", "web_file": "Downloaded"}  # ops/web_reads.py
+GROUPS = {"signin": "Sign-ins", "mail": "In Mail", "read": "Reading", "sent": "Sent", "web": "Websites",
+          "assistant": "Assistant"}
 
 
 def _box(person, team_id, owner_id):
@@ -127,7 +129,7 @@ def timeline(person, limit=500, group=""):
                           "detail": " · ".join(x for x in (device(e.user_agent), "SimexOS Mail" if e.host == "mail" else "", e.ip) if x),
                           "warn": e.kind == "failed", "ua": e.user_agent})
     if group in ("", "mail"):
-        acts = list(MailAction.objects.filter(person=person).order_by("-at")[:limit])
+        acts = list(MailAction.objects.filter(person=person).exclude(action__startswith="web_").order_by("-at")[:limit])
         threads = {t for a in acts for t in (a.threads or [])[:20]}
         subjects = dict(Mail.objects.filter(thread__in=threads).exclude(subject="").values_list("thread", "subject")) if threads else {}
         for a in acts:
@@ -160,6 +162,15 @@ def timeline(person, limit=500, group=""):
         for m in Message.objects.filter(author=person).exclude(kind="login").order_by("-created_at")[:limit]:
             items.append({"at": m.created_at, "group": "sent", "text": f"Sent “{m.subject}”",
                           "detail": f"{m.kind} · {m.target or ''}".strip(" ·"), "link": f"/log/{m.id}/"})
+    if group in ("", "web"):  # reading on the scenario websites (ops/web_reads.py)
+        for a in MailAction.objects.filter(person=person, action__startswith="web_").order_by("-at")[:limit]:
+            d = a.detail or {}
+            what = f"“{d['q']}”" if a.action == "web_search" else (
+                f"“{d.get('title') or d.get('path', '')}”" if a.action == "web_page" else d.get("file", "a file"))
+            where = d.get("site_name") or ("the start page" if a.action == "web_search" else "")
+            items.append({"at": a.at, "group": "web", "text": f"{WEB_TEXT.get(a.action, a.action)} {what}",
+                          "detail": " · ".join(x for x in (f"on {where}" if where else "",
+                                                           f"{d['results']} results" if "results" in d else "") if x)})
     if group in ("", "assistant"):  # questions to the Assistant (ops/assistant.py), ExCon's to read
         from .models import AssistantTurn
         for t in AssistantTurn.objects.filter(chat__person=person).select_related("chat").order_by("-id")[:limit]:

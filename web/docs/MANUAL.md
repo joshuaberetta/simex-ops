@@ -470,12 +470,12 @@ A chat for the people on the persona desk, so they can brief themselves before t
 
 ### 5.14 SimexOS Calendar and the app drawer
 Teams arrange meetings by email all through the exercise. **SimexOS Calendar** is a calendar app in SimexOS Mail where they can put those meetings. Everyone with a SimexOS Mail login has it: members, team leaders and the persona desk. It opens from the **Calendar** tab (the persona desk's, the team leaders' and, with personal mailboxes, the members' tab bars) and from the **app drawer**, the grid of nine dots at the top right of SimexOS Mail, next to **?**. The drawer lists the apps of that login:
-- a member: Mail (and My mail), Calendar and Help;
-- a team leader: My mail, the team inbox, Team members, Calendar, the Dashboard, Role plays (if any) and Help;
-- the persona desk: the desk, Calendar, Teams, the Dashboard, Assign and Help;
+- a member: Mail (and My mail), Calendar, Drive, Messenger and the Assistant (when on), Web and Help;
+- a team leader: My mail, the team inbox, Team members, Calendar, the Dashboard, Web, Role plays (if any) and Help;
+- the persona desk: the desk, Calendar, Teams, the Dashboard, Assign, Web and Help;
 - a role player: Role plays and the briefing.
 
-Viewing a team from ExCon, the drawer also has that mailbox's mail and calendar, and **Back to ExCon**. A red number on a tile is unread mail. On a phone the drawer opens as a sheet from the bottom.
+Viewing a team from ExCon, the drawer also has that mailbox's mail and calendar, and **Back to ExCon**. A red number on a tile is unread mail. **Web** opens the websites' start page (5.18); it is there once a site is switched on with a password. On a phone the drawer opens as a sheet from the bottom.
 - **Whose calendar.** A calendar belongs to a mailbox, as mail does, so teams never see each other's:
   - a member sees their team's calendar, shared by everyone in the team like the team inbox, and their own (**My calendar**, with personal mailboxes on), and can add to both;
   - a team leader adds to their own calendar, and sees the team's calendar and each member's own read-only (ticked on the left to show them);
@@ -571,6 +571,7 @@ Teams coordinate by chat as much as by email. **SimexOS Messenger** keeps that c
   What you ask the app about, and what it reads, goes to that app's provider. Keep to participant-facing material: the app is told never to put expected outcomes, MEL rows or notes on a site, but you publish.
 - **Releasing content during the exercise:** a page, news post or report can wait for a time (`release: {"at": ...}`) or for an inject (`release: {"serial": "3-14"}`). It appears on the site by itself once that time has passed, or once that inject has been delivered live to a team.
 - **Links between sites:** in a bundle, `/@reliefweb/countries/` links to another site of the web (pages and menus alike).
+- **Who read what:** every page a member or team leader opens on a site (signed in, as they are from SimexOS Mail), every search on a site or the start page and every document downloaded is kept, for the debrief (the same page again within a minute counts once; ExCon's, the desk's and role players' reading never). A site's page shows **Read by the teams**: each page's views and the teams in the order they first opened it, and the latest searches. A person's reading is in their activity (People & logins, **Websites**), and each team's report gets the figures (pages most read and when the team first opened them, searches, downloads, members numbered), left out of its inbox figures.
 - **A site's page** (click it on the Websites page): the password, the host (leave it at **None** to keep the site with the others on the start page; a host of its own, one of the app's `WEB_HOSTS` with its DNS pointing at the app, is only for a site that should stand apart, and giving a site the web's own host takes the start page's place), the front page, the switch, and every page with whether it is on the site now. Delete a site there too.
 
 ### 5.18 Drive: each team's products and shared files

@@ -535,6 +535,18 @@ def portal_host():
     return next((h for h in getattr(settings, "WEB_HOSTS", []) if h not in taken), "")
 
 
+def portal_url():
+    """The start page's full address, for links from the other hosts (the app drawer's Web tile)."""
+    h = portal_host()
+    return f"{'https' if settings.PRODUCTION else 'http'}://{h}/" if h else settings.PUBLIC_URL.rstrip("/") + "/web/"
+
+
+def open_to_teams():
+    """Whether participants can open any site (switched on, with a password)."""
+    from . import reqcache
+    return reqcache.memo("web_open", lambda: Site.objects.filter(active=True).exclude(password="").exists())
+
+
 def root_of(request):
     """Where the web's start page is, as this request reaches it: "/" on the web's own host,
     else /web/ (or the web's host, from a site on a host of its own)."""

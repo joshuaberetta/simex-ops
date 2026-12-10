@@ -918,6 +918,9 @@ def apps(v, request):
     def tile(key, name, url, icon, n=0):
         return {"key": key, "name": name, "url": url, "icon": icon, "n": n}
 
+    from . import website
+    web_tile = ("web", "Web", website.portal_url(), "web") if website.open_to_teams() else None  # the scenario websites' start page
+
     tiles = []
     if member and answered.single_mailbox():  # one mailbox: their own (the team's mail comes there too)
         tiles += [tile("me", "Mail", "/inbox/me/", "mail", _unread(member.team, member)),
@@ -928,6 +931,8 @@ def apps(v, request):
             tiles.append(tile("chat", "Messenger", "/chat/", "chat", messenger.unread_count(member) or 0))
         if assistant_tile:
             tiles.append(tile(*assistant_tile))
+        if web_tile:
+            tiles.append(tile(*web_tile))
         tiles.append(tile("help", "Help", "/inbox/me/help/", "help"))
     elif member:
         tiles.append(tile("mail", f"{member.team.name} inbox", "/inbox/", "mail", _unread(member.team, None)))
@@ -940,6 +945,8 @@ def apps(v, request):
             tiles.append(tile("chat", "Messenger", "/chat/", "chat", messenger.unread_count(member) or 0))
         if assistant_tile:
             tiles.append(tile(*assistant_tile))
+        if web_tile:
+            tiles.append(tile(*web_tile))
         tiles.append(tile("help", "Help", "/inbox/help/", "help"))
     elif lead:
         tiles += [tile("mail", "My mail", "/inbox/", "mail", _unread(lead.team, lead)),
@@ -954,6 +961,8 @@ def apps(v, request):
                       tile("team_chat", f"{lead.team.name} chats", "/chat/team/", "chat_team")]
         if assistant_tile:
             tiles.append(tile(*assistant_tile))
+        if web_tile:
+            tiles.append(tile(*web_tile))
         if roleplay.has_role_plays(lead):
             tiles.append(tile("rp", "Role plays", "/inbox/rp/", "roleplay"))
         tiles.append(tile("help", "Help", "/inbox/help/", "help"))
@@ -969,6 +978,8 @@ def apps(v, request):
             tiles.append(tile("chat", "Messenger", "/chat/desk/", "chat", messenger_desk.attention_count()))
         if conf.flag("desk_injects"):
             tiles.append(tile("injects", "Injects", "/inbox/desk/injects/", "injects"))
+        if web_tile:
+            tiles.append(tile(*web_tile))
         if desk_p and roleplay.has_role_plays(desk_p):
             tiles.append(tile("rp", "Role plays", "/inbox/rp/", "roleplay"))
         tiles.append(tile("help", "Help", "/inbox/desk/help/", "help"))
