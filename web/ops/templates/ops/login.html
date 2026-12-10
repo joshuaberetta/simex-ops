@@ -17,6 +17,7 @@
   <button class="btn primary">Sign in</button>
   {% if remembered %}<div class="login-remembered"><p class="muted">Or continue as a login already signed in on this device:</p>
     {% for o in remembered %}<button class="btn" form="switch-{{ o.pk }}">{{ o.name }}{% if o.what %} <small class="muted">· {{ o.what }}</small>{% endif %}</button>{% endfor %}</div>{% endif %}
+  <p class="login-foot">{% include "ops/_builtby.html" %}</p>
   <p class="login-foot">Open source under the AGPL-3.0. <a href="{{ SOURCE_URL }}" target="_blank" rel="noopener">Source code on GitHub</a></p>
 </form>
 {% for o in remembered %}<form method="post" action="/login/switch/" id="switch-{{ o.pk }}" hidden>{% csrf_token %}<input type="hidden" name="to" value="{{ o.pk }}"><input type="hidden" name="next" value="{{ next }}"></form>{% endfor %}

@@ -227,6 +227,7 @@
       <div class="gm-side-team">{% icon "label" 18 %} {% if v.desk %}Persona desk · {% if me %}{{ me.name }}{% else %}ExCon{% endif %}{% elif v.leader_box %}{{ team.name }} · team leader{% elif v.member_box %}{{ v.owner.name }} · {{ team.name }}{% else %}{{ team.name }}{% endif %}</div>
       <p>Exercise mail for the UNDAC SIMEX. Not a real emergency. <a href="{{ base }}/help/" class="gm-link">How to use Mail</a>{% if not v.desk %} · <a href="{{ base }}/help/#glossary" class="gm-link">Glossary</a>{% endif %}</p>
       <p><button type="button" class="gm-link gm-light-btn" data-light-toggle aria-pressed="{% if light %}true{% else %}false{% endif %}" title="For a slow connection: pictures in messages load only when you ask, nothing is saved ahead, new mail is checked less often">{% if light %}Light mode is on (less data) · turn off{% else %}Slow connection? Light mode{% endif %}</button></p>
+      <p class="gm-source">{% include "ops/_builtby.html" %}</p>
       <p class="gm-source">Open source (AGPL-3.0). <a href="{{ SOURCE_URL }}" class="gm-link" target="_blank" rel="noopener">Source code</a></p>
     </div>
   </nav>{% endblock %}

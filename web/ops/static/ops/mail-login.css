@@ -55,6 +55,7 @@ button { font: inherit; }
 .sl-foot { width: 1040px; max-width: calc(100% - 32px); display: flex; justify-content: space-between; padding: 12px 8px 0; font-size: 12px;
   color: var(--ink2); }
 .sl-foot-links { display: flex; gap: 32px; }
+.sl-foot-left { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; }
 .sl-foot-links a { color: inherit; }
 
 /* two steps (script on); without script both fields show on one page */
@@ -78,3 +79,11 @@ html:not(.js) h1.sl-only-password, html:not(.js) .sl-chip, html:not(.js) .sl-act
   .sl-card { max-width: 100%; border-radius: 0; }
   .sl-foot { max-width: 100%; padding: 12px 24px; }
 }
+
+/* "Built by Kobo, in collaboration with OCHA / UNDAC" (templates/ops/_builtby.html) */
+.builtby { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.builtby a, .builtby span { display: inline-flex; align-items: center; gap: 6px; color: inherit; text-decoration: none; }
+.builtby a:hover { opacity: 0.75; }
+.builtby img { display: inline-block; height: 16px; width: auto; }
+.builtby .builtby-un img { height: 20px; }
+.builtby .builtby-sep { opacity: 0.4; }

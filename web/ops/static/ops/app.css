@@ -419,3 +419,13 @@ form.stack label { display: flex; flex-direction: column; gap: 4px; width: 100%;
 textarea.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; width: 100%; }
 .webedit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 16px; width: 100%; }
 .webedit-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+
+/* "Built by Kobo, in collaboration with OCHA / UNDAC" (templates/ops/_builtby.html) */
+.builtby { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.builtby a, .builtby span { display: inline-flex; align-items: center; gap: 6px; color: inherit; text-decoration: none; }
+.builtby a:hover { opacity: 0.75; }
+.builtby img { display: inline-block; height: 16px; width: auto; }
+.builtby .builtby-un img { height: 20px; }
+.builtby .builtby-sep { opacity: 0.4; }
+.login-foot .builtby { justify-content: center; }
+.login-foot .builtby-sep { display: none; }

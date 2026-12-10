@@ -142,7 +142,10 @@ figure figcaption { color: var(--slate); font-size: 0.92rem; margin-top: 12px; m
 .foot a { color: #fff; }
 .foot p { margin: 0; }
 .foot .note { grid-column: 1; color: #9eabbb; }
-.foot .links { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 20px; align-self: center; }
+.foot .credit { grid-column: 1; color: #c9d2de; }
+.foot .credit img { height: 18px; }
+.foot .credit .builtby-un img { height: 22px; }
+.foot .links { grid-column: 2; grid-row: 1 / span 3; display: flex; gap: 20px; align-self: center; }
 
 @media (max-width: 1000px) {
   .hero { grid-template-columns: minmax(0, 1fr); gap: 40px; padding-top: 48px; }
@@ -162,3 +165,11 @@ figure figcaption { color: var(--slate); font-size: 0.92rem; margin-top: 12px; m
   .foot .links { grid-column: 1; grid-row: auto; }
   .log li { grid-template-columns: 3.6em 1fr; padding-inline: 14px 12px; }
 }
+
+/* "Built by Kobo, in collaboration with OCHA / UNDAC" (templates/ops/_builtby.html) */
+.builtby { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.builtby a, .builtby span { display: inline-flex; align-items: center; gap: 6px; color: inherit; text-decoration: none; }
+.builtby a:hover { opacity: 0.75; }
+.builtby img { display: inline-block; height: 16px; width: auto; }
+.builtby .builtby-un img { height: 20px; }
+.builtby .builtby-sep { opacity: 0.4; }
