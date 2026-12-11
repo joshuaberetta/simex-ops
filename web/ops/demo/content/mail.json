@@ -1,0 +1,29 @@
+{
+  "_doc": "Mail that isn't an answer to an inject (ops/demo/seed.py). `at`: real minutes from the template's build. `from`: a login (a member writes from their own mailbox, the leader from theirs) or `p:<persona>` (the persona desk writing, to a team `t:<code>` or to other personas). `to` / `cc`: `t:<code>` a team, `m:<login>` a member's own mailbox, `p:tl-<code>` the team leader persona (what a member writes to their leader), `p:<persona>`. `reply_to`: the `key` of an earlier entry. `draft`: saved, never sent. `read` (logins who opened it), `star`, `labels`: what the receivers did with it.",
+  "mail": [
+    {"key": "a-hello", "at": -228, "from": "demo-a-tl", "to": ["t:a"], "subject": "Team A: who does what today",
+     "body": "Team,\n\nWelcome to Port Saline. For today:\n\n- Lukas: MECA focal point, the 16:00 meeting with me.\n- Amina and Rafael: water in the evacuation centres with the WASH cluster.\n- Mei: donors and information management (the 3W).\n\nWe write to the personas from the team address unless it's a personal contact. Copy me on anything sensitive.\n\nSamuel"},
+    {"key": "a-3w", "at": -190, "from": "demo-a-mei", "to": ["m:demo-a-amina", "m:demo-a-rafael"], "subject": "3W: please add what you do",
+     "body": "Hi both,\n\nI've started the 3W (who does what where) in our Drive, in Information management. Could you add your visits as you plan them?\n\nThanks,\nMei", "read": ["demo-a-amina"]},
+    {"key": "a-3w-re", "reply_to": "a-3w", "at": -176, "from": "demo-a-rafael", "to": ["m:demo-a-mei"], "subject": "Re: 3W: please add what you do",
+     "body": "Done for Harbour primary. Will add Dunmore Bay once Elias confirms the boats.\n\nRafa"},
+    {"key": "a-ask-amina", "at": -62, "from": "demo-a-lukas", "to": ["m:demo-a-amina"], "subject": "Figures for the 16:00 meeting tomorrow?",
+     "body": "Amina,\n\nFor tomorrow's meeting Dr Wren wants one page from us. Could you draft the water part (Harbour primary and whatever we get in Dunmore Bay) by 14:00 tomorrow? I'll do the rest.\n\nThanks,\nLukas"},
+    {"key": "a-leader-note", "at": -40, "from": "demo-a-tl", "to": ["m:demo-a-lukas"], "subject": "Governor's statement",
+     "body": "Lukas, good answer to Jonah on the water promise. Keep me copied if he pushes again.\n\nSamuel", "star": ["demo-a-lukas"]},
+    {"key": "a-to-leader", "at": -36, "from": "demo-a-amina", "to": ["p:tl-a"], "subject": "Boats tomorrow: OK for me to go?",
+     "body": "Samuel,\n\nElias offers boats to the harbour side at 08:00. Rafael, Mei and I would go with someone from the WASH cluster. Marek says boats count as movements, so I'll send him the plan tonight. OK with you?\n\nAmina"},
+    {"key": "a-to-leader-re", "reply_to": "a-to-leader", "at": -28, "from": "demo-a-tl", "to": ["m:demo-a-amina"], "subject": "Re: Boats tomorrow: OK for me to go?",
+     "body": "Yes, go, with life jackets and the satellite phone. Back on dry land by 10:00 for the tide, and call Lukas when you're out.\n\nSamuel"},
+    {"key": "a-draft", "at": -8, "from": "demo-a-amina", "to": ["p:security-adviser"], "subject": "Movement plan for tomorrow (boats)", "draft": true,
+     "body": "Marek,\n\nTeam A movement plan for tomorrow:\n\n- Who: Amina Okello, Rafael Ortiz, Mei Tanaka, one person from the WASH cluster\n- Where: Dunmore Bay harbour side, by Coastal Hands' boats from the Vellmar road end\n- Departure: 07:30 from MECA, boats at 08:00\n- Return: "},
+    {"key": "b-hello", "at": -220, "from": "demo-b-tl", "to": ["t:b"], "subject": "Team B today",
+     "body": "Team B: Ana is our MECA focal point. Kofi and Chloé, Vellmar. Omar, logistics and the airport. Hannah"},
+    {"key": "pp-wash-meca", "at": -150, "from": "p:wash-cluster", "to": ["p:meca-director"], "subject": "Water trucks: two broken down",
+     "body": "Talia,\n\nTwo of our six water trucks are broken down at the civic hall. Could MECA's mechanics look at them today? Without them we can't serve the Dunmore Bay centres tomorrow.\n\nPriya"},
+    {"key": "pp-wash-meca-re", "reply_to": "pp-wash-meca", "at": -132, "from": "p:meca-director", "to": ["p:wash-cluster"], "subject": "Re: Water trucks: two broken down",
+     "body": "Priya, our mechanics will be at the civic hall at 17:00. Talia"},
+    {"key": "pp-gov-press", "at": -75, "from": "p:governor-office", "to": ["p:courier-press"], "cc": ["t:a"], "subject": "The Governor's visit tomorrow",
+     "body": "Dear Nell,\n\nThe Governor visits Dunmore Bay tomorrow, starting at the stadium, with the international teams. Photographers welcome from 09:00.\n\nJonah Brisk"}
+  ]
+}

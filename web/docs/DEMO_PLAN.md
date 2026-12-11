@@ -856,7 +856,26 @@ Each step ends with the tests passing and something to look at.
    rename them.
 2. **The seed.** `ops/demo/content/`, `demo_seed`, then `--with-ai` and `demo_freeze` to make
    `ai.json`. Run locally with `DEMO_MODE=1` on one database and walk every role: this is the
-   demo's content, and the most work.
+   demo's content, and the most work. **In progress.** Done: the story and content (`content/story.md`,
+   `people.json`, `personas.json`, `injects.json` (30 injects, each team's conversation after
+   it), `mail.json`, `extras.json` (Messenger, Calendar, Drive, the MECA site, the Library, the
+   role play, learning)); `ops/demo/seed.py` `build()` and `manage.py demo_seed`, which play the
+   story in time order on the seed's clock (`ops/demo/clock.py`: `timezone.now` and the models'
+   `default=timezone.now` pointed at it), signing in as each person with a test `Client` and
+   posting to the app's own endpoints (rows by hand only for the injects, the learning setup
+   and the role play); `ops/demo/rebase.py` (`shift`, `to`; written ahead of step 4, the
+   screenshots need it too); `ops/demo/files.py` (made-up PDFs, spreadsheets, Word files);
+   `tests/test_demo_seed.py` (what the seed makes, the history's times, the visitor's unread
+   mail, the Network, every role's pages render) and the rebase tests in `test_demo.py`. It
+   builds in about 3 s: `DEMO_MODE=1 DATABASE_URL=sqlite:////tmp/demo.db manage.py migrate`
+   then `manage.py demo_seed`. The team leaders are ExCon, never participants, so they write
+   only to their team and members; the replies to personas come from members (Lukas Berg,
+   Deputy Team Leader, speaks for Team A). **Still to do:** `--with-ai` and `demo_freeze`
+   (`ai.json`, keyed by stable seed keys: injects' serials, teams' codes, mail.json keys, file
+   names, not ids or sha256s, as the generated spreadsheets and Word files differ by their
+   timestamps on each build) and loading it; until then the instance's AI loop would analyse
+   the seed's ~30 replies in every sandbox, so step 3 must not ship before it. Walk every role
+   in a browser and tune the story; refuse renaming the role logins (guard).
 2b. **The screenshots.** `manage.py screenshots` and the shot list (§12), retaking the landing
    page's and the manual's pictures from the seed.
 3. **The AI limits.** `ai.under_cap(purpose)` with the per-sandbox, per-purpose and daily caps (per

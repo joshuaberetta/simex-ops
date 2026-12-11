@@ -162,3 +162,45 @@ def test_cookie_names_come_from_settings():
     assert accounts.COOKIE == settings.LOGINS_COOKIE == settings.COOKIE_PREFIX + "simex_logins"
     assert views_inbox.SIGNED_OUT == settings.SIGNED_OUT_COOKIE
     assert settings.SESSION_COOKIE_NAME.startswith(settings.COOKIE_PREFIX)
+
+
+# --- moving an exercise in time (ops/demo/rebase.py) --------------------------------------------
+
+def test_rebase_moves_every_real_time():
+    import datetime as dt
+    from datetime import timedelta
+    from django.utils import timezone
+    from ops.demo import rebase
+    from ops.models import ExerciseDay, Inject, Mail, Setting, Team
+    t = timezone.now()
+    inj = Inject.objects.create(mel_id="R1", send_at=t, status="scheduled", scenario_dt="2031-10-14T15:00")
+    mail = Mail.objects.create(team=Team.objects.get(code="a"), subject="x", created_at=t, sim_at=t)
+    for d in (1, 2):
+        ExerciseDay.objects.create(date=dt.date(2030, 1, d), start=dt.time(8), end=dt.time(17))
+    Setting.objects.create(key="sim_anchor_real", value=t.isoformat())
+    Setting.objects.create(key="sim_anchor", value="2031-10-14T15:00:00")
+    rebase.shift(timedelta(days=1, hours=2), days=1)
+    inj.refresh_from_db(); mail.refresh_from_db()
+    assert inj.send_at == mail.created_at == t + timedelta(days=1, hours=2)
+    assert mail.sim_at == t + timedelta(days=1, hours=2)  # every DateTimeField: Mail.sim_at moves with its real anchor
+    assert inj.scenario_dt == "2031-10-14T15:00"  # scenario text stays
+    assert sorted(ExerciseDay.objects.values_list("date", flat=True)) == [dt.date(2030, 1, 2), dt.date(2030, 1, 3)]
+    assert conf.get("sim_anchor_real") == (t + timedelta(days=1, hours=2)).isoformat()
+    assert conf.get("sim_anchor") == "2031-10-14T15:00:00"
+
+
+def test_rebase_covers_every_model_with_times():
+    from django.apps import apps
+    from ops.demo import rebase
+    covered = {m for m, dts, _ in rebase.date_models() if dts}
+    for model in apps.get_app_config("ops").get_models():
+        if any(f.get_internal_type() == "DateTimeField" for f in model._meta.concrete_fields):
+            assert model in covered, model
+
+
+def test_every_time_setting_is_rebased_or_known_not_real():
+    from ops.demo import rebase
+    timelike = re.compile(r"(_at$|_real$|_days$|time|date|tick|^sim_|_minutes$|_lead$)")
+    for key in conf.DEFAULTS:
+        if timelike.search(key):
+            assert key in rebase.SETTINGS or key in rebase.NOT_REAL, f"rebase.SETTINGS or NOT_REAL: {key}"

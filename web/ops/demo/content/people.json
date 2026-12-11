@@ -1,0 +1,25 @@
+{
+  "_doc": "The demo's people (ops/demo/seed.py). Made-up names, .invalid addresses. `login` is the username of each one's login; the role picker (§5) finds them by it, never by id.",
+  "teams": [
+    {"code": "a", "name": "Team A", "people": [
+      {"login": "demo-a-tl", "name": "Samuel Adeyemi", "role": "tl"},
+      {"login": "demo-a-amina", "name": "Amina Okello", "visitor": true},
+      {"login": "demo-a-lukas", "name": "Lukas Berg", "team_role": "Deputy Team Leader"},
+      {"login": "demo-a-mei", "name": "Mei Tanaka"},
+      {"login": "demo-a-rafael", "name": "Rafael Ortiz", "known_as": "Rafa"}
+    ]},
+    {"code": "b", "name": "Team B", "people": [
+      {"login": "demo-b-tl", "name": "Hannah Lindqvist", "role": "tl"},
+      {"login": "demo-b-omar", "name": "Omar Haddad"},
+      {"login": "demo-b-ana", "name": "Ana Sousa", "team_role": "Deputy Team Leader"},
+      {"login": "demo-b-kofi", "name": "Kofi Mensah"},
+      {"login": "demo-b-chloe", "name": "Chloé Martin"}
+    ]}
+  ],
+  "others": [
+    {"login": "demo-desk", "name": "Jordan Pike", "role": "desk"},
+    {"login": "demo-rp", "name": "Nadia Petrov", "role": "rp"},
+    {"login": "demo-trainer", "name": "Elena Rossi", "role": "trainer", "team": "a"}
+  ],
+  "excon": {"login": "demo-excon", "first_name": "Demo", "last_name": "ExCon"}
+}
