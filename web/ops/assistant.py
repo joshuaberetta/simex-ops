@@ -33,14 +33,13 @@ Runs on request in a thread of the web process; each model call is an AiCall (pu
 import base64
 import logging
 import re
-import threading
 from datetime import timedelta
 
 from django.conf import settings
 from django.db.models import Q, Sum
 from django.utils import timezone
 
-from . import ai, answered, conf, file_text, kb, simclock, website
+from . import ai, answered, conf, file_text, kb, simclock, website, threads
 from .access import leader_of, participant_of
 from .models import (AiCall, AssistantChat, AssistantFile, AssistantTurn, DriveFile, DriveVersion, KbDocument, Mail,
                      MailAttachment, Person, Site, Team, WebPage)
@@ -811,7 +810,7 @@ def start(chat, question, files=()):
     chat.save(update_fields=["title", "updated_at"])
     if RUN_INLINE:
         return run(turn.id)
-    threading.Thread(target=_thread, args=(turn.id,), daemon=True).start()
+    threads.start(_thread, turn.id)
     return turn
 
 

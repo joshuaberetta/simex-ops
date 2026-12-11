@@ -122,7 +122,19 @@ CHANNEL_MODES = {"email": "Email (Resend)", "inapp": "SimexOS Mail (in-app inbox
 FRESH = {"paused", "live_armed", "scheduler_tick"}
 
 
+def _locked():
+    """The settings the public demo holds (ops/demo/guard.py); none outside it."""
+    from django.conf import settings
+    if not settings.DEMO_MODE:
+        return {}
+    from .demo import guard
+    return guard.locked()
+
+
 def get(key):
+    lock = _locked()
+    if key in lock:
+        return lock[key]
     if key not in FRESH and reqcache.active():  # once per web request (ops/reqcache.py)
         return _all().get(key, DEFAULTS.get(key, ""))
     value = Setting.objects.filter(key=key).values_list("value", flat=True).first()
@@ -134,6 +146,7 @@ def _read_all():
     for key, value in Setting.objects.values_list("key", "value"):
         if value is not None:
             out[key] = value
+    out.update(_locked())
     return out
 
 
@@ -148,6 +161,8 @@ def get_all():
 
 
 def put(key, value):
+    if key in _locked():
+        return  # the demo holds it (ops/demo/guard.py)
     Setting.objects.update_or_create(key=key, defaults={"value": value})
     reqcache.clear()
 

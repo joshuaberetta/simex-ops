@@ -95,6 +95,30 @@ AI_REGION = env("AWS_REGION", "us-east-1")
 AI_MODEL_FAST = env("AI_MODEL_FAST")  # default: Claude Haiku 5.5 (us.anthropic.claude-haiku-5-5 on Bedrock)
 AI_MODEL_DEEP = env("AI_MODEL_DEEP")  # default: Claude Sonnet 5.5
 
+# The public demo (ops/demo/, web/docs/DEMO_PLAN.md): a separate deployment where each visitor
+# gets a sandbox of a made-up exercise. Off (production, the tests' defaults): nothing changes.
+DEMO_MODE = env("DEMO_MODE", "0") == "1"
+DEMO_MAX_SANDBOXES = int(env("DEMO_MAX_SANDBOXES", "40"))  # live at once
+DEMO_POOL = int(env("DEMO_POOL", "6"))  # built ahead, waiting for a visitor
+DEMO_IDLE_MINUTES = int(env("DEMO_IDLE_MINUTES", "60"))
+DEMO_MAX_HOURS = float(env("DEMO_MAX_HOURS", "4"))
+DEMO_AI_CALLS = int(env("DEMO_AI_CALLS", "60"))  # model calls per sandbox
+DEMO_AI_DAILY_USD = float(env("DEMO_AI_DAILY_USD", "5"))  # the whole instance, per day
+DEMO_PER_IP_HOUR = int(env("DEMO_PER_IP_HOUR", "4"))  # new sandboxes per IP address per hour
+DEMO_MAX_UPLOAD_MB = int(env("DEMO_MAX_UPLOAD_MB", "2"))
+DEMO_SANDBOX_MB = int(env("DEMO_SANDBOX_MB", "25"))  # files per sandbox, in all
+DEMO_TOOL_TURNS = int(env("DEMO_TOOL_TURNS", "4"))  # model turns of a tool loop
+DEMO_ADMIN_PASSWORD = env("DEMO_ADMIN_PASSWORD")
+# Before the names of the cookies set on the parent domain (the session, the logins remembered,
+# signed out, the demo's sandbox), so another instance on a sibling host (the demo, demo_) doesn't
+# fight production's. csrftoken and simex_light are host-only, never sent to a sibling: unprefixed.
+COOKIE_PREFIX = env("COOKIE_PREFIX", "")
+if not re.match(r"^[A-Za-z0-9_]*$", COOKIE_PREFIX):
+    raise SystemExit("COOKIE_PREFIX: letters, digits and underscores only.")
+LOGINS_COOKIE = COOKIE_PREFIX + "simex_logins"  # ops/accounts.py
+SIGNED_OUT_COOKIE = COOKIE_PREFIX + "simex_signed_out"  # views_inbox.SIGNED_OUT
+DEMO_COOKIE = COOKIE_PREFIX + "simex_demo"  # the visitor's sandbox (ops/demo/)
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -108,6 +132,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "ops.middleware.HealthCheck",
     "ops.middleware.HostRename",
+    "ops.demo.guard.Middleware",  # DEMO_MODE only: what the demo refuses (ops/demo/guard.py)
     "ops.reqcache.Middleware",  # a memo for one request (ops/reqcache.py)
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
@@ -138,6 +163,7 @@ TEMPLATES = [{
         "ops.context.whatsnew",
         "ops.context.sim",
         "ops.context.accounts",
+        "ops.context.demo",
     ]},
 }]
 WSGI_APPLICATION = "simex.wsgi.application"
@@ -170,7 +196,7 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 STORAGES = {"staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage" if PRODUCTION
                             else "django.contrib.staticfiles.storage.StaticFilesStorage"}}
 
-DATA_UPLOAD_MAX_MEMORY_SIZE = 50 * 1024 * 1024
+DATA_UPLOAD_MAX_MEMORY_SIZE = (DEMO_MAX_UPLOAD_MB + 1 if DEMO_MODE else 50) * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 5000
 
@@ -178,8 +204,9 @@ SESSION_COOKIE_AGE = 14 * 24 * 3600
 # ops. and mail. share one session (cookie on their parent domain), so signing in on either works
 # for both. Its own cookie name, so host-only cookies from before can't shadow it.
 _parent = _host.split(".", 1)[-1]
+SESSION_COOKIE_NAME = COOKIE_PREFIX + "sessionid"
 if MAIL_HOST and MAIL_HOST != _host and _parent.count(".") and MAIL_HOST.endswith("." + _parent):
-    SESSION_COOKIE_DOMAIN, SESSION_COOKIE_NAME = _parent, "simex_session"
+    SESSION_COOKIE_DOMAIN, SESSION_COOKIE_NAME = _parent, COOKIE_PREFIX + "simex_session"
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = PRODUCTION
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 X_FRAME_OPTIONS = "SAMEORIGIN"  # email previews are sandboxed iframes on our own pages

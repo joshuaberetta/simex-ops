@@ -37,6 +37,9 @@ def _public(host):
 
 def fetch(url):
     """(bytes, content type) of a public web address. Raises FetchError."""
+    from django.conf import settings
+    if settings.DEMO_MODE:  # the public demo fetches nothing from the web (ops/demo/guard.py)
+        raise FetchError("not in the demo")
     for _ in range(MAX_REDIRECTS + 1):
         parts = urlsplit(url)
         if parts.scheme not in ("http", "https") or not parts.hostname:

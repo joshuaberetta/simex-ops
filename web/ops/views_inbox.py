@@ -108,7 +108,7 @@ class ThrottledLogin(LoginView):
 
 # Set on sign-out: on this device the home-screen app (which starts at a sign-in link) no longer
 # signs back in by itself, so a shared phone doesn't open the last person's mail.
-SIGNED_OUT = "simex_signed_out"
+SIGNED_OUT = settings.SIGNED_OUT_COOKIE  # COOKIE_PREFIX + "simex_signed_out"
 
 
 class SignOut(LogoutView):

@@ -17,7 +17,7 @@ from django.db import connection
 from django.db.models import Q
 from django.utils import timezone
 
-from . import conf, logins, mailer, notices, render
+from . import conf, logins, mailer, notices, render, threads
 from .models import Event, Message, Person, Response, ResponseAttachment, audit
 
 log = logging.getLogger("simex.inbound")
@@ -321,11 +321,11 @@ _fetchers_lock = threading.Lock()
 
 def _fetch_worker():
     while True:
-        response_id = _fetch_queue.get()
+        job = _fetch_queue.get()  # fetch(response_id), bound to its sandbox (fetch_async)
         try:
-            fetch(response_id)
+            job()
         except Exception:
-            log.exception("fetch of received email %s failed", response_id)
+            log.exception("fetch of received email failed")
         finally:
             connection.close()
 
@@ -333,10 +333,8 @@ def _fetch_worker():
 def fetch_async(response_id):
     with _fetchers_lock:
         while len(_fetchers) < FETCH_WORKERS:
-            t = threading.Thread(target=_fetch_worker, daemon=True, name=f"fetch-{len(_fetchers)}")
-            t.start()
-            _fetchers.append(t)
-    _fetch_queue.put(response_id)
+            _fetchers.append(threads.start(_fetch_worker, name=f"fetch-{len(_fetchers)}"))
+    _fetch_queue.put(threads.bound(lambda: fetch(response_id)))  # in the sandbox that queued it (ops/demo/)
 
 
 def catch_up():

@@ -68,7 +68,12 @@ def _ai_on():
     return ai.enabled()
 
 
-WHEN = {"drafts": _ai_on}
+def _not_demo():  # refused in the public demo (ops/demo/guard.py)
+    from django.conf import settings
+    return not settings.DEMO_MODE
+
+
+WHEN = {"drafts": _ai_on, "recordings": _not_demo}
 
 
 def menu(path, tab="", badges=None):

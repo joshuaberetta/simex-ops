@@ -27,12 +27,11 @@ Runs on request in a thread of the web process, the deep model; each call an AiC
 import difflib
 import logging
 import re
-import threading
 
 from django.db.models import Q
 from django.utils import timezone
 
-from . import ai, conf, desk, kb, names, roleplay, suggest
+from . import ai, conf, desk, kb, names, roleplay, suggest, threads
 from .models import (DeskChat, DeskChatTurn, Inject, KbDocument, Mail, NpcProfile, Person, RolePlay, Sender,
                      Team)
 from .render import fill, team_ctx
@@ -937,7 +936,7 @@ def start(chat, question, scope):
     chat.save(update_fields=["title", "updated_at"])
     if RUN_INLINE:
         return run(turn.id)
-    threading.Thread(target=_thread, args=(turn.id,), daemon=True).start()
+    threads.start(_thread, turn.id)
     return turn
 
 

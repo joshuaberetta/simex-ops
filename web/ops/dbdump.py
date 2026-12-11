@@ -19,13 +19,14 @@ import os
 import shutil
 import socket
 import subprocess
-import threading
 import time
 from datetime import datetime, timedelta
 
 from django.conf import settings
 from django.db import connection
 from django.utils import timezone
+
+from . import threads
 
 KEY = "dbdump_running"
 STALE = timedelta(minutes=2)  # a running dump that hasn't written for this long has gone
@@ -150,8 +151,7 @@ def stream(state):
     p = subprocess.Popen(command(), env=_env(), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                          stderr=subprocess.PIPE)
     errbuf = []
-    reader = threading.Thread(target=lambda: errbuf.append(p.stderr.read()), daemon=True)
-    reader.start()
+    reader = threads.start(lambda: errbuf.append(p.stderr.read()), close_db=False)
 
     def progress(n):
         state.update(size=n, touched_at=timezone.now().isoformat())

@@ -8,11 +8,10 @@ import logging
 import mimetypes
 import os
 import tempfile
-import threading
 import zipfile
 from pathlib import PurePosixPath
 
-from . import notices
+from . import notices, threads
 from .importer import LOCKED
 from .models import Attachment, AttachmentImport, Inject, audit
 
@@ -75,7 +74,7 @@ def start(upload, user=""):
     if RUN_INLINE:
         run(job.id, path)
     else:
-        threading.Thread(target=run, args=(job.id, path), daemon=True, name=f"docs-{job.id}").start()
+        threads.start(run, job.id, path, name=f"docs-{job.id}")
     return job
 
 

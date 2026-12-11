@@ -34,13 +34,12 @@ deep model; each model call is an AiCall (purpose "suggest") under the daily cap
 import json
 import logging
 import re
-import threading
 from datetime import timedelta
 
 from django.db.models import Q
 from django.utils import timezone
 
-from . import ai, inbound, kb, memory, names, roleplay, simclock
+from . import ai, inbound, kb, memory, names, roleplay, simclock, threads
 from .models import Inject, KbDocument, Mail, NpcProfile, ReplySuggestion, RolePlay, RolePlaySlot
 from .render import fill, sender_by_local, team_ctx
 
@@ -669,7 +668,7 @@ def start(response, thread="", prompt="", user=""):
     s = ReplySuggestion.objects.create(response=response, thread=thread or "", prompt=(prompt or "")[:2000], user=str(user or "")[:150])
     if RUN_INLINE:
         return run(s.id)
-    threading.Thread(target=_thread, args=(s.id,), daemon=True).start()
+    threads.start(_thread, s.id)
     return s
 
 

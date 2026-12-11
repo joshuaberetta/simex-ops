@@ -15,13 +15,12 @@ SimexOS AI's write-up following that day's instructions (their structure differs
 editable, printed from the browser. ExCon only (views_days.py).
 """
 import logging
-import threading
 from datetime import datetime, timedelta
 
 from django.db.models import Q
 from django.utils import timezone
 
-from . import ai, conf, notices, reqcache
+from . import ai, conf, notices, reqcache, threads
 from .models import (CalendarEvent, DayReport, DriveVersion, ExerciseDay, LoginEvent, Mail, MailAction, Message, Person,
                      Response, Team)
 
@@ -340,7 +339,7 @@ def start(day, user=""):
     if RUN_INLINE:
         write(rep.id)
     else:
-        threading.Thread(target=_thread, args=(rep.id,), daemon=True).start()
+        threads.start(_thread, rep.id)
     return rep
 
 

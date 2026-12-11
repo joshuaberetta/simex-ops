@@ -34,7 +34,7 @@
       {% if g.team and g.people %}<a class="small" href="/people/slips/?team={{ g.team.id }}" target="_blank">sign-in slips</a>{% endif %}
     </span>
   </summary>
-  {% if g.team and g.unshared and not g.team.is_test %}<form method="post" action="/people/logins/email/" class="inline">{% csrf_token %}<input type="hidden" name="team" value="{{ g.team.id }}"><input type="hidden" name="reply_to" value="{{ login_reply_to }}"><button class="btn small" data-confirm="Email new passwords, with their QR codes, to the {{ g.unshared }} {{ g.label }} people whose login isn't shared yet (those with a personal email)?">Email logins not shared yet</button></form>{% endif %}
+  {% if not demo_mode and g.team and g.unshared and not g.team.is_test %}<form method="post" action="/people/logins/email/" class="inline">{% csrf_token %}<input type="hidden" name="team" value="{{ g.team.id }}"><input type="hidden" name="reply_to" value="{{ login_reply_to }}"><button class="btn small" data-confirm="Email new passwords, with their QR codes, to the {{ g.unshared }} {{ g.label }} people whose login isn't shared yet (those with a personal email)?">Email logins not shared yet</button></form>{% endif %}
   <table class="list">
   <thead><tr><th colspan="7" title="Team member: participant. Team leader: ExCon, one per team. Persona desk: ExCon, no team, writes as the personas in SimexOS Mail. The personal email gets the login emails and the injects also sent by email.">Name · email channel · personal email · known as · team · role · team role (members) · active · login</th></tr></thead>
   {% for p in g.people %}
@@ -60,7 +60,7 @@
       {% if p.user.is_active %}<button class="link" name="action" value="deactivate">disable</button>{% else %}<button class="link" name="action" value="activate">enable</button>{% endif %}
     {% else %}<button class="link" name="action" value="create">create login</button>{% endif %}
   </form>
-  {% if p.user and p.user.is_active %}{% if p.personal_email %}<form method="post" action="/people/logins/email/" class="inline">{% csrf_token %}<input type="hidden" name="person" value="{{ p.id }}"><input type="hidden" name="reply_to" value="{{ login_reply_to }}"><button class="link" data-confirm="Email {{ p.name }} a new password, with the QR code, at {{ p.personal_email }}? Their current password and slips stop working.">email login</button></form>{% endif %}
+  {% if p.user and p.user.is_active %}{% if not demo_mode and p.personal_email %}<form method="post" action="/people/logins/email/" class="inline">{% csrf_token %}<input type="hidden" name="person" value="{{ p.id }}"><input type="hidden" name="reply_to" value="{{ login_reply_to }}"><button class="link" data-confirm="Email {{ p.name }} a new password, with the QR code, at {{ p.personal_email }}? Their current password and slips stop working.">email login</button></form>{% endif %}
   <form method="post" action="/people/{{ p.id }}/shared/" class="inline">{% csrf_token %}{% if p.login_shared_at %}<button class="link" name="shared" value="0" title="Mark this login as not given out">unmark</button>{% else %}<button class="link" name="shared" value="1" title="The login was given out by hand (a printed slip)">mark shared</button>{% endif %}</form>{% endif %}
   <form method="post" action="/people/{{ p.id }}/delete/" class="inline">{% csrf_token %}<button class="link" data-confirm="Delete {{ p.name }} and their login?">delete</button></form></td></tr>
   {% empty %}<tr><td class="muted small">Nobody in {{ g.label }} yet.</td></tr>
@@ -123,7 +123,7 @@ The <b>Test team</b> receives test runs and test sends; give yourself a login in
 
 </section>
 <section class="col-side">
-<form method="post" action="/people/logins/email/" class="card form" id="login-emails">{% csrf_token %}
+{% if not demo_mode %}<form method="post" action="/people/logins/email/" class="card form" id="login-emails">{% csrf_token %}
   <h3>Email logins</h3>
   <p class="small">Sends each person, at their <b>personal email</b>, their username, a <b>new password</b>, the QR code and sign-in link of their slip, and how to get started in SimexOS Mail. It marks the login shared. The new password replaces the old one: printed slips stop working.</p>
   <p class="small">{{ login_stats.shared }} shared · <b>{{ login_stats.unshared }} not shared</b>{% if login_stats.no_email %} · <span class="warn">{{ login_stats.no_email }} without a personal email</span>{% endif %} <span class="muted">(Test team left out)</span></p>
@@ -132,7 +132,7 @@ The <b>Test team</b> receives test runs and test sends; give yourself a login in
   <label>Answers go to <input name="reply_to" type="email" value="{{ login_reply_to }}" placeholder="optional: ExCon's address"></label>
   <label>Note added to the email <textarea name="note" rows="3" placeholder="optional, e.g. when and where the exercise starts"></textarea></label>
   <button class="btn primary" data-confirm="Email logins with new passwords now?">Email logins</button>
-</form>
+</form>{% endif %}
 <form method="post" action="/people/import/" enctype="multipart/form-data" class="card form" id="import">{% csrf_token %}
   <h3>Import a roster</h3>
   <p class="small">A spreadsheet (.xlsx) or CSV with a header row: <code>Name</code>, <code>Email</code> (their personal email), <code>Team</code> (<code>A</code> or <code>Team A</code>), optionally <code>Role</code> (<code>tl</code>) and <code>Known as</code> (a nickname, or the name they use face to face). People already here (same email, or same name) get the personal email and team; the others are added as team members. You see the plan before anything changes.</p>

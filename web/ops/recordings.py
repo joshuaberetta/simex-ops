@@ -16,12 +16,11 @@ Its reading sees only the transcript, the team's name and the kind of conversati
 play's script or outcomes (tests/test_roleplay.py scans this module)."""
 
 import logging
-import threading
 
 from django.db.models import F, Sum
 from django.utils import timezone
 
-from . import ai, conf, notices, transcribe
+from . import ai, conf, notices, transcribe, threads
 from .models import Recording
 
 log = logging.getLogger(__name__)
@@ -216,7 +215,7 @@ def start_read(rec):
     rec.save(update_fields=["read_status"])
     if ai.RUN_INLINE:
         return read(rec)
-    threading.Thread(target=read, args=(rec,), daemon=True).start()
+    threads.start(read, rec)
 
 
 # --- reports, clearing -------------------------------------------------------------------------------

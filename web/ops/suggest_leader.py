@@ -20,13 +20,12 @@ model call is an AiCall (purpose "suggest_tl") under the daily cap. Settings →
 
 import logging
 import re
-import threading
 from datetime import timedelta
 
 from django.db.models import Q
 from django.utils import timezone
 
-from . import ai, conf, kb, simclock
+from . import ai, conf, kb, simclock, threads
 from .models import Attachment, Inject, KbDocument, LeaderSuggestion, Mail, Person, RolePlaySlot
 from .render import fill, leader_persona, team_ctx
 
@@ -371,7 +370,7 @@ def start(leader, thread, mail, prompt=""):
                                         prompt=(prompt or "")[:2000])
     if RUN_INLINE:
         return run(s.id)
-    threading.Thread(target=_thread, args=(s.id,), daemon=True).start()
+    threads.start(_thread, s.id)
     return s
 
 

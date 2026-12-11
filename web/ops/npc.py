@@ -18,7 +18,6 @@ import logging
 import math
 import random
 import re
-import threading
 import uuid
 from datetime import timedelta
 
@@ -27,7 +26,7 @@ from django.db import transaction
 from django.db.models import F, Q
 from django.utils import timezone
 
-from . import ai, conf, days, delivery, inbound, memory, names, notices
+from . import ai, conf, days, delivery, inbound, memory, names, notices, threads
 from . import render as rnd
 from .models import Inject, Message, NpcProfile, NpcReply, NpcSandbox, Response, Sender, Team, audit
 
@@ -958,4 +957,4 @@ def _start(fn, arg):
             fn(arg)
         finally:
             connection.close()
-    threading.Thread(target=go, daemon=True).start()
+    threads.start(go)

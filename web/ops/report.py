@@ -7,14 +7,13 @@ web process, like the exercise summary; ExCon edits each section before printing
 import json
 import logging
 import re
-import threading
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
 from django.db.models import F, Q
 from django.utils import timezone
 
-from . import ai, inbound, notices, recordings, render, web_reads
+from . import ai, inbound, notices, recordings, render, web_reads, threads
 from .models import (AiCall, DocumentAnalysis, Event, ExerciseReport, Grade, Inject, InjectDraft, Mail, MailAction, MailLabel, Message,
                      Person, PushSubscription, Report, Response,
                      RubricCriterion, Team)
@@ -837,7 +836,7 @@ def start(kind, include_ai_written=False, user=""):
     if ai.RUN_INLINE:
         _write_all(ex.id)
     else:
-        threading.Thread(target=_thread, args=(_write_all, ex.id), daemon=True).start()
+        threads.start(_thread, _write_all, ex.id)
     return ex
 
 
@@ -847,7 +846,7 @@ def rewrite(rep):
     rep.save(update_fields=["status", "error", "updated_at"])
     if ai.RUN_INLINE:
         return write(rep.id)
-    threading.Thread(target=_thread, args=(write, rep.id), daemon=True).start()
+    threads.start(_thread, write, rep.id)
 
 
 def _thread(fn, arg):

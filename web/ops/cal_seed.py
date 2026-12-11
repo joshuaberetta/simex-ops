@@ -12,14 +12,13 @@ evidence mail belongs to or is addressed to (CalendarSeedItem.allowed): teams ne
 """
 
 import logging
-import threading
 from datetime import datetime, timedelta
 
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
-from . import addresses, ai, calendar, notices, render as rnd, simclock
+from . import addresses, ai, calendar, notices, render as rnd, simclock, threads
 from .models import (CalendarAttendee, CalendarEvent, CalendarSeed, CalendarSeedItem, Mail, Person, Sender, Team)
 
 log = logging.getLogger(__name__)
@@ -384,7 +383,7 @@ def start(user, team_ids=(), since=None, until=None, include_seeded=False):
     inline = ai.RUN_INLINE if RUN_INLINE is None else RUN_INLINE
     if inline:
         return run(seed.id)
-    threading.Thread(target=_thread, args=(seed.id,), daemon=True).start()
+    threads.start(_thread, seed.id)
     return seed
 
 

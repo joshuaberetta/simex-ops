@@ -8,4 +8,6 @@ class OpsConfig(AppConfig):
     def ready(self):
         from . import accounts, activity  # noqa: F401  (auth signals: sign-in log, logins remembered here)
         from . import reqcache
-        reqcache.connect()  # a request's memo empties when a Setting, Sender, Team or Person changes
+        reqcache.connect()
+        from . import demo
+        demo.connect()  # the public demo: a new connection starts in the current sandbox (ops/demo/)  # a request's memo empties when a Setting, Sender, Team or Person changes

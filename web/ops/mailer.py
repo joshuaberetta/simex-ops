@@ -37,6 +37,8 @@ class ResendMailer:
 
     def send(self, payload, idem_key):
         """POST /emails with an idempotency key; returns the Resend email id."""
+        if config.DEMO_MODE:  # the public demo sends no email of any kind (ops/demo/guard.py)
+            raise SendError("The demo sends no email.")
         for attempt in range(4):
             self._wait()
             try:
@@ -153,10 +155,18 @@ def payload(msg, attachments, headers=None):
 
 
 _mailer = None
+_demo = None
 
 
 def get():
+    """The mailer. In the public demo (DEMO_MODE) always one that only records, whatever is
+    configured or set: nothing leaves the box (ops/demo/guard.py)."""
     global _mailer
+    if config.DEMO_MODE:
+        global _demo
+        if _demo is None:
+            _demo = LogMailer()
+        return _demo
     if _mailer is None:
         _mailer = (ResendMailer(config.RESEND_API_KEY, config.RESEND_MIN_INTERVAL)
                    if config.MAILER == "resend" and config.RESEND_API_KEY else LogMailer())

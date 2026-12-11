@@ -34,7 +34,7 @@ from django.conf import settings
 from django.db.models import F, Max, Sum
 from django.utils import timezone
 
-from . import checks, conf, inbound, notices
+from . import checks, conf, inbound, notices, threads
 from .render import fill
 from .models import (DELIVERY_MODES, AiCall, AiGrade, AiReport, Inject, InjectDraft, InjectReview, ReplyAnalysis, Response,
                      RubricCriterion, Sender, Team)
@@ -1008,7 +1008,7 @@ def start_summary(kind, user=""):
     rep = AiReport.objects.create(kind=kind, user=str(user or ""))
     if RUN_INLINE:
         return run_summary(rep.id)
-    threading.Thread(target=_summary_thread, args=(rep.id,), daemon=True).start()
+    threads.start(_summary_thread, rep.id)
     return rep
 
 
@@ -1241,7 +1241,7 @@ def start_draft(**kw):
     d = InjectDraft.objects.create(**kw)
     if RUN_INLINE:
         return run_draft(d.id)
-    threading.Thread(target=_draft_thread, args=(d.id,), daemon=True).start()
+    threads.start(_draft_thread, d.id)
     return d
 
 

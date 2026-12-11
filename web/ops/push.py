@@ -19,6 +19,8 @@ from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
+from . import threads
+
 log = logging.getLogger(__name__)
 RUN_INLINE = False  # tests: no background thread
 _sender = None  # tests: set_sender(fake); fake(subscription_info, data) -> HTTP status
@@ -108,10 +110,8 @@ def _run(fn, args):
         return fn(*args)
     with _workers_lock:
         while len(_workers) < WORKERS:
-            t = threading.Thread(target=_work, daemon=True, name=f"push-{len(_workers)}")
-            t.start()
-            _workers.append(t)
-    _queue.put((fn, args))
+            _workers.append(threads.start(_work, name=f"push-{len(_workers)}"))
+    _queue.put((threads.bound(fn), args))  # each push in the sandbox that queued it (ops/demo/)
 
 
 def notify_people(person_ids, data, app="mail"):

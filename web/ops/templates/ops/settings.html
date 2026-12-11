@@ -14,7 +14,7 @@
   <label class="chk"><input type="checkbox" name="team_to_team" value="1" {% if cfg.team_to_team == '1' %}checked{% endif %}> teams may write to other teams (otherwise only to personas)</label>
   <label class="chk"><input type="checkbox" name="personal_mailboxes" value="1" {% if cfg.personal_mailboxes == '1' %}checked{% endif %}> each team member also has their own mailbox ("My mail", besides the team inbox): a copy of everything sent to the team, and personal mail between teammates and with their team leader, who can read it (read-only)</label>
   <label class="chk sub"><input type="checkbox" name="single_mailbox" value="1" {% if cfg.team_inbox == '0' %}checked{% endif %}> one mailbox per member: members see only their own mailbox, where the team's mail comes too (marked <b>Team</b>), with what their teammates answered; the team inbox is hidden from them but still gets everything, for the team leader, the persona desk, ExCon, SimexOS AI and the reports (needs own mailboxes, above)</label>
-  <label>Max attachments per message (MB) <input type="number" name="max_upload_mb" value="{{ cfg.max_upload_mb }}" min="1" class="narrow"></label>
+  <label>Max attachments per message (MB) <input type="number" name="max_upload_mb" value="{{ cfg.max_upload_mb }}" min="1" class="narrow"{% if demo_mode %} readonly title="Set for the whole demo"{% endif %}></label>
   <label class="chk"><input type="checkbox" name="offline_mail" value="1" {% if cfg.offline_mail == '1' %}checked{% endif %}> SimexOS Mail and Messenger work offline: what participants, team leaders and the persona desk open is kept on their device to read without a connection, and what they write offline waits in an Outbox until they're back online (cleared when they sign out)</label>
   <label class="chk"><input type="checkbox" name="drive_enabled" value="1" {% if cfg.drive_enabled == '1' %}checked{% endif %}> the teams' Drive: a shared space per team in SimexOS Mail for its products and files, with versions (<a href="/drive/">every team's Drive</a>)</label>
   <label>Conversations saved ahead for offline, per list <input type="number" name="offline_prefetch" value="{{ cfg.offline_prefetch }}" min="0" max="200" class="narrow">
@@ -34,12 +34,14 @@
   <h3>Calendar</h3>
   <label>Remind before an event (minutes) <input type="number" name="cal_lead" value="{{ cfg.cal_lead }}" min="0" max="1440" class="narrow">
     <span class="hint">Calendar pushes a reminder to the people of each calendar an event is on (and shows it in Mail) this long before it starts, in real minutes; the persona desk hears of its personas' meetings, and ExCon is told when a persona's meeting is about to start with nobody on the desk having it (0: no reminders).</span></label>
+  {% if not demo_mode %}
   <h3>Email channel</h3>
   <label>Default reply-to <input name="default_reply_to" value="{{ cfg.default_reply_to }}" placeholder="leave empty">
     <span class="hint">Leave empty: replies go to the persona's own address and appear on the Replies tab. An address here diverts them and they are not tracked.</span></label>
   <label>ExCon Bcc <input name="excon_bcc" value="{{ cfg.excon_bcc }}" placeholder="addresses, comma-separated"></label>
   <label>Default "Send test" address <input name="test_address" value="{{ cfg.test_address }}"></label>
   <label>Default test-run address pattern <input name="test_redirect" value="{{ cfg.test_redirect }}"></label>
+  {% endif %}
   <h3>Scheduler</h3>
   <label>Grace period (minutes) <input type="number" name="grace_minutes" value="{{ cfg.grace_minutes }}" min="0" class="narrow">
     <span class="hint">A scheduled inject found later than this (after an outage, or when its time passed while disarmed) is marked <i>overdue</i> instead of being sent.</span></label>
@@ -61,7 +63,7 @@
 </form>
 </section>
 <section class="col-side">
-<div class="card" id="channel">
+{% if not demo_mode %}<div class="card" id="channel">
   <h3>Delivery channel</h3>
   <p class="small">How injects reach the teams. <b>Email (Resend)</b> is the main flow. Switch to <b>SimexOS Mail</b> if email has problems
   (deliverability, quota, venue network blocking mail): every inject not yet sent then goes to the teams' in-app inboxes instead, and they
@@ -72,7 +74,7 @@
     <button class="btn {% if channel_mode == 'inapp' %}{% else %}danger{% endif %}">Apply</button>
   </form>
   <p class="hint">Before switching to SimexOS Mail: create participant logins (People &amp; logins → paste roster, print the credentials sheet) and give teams the address of this site.</p>
-</div>
+</div>{% endif %}
 <div class="card" id="sim">
   <h3>Simulation clock</h3>
   <p class="small">SimexOS Mail dates every message at the scenario's date and time instead of the real one, and shows a calendar and clock
@@ -111,7 +113,7 @@
     <label class="chk"><input type="checkbox" name="mail_review" value="1" {% if cfg.mail_review == '1' %}checked{% endif %}> beside each conversation on the persona desk and in the team leaders' mailboxes, a summary of it to date and an assessment of each email the team wrote, read again when a new email arrives (fast model; shown to the desk, the team's leader and ExCon, never to the teams)</label><br>
     <label class="chk"><input type="checkbox" name="desk_chat" value="1" {% if cfg.desk_chat == '1' %}checked{% endif %}> AI chat on the persona desk: the people on the desk ask SimexOS AI what has been said already, who a persona is and how to answer a team (deep model, on request; it reads the desk's and the teams' mail, the injects, the role plays and the Library)</label><br>
     <label class="chk"><input type="checkbox" name="tl_suggest" value="1" {% if cfg.tl_suggest == '1' %}checked{% endif %}> team leaders can ask for a suggested reply to their members' messages in their own mailbox (deep model, on request; from their team's mail, the injects and documents it has and the background guidance only)</label>
-    <label>Daily spending cap (USD, estimated) <input type="number" name="ai_daily_usd" value="{{ cfg.ai_daily_usd }}" min="0" step="0.5" class="narrow"></label>
+    <label>Daily spending cap (USD, estimated) <input type="number" name="ai_daily_usd" value="{{ cfg.ai_daily_usd }}" min="0" step="0.5" class="narrow"{% if demo_mode %} readonly title="Set for the whole demo"{% endif %}></label>
     <button class="btn small">Save</button>
   </form>
   <p class="small muted">Today: {{ ai_calls_today }} call{{ ai_calls_today|pluralize }}{% if ai_failed_today %}, <span class="err">{{ ai_failed_today }} failed</span>{% endif %},
@@ -128,7 +130,7 @@
     <button class="btn small">Save</button>
   </form>
 </div>
-<div class="card {% if cfg.live_armed == '1' %}live-card{% endif %}">
+{% if not demo_mode %}<div class="card {% if cfg.live_armed == '1' %}live-card{% endif %}">
   <h3>Live sending</h3>
   {% if cfg.live_armed == '1' %}
   <p><span class="pill live">ARMED</span> Scheduled injects go to participants at their send time.</p>
@@ -170,12 +172,13 @@
     {% if dump_db_size %}<p class="small muted">Database: {{ dump_db_size|filesizeformat }} (the dump is about that size, a little less).</p>{% endif %}
   {% endif %}
 </div>
+{% endif %}
 <div class="card" id="practice">
   <h3>Practice</h3>
   <p class="small">Before the exercise, let the teams try SimexOS Mail: a few built-in practice messages from a practice persona, answered by SimexOS AI or the persona desk, with tips on the setup page, a "How Mail works" card and the glossary on the Help page. No live arming needed; Start afresh clears it all.</p>
   <p class="small">{% if cfg.practice_mode == '1' %}<span class="status ok">practice is on</span>{% else %}<span class="muted">off</span>{% endif %} · <a href="/practice/">Practice and glossary</a></p>
 </div>
-<div class="card danger-zone" id="afresh">
+{% if not demo_mode %}<div class="card danger-zone" id="afresh">
   <h3>Start afresh before going live</h3>
   <p class="small">Clears everything the testing left behind, for every team: every mailbox (team inboxes, leaders', members' own, the persona desk), the replies with their AI analysis,
   persona answers, grades, the exercise summary and reports, test runs, notifications, and every delivery in the Log with its read and download figures, so the Dashboard starts from zero.
@@ -203,6 +206,7 @@
   <button class="btn small" data-domain-check>Check domain status</button>
   <pre class="domain small" hidden></pre>
 </div>
+{% endif %}
 </section>
 </div>
 {% endblock %}

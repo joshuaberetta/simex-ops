@@ -158,6 +158,12 @@ demo instance:
 Grep for `set_cookie(` and `COOKIES.get(` / `COOKIES[` to find them all. This also keeps a
 visitor signed in to production as they were.
 
+*As built (step 1):* only the cookies set on the parent domain are prefixed: the session
+(`SESSION_COOKIE_NAME`), `settings.LOGINS_COOKIE` (`simex_logins`), `settings.SIGNED_OUT_COOKIE`
+(`simex_signed_out`) and `settings.DEMO_COOKIE` (`simex_demo`). `csrftoken` and `simex_light` are
+host-only (no `Domain`), so production's never reach a demo host: they keep their names, and
+the nine scripts that read `csrftoken` don't change.
+
 ### Environment
 
 ```
@@ -841,7 +847,13 @@ Each step ends with the tests passing and something to look at.
 
 1. **Demo mode and the guard.** `DEMO_MODE`, `COOKIE_PREFIX`, the `DEMO_*` settings, `guard.py`,
    the mailer refusing, `ops/threads.py` replacing `threading.Thread(` (worth doing on its own).
-   The app with `DEMO_MODE=1` is then a locked-down single exercise.
+   The app with `DEMO_MODE=1` is then a locked-down single exercise. **Done** (`ops/demo/__init__.py`: `current`, `schema`,
+   `use`, the `connection_created` hook; `ops/demo/guard.py`: `VIEWS` and `PATHS` refused as 404s
+   by its middleware, `locked()` settings held by `conf.get` / `conf.put`, the buttons hidden by
+   the context `demo_mode`; `mailer.get()` always a log mailer and `ResendMailer.send` refusing;
+   `web_media.fetch` refusing; `ops/threads.py` `start` / `bound`, pools of workers queueing
+   `bound` jobs; `tests/test_demo.py`). Still to do with the role logins (step 2): refusing to
+   rename them.
 2. **The seed.** `ops/demo/content/`, `demo_seed`, then `--with-ai` and `demo_freeze` to make
    `ai.json`. Run locally with `DEMO_MODE=1` on one database and walk every role: this is the
    demo's content, and the most work.

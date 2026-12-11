@@ -13,6 +13,11 @@ def source(request):
     return {"SOURCE_URL": settings.SOURCE_URL}
 
 
+def demo(request):
+    """The public demo (ops/demo/): templates hide what it refuses (ops/demo/guard.py)."""
+    return {"demo_mode": True} if settings.DEMO_MODE else {}
+
+
 def whatsnew(request):
     """What's new (ops/whatsnew.py) for the signed-in login, lazily: only pages that show it ask."""
     user = getattr(request, "user", None)

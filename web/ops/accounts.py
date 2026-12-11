@@ -27,7 +27,7 @@ from django.middleware.csrf import rotate_token
 from django.utils.crypto import constant_time_compare, salted_hmac
 from django.utils.module_loading import import_string
 
-COOKIE = "simex_logins"
+COOKIE = settings.LOGINS_COOKIE  # COOKIE_PREFIX + "simex_logins"
 SALT = "ops.accounts"
 MAX = 6  # logins remembered in one browser
 
