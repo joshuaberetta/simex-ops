@@ -25,7 +25,10 @@ December 2026 (commit `4bfea23`). Check every module named here before relying o
 1. **A private sandbox per visitor** (not one shared demo reset on a timer). Nobody sees anyone
    else's typing, and nobody can wreck the demo for the next visitor.
 2. **A separate deployment**, the demo instance, with its own database. Never the production
-   app or database (the CLAUDE.md rule: a second exercise is a second deployment).
+   app or database (the CLAUDE.md rule: a second exercise is a second deployment). It runs on
+   **one DigitalOcean droplet** with Docker Compose, Postgres included, not on App Platform
+   with a managed database: the data is thrown away within hours, so it needs no managed
+   database, and a droplet costs a fraction of the three App Platform components.
 3. **AI on the cheapest model** (Claude Haiku 5.5 for both `AI_MODEL_FAST` and `AI_MODEL_DEEP`),
    with a hard cap on calls per sandbox and a small daily spend cap for the whole instance.
 4. **No sign-up.** A sandbox is tied to the browser by a signed cookie, and can't be reached any
@@ -54,7 +57,7 @@ is "SimexOS AI". The demo adds:
 humex.org (landing, production app)
    │  "Try the demo" → https://demo.humex.org/demo/
    ▼
-demo instance (its own DO app: web + worker, its own Postgres)
+demo instance (one droplet, Docker Compose: caddy + web + worker + postgres)
    │
    ├─ public schema: demo_sandbox (the registry), demo_template_version
    ├─ schema demo_tpl_<version>   the seeded template exercise (never served)
@@ -72,11 +75,11 @@ app's code doesn't change: it just runs with a different `search_path`. Dropping
 
 - **A `sandbox` column on every model:** about 100 models and every query in the app would
   change. Too much, and one forgotten filter leaks one visitor's data to another.
-- **A database per sandbox** (`CREATE DATABASE … TEMPLATE`): fast to copy, but DO's managed
-  Postgres limits databases and connections, and Django would need a connection per sandbox.
-- **A SQLite file per sandbox:** the container's filesystem lives in memory (that's what got the
-  web container killed during a database dump), so every sandbox would use RAM. SQLite also
-  allows one writer at a time while the web and the worker both write.
+- **A database per sandbox** (`CREATE DATABASE … TEMPLATE`): fast to copy, but Django would need
+  a connection per sandbox, and the connections would multiply with the visitors.
+- **A SQLite file per sandbox:** SQLite allows one writer at a time while the web and the worker
+  both write, and the tests' SQLite would then hide Postgres-only behaviour the production app
+  depends on (`SKIP LOCKED` claims in `delivery`).
 - **Schemas:** one database, one connection pool, the same SQL. Copying is
   `INSERT … SELECT` per table, and deleting is a single `DROP SCHEMA`.
 
@@ -84,14 +87,50 @@ app's code doesn't change: it just runs with a different `search_path`. Dropping
 
 ## 2. The demo instance
 
-A second DO app spec, `.do/app-demo.yaml`, from the same image. Like `app.yaml`, it holds no secrets.
-Two components:
+One DigitalOcean droplet (Ubuntu LTS, 2 GB to start; 4 GB if measuring shows it's short) running
+Docker Compose. Everything for it lives in `deploy/demo/` in this repo, with no secrets in git:
 
-- **web:** gunicorn as in production (gthread, one thread per worker). `apps-s-1vcpu-1gb`.
-- **worker:** `python manage.py run_scheduler --demo` (§7). One instance only. `apps-s-1vcpu-0.5gb`.
+- `docker-compose.yml`, four services, each `restart: unless-stopped`:
+  - **caddy:** the reverse proxy on ports 80 and 443, getting and renewing TLS certificates for
+    the three hosts by itself (`Caddyfile`). It passes `X-Forwarded-For` and
+    `X-Forwarded-Proto` (`SECURE_PROXY_SSL_HEADER` already reads the latter).
+  - **web:** the existing `web/Dockerfile`, gunicorn as in production (gthread, one thread per
+    worker; 3 workers to start), migrations and `demo_init` at start as the DO app does today.
+  - **worker:** the same image, `python manage.py run_scheduler --demo` (§7). One only.
+  - **postgres:** `postgres:17` (the Dockerfile's client is 17), data on a named volume, on the
+    Compose network only: never published on a host port. `shared_buffers` and
+    `max_connections` set for the droplet's size (the web's workers plus the worker's threads
+    plus a margin: 40 is plenty).
+- `.env.example`: every variable below, with the secrets blank. The real `.env` is on the droplet
+  only (`chmod 600`).
+- `Caddyfile`: the three hosts to `web:8000`; `/healthz` passed through.
+- `RUNBOOK.md`: setting the droplet up, deploying, looking at the logs, rebuilding the template,
+  what to do when the disk fills.
 
-Its own managed Postgres, the smallest size. Data is throwaway: no backups are needed beyond DO's
-own.
+**Setting the droplet up** (in the runbook, done once by hand):
+
+- SSH keys only, no password login; a non-root user in the `docker` group
+- the DO cloud firewall (or `ufw`): 22, 80 and 443 in, nothing else
+- `unattended-upgrades` for security updates, and a reboot window
+- Docker's log rotation (`max-size` in `daemon.json`), so logs can't fill the disk
+- DNS: the three hosts below as A records to the droplet's reserved IP
+- a free uptime check on `https://demo.humex.org/healthz` and DO's disk and memory alerts
+
+**Deploying:** a GitHub Actions workflow (`.github/workflows/demo-deploy.yml`), run by hand
+(`workflow_dispatch`) or on pushes to a `demo` branch, never on `main` (production's). It SSHes
+in with a deploy key kept as a repository secret and runs `git pull` and
+`docker compose up -d --build` in the checkout. The worker rebuilds the template if the version
+changed (§3, §7). If you'd rather not keep an SSH key in GitHub, the runbook's manual steps are the
+same two commands.
+
+**Backups:** none. The data is thrown away within hours, and the template is rebuilt from the repo.
+A droplet snapshot after setting it up saves redoing the runbook.
+
+**What the droplet changes against App Platform:** its disk is real disk, not memory, so files
+on it don't eat RAM. The database is on the same machine, so copying a sandbox is quick, and
+there's a superuser, so nothing in §3 is limited by what a managed database allows. In return,
+updates, the firewall and the deploys are ours, and one machine means no failover: fine for a
+demo.
 
 ### Hosts
 
@@ -135,7 +174,9 @@ ANTHROPIC_API_KEY=…                 # secret; a key with its own spend limit i
 AI_MODEL_FAST=claude-haiku-5-5
 AI_MODEL_DEEP=claude-haiku-5-5
 VAPID_PRIVATE_KEY=…                 # secret; its own key pair, not production's
-APP_PASSWORD=…                      # secret; the operator's own ExCon login in the template (§10)
+DATABASE_URL=postgres://simex:…@postgres:5432/simex   # secret; the Compose service
+POSTGRES_PASSWORD=…                 # secret; the same password, for the postgres service
+DEMO_ADMIN_PASSWORD=…               # secret; /demo/admin/ (§10)
 DEMO_MAX_SANDBOXES=40               # live at once
 DEMO_POOL=6                         # ready, waiting for a visitor
 DEMO_IDLE_MINUTES=60
@@ -241,8 +282,9 @@ The clock's anchor moves with real time, so scenario time keeps flowing from whe
 
 ## 4. The seed: a made-up exercise already under way
 
-`ops/demo/seed.py` (`manage.py demo_seed`, run only into a template schema; it refuses to run when
-`DEMO_MODE` is off or the `search_path` isn't a `demo_tpl_` schema). The content lives in
+`ops/demo/seed.py` (`manage.py demo_seed`). It refuses to run when `DEMO_MODE` is off, and on
+Postgres when the `search_path` isn't a `demo_tpl_` schema; on an empty local SQLite database
+(the screenshots, §12, and the tests) it runs as is. The content lives in
 `ops/demo/content/` as data files (YAML or JSON) and Markdown, read by the seed. Keep it out of the
 Python so a writer can edit the story without touching code.
 
@@ -307,7 +349,7 @@ be full without the demo calling the model. So:
    model call at all.
 
 Re-run when the story changes. A test checks that every seed key in `ai.json` still exists in the
-seed (§12).
+seed (§13).
 
 ### The visitor's people
 
@@ -539,7 +581,7 @@ same for everyone, fine).
 
 `BLOB_STORE=db`: a file's bytes stay in its row, in the sandbox's schema, so `DROP SCHEMA`
 deletes them too, and seed files are copied with the template (a few MB per sandbox: keep the
-seed's documents small). No Spaces bucket, no `BLOB_ROOT` on the container's in-memory disk.
+seed's documents small). No Spaces bucket, and no `BLOB_ROOT` files to clean up apart from the schema.
 Count bytes per sandbox on each upload (`registry.bytes`) and refuse beyond `DEMO_SANDBOX_MB`;
 refuse any single upload beyond `DEMO_MAX_UPLOAD_MB` (one check where `FileContent` rows are
 saved from an upload, and on the client so the visitor isn't kept waiting).
@@ -614,8 +656,8 @@ Drive, the Assistant, websites, practice mode, pacing, role play, learning, note
 ### Limits
 
 - `DEMO_PER_IP_HOUR` new sandboxes per IP address per hour; `DEMO_MAX_SANDBOXES` live at once.
-  The IP address comes from DO's `X-Forwarded-For` (the last hop DO adds, not the first value a
-  client can forge). Store only a salted hash.
+  The IP address comes from Caddy's `X-Forwarded-For` (the value Caddy adds, not one a client
+  sent: configure Caddy to overwrite the header rather than append to it). Store only a salted hash.
 - Request size: the existing `DATA_UPLOAD_MAX_MEMORY_SIZE` (50 MB) is far too big for the
   demo: set it from `DEMO_MAX_UPLOAD_MB` when `DEMO_MODE` is on.
 - Text fields: the app's own caps apply; check the composer and Messenger refuse very long
@@ -654,7 +696,109 @@ Drive, the Assistant, websites, practice mode, pacing, role play, learning, note
 
 ---
 
-## 12. Tests
+## 12. Screenshots from the seed: the landing page and the manual
+
+The landing page (26 pictures in `ops/static/ops/landing/`) and the manual and guides (in
+`ops/static/ops/manual/`) are screenshots of a made-up exercise, taken by hand. Every UI change
+or new feature leaves some of them out of date. The demo's seed is a made-up exercise with every
+screen full, so the pictures come from it instead, taken by a script.
+
+### What it is
+
+`manage.py screenshots` (`ops/demo/screenshots.py`), run by a developer, locally, never on the
+demo instance or production:
+
+1. Builds the seed into a fresh local database (SQLite, as the tests do; `DEMO_MODE=1`, so the
+   seed's own guard is satisfied, but **without** sandboxes: one database, one exercise) with
+   the frozen AI output (§4): no model call.
+2. Fixes the time: rebases the seed (§3) to a fixed moment (say, Tuesday 10:40 in
+   `EXERCISE_TZ`) and freezes the clock there, so "12 min ago", the simulation clock and the
+   calendar's "today" are the same on every run. The scheduler doesn't run; injects stay as the
+   seed left them.
+3. Starts the app (`runserver` in a thread, `DEBUG=0` with static files served) and drives it with
+   Playwright (preinstalled in the cloud sessions; a dev dependency locally).
+4. For each shot in the list, signs in as its role (the role logins of §5, by username),
+   opens its page, does its steps, waits, and saves the picture.
+5. Writes WebP files over the old ones, at the size the list says.
+6. Prints what changed (by a perceptual hash, so a pixel's antialiasing isn't a change), for the
+   developer to look at before committing.
+
+### The shot list: `ops/demo/shots.py`
+
+One entry per picture, data only:
+
+```python
+Shot("inbox", role="member", path="/inbox/", size=(1000, 389), scale=2,
+     out="landing/inbox.webp", hide=["#simex-clock .real"], wait="[data-row]"),
+Shot("network", role="excon", path="/dashboard/network/?screen=1", size=(1000, 611), scale=2,
+     out="landing/network.webp", settle=4.0),   # the force layout settles
+Shot("reply", role="member", path="/inbox/", steps=[click("[data-row]:first-child"),
+     click("[data-act=reply]"), type_("#compose .rte", "We'll send the assessment team…")],
+     out="landing/reply.webp", clip="#thread"),
+Shot("phones", out="landing/phones.webp", compose=[    # several shots side by side, in phone frames
+     phone("member", "/inbox/"), phone("member", "/chat/"), phone("rp", "/inbox/rp/")]),
+```
+
+- **`role`**: one of the role logins. Members' pictures show only simulation time, as members see
+  it.
+- **`size` and `scale`**: the CSS viewport and the device scale (2 for the landing page's
+  pictures). The output's pixel size never changes by accident, so the `width` / `height` in
+  `landing.html` stay right. A test checks that each landing picture's size matches its
+  `<img>` attributes.
+- **`steps`**: clicks, typing, hovering, scrolling, opening a menu: enough to show a composer
+  open or a drawer out. A step that finds nothing fails the run with the shot's name.
+- **`clip`**: a selector to crop to; `hide`: selectors hidden first; `wait`: a selector to wait
+  for; `settle`: seconds to wait for animations and layouts.
+- **`theme`** (light or dark) and **`light_mode`** (SimexOS Mail's low-bandwidth mode) where a
+  shot needs them.
+- **`compose`**: several shots put together with Pillow (already a dependency, `web_media`):
+  phones side by side in a simple frame, a page with a panel beside it. The frames are drawn in
+  code, never a phone maker's artwork.
+
+Every picture now on the landing page and in the manual gets an entry, under its current file name,
+so `landing.html` and the Markdown don't change. A new feature adds a shot, and the seed data it
+needs (§4).
+
+### Making the pictures steady
+
+The same seed and the same code must give the same pictures:
+
+- the clock frozen (above), and the browser's too (Playwright's clock, so `Date.now()` in
+  mail.js and the calendar agrees)
+- random choices seeded: the seed's, the network layout's starting positions (`network.js` takes a
+  seed from a `?seed=` or a `data-` attribute when set, for the screenshots only), avatar colours
+  already come from `Sender.colour`
+- animations and transitions off (a style injected: `*{animation:none!important;transition:none!important}`),
+  the caret hidden
+- fonts loaded before the shot (`document.fonts.ready`)
+- the demo bar (§5) hidden: the pictures show SimexOS, not the demo
+- no service worker registered, no pushes, no polling during the shot (the pages' JS checks a
+  `window.SIMEX_SHOT` flag the script sets, or the poll is simply let run against a frozen database)
+
+### Where else the pictures go
+
+- `ops/static/ops/manual/`: the manual's and guides' pictures (`MANUAL.md`, `DESK_GUIDE.md`,
+  `LEADER_GUIDE.md`, `PARTICIPANT_GUIDE.md`), by the same list.
+- The landing page's `og:image` (the network picture) comes out at 1200×630 as a shot of its own.
+- Later, if useful: a GIF or short video of the tour (§5), from the same steps.
+
+### When to run it
+
+By hand, after a UI change or a new feature: `manage.py screenshots` (all), or
+`manage.py screenshots inbox network` (some). It takes a few minutes. Not in CI: the pictures are
+committed files, and an image diff in every pull request would be noise. A test (on SQLite, no
+browser) checks that every shot's role exists in the seed, every `out` file exists and every
+landing picture's size matches its `<img>`.
+
+### Order
+
+The seed (§14 step 2) is all it needs: the screenshots can come before the sandboxes, the worker
+and the instance, and give the seed its first real use. Build the shot list as the seed grows, and
+retake the landing page's pictures from it as soon as the seed covers them.
+
+---
+
+## 13. Tests
 
 The tests run on SQLite, and schemas are Postgres-only. So split:
 
@@ -691,7 +835,7 @@ each deploy of the demo, and in CI if there is one with a Postgres service):
 
 ---
 
-## 13. The order to build it in
+## 14. The order to build it in
 
 Each step ends with the tests passing and something to look at.
 
@@ -700,7 +844,9 @@ Each step ends with the tests passing and something to look at.
    The app with `DEMO_MODE=1` is then a locked-down single exercise.
 2. **The seed.** `ops/demo/content/`, `demo_seed`, then `--with-ai` and `demo_freeze` to make
    `ai.json`. Run locally with `DEMO_MODE=1` on one database and walk every role: this is the
-   demo's content, and the most work. Screenshots for the landing page can come from it.
+   demo's content, and the most work.
+2b. **The screenshots.** `manage.py screenshots` and the shot list (§12), retaking the landing
+   page's and the manual's pictures from the seed.
 3. **The AI limits.** `ai.under_cap(purpose)` with the per-sandbox, per-purpose and daily caps (per
    database for now), the fast persona timing, the friendly refusals.
 4. **Sandboxes.** The registry, the template build, the copy, the rebase, the middleware, the
@@ -710,23 +856,27 @@ Each step ends with the tests passing and something to look at.
    deploys.
 6. **The way in.** `/demo/`, the role picker, the demo bar on every base, the tour, the phone
    hand-off, `/demo/admin/`.
-7. **The instance.** `.do/app-demo.yaml`, the database, DNS for the three hosts, the API key with
-   its spend limit, VAPID keys. Deploy, try it on a computer and a phone, then add the button on
-   the landing page (production).
+7. **The instance.** `deploy/demo/` (Compose, Caddyfile, `.env.example`, runbook), the droplet
+   set up by the runbook, DNS for the three hosts, the deploy workflow, the API key with its spend
+   limit, VAPID keys. Deploy, try it on a computer and a phone, then add the button on the
+   landing page (production).
 
-## 14. Keeping it alive
+## 15. Keeping it alive
 
 - `CLAUDE.md` and `web/README.md` get a paragraph on the demo: the module, `DEMO_MODE`, the rule
   that a new feature with data worth showing adds some to the seed, a new model holding times is
   rebased (automatic), a new thread goes through `ops/threads.py`, a new cache goes through the
   default caches, a new way of sending outside the box is refused by the guard.
 - `web/docs/MANUAL.md` doesn't need it (it's for exercises), but the README's deployment section
-  should say how to run the demo instance (`.do/app-demo.yaml`, its env, `/demo/admin/`).
+  should say how to run the demo instance (`deploy/demo/RUNBOOK.md`, its env, `/demo/admin/`),
+  and how to retake the screenshots (`manage.py screenshots`).
+- A UI change people will see: retake the pictures it touches. A new feature: a shot for it, and
+  the seed data to fill it.
 - The seed's `VERSION` is bumped whenever the story or `ai.json` changes.
 - What's new: no entry needed (exercise users don't see the demo). The landing page's features
   list mentions it.
 
-## 15. Open questions for the owner
+## 16. Open questions for the owner
 
 1. **The demo's content in this repo.** The rule is "no exercise content in git" and the websites'
    content never here. The demo's story is made-up and generic like `practice.MESSAGES` and the
