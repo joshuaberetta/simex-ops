@@ -76,8 +76,10 @@ Compose) in `../deploy/demo/` with its `RUNBOOK.md` and `.env.example`; the oper
   SQLite (one exercise, no sandboxes): `DEMO_MODE=1 DATABASE_URL=sqlite:////tmp/demo.db
   python manage.py migrate`, then `... demo_seed`, `runserver`, and open `/demo/`.
 - SimexOS AI's readings of it are frozen in `ops/demo/content/ai.json`: after changing the story,
-  on a fresh database, `DEMO_MODE=1 python manage.py demo_seed --with-ai` (a real key), then
-  `demo_freeze`, and bump `ops/demo/seed.py` `VERSION`.
+  on a fresh database, `DEMO_MODE=1 DEMO_AI_CALLS=100000 DEMO_AI_DAILY_USD=50 python manage.py
+  demo_seed --with-ai` (a real key, or `AI_PROVIDER=bedrock` with an AWS SSO session; about 150
+  calls), then `demo_freeze`. Bump `ops/demo/seed.py` `VERSION` before that run if at all: it is
+  part of the fingerprint ai.json is matched by (the template's version already follows the files).
 - The sandboxes' tests need Postgres: `DATABASE_URL=postgres://... python -m pytest -q
   ops/tests/test_demo_pg.py` before each deploy of the demo.
 

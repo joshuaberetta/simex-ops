@@ -946,7 +946,10 @@ Each step ends with the tests passing and something to look at.
 
 - **2b, the screenshots** (§12): Playwright isn't installed in this environment; the seed is
   ready for them.
-- **`ai.json`**: needs a run with a real key (step 2).
+- ~~`ai.json`~~ made (Bedrock through AWS SSO, 144 calls, about $0.60 estimated, no failure):
+  204 readings (every reply, rubric suggestions, inject reviews, documents, 57 conversations'
+  notes, 15 persona memories, the desk's readings, the exercise summary and the three reports);
+  a fresh build loads them all and leaves SimexOS AI nothing to read of the seed.
 - Trying the whole demo in a browser, on a computer and a phone.
 
 ## 15. Keeping it alive
