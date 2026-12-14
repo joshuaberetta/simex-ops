@@ -150,6 +150,30 @@ def test_a_thread_runs_in_the_sandbox_that_started_it():
     assert seen == ["abcd1234", "abcd1234", None]
 
 
+def test_a_thread_started_while_a_template_is_built_runs_in_it():
+    seen = []
+    with demo.in_schema("demo_tpl_abc123"):
+        job = threads.bound(lambda: seen.append(demo.search_path()))
+    threads.start(job, close_db=False).join()
+    threads.start(lambda: seen.append(demo.search_path()), close_db=False).join()
+    assert seen == ["demo_tpl_abc123", "public"]
+
+
+def test_the_seed_pushes_nothing_with_or_without_a_key(settings):
+    """The template is built in push.quiet(): with a VAPID key the seed's chat pushes would add
+    RoomState rows, and ai.json's fingerprint (made without one) would no longer match."""
+    from ops import push
+    settings.VAPID_PRIVATE_KEY = "a-key"
+    try:
+        push.set_sender(lambda info, data: 201)
+        assert push.sending()
+        with push.quiet():
+            assert not push.sending()
+        assert push.sending()
+    finally:
+        push.set_sender(None)
+
+
 def test_sandbox_ids_are_checked_before_they_name_a_schema():
     assert demo.schema("abcd1234") == "sbx_abcd1234"
     for bad in ("", "x", "ABCD1234", "abcd1234; drop", "abcd-1234", None):
