@@ -25,8 +25,7 @@
       <a href="#roadmap">Roadmap</a>
     </nav>
     <div class="signin">
-      <a href="{{ mail_url }}">SimexOS Mail</a>
-      <a class="btn" href="{{ excon_url }}">Exercise control sign-in</a>
+      <a class="btn" href="{{ demo_url }}">Try the demo</a>
     </div>
   </div>
 </header>
@@ -37,7 +36,7 @@
     <h1>Run, watch and review a humanitarian simulation from one place.</h1>
     <p class="lede">SimexOS is the exercise control system for field-coordination simulations such as the UNDAC SIMEX. It sends the injects on time; gives every team its own mail, chat, calendar, drive and the scenario's websites; lets a persona desk, role players and AI personas answer as the government, the clusters and the press; and shows exercise control what each team is doing while it happens.</p>
     <p class="lede">When the exercise ends, every message has already been read, and the debrief reports are drafted.</p>
-    {% if demo_url %}<p><a class="btn try" href="{{ demo_url }}">Try the demo</a> <span class="try-note">Your own copy of a made-up exercise under way: no sign-up.</span></p>{% endif %}
+    <p><a class="btn try" href="{{ demo_url }}">Try the demo</a> <span class="try-note">Your own copy of a made-up exercise under way: no sign-up.</span></p>
   </div>
 
   <figure class="log" aria-label="An extract of an exercise log">
@@ -497,7 +496,7 @@
     {% endfor %}
   </div>
 </section>
-{% if demo_url %}<section class="wrap try-end"><p><a class="btn try" href="{{ demo_url }}">Try the demo</a> Be a team member, the persona desk and exercise control in a made-up exercise, in your browser.</p></section>{% endif %}
+<section class="wrap try-end"><p><a class="btn try" href="{{ demo_url }}">Try the demo</a> Be a team member, the persona desk and exercise control in a made-up exercise, in your browser.</p></section>
 </main>
 
 <footer class="foot">
@@ -505,7 +504,7 @@
     <p><strong>SimexOS</strong> is open source under the AGPL-3.0. <a href="{{ SOURCE_URL }}">Source code on GitHub</a></p>
     <p class="credit">{% include "ops/_builtby.html" with white=1 %}</p>
     <p class="note">The screenshots show a made-up exercise: the country, people and organisations are fictional.</p>
-    <p class="links"><a href="{{ mail_url }}">SimexOS Mail</a><a href="{{ excon_url }}">Exercise control sign-in</a></p>
+    <p class="links"><a href="{{ demo_url }}">Try the demo</a></p>
   </div>
 </footer>
 </body>

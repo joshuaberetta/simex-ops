@@ -44,10 +44,10 @@ def test_its_screenshots_are_there():
         assert os.path.getsize(os.path.join(root, f"{name}.webp")) < 300 * 1024, name
 
 
-def test_try_the_demo_only_when_there_is_one(settings):
+def test_the_page_links_only_to_the_demo(settings):
     _on(settings)
-    c = Client(HTTP_HOST="humex.org")
-    assert "Try the demo" not in c.get("/").content.decode()
-    settings.DEMO_URL = "https://demo.humex.org/demo/"
-    page = c.get("/").content.decode()
-    assert page.count('href="https://demo.humex.org/demo/"') == 2
+    page = Client(HTTP_HOST="humex.org").get("/").content.decode()
+    assert page.count('href="https://demo.humex.org/demo/"') == 4  # header, hero, the end, footer
+    assert '/login/"' not in page and '/inbox/"' not in page and "Exercise control sign-in" not in page
+    settings.DEMO_URL = "https://demo.example/demo/"
+    assert 'href="https://demo.example/demo/"' in Client(HTTP_HOST="humex.org").get("/").content.decode()

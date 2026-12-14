@@ -8,6 +8,8 @@ from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_safe
 
 # What is coming, from the SimexOS project's backlog. Plain words for the public page.
+DEMO_URL = "https://demo.humex.org/demo/"
+
 ROADMAP = [
     ("Next", [
         ("Run it at the venue", "A local server for exercises with no reliable internet: the whole system on one "
@@ -36,7 +38,7 @@ def landing(request):
     # No request in the context: the app's context processors (which read the database) stay out.
     return HttpResponse(render_to_string("ops/landing.html", {
         "roadmap": ROADMAP, "SOURCE_URL": settings.SOURCE_URL,
-        "excon_url": settings.PUBLIC_URL.rstrip("/") + "/login/",
-        "mail_url": (settings.MAIL_URL or settings.PUBLIC_URL.rstrip("/") + "/inbox") + "/",
-        "demo_url": getattr(settings, "DEMO_URL", ""),  # the public demo's start page (DEMO_PLAN.md §11): "" no button
+        # the public demo's start page (DEMO_PLAN.md §11): the page's only way in; exercises sign in
+        # at their own addresses, never linked from here
+        "demo_url": getattr(settings, "DEMO_URL", "") or DEMO_URL,
     }))
