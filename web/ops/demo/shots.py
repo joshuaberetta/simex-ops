@@ -76,10 +76,11 @@ SHOTS = [
     landing("slips", "excon", "/people/slips/", 833),
     landing("gov", "excon", "/web/meca/", 1250),
     landing("doc_d", "excon", "/documents/4/", 1222),  # Team A's draft situation report
-    landing("assistant", "member", "/assistant/", 1306, needs="an Assistant chat with a drafted report"),
-    landing("suggest", "desk", "/inbox/desk/", 1333, needs="a Suggest a reply draft"),
-    landing("hub", "excon", "/web/", 1250, needs="a reports portal site"),
-    landing("recording", "excon", "/recordings/", 1250, needs="a recorded call"),
+    landing("assistant", "member", "/assistant/c/1/", 1306, settle=1.5),
+    landing("suggest", "desk", "/inbox/desk/", 1333, settle=1.5,
+            steps=(("click", "text=The Governor wants a statement from your team"),)),
+    landing("hub", "excon", "/web/kestrel-hub/", 1250),
+    landing("recording", "excon", "/recordings/1/", 1250),
     Shot("phones", out="landing/phones.webp", out_size=(2512, 1380), phones=(
         ("member", "/inbox/", ()),
         ("member", "/chat/", (("click", "button:has-text('OK')"),) + ROOM_A),
@@ -90,12 +91,12 @@ SHOTS = [
     manual("pacing", "excon", "/injects/pacing/"),
     manual("signature", "member", "/inbox/signature/"),
     manual("desk_memory", "desk", "/inbox/desk/", steps=(("goto_first", "a[href^='/inbox/desk/t/']"),)),
-    manual("recording", "excon", "/recordings/", needs="a recorded call"),
-    manual("record", "rp", "/inbox/rp/", size=(585, 1266), scale=1.5, mobile=True, needs="a recording role play"),
-    manual("assistant", "member", "/assistant/", size=(1600, 1044), needs="an Assistant chat"),
-    manual("assistant_phone", "member", "/assistant/", size=(585, 1266), scale=1.5, mobile=True, needs="an Assistant chat"),
+    manual("recording", "excon", "/recordings/1/"),
+    manual("record", "rp", "/inbox/rp/slot/1/record/", size=(585, 1266), scale=1.5, mobile=True),
+    manual("assistant", "member", "/assistant/c/1/", size=(1600, 1044), settle=1.5),
+    manual("assistant_phone", "member", "/assistant/c/1/", size=(585, 1266), scale=1.5, mobile=True, settle=1.5),
     manual("assistants", "excon", "/assistants/", size=(1600, 1222)),
-    manual("assistants_chat", "excon", "/assistants/", size=(1600, 1222), needs="an Assistant chat"),
+    manual("assistants_chat", "excon", "/assistants/c/1/", size=(1600, 1222)),
     manual("assistants_settings", "excon", "/assistants/settings/", size=(1600, 1222)),
 ]
 

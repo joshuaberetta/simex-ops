@@ -125,3 +125,15 @@ def make(spec):
     else:
         data = spec.get("text", "").encode()
     return name, TYPES.get(ext, "application/octet-stream"), data
+
+
+def silent_wav(seconds=1.0, rate=8000):
+    """A short silence, as a WAV file (a recording's audio in the seed)."""
+    import wave
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(1)
+        w.setframerate(rate)
+        w.writeframes(b"\x80" * int(rate * seconds))
+    return buf.getvalue()

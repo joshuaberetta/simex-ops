@@ -10,6 +10,7 @@ search_path (ops/demo/__init__.py).
 - dropping one: DROP SCHEMA ... CASCADE, then its registry row"""
 
 import hashlib
+from pathlib import Path
 import logging
 
 from django.core.management import call_command
@@ -32,6 +33,9 @@ def version():
     for p in sorted(seed.CONTENT.iterdir()):
         if p.is_file():
             h.update(p.name.encode() + p.read_bytes())
+    here = Path(__file__).resolve().parent  # the code that builds it too: a changed seed builds anew
+    for name in ("seed.py", "files.py", "frozen.py", "clock.py"):
+        h.update(name.encode() + (here / name).read_bytes())
     return h.hexdigest()[:12]
 
 

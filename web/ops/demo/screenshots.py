@@ -60,8 +60,8 @@ def build(tmp, port, out=print):
     # the scheduler "ran" a moment ago (ExCon's status bar), at the frozen time
     from .. import simclock
     subprocess.run(manage + ["shell", "-c", "from ops import conf; conf.put('scheduler_tick', "
-                             f"{(simclock.parse(AT)).isoformat()!r})"], env=env, check=True, cwd=WEB,
-                   capture_output=True)
+                             f"{(simclock.parse(AT)).isoformat()!r}); conf.put('recordings_enabled', '1')"],
+                   env={**env, "SIMEX_SHOT_NOW": simclock.parse(AT).isoformat()}, check=True, cwd=WEB, capture_output=True)
     return db
 
 

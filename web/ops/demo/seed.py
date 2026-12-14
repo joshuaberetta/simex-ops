@@ -453,23 +453,47 @@ class _Seed:
     # --- what ExCon set up before the exercise ---------------------------------------------------
 
     def website(self):
+        """The made-up sites: MECA's government portal and a reports portal for the response."""
+        x = content("extras.json")
+        self._site(x["site"], menu=[{"title": "Home", "page": "home/"},
+                                    {"title": "Situation note 2", "page": "reports/situation-note-2/"},
+                                    {"title": "Evacuation centres", "page": "data/evacuation-centres/"}])
+        self._site(x["portal"], menu=[{"title": "Updates", "page": "home/"}])
+
+    def _site(self, spec, menu):
         from .. import website_edit
         from ..models import WebPage
-        spec = content("extras.json")["site"]
-        site = website_edit.create_site(spec["key"], spec["name"], theme=spec["theme"], user="seed")
+        site = website_edit.create_site(spec["key"], spec["name"], theme=spec["theme"], tagline=spec.get("tagline", ""),
+                                        user="seed")
         site.password = spec["password"]
         site.save()
         for p in spec["pages"]:
             path = (p["slug"].strip("/") + "/") if p["slug"] else "home/"
             data = {"path": path, "kind": p["kind"], "format": "html", "title": p["title"], "body": p["body"]}
+            if p.get("meta"):
+                data["meta"] = p["meta"]
             if p.get("release_serial"):
                 data["release"] = {"serial": p["release_serial"]}
             page = WebPage.objects.filter(site=site, path=path).first()
             page = website_edit.save_page(site, data, user="seed", page=page)
             website_edit.set_status(page, True, user="seed")
-        website_edit.set_menu(site, "main", [{"title": "Home", "page": "home/"},
-                                             {"title": "Situation note 2", "page": "reports/situation-note-2/"},
-                                             {"title": "Evacuation centres", "page": "data/evacuation-centres/"}], user="seed")
+        website_edit.set_menu(site, "main", menu, user="seed")
+
+    def recording(self):
+        """A recorded meeting (ops/recordings.py), made by Team A's trainer: its transcript is the
+        story's; SimexOS AI reads it with the rest (demo_seed --with-ai). Written as a row: the app
+        makes recordings only from a phone's recorder or an upload. Its audio is a short silence."""
+        from ..models import CalendarEvent, Recording
+        spec = content("extras.json")["recording"]
+        ev = CalendarEvent.objects.filter(title=spec["event"]).first()
+        who = self.people[spec["by"]]
+        audio = files.silent_wav(1.0)
+        Recording.objects.create(
+            filename="meca-meeting-day1.wav", content_type="audio/wav", data=audio, size=len(audio),
+            team=self.teams[spec["team"]], event=ev, kind=spec["kind"], title=spec["title"], person=who,
+            author_name=who.name, started_at=ev.starts_at if ev else timezone.now(), seconds=spec["minutes"] * 60,
+            consent=True, status="done", transcript=spec["transcript"], transcript_model="typed by hand",
+            read_status="queued")
 
     def library(self):
         from .. import kb
@@ -563,6 +587,8 @@ class _Seed:
                 self.clock.set(minute)
                 fn()
                 done += 1
+            self.clock.set(-2)
+            self.recording()
             self.clock.set(-1)
             self.reads()
             self.clock.set(0)
@@ -579,8 +605,11 @@ def build(t0=None, with_ai=False, out=print):
     s = _Seed(t0 or _clock._real_now().replace(second=0, microsecond=0))
     s.run()
     frozen.stamp(s.clock.t0)
-    if with_ai:
-        frozen.run_ai(out=out)
+    if with_ai:  # on the seed's clock, a minute after T0: what SimexOS AI writes says "today" of the story's day
+        clk = _clock.Clock(s.clock.t0)
+        clk.set(1)
+        with _clock.running(clk):
+            frozen.run_ai(out=out)
         ai = "made with the model: run demo_freeze"
     else:
         n = frozen.load()

@@ -952,7 +952,12 @@ Each step ends with the tests passing and something to look at.
   reported and the others go on. Landing pictures are taken in a 1440 px window, the manual's
   in 1280, cropped to the files' sizes. 26 of the 36 are taken; the others wait for seed content
   (`needs`: an Assistant chat, a Suggest a reply draft, a reports portal, a recorded call).
-  Not yet: a seed for `network.js`'s layout (it differs a little from run to run).
+  The seed now also has what the last ten pictures need: an Assistant chat (asked and answered
+  by SimexOS AI in `--with-ai`), a Suggest a reply draft on the desk, a reports portal
+  (`kestrel-hub`) and a recorded meeting read by SimexOS AI; `--with-ai` runs on the seed's clock
+  (T0 + 1 min), and is best run `--at` the screenshots' moment, so what SimexOS AI wrote names the
+  same day as the pictures. The screenshots' server shows recordings (`guard.shooting()`); the demo
+  instance never does. All 36 pictures are taken. Not yet: a seed for `network.js`'s layout.
 - ~~`ai.json`~~ made (Bedrock through AWS SSO, 144 calls, about $0.60 estimated, no failure):
   204 readings (every reply, rubric suggestions, inject reviews, documents, 57 conversations'
   notes, 15 persona memories, the desk's readings, the exercise summary and the three reports);

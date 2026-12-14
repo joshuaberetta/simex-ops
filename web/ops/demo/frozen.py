@@ -38,14 +38,17 @@ T0_KEY = "demo_seed_t0"
 def ai_models():
     from .. import models as m
     return [m.ReplyAnalysis, m.AiGrade, m.InjectReview, m.DocumentAnalysis, m.ThreadReview, m.MailReview,
-            m.PersonaMemory, m.AiReport, m.ExerciseReport, m.Report]
+            m.PersonaMemory, m.AiReport, m.ExerciseReport, m.Report, m.ReplySuggestion, m.AssistantChat,
+            m.AssistantTurn]
 
 
 # Left out of the fingerprint: rows the AI runs make besides their readings (it is taken before),
 # and the blob store's own (BLOB_STORE local or s3 has them, db none; no reading points at one).
 NOT_COUNTED = {"ops.blob", "ops.aicall", "ops.notice", "ops.noticestate", "ops.filetext", "ops.desknotice", "sessions.session"}
 DESK_AI = ("ai_upto", "ai_status", "ai_need", "ai_urgency", "ai_ask", "ai_reason", "ai_at")
-THREADED = {"ops.threadreview": "thread"}  # fields holding a conversation id
+THREADED = {"ops.threadreview": "thread", "ops.replysuggestion": "thread"}  # fields holding a conversation id
+# Seed rows the AI fills in: only these fields are frozen, by id (the seed's ids are steady).
+FILLED = {"ops.recording": ("read_status", "summary", "points", "asks", "commitments", "read_model")}
 
 
 def counts():
@@ -111,10 +114,13 @@ def freeze(path=PATH):
         rows += data
     desk = [{"thread": _thread_ref(d.thread), **{k: getattr(d, k) for k in DESK_AI}}
             for d in DeskConversation.objects.exclude(ai_status="").order_by("id")]
+    filled = {label: [{"id": pk, **vals} for pk, *rest in apps.get_model(label)._base_manager.order_by("pk")
+                      .values_list("pk", *fields) for vals in [dict(zip(fields, rest))]]
+              for label, fields in FILLED.items()}
     out = {"_doc": "Made by manage.py demo_freeze (ops/demo/frozen.py): SimexOS AI's readings of the demo's seed. "
                    "Never edit by hand; re-run demo_seed --with-ai and demo_freeze when the story changes.",
            "version": seed.VERSION, "fingerprint": conf.get(FINGERPRINT_KEY), "t0": conf.get(T0_KEY),
-           "rows": rows, "desk": desk}
+           "rows": rows, "desk": desk, "filled": filled}
     path.write_text(json.dumps(out, indent=1, ensure_ascii=False, default=str, sort_keys=True) + "\n")
     return len(rows) + len(desk)
 
@@ -169,6 +175,10 @@ def load(path=PATH):
             d["ai_at"] = datetime.fromisoformat(d["ai_at"]) + delta
         DeskConversation.objects.update_or_create(thread=thread, defaults=d)
         n += 1
+    for label, rows in data.get("filled", {}).items():
+        model = apps.get_model(label)
+        for r in rows:
+            n += model._base_manager.filter(pk=r.pop("id")).update(**r)
     _reset_sequences()
     return n
 
@@ -192,6 +202,8 @@ def run_ai(max_rounds=400, out=print):
     from .. import ai, conf, mail_notes, report
     if not ai.enabled():
         raise seed.Refused("--with-ai needs SimexOS AI: set ANTHROPIC_API_KEY (or AI_PROVIDER=bedrock).")
+    from .. import assistant, suggest
+    assistant.RUN_INLINE = suggest.RUN_INLINE = True
     saved = {k: conf.get(k) for k in ("mail_review", "ai_memory", "desk_triage")}
     for k in ("mail_review", "ai_memory", "desk_triage"):
         conf.put(k, "1")
@@ -203,8 +215,30 @@ def run_ai(max_rounds=400, out=print):
             out(f"AI round {i + 1}: {n} reading(s)")
             if not n:
                 break
+        _ask_the_assistant()
+        _suggest_a_reply()
         ai.start_summary("live", user="seed")
         report.start("live", user="seed")
     finally:
         for k, v in saved.items():
             conf.put(k, v)
+
+
+def _ask_the_assistant():
+    """The visitor's Assistant has a chat already: road access, and a situation report drafted."""
+    from .. import assistant
+    from ..models import AssistantChat, Person
+    spec = seed.content("extras.json")["assistant"]
+    p = Person.objects.get(user__username=spec["login"])
+    assistant.start(AssistantChat.objects.create(person=p, team=p.team), spec["question"])
+
+
+def _suggest_a_reply():
+    """A suggested answer waiting on the persona desk, for a team's message still unanswered."""
+    from .. import suggest
+    from ..models import Mail, Response
+    spec = seed.content("extras.json")["suggest"]
+    r = (Response.objects.filter(inject__mel_id=spec["inject"], team__code=spec["team"]).order_by("-id").first())
+    desk = Mail.objects.filter(team=None, owner=None, folder="inbox", desk_response=r).first() if r else None
+    if desk:
+        suggest.start(r, desk.thread, "", spec["user"])

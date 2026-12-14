@@ -52,7 +52,7 @@ def locked():
         "channel_mode": "inapp",
         "live_armed": "1",
         "paused": "0",
-        "recordings_enabled": "0",
+        **({} if shooting() else {"recordings_enabled": "0"}),
         "ai_daily_usd": f"{settings.DEMO_AI_DAILY_USD:g}",
         "max_upload_mb": str(settings.DEMO_MAX_UPLOAD_MB),
     }
@@ -60,6 +60,13 @@ def locked():
 
 def on():
     return bool(settings.DEMO_MODE)
+
+
+def shooting():
+    """The screenshots' own server (ops/demo/screenshots.py): recordings are shown there, as the
+    landing page and the manual have pictures of them; never on the demo instance."""
+    import os
+    return bool(os.environ.get("SIMEX_SHOT_NOW"))
 
 
 def view_name(view_func):
@@ -72,7 +79,8 @@ def refused(path, view_func=None):
         return ""
     if path.startswith(PATHS):
         return "not in the demo"
-    return VIEWS.get(view_name(view_func), "") if view_func else ""
+    why = VIEWS.get(view_name(view_func), "") if view_func else ""
+    return "" if why == "recordings" and shooting() else why
 
 
 class Middleware:

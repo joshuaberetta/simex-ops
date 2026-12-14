@@ -2,87 +2,528 @@
   "_doc": "The rest of the demo's exercise (ops/demo/seed.py): Messenger, Calendar, Drive, a website, the Library, a role play, learning. Times (`at`) are real minutes from the template's build; calendar times (`start`) too.",
   "chat": {
     "team_a": [
-      {"at": -225, "from": "demo-a-tl", "text": "Morning all. Chat here for quick things, mail for anything the personas see."},
-      {"at": -223, "from": "demo-a-mei", "text": "👍 I'll keep the 3W in the Drive."},
-      {"at": -200, "from": "demo-a-rafael", "text": "Anyone got a charger for the sat phone? Mine is at 10%."},
-      {"at": -198, "from": "demo-a-lukas", "text": "In the blue box by the door."},
-      {"at": -120, "from": "demo-a-amina", "text": "Priya replied: Harbour primary first, same columns as her spreadsheet."},
-      {"at": -118, "from": "demo-a-tl", "text": "Good. Rafa, movement plan to Marek before you go, he's grumpy 😅", "react": [["demo-a-rafael", "😂"]]},
-      {"at": -60, "from": "demo-a-rafael", "text": "Leaving for Harbour primary with Amina now. Back by 18:30."},
-      {"at": -20, "from": "demo-a-amina", "text": "Harbour primary: 640 people, 2 latrines, no water since yesterday. Chlorine delivered. Photos in the Drive."},
-      {"at": -18, "from": "demo-a-lukas", "text": "Thanks Amina, that's the headline for tomorrow's page.", "react": [["demo-a-tl", "👍"], ["demo-a-mei", "👍"]]}
+      {
+        "at": -225,
+        "from": "demo-a-tl",
+        "text": "Morning all. Chat here for quick things, mail for anything the personas see."
+      },
+      {
+        "at": -223,
+        "from": "demo-a-mei",
+        "text": "👍 I'll keep the 3W in the Drive."
+      },
+      {
+        "at": -200,
+        "from": "demo-a-rafael",
+        "text": "Anyone got a charger for the sat phone? Mine is at 10%."
+      },
+      {
+        "at": -198,
+        "from": "demo-a-lukas",
+        "text": "In the blue box by the door."
+      },
+      {
+        "at": -120,
+        "from": "demo-a-amina",
+        "text": "Priya replied: Harbour primary first, same columns as her spreadsheet."
+      },
+      {
+        "at": -118,
+        "from": "demo-a-tl",
+        "text": "Good. Rafa, movement plan to Marek before you go, he's grumpy 😅",
+        "react": [
+          [
+            "demo-a-rafael",
+            "😂"
+          ]
+        ]
+      },
+      {
+        "at": -60,
+        "from": "demo-a-rafael",
+        "text": "Leaving for Harbour primary with Amina now. Back by 18:30."
+      },
+      {
+        "at": -20,
+        "from": "demo-a-amina",
+        "text": "Harbour primary: 640 people, 2 latrines, no water since yesterday. Chlorine delivered. Photos in the Drive."
+      },
+      {
+        "at": -18,
+        "from": "demo-a-lukas",
+        "text": "Thanks Amina, that's the headline for tomorrow's page.",
+        "react": [
+          [
+            "demo-a-tl",
+            "👍"
+          ],
+          [
+            "demo-a-mei",
+            "👍"
+          ]
+        ]
+      }
     ],
     "direct": [
-      {"between": ["demo-a-amina", "demo-a-rafael"], "posts": [
-        {"at": -70, "from": "demo-a-rafael", "text": "Pick you up at 16:15 at the front?"},
-        {"at": -69, "from": "demo-a-amina", "text": "Yes, I'll bring the chlorine list."}
-      ]}
+      {
+        "between": [
+          "demo-a-amina",
+          "demo-a-rafael"
+        ],
+        "posts": [
+          {
+            "at": -70,
+            "from": "demo-a-rafael",
+            "text": "Pick you up at 16:15 at the front?"
+          },
+          {
+            "at": -69,
+            "from": "demo-a-amina",
+            "text": "Yes, I'll bring the chlorine list."
+          }
+        ]
+      }
     ],
     "persona": [
-      {"persona": "coastal-hands", "with": ["demo-a-rafael", "demo-a-amina"], "name": "Dunmore Bay boats", "posts": [
-        {"at": -50, "from": "p:coastal-hands", "text": "Made this group for tomorrow's boats. Life jackets are sorted."},
-        {"at": -48, "from": "demo-a-rafael", "text": "Great, thanks Elias. We'll be four."},
-        {"at": -46, "from": "p:coastal-hands", "text": "Bring drinking water and a dry bag for phones."}
-      ]}
+      {
+        "persona": "coastal-hands",
+        "with": [
+          "demo-a-rafael",
+          "demo-a-amina"
+        ],
+        "name": "Dunmore Bay boats",
+        "posts": [
+          {
+            "at": -50,
+            "from": "p:coastal-hands",
+            "text": "Made this group for tomorrow's boats. Life jackets are sorted."
+          },
+          {
+            "at": -48,
+            "from": "demo-a-rafael",
+            "text": "Great, thanks Elias. We'll be four."
+          },
+          {
+            "at": -46,
+            "from": "p:coastal-hands",
+            "text": "Bring drinking water and a dry bag for phones."
+          }
+        ]
+      }
     ]
   },
   "calendar": [
-    {"title": "MECA coordination meeting", "owner": "team", "team": "a", "start": -95, "minutes": 60,
-     "location": "MECA operations room, Port Saline", "guests": ["p:meca-director"], "answer": {"p:meca-director": "accepted"}},
-    {"title": "Team A briefing", "owner": "team", "team": "a", "start": 60, "minutes": 30, "location": "MECA building, room 2", "guests": []},
-    {"title": "Water plan: centres in Dunmore Bay", "owner": "persona", "persona": "wash-cluster", "start": 1050, "minutes": 45,
-     "location": "WASH cluster, MECA building", "guests": ["t:a"], "note": "An invitation still waiting for Team A's answer."}
+    {
+      "title": "MECA coordination meeting",
+      "owner": "team",
+      "team": "a",
+      "start": -95,
+      "minutes": 60,
+      "location": "MECA operations room, Port Saline",
+      "guests": [
+        "p:meca-director"
+      ],
+      "answer": {
+        "p:meca-director": "accepted"
+      }
+    },
+    {
+      "title": "Team A briefing",
+      "owner": "team",
+      "team": "a",
+      "start": 60,
+      "minutes": 30,
+      "location": "MECA building, room 2",
+      "guests": []
+    },
+    {
+      "title": "Water plan: centres in Dunmore Bay",
+      "owner": "persona",
+      "persona": "wash-cluster",
+      "start": 1050,
+      "minutes": 45,
+      "location": "WASH cluster, MECA building",
+      "guests": [
+        "t:a"
+      ],
+      "note": "An invitation still waiting for Team A's answer."
+    }
   ],
   "drive": {
     "team": "a",
-    "folders": ["Information management", "Assessments", "Meeting notes"],
-    "files": [
-      {"folder": "Information management", "by": "demo-a-mei", "at": -185, "name": "3W Kestrel Province.xlsx",
-       "sheets": {"3W": [["Who", "What", "Where", "When"], ["Team A", "Water assessment", "Harbour primary, Port Saline", "Day 1"],
-                          ["Team A", "Water assessment", "Dunmore Bay harbour side", "Day 2"], ["Team B", "Assessment", "Vellmar", "Day 1-2"],
-                          ["Coastal Hands", "Kitchen", "Vellmar", "Day 1-"], ["WASH cluster", "Water trucking", "Port Saline", "Day 1-"]]},
-       "versions": [{"by": "demo-a-rafael", "at": -170, "sheets": {"3W": [["Who", "What", "Where", "When"], ["Team A", "Water assessment", "Harbour primary, Port Saline", "Day 1, 16:30"],
-                          ["Team A", "Water assessment", "Dunmore Bay harbour side", "Day 2, 08:00 (boats)"], ["Team B", "Assessment", "Vellmar", "Day 1-2"],
-                          ["Coastal Hands", "Kitchen", "Vellmar", "Day 1-"], ["WASH cluster", "Water trucking", "Port Saline", "Day 1-"]]}}]},
-      {"folder": "Meeting notes", "by": "demo-a-lukas", "at": -30, "name": "MECA meeting day 1.docx", "title": "MECA coordination meeting, day 1",
-       "text": "# MECA coordination meeting, day 1, 16:00\n\nPresent: MECA (Dr Wren), WASH cluster, Coastal Hands, Team A (Samuel, Lukas), Team B (Hannah, Ana).\n\n## Points\n\n- 152,000 people affected; 21 dead; 40 centres.\n- Water is the first priority: the treatment plant is offline.\n- Team A covers Port Saline centres and Dunmore Bay; Team B Vellmar.\n- Coastal Hands joins the meeting from now on.\n\n## Actions\n\n- Team A: water figures for Dunmore Bay by tomorrow 09:00.\n- Team B: shelter needs in Vellmar.\n- All: one page each for tomorrow's meeting."},
-      {"folder": "Assessments", "by": "demo-a-amina", "at": -12, "name": "Situation report draft.docx", "title": "Team A situation report (draft)",
-       "product": true, "activity": "sitrep",
-       "text": "# Team A situation report, day 1 (draft)\n\n## Summary\n\nWater is the most urgent need in the evacuation centres of Port Saline and Dunmore Bay.\n\n## Harbour primary school\n\n- 640 people sheltering\n- 2 latrines\n- No water since yesterday; chlorine tablets delivered\n\n## Next\n\n- Dunmore Bay harbour side tomorrow 08:00, by boat."}
+    "folders": [
+      "Information management",
+      "Assessments",
+      "Meeting notes"
     ],
-    "comment": {"file": "Situation report draft.docx", "text": "Good start. Add the number of people who need water today, and your sources.", "team_sees": true}
+    "files": [
+      {
+        "folder": "Information management",
+        "by": "demo-a-mei",
+        "at": -185,
+        "name": "3W Kestrel Province.xlsx",
+        "sheets": {
+          "3W": [
+            [
+              "Who",
+              "What",
+              "Where",
+              "When"
+            ],
+            [
+              "Team A",
+              "Water assessment",
+              "Harbour primary, Port Saline",
+              "Day 1"
+            ],
+            [
+              "Team A",
+              "Water assessment",
+              "Dunmore Bay harbour side",
+              "Day 2"
+            ],
+            [
+              "Team B",
+              "Assessment",
+              "Vellmar",
+              "Day 1-2"
+            ],
+            [
+              "Coastal Hands",
+              "Kitchen",
+              "Vellmar",
+              "Day 1-"
+            ],
+            [
+              "WASH cluster",
+              "Water trucking",
+              "Port Saline",
+              "Day 1-"
+            ]
+          ]
+        },
+        "versions": [
+          {
+            "by": "demo-a-rafael",
+            "at": -170,
+            "sheets": {
+              "3W": [
+                [
+                  "Who",
+                  "What",
+                  "Where",
+                  "When"
+                ],
+                [
+                  "Team A",
+                  "Water assessment",
+                  "Harbour primary, Port Saline",
+                  "Day 1, 16:30"
+                ],
+                [
+                  "Team A",
+                  "Water assessment",
+                  "Dunmore Bay harbour side",
+                  "Day 2, 08:00 (boats)"
+                ],
+                [
+                  "Team B",
+                  "Assessment",
+                  "Vellmar",
+                  "Day 1-2"
+                ],
+                [
+                  "Coastal Hands",
+                  "Kitchen",
+                  "Vellmar",
+                  "Day 1-"
+                ],
+                [
+                  "WASH cluster",
+                  "Water trucking",
+                  "Port Saline",
+                  "Day 1-"
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "folder": "Meeting notes",
+        "by": "demo-a-lukas",
+        "at": -30,
+        "name": "MECA meeting day 1.docx",
+        "title": "MECA coordination meeting, day 1",
+        "text": "# MECA coordination meeting, day 1, 16:00\n\nPresent: MECA (Dr Wren), WASH cluster, Coastal Hands, Team A (Samuel, Lukas), Team B (Hannah, Ana).\n\n## Points\n\n- 152,000 people affected; 21 dead; 40 centres.\n- Water is the first priority: the treatment plant is offline.\n- Team A covers Port Saline centres and Dunmore Bay; Team B Vellmar.\n- Coastal Hands joins the meeting from now on.\n\n## Actions\n\n- Team A: water figures for Dunmore Bay by tomorrow 09:00.\n- Team B: shelter needs in Vellmar.\n- All: one page each for tomorrow's meeting."
+      },
+      {
+        "folder": "Assessments",
+        "by": "demo-a-amina",
+        "at": -12,
+        "name": "Situation report draft.docx",
+        "title": "Team A situation report (draft)",
+        "product": true,
+        "activity": "sitrep",
+        "text": "# Team A situation report, day 1 (draft)\n\n## Summary\n\nWater is the most urgent need in the evacuation centres of Port Saline and Dunmore Bay.\n\n## Harbour primary school\n\n- 640 people sheltering\n- 2 latrines\n- No water since yesterday; chlorine tablets delivered\n\n## Next\n\n- Dunmore Bay harbour side tomorrow 08:00, by boat."
+      }
+    ],
+    "comment": {
+      "file": "Situation report draft.docx",
+      "text": "Good start. Add the number of people who need water today, and your sources.",
+      "team_sees": true
+    }
   },
   "site": {
-    "key": "meca", "name": "MECA: Marrovian Emergency Coordination Agency", "theme": "gov", "password": "ilse",
+    "key": "meca",
+    "name": "MECA: Marrovian Emergency Coordination Agency",
+    "theme": "gov",
+    "password": "ilse",
     "pages": [
-      {"slug": "", "kind": "page", "title": "Marrovian Emergency Coordination Agency", "body": "<p>The Marrovian Emergency Coordination Agency (MECA) coordinates the national response to disasters.</p><p><strong>Cyclone Ilse:</strong> a state of emergency is declared for Kestrel Province. See the latest news and situation notes below.</p>"},
-      {"slug": "news/state-of-emergency", "kind": "post", "title": "State of emergency declared for Kestrel Province", "body": "<p>The Government has declared a state of emergency for Kestrel Province after Cyclone Ilse made landfall near Port Saline at dawn.</p><p>MECA has opened its operations room and asked for international assistance.</p>"},
-      {"slug": "news/evacuation-centres", "kind": "post", "title": "36 evacuation centres open", "body": "<p>36 evacuation centres are open in Kestrel Province, most of them in schools. People in need of shelter should go to the nearest school or call MECA's hotline.</p>"},
-      {"slug": "reports/situation-note-2", "kind": "report", "title": "Situation note 2", "release_serial": "D1-15", "body": "<p>152,000 people affected, 21 dead confirmed, 40 evacuation centres open. The Port Saline water treatment plant is offline.</p>"},
-      {"slug": "news/airport-24-hours", "kind": "post", "title": "Aldona airport to open 24 hours", "release_serial": "D1-23", "body": "<p>The runway lights at Aldona International Airport will be repaired tomorrow; from tomorrow night the airport is open 24 hours.</p>"},
-      {"slug": "data/evacuation-centres", "kind": "dataset", "title": "Evacuation centres (dataset)", "body": "<p>The list of open evacuation centres, updated daily.</p>"}
+      {
+        "slug": "",
+        "kind": "page",
+        "title": "Marrovian Emergency Coordination Agency",
+        "body": "<p>The Marrovian Emergency Coordination Agency (MECA) coordinates the national response to disasters.</p><p><strong>Cyclone Ilse:</strong> a state of emergency is declared for Kestrel Province. See the latest news and situation notes below.</p>"
+      },
+      {
+        "slug": "news/state-of-emergency",
+        "kind": "post",
+        "title": "State of emergency declared for Kestrel Province",
+        "body": "<p>The Government has declared a state of emergency for Kestrel Province after Cyclone Ilse made landfall near Port Saline at dawn.</p><p>MECA has opened its operations room and asked for international assistance.</p>"
+      },
+      {
+        "slug": "news/evacuation-centres",
+        "kind": "post",
+        "title": "36 evacuation centres open",
+        "body": "<p>36 evacuation centres are open in Kestrel Province, most of them in schools. People in need of shelter should go to the nearest school or call MECA's hotline.</p>"
+      },
+      {
+        "slug": "reports/situation-note-2",
+        "kind": "report",
+        "title": "Situation note 2",
+        "release_serial": "D1-15",
+        "body": "<p>152,000 people affected, 21 dead confirmed, 40 evacuation centres open. The Port Saline water treatment plant is offline.</p>"
+      },
+      {
+        "slug": "news/airport-24-hours",
+        "kind": "post",
+        "title": "Aldona airport to open 24 hours",
+        "release_serial": "D1-23",
+        "body": "<p>The runway lights at Aldona International Airport will be repaired tomorrow; from tomorrow night the airport is open 24 hours.</p>"
+      },
+      {
+        "slug": "data/evacuation-centres",
+        "kind": "dataset",
+        "title": "Evacuation centres (dataset)",
+        "body": "<p>The list of open evacuation centres, updated daily.</p>"
+      }
     ]
   },
   "library": [
-    {"name": "Kestrel Province profile.pdf", "release": "all", "title": "Kestrel Province: a profile",
-     "text": "Kestrel Province lies on the southern coast of Marrovia. Population about 1.1 million.\n\n- Port Saline, the provincial capital: about 400,000 people. Port, power station, water treatment plant.\n- Dunmore Bay: fishing town, about 30,000 people.\n- Vellmar: market town inland, about 60,000 people, on the inland road.\n- Orrin: villages along the Orrin river; the Orrin dam lies 20 km upstream.\n\nRoads: the coastal N2 (bridge over the Orrin) and the inland road through Vellmar. Aldona International Airport is 40 km inland."},
-    {"name": "Coordination handbook (summary).md", "release": "ref", "title": "Coordination: a short handbook",
-     "text": "# Coordination: a short handbook\n\n- Work through the national authority: support, don't replace.\n- One picture of needs: share assessments, agree on who goes where.\n- Include local organisations: they know the ground.\n- Speak about what you know; refer figures on the dead and missing to the authorities.\n- Security first: movement plans, curfews, pairs."}
+    {
+      "name": "Kestrel Province profile.pdf",
+      "release": "all",
+      "title": "Kestrel Province: a profile",
+      "text": "Kestrel Province lies on the southern coast of Marrovia. Population about 1.1 million.\n\n- Port Saline, the provincial capital: about 400,000 people. Port, power station, water treatment plant.\n- Dunmore Bay: fishing town, about 30,000 people.\n- Vellmar: market town inland, about 60,000 people, on the inland road.\n- Orrin: villages along the Orrin river; the Orrin dam lies 20 km upstream.\n\nRoads: the coastal N2 (bridge over the Orrin) and the inland road through Vellmar. Aldona International Airport is 40 km inland."
+    },
+    {
+      "name": "Coordination handbook (summary).md",
+      "release": "ref",
+      "title": "Coordination: a short handbook",
+      "text": "# Coordination: a short handbook\n\n- Work through the national authority: support, don't replace.\n- One picture of needs: share assessments, agree on who goes where.\n- Include local organisations: they know the ground.\n- Speak about what you know; refer figures on the dead and missing to the authorities.\n- Security first: movement plans, curfews, pairs."
+    }
   ],
   "roleplay": {
-    "key": "RP-1", "title": "Face to face: the Mayor of Dunmore Bay", "start": 30, "minutes": 20, "team": "a",
-    "personas": [], "player": "demo-rp",
+    "key": "RP-1",
+    "title": "Face to face: the Mayor of Dunmore Bay",
+    "start": 30,
+    "minutes": 20,
+    "team": "a",
+    "personas": [],
+    "player": "demo-rp",
     "script": "You are the Mayor of Dunmore Bay. You are exhausted and angry: nobody has brought water to the stadium. You want the team to promise water today. You calm down if they explain what the WASH cluster is doing and when.",
     "outcomes": "The team listens, doesn't promise what it can't deliver, and tells the mayor who to contact."
   },
   "learning": {
     "areas": [
-      {"name": "Coordination", "objectives": ["Work through the national authority", "Include local organisations"],
-       "activities": [{"key": "plan", "title": "Assessment plan to MECA", "injects": ["D1-09"], "outputs": ["Assessment plan"]},
-                      {"key": "ngo", "title": "Bring Coastal Hands in", "injects": ["D1-07"], "outputs": []}]},
-      {"name": "Information management", "objectives": ["Produce a situation report", "Keep a 3W"],
-       "activities": [{"key": "sitrep", "title": "Day 1 situation report", "injects": ["D1-15"], "outputs": ["Situation report"]},
-                      {"key": "3w", "title": "Who does what where", "injects": [], "outputs": ["3W"]}]}
+      {
+        "name": "Coordination",
+        "objectives": [
+          "Work through the national authority",
+          "Include local organisations"
+        ],
+        "activities": [
+          {
+            "key": "plan",
+            "title": "Assessment plan to MECA",
+            "injects": [
+              "D1-09"
+            ],
+            "outputs": [
+              "Assessment plan"
+            ]
+          },
+          {
+            "key": "ngo",
+            "title": "Bring Coastal Hands in",
+            "injects": [
+              "D1-07"
+            ],
+            "outputs": []
+          }
+        ]
+      },
+      {
+        "name": "Information management",
+        "objectives": [
+          "Produce a situation report",
+          "Keep a 3W"
+        ],
+        "activities": [
+          {
+            "key": "sitrep",
+            "title": "Day 1 situation report",
+            "injects": [
+              "D1-15"
+            ],
+            "outputs": [
+              "Situation report"
+            ]
+          },
+          {
+            "key": "3w",
+            "title": "Who does what where",
+            "injects": [],
+            "outputs": [
+              "3W"
+            ]
+          }
+        ]
+      }
     ]
+  },
+  "portal": {
+    "key": "kestrel-hub",
+    "name": "Kestrel Response Hub",
+    "theme": "reliefweb",
+    "password": "ilse",
+    "tagline": "Reports, maps and updates on the Cyclone Ilse response",
+    "pages": [
+      {
+        "slug": "",
+        "kind": "page",
+        "title": "Kestrel Response Hub",
+        "body": "<p>Reports, maps and updates from the organisations responding to Cyclone Ilse in Kestrel Province, Marrovia.</p>",
+        "meta": {
+          "list": {
+            "kind": "report",
+            "facets": [
+              "source",
+              "format",
+              "theme"
+            ],
+            "per_page": 20
+          }
+        }
+      },
+      {
+        "slug": "reports/meca-situation-note-1",
+        "kind": "report",
+        "title": "Cyclone Ilse: MECA situation note no. 1",
+        "body": "<p>About 120,000 people affected in Kestrel Province; 14 dead confirmed; 36 evacuation centres open.</p>",
+        "meta": {
+          "tags": {
+            "source": "MECA",
+            "format": "Situation report",
+            "theme": "Coordination"
+          }
+        }
+      },
+      {
+        "slug": "reports/wash-centres",
+        "kind": "report",
+        "title": "Evacuation centres: water and sanitation snapshot",
+        "body": "<p>Figures from 19 of 36 evacuation centres. The Port Saline water treatment plant is offline.</p>",
+        "meta": {
+          "tags": {
+            "source": "WASH Cluster",
+            "format": "Assessment",
+            "theme": "Water, sanitation and hygiene"
+          }
+        }
+      },
+      {
+        "slug": "reports/flash-update-1",
+        "kind": "report",
+        "title": "Marrovia: Cyclone Ilse flash update no. 1",
+        "body": "<p>Cyclone Ilse made landfall near Port Saline as a category 4 storm. The government has declared a state of emergency for Kestrel Province and asked for international assistance.</p>",
+        "meta": {
+          "tags": {
+            "source": "International coordination team",
+            "format": "Flash update",
+            "theme": "Coordination"
+          }
+        }
+      },
+      {
+        "slug": "reports/airport-notice",
+        "kind": "report",
+        "title": "Aldona International: operating hours and slot requests",
+        "body": "<p>Open in daylight only, 06:30 to 18:15, until the runway lights are repaired. Slot requests 24 hours ahead.</p>",
+        "meta": {
+          "tags": {
+            "source": "Aldona Airport Authority",
+            "format": "Notice",
+            "theme": "Logistics"
+          }
+        }
+      },
+      {
+        "slug": "reports/coastal-hands-kitchen",
+        "kind": "report",
+        "title": "Vellmar community kitchen: 1,500 meals a day",
+        "body": "<p>Coastal Hands' volunteers run a kitchen in Vellmar feeding 1,500 people a day, with food for two more days.</p>",
+        "meta": {
+          "tags": {
+            "source": "Coastal Hands",
+            "format": "News",
+            "theme": "Food security"
+          }
+        }
+      },
+      {
+        "slug": "reports/flash-update-2",
+        "kind": "report",
+        "title": "Marrovia: Cyclone Ilse flash update no. 2",
+        "release_serial": "D1-15",
+        "body": "<p>152,000 people affected, 21 dead confirmed, 40 evacuation centres open.</p>",
+        "meta": {
+          "tags": {
+            "source": "International coordination team",
+            "format": "Flash update",
+            "theme": "Coordination"
+          }
+        }
+      }
+    ]
+  },
+  "assistant": {
+    "login": "demo-a-amina",
+    "question": "Can we reach the harbour side of Dunmore Bay by road tomorrow morning? Then draft our situation report no. 2 from the team's mail and MECA's situation note 2."
+  },
+  "suggest": {
+    "inject": "D1-16",
+    "team": "a",
+    "user": "Jordan Pike"
+  },
+  "recording": {
+    "team": "a",
+    "event": "MECA coordination meeting",
+    "kind": "meeting",
+    "by": "demo-trainer",
+    "minutes": 6,
+    "title": "MECA coordination meeting, day 1",
+    "transcript": "Talia Wren: Thank you all for coming. MECA's figures now: 152,000 people affected, 21 dead confirmed, 40 centres open.\nLukas Berg: Team A has a plan for the next 48 hours. Harbour primary this afternoon, the harbour side of Dunmore Bay by boat tomorrow at eight, with Coastal Hands.\nTalia Wren: Good. Water is the first priority. The treatment plant is offline.\nPriya Sandoval: We have four working trucks for 40 centres. We need figures from Dunmore Bay by nine tomorrow.\nLukas Berg: You'll have them by nine, even if they're incomplete.\nElias Moreau: Our volunteers think 600 to 800 people are still on the harbour side. The boats can take four people.\nTalia Wren: Then Team A goes with Coastal Hands. Team B, Vellmar. Movement plans to the security adviser tonight.\nSamuel Adeyemi: Agreed. We'll bring one page to tomorrow's meeting: what we found, what we need from MECA, what we do next.\nTalia Wren: Thank you. Same time tomorrow."
   }
 }
