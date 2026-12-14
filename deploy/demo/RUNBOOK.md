@@ -26,27 +26,25 @@ It is never production's app or database.
 
 ## Deploying
 
-From the checkout, `git pull && cd deploy/demo && docker compose up -d --build`; or run the GitHub
-Actions workflow `demo-deploy` (by hand, or a push to the `demo` branch, never `main`). A deploy
-that changed the migrations or the seed builds a new template; the sandboxes of the old one end
-(their visitors see "the demo was just updated" and start again).
+Automatic: the GitHub Actions workflow `demo-deploy` (`.github/workflows/demo-deploy.yml`) runs
+on every push to the `demo` branch, or to `main` once the demo's code is there, that changes
+`web/` or `deploy/demo/`; or by hand (Actions → demo-deploy → Run workflow, any branch). It runs
+the demo's tests, copies the checkout to `/home/simex/simex-ops` over SSH (rsync; the droplet's
+`.env` is kept), runs `docker compose up -d --build`, and checks `/healthz` and `/demo/`.
+Its repository secrets: `DEMO_SSH_KEY` (a deploy key of its own, in simex's
+`~/.ssh/authorized_keys`; remove that line there to revoke it), `DEMO_HOST`, `DEMO_USER`,
+`DEMO_KNOWN_HOSTS`.
 
-Before deploying, run the Postgres tests locally:
+By hand, from a checkout:
+
+    git ls-files -z | rsync -az --from0 --files-from=- ./ simex@<reserved IP>:/home/simex/simex-ops/
+    ssh simex@<reserved IP> 'cd simex-ops/deploy/demo && docker compose up -d --build'
+
+A deploy that changed the migrations, the seed or its content builds a new template; the
+sandboxes of the old one end (their visitors see "the demo was just updated" and start again).
+
+Before deploying by hand, run the Postgres tests locally:
 `DATABASE_URL=postgres://... .venv/bin/python -m pytest -q ops/tests/test_demo_pg.py`.
-
-## Trying it locally
-
-Without Caddy (ports 80/443 and real certificates don't work on a laptop), the web container on
-127.0.0.1:8090: `docker-compose.local.yml`. In `.env`: `PUBLIC_URL=http://demo.localhost:8090`,
-`MAIL_URL=http://mail.demo.localhost:8090`, `WEB_HOSTS=web.demo.localhost` (browsers resolve
-`*.localhost` to the computer itself), `AI_PROVIDER=off` unless you mean to spend, and a higher
-`DEMO_PER_IP_HOUR` (every request comes from the same Docker address). Then:
-
-    export COMPOSE_FILE=docker-compose.yml:docker-compose.local.yml
-    docker compose up -d --build
-
-The http addresses make `settings.PRODUCTION` false: DEBUG on (error pages with tracebacks), cookies
-without `Secure`, static files under their plain names. Behind Caddy on https none of that holds.
 
 ## Looking at it
 

@@ -1,26 +1,72 @@
-# The public demo instance (deploy/demo/RUNBOOK.md): by hand, or on a push to the demo branch.
-# Never on main (production deploys from main through DigitalOcean App Platform).
+# The public demo instance (deploy/demo/RUNBOOK.md): tested, then copied to the droplet and rebuilt.
+# Runs on a push to the demo branch, or to main once the demo's code is there, when something the
+# demo runs changed; or by hand (Actions → demo-deploy → Run workflow, any branch).
+# Production is untouched: it deploys from main through DigitalOcean App Platform, not from here.
+#
+# Repository secrets: DEMO_SSH_KEY (a deploy key of its own, in simex's authorized_keys on the
+# droplet), DEMO_HOST (the droplet's reserved IP), DEMO_USER (simex), DEMO_KNOWN_HOSTS (ssh-keyscan).
 name: demo-deploy
 on:
   workflow_dispatch:
   push:
-    branches: [demo]
-concurrency: demo-deploy
+    branches: [demo, main]
+    paths: ["web/**", "deploy/demo/**", ".github/workflows/demo-deploy.yml"]
+concurrency:
+  group: demo-deploy
+  cancel-in-progress: false
 jobs:
-  deploy:
+  test:
     runs-on: ubuntu-latest
-    environment: demo
+    timeout-minutes: 20
+    defaults: {run: {working-directory: web}}
     steps:
-      - name: Deploy over SSH
+      - uses: actions/checkout@v4
+      - name: Only where the demo is (main before its code is merged has nothing to deploy)
+        id: has
+        run: test -f ops/demo/seed.py && echo "ok=1" >> "$GITHUB_OUTPUT" || echo "ok=0" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        if: steps.has.outputs.ok == '1'
+        with: {python-version: "3.12", cache: pip, cache-dependency-path: web/requirements.txt}
+      - name: The demo's tests
+        if: steps.has.outputs.ok == '1'
+        run: |
+          pip install -q -r requirements.txt pytest pytest-django
+          python -m pytest -q ops/tests/test_demo.py ops/tests/test_demo_seed.py ops/tests/test_landing.py
+    outputs:
+      deploy: ${{ steps.has.outputs.ok }}
+
+  deploy:
+    needs: test
+    if: needs.test.outputs.deploy == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: SSH key
         env:
           SSH_KEY: ${{ secrets.DEMO_SSH_KEY }}
-          HOST: ${{ secrets.DEMO_HOST }}
-          USER: ${{ secrets.DEMO_USER }}
           KNOWN_HOSTS: ${{ secrets.DEMO_KNOWN_HOSTS }}
-          REF: ${{ github.ref_name }}
         run: |
           install -m 700 -d ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          ssh "$USER@$HOST" "cd ~/simex-ops && git fetch --quiet origin && git checkout --quiet '$REF' \
-            && git pull --quiet --ff-only && cd deploy/demo && docker compose up -d --build"
+      - name: Copy the code (the droplet's .env and anything git ignores stay as they are)
+        env: {HOST: "${{ secrets.DEMO_HOST }}", USER: "${{ secrets.DEMO_USER }}"}
+        run: |
+          rsync -az --delete --exclude '.git/' --exclude 'deploy/demo/.env' --exclude '__pycache__/' \
+            ./ "$USER@$HOST:/home/$USER/simex-ops/"
+      - name: Rebuild and restart
+        env: {HOST: "${{ secrets.DEMO_HOST }}", USER: "${{ secrets.DEMO_USER }}"}
+        run: |
+          ssh "$USER@$HOST" "cd simex-ops/deploy/demo && docker compose up -d --build --remove-orphans && docker image prune -f >/dev/null"
+      - name: Is it up?
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS -o /dev/null https://demo.humex.org/healthz && curl -fsS -o /dev/null https://demo.humex.org/demo/ && exit 0
+            sleep 5
+          done
+          echo "demo.humex.org didn't come back" && exit 1
+      - name: The worker's last lines
+        if: always()
+        env: {HOST: "${{ secrets.DEMO_HOST }}", USER: "${{ secrets.DEMO_USER }}"}
+        run: ssh "$USER@$HOST" "cd simex-ops/deploy/demo && docker compose logs worker --since 5m | tail -20" || true
