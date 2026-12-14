@@ -17,7 +17,8 @@ from django.db import models, transaction
 from django.db.models import F
 
 # conf keys holding real times, and how: "iso" a datetime, "days" rp_days ({weekday: date}).
-SETTINGS = {"sim_anchor_real": "iso", "reset_at": "iso", "scheduler_tick": "iso", "rp_days": "days"}
+SETTINGS = {"sim_anchor_real": "iso", "reset_at": "iso", "scheduler_tick": "iso", "rp_days": "days",
+            "demo_seed_t0": "iso"}  # the seed's T0 (ops/demo/frozen.py): the claim, once moved
 # conf keys that look like times but aren't real ones (tests/test_demo.py checks every
 # time-like key of conf.DEFAULTS is in one of the two).
 NOT_REAL = {"sim_anchor", "sim_enabled", "sim_rate", "sim_follow", "sim_pause_closed", "days_enabled",

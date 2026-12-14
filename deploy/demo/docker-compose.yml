@@ -1,0 +1,62 @@
+# The public demo instance (web/docs/DEMO_PLAN.md §2): one droplet, Docker Compose, Postgres included.
+# Never production's app or database. Secrets in .env beside this file (chmod 600), never in git.
+#   docker compose up -d --build        (from deploy/demo/)
+name: simex-demo
+
+x-app: &app
+  build: ../../web
+  env_file: .env
+  restart: unless-stopped
+  depends_on:
+    postgres:
+      condition: service_healthy
+  logging: {driver: json-file, options: {max-size: "10m", max-file: "3"}}
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on: [web]
+    logging: {driver: json-file, options: {max-size: "10m", max-file: "3"}}
+
+  web:
+    <<: *app
+    # Never `migrate` here: public holds only the demo's registry; every Django table lives in the
+    # template's and each sandbox's schema (the worker builds them).
+    command: >
+      sh -c "python manage.py demo_init &&
+             exec gunicorn simex.wsgi --bind 0.0.0.0:8080 --workers 3 --worker-class gthread --threads 1
+             --worker-connections 1 --keep-alive 0 --timeout 120 --access-logfile -"
+    expose: ["8080"]
+
+  worker:
+    <<: *app
+    # The template (migrate + seed) when the version changed, the pool, the ticks per sandbox.
+    command: python manage.py run_scheduler --demo
+
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: simex
+      POSTGRES_DB: simex
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    command: ["postgres", "-c", "max_connections=40", "-c", "shared_buffers=256MB"]
+    volumes: ["pg-data:/var/lib/postgresql/data"]
+    # on the Compose network only: never published on a host port
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U simex -d simex"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: {driver: json-file, options: {max-size: "10m", max-file: "3"}}
+
+volumes:
+  pg-data:
+  caddy-data:
+  caddy-config:

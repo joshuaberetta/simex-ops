@@ -145,9 +145,10 @@ def claim(secret, ip_hash, hours):
 def live(sid, secret):
     """The live sandbox sid if secret is its own, else None."""
     row = get(sid)
-    if row and row["state"] == "live" and secrets.compare_digest(row["secret_hash"], hash_secret(secret)):
-        return row
-    return None
+    if not row or row["state"] != "live":
+        return None
+    h = hash_secret(secret)  # the computer's, and a phone's (views.join) after it
+    return row if any(secrets.compare_digest(k, h) for k in row["secret_hash"].split(",") if k) else None
 
 
 def seen(sid):

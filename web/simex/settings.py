@@ -109,6 +109,8 @@ DEMO_MAX_UPLOAD_MB = int(env("DEMO_MAX_UPLOAD_MB", "2"))
 DEMO_SANDBOX_MB = int(env("DEMO_SANDBOX_MB", "25"))  # files per sandbox, in all
 DEMO_TOOL_TURNS = int(env("DEMO_TOOL_TURNS", "4"))  # model turns of a tool loop
 DEMO_ADMIN_PASSWORD = env("DEMO_ADMIN_PASSWORD")
+# On production: the demo instance's start page, for the landing page's Try the demo ("" no button).
+DEMO_URL = env("DEMO_URL", "")
 # Before the names of the cookies set on the parent domain (the session, the logins remembered,
 # signed out, the demo's sandbox), so another instance on a sibling host (the demo, demo_) doesn't
 # fight production's. csrftoken and simex_light are host-only, never sent to a sibling: unprefixed.
@@ -209,7 +211,9 @@ SESSION_COOKIE_AGE = 14 * 24 * 3600
 # for both. Its own cookie name, so host-only cookies from before can't shadow it.
 _parent = _host.split(".", 1)[-1]
 SESSION_COOKIE_NAME = COOKIE_PREFIX + "sessionid"
-if MAIL_HOST and MAIL_HOST != _host and _parent.count(".") and MAIL_HOST.endswith("." + _parent):
+if MAIL_HOST and MAIL_HOST.endswith("." + _host):  # the demo: demo.humex.org and mail.demo.humex.org
+    SESSION_COOKIE_DOMAIN, SESSION_COOKIE_NAME = _host, COOKIE_PREFIX + "simex_session"
+elif MAIL_HOST and MAIL_HOST != _host and _parent.count(".") and MAIL_HOST.endswith("." + _parent):
     SESSION_COOKIE_DOMAIN, SESSION_COOKIE_NAME = _parent, COOKIE_PREFIX + "simex_session"
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = PRODUCTION
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

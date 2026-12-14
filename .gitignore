@@ -9,3 +9,6 @@ __pycache__/
 injects*.json
 bundle/
 data/
+
+# the demo instance's secrets (deploy/demo/RUNBOOK.md)
+deploy/demo/.env

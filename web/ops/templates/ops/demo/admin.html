@@ -1,0 +1,17 @@
+{% include "ops/demo/_head.html" with title="Operator" %}
+<h1>The demo, for its operator</h1>
+<p>Template <b>{{ template.version|default:"none" }}</b>{% if template and template.version != version %} (this deploy's is {{ version }}: rebuilding){% endif %}.
+Sandboxes: {% for k, v in counts.items %}{{ v }} {{ k }}{% if not forloop.last %}, {% endif %}{% empty %}none{% endfor %}.
+Started today: {{ created_today }}. SimexOS AI today: ${{ spent|floatformat:2 }} of ${{ cap|floatformat:2 }}.</p>
+<form method="post" class="dm-row">{% csrf_token %}
+  <button class="dm-btn small ghost" name="act" value="rebuild">Rebuild the template</button>
+  <button class="dm-btn small ghost" name="act" value="expire_all" onclick="return confirm('End every sandbox now?')">Expire all</button>
+</form>
+<div class="dm-card"><table>
+<tr><th>Sandbox</th><th>State</th><th>Role</th><th>Claimed</th><th>Last seen</th><th>Expires</th><th>AI calls</th><th>AI $</th><th></th></tr>
+{% for r in rows %}<tr><td><code>{{ r.id }}</code></td><td>{{ r.state }}</td><td>{{ r.role }}</td><td>{{ r.claimed_at|date:"H:i" }}</td>
+<td>{{ r.last_seen_at|date:"H:i" }}</td><td>{{ r.expires_at|date:"H:i" }}</td><td>{{ r.ai_calls }}</td><td>{{ r.ai_usd|floatformat:3 }}</td>
+<td><form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ r.id }}"><button class="dm-btn small ghost" name="act" value="expire">Expire</button></form></td></tr>
+{% empty %}<tr><td colspan="9">None.</td></tr>{% endfor %}
+</table></div>
+{% include "ops/demo/_foot.html" %}

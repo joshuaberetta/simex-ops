@@ -1,0 +1,23 @@
+{% include "ops/demo/_head.html" with title="Choose who to be" %}
+<h1>Choose who to be</h1>
+<p class="dm-lead">You can switch at any time from the <b>Demo</b> button at the bottom left of every page.</p>
+<div class="dm-roles">
+{% for key, label, username, path, what, try in roles %}
+  <div class="dm-role">
+    <h3>{{ label }}</h3>
+    <p>{{ what }}</p>
+    <p class="try">Try: {{ try }}</p>
+    <form method="post" action="/demo/as/{{ key }}/">{% csrf_token %}<button class="dm-btn small">Be the {{ label|lower }}</button></form>
+  </div>
+{% endfor %}
+</div>
+<h2>A short tour</h2>
+<ol>
+  <li>As a team member: open the newest message from a persona and reply to it.</li>
+  <li>Wait a minute for the persona's answer, or chat with a persona in Messenger.</li>
+  <li>As the persona desk: find your reply in Needs attention; answer it yourself, or let the AI persona.</li>
+  <li>As the team leader: read the team's inbox with SimexOS AI's reading.</li>
+  <li>As ExCon: open the Network and find your message; open the Dashboard; compile a team report.</li>
+  <li>Ask the Assistant to draft a situation report from your mail and save it to the Drive.</li>
+</ol>
+{% include "ops/demo/_foot.html" %}

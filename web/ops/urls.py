@@ -1,6 +1,7 @@
 from django.urls import include, path
 
 from . import mcp, oauth, views_memory, views_pacing
+from .demo import views as demo
 from . import views_recordings as recv
 from . import views_accounts as acc
 from . import views_ai as a
@@ -102,6 +103,15 @@ portal_patterns = [
 
 urlpatterns = [
     path("", p.home),
+    # The public demo (ops/demo/views.py; DEMO_MODE only, a 404 otherwise)
+    path("demo/", demo.start),
+    path("demo/roles/", demo.roles),
+    path("demo/as/<slug:role>/", demo.as_role),
+    path("demo/end/", demo.end),
+    path("demo/phone/", demo.phone),
+    path("demo/join/<str:token>/", demo.join),
+    path("demo/join-as/<slug:role>/", demo.join_as),
+    path("demo/admin/", demo.admin),
     # Scenario websites (views_website.py): each behind its own shared password, not a login;
     # on a host of its own, the same views at its root (urls_site.py).
     path("web/", include(portal_patterns)),

@@ -171,3 +171,32 @@ def test_ai_spending_is_counted_across_sandboxes(demo):
     assert registry.spent(timezone.localdate()) == pytest.approx(before + 0.5)
     assert registry.get(a)["ai_calls"] == 1
     assert limits.daily_spent() == pytest.approx(before + 0.5)
+
+
+def test_a_visitor_starts_plays_hands_off_and_ends(demo):
+    import re
+    from django.test import Client
+    from ops.demo import registry, sandbox
+    sandbox.build()
+    c = Client()
+    r = c.post("/demo/", {"action": "start"})
+    assert r["Location"] == "/demo/roles/" and dj_settings.DEMO_COOKIE in r.cookies
+    from django.core import signing
+    from ops.demo import middleware
+    sid = signing.Signer(salt=middleware.SALT).unsign(r.cookies[dj_settings.DEMO_COOKIE].value).split(".")[0]
+    assert c.post("/demo/as/member/")["Location"].endswith("/inbox/")
+    assert c.get("/inbox/").status_code == 200
+    assert "min left" in c.get("/inbox/").content.decode()
+    # the phone: the link works once
+    link = re.search(r"/demo/join/[^/\"]+/", c.get("/demo/phone/").content.decode()).group(0)
+    phone = Client()
+    r = phone.get(link)
+    assert r["Location"] == "/demo/join-as/member/"
+    assert phone.get("/demo/join-as/member/")["Location"].endswith("/inbox/")
+    assert phone.get("/inbox/").status_code == 200
+    assert Client().get(link)["Location"].startswith("/demo/?m=link")
+    assert c.get("/inbox/").status_code == 200  # the computer still in
+    # end: the sandbox goes
+    c.post("/demo/end/")
+    assert registry.get(sid) is None
+    assert c.get("/inbox/")["Location"].endswith("/demo/")

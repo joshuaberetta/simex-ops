@@ -1,0 +1,30 @@
+{% include "ops/demo/_head.html" with title="Try SimexOS" %}
+<h1>Try SimexOS</h1>
+<p class="dm-lead">Your own copy of a made-up exercise that is already under way. Be a team member, the team's leader,
+the persona desk and exercise control in turn, and watch what you write go round.</p>
+{% if message == "full" %}<p class="dm-msg">The demo is full just now. Try again in a few minutes.</p>
+{% elif message == "limit" %}<p class="dm-msg">You've started several demos in the last hour. Try again a little later.</p>
+{% elif message == "ended" %}<p class="dm-msg">Your demo has ended and everything in it is deleted. Thanks for trying SimexOS.</p>
+{% elif message == "link" %}<p class="dm-msg">That link has expired or was already used. Open the demo on your computer and make a new one.</p>
+{% elif updated %}<p class="dm-msg">Your earlier demo has ended (it ran out of time, or the demo was just updated). Start a new one.</p>{% endif %}
+<div class="dm-card">
+  <h2 style="margin-top:0">What's in it</h2>
+  <ul>
+    <li><b>Cyclone Ilse</b> has hit the made-up country of Marrovia. Two teams are deployed; you're in Team A.</li>
+    <li>Messages from the personas have been arriving for a few hours, and more arrive while you look around.</li>
+    <li>Every persona answers by itself (AI personas, by SimexOS AI), or you answer as them from the persona desk.</li>
+    <li>Mail, Messenger, the Calendar, the Drive, the Assistant, the Dashboards, the Network and the reports are all full.</li>
+  </ul>
+  <p class="dm-note">It's all made up. Please don't type anything personal or real. {% if not single %}Your copy is deleted after
+  {{ hours|floatformat }} hours, or after {{ idle }} minutes unused.{% endif %} The AI is Claude, through Anthropic's API, which
+  receives what is sent to it. No email is ever sent.</p>
+  <form method="post" class="dm-row">{% csrf_token %}
+    {% if row %}
+      <button class="dm-btn" name="action" value="continue">Continue your demo</button>
+      <button class="dm-btn ghost" name="action" value="restart">Start over</button>
+    {% else %}
+      <button class="dm-btn" name="action" value="start">Start the demo</button>
+    {% endif %}
+  </form>
+</div>
+{% include "ops/demo/_foot.html" %}

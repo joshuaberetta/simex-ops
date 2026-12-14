@@ -1,0 +1,9 @@
+{% include "ops/demo/_head.html" with title="Open on your phone" %}
+<h1>Open on your phone</h1>
+<p class="dm-lead">Scan this with your phone's camera: it opens your demo there, as the same person. The link works once,
+for {{ minutes }} minutes.</p>
+<div class="dm-card" style="text-align:center"><img alt="QR code of the link" width="260" height="260" src="data:image/svg+xml;base64,{{ svg }}"></div>
+<p class="dm-note">Or open <a href="{{ url }}">this link</a> on the phone.</p>
+<p class="dm-note">On an iPhone, then use Share → Add to Home Screen to try SimexOS Mail as an app, with notifications.</p>
+<p><a class="dm-btn ghost" href="javascript:history.back()">Back</a></p>
+{% include "ops/demo/_foot.html" %}

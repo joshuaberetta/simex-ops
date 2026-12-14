@@ -913,11 +913,24 @@ Each step ends with the tests passing and something to look at.
    the sandbox's `ai_calls` / `ai_usd`). Not yet: the web process building a sandbox when the pool
    is empty (step 6, with the start page).
 6. **The way in.** `/demo/`, the role picker, the demo bar on every base, the tour, the phone
-   hand-off, `/demo/admin/`.
+   hand-off, `/demo/admin/`. **Done** (`ops/demo/views.py`, `bar.py`, `templates/ops/demo/`,
+   `static/ops/demo.css`). *As built:* the bar is a small **Demo** pill at the bottom left that
+   opens a panel (a bar across the top would push SimexOS Mail's and Messenger's full-height
+   layouts); its forms post to the page's own host, as each host has its own CSRF cookie. With
+   the pool empty the start page copies a sandbox there and then (a second or two) rather than
+   showing a waiting page. A phone gets a secret of its own beside the computer's
+   (`secret_hash` holds both), so neither is signed out. The tour is ticked from Responses,
+   Messages, Posts, LoginEvents, ExerciseReports and AssistantTurns since the claim (the seed's
+   T0 setting, moved by the rebase). The session cookie sits on `demo.humex.org` (a mail host
+   under the public host now counts as its parent, settings.py).
 7. **The instance.** `deploy/demo/` (Compose, Caddyfile, `.env.example`, runbook), the droplet
    set up by the runbook, DNS for the three hosts, the deploy workflow, the API key with its spend
    limit, VAPID keys. Deploy, try it on a computer and a phone, then add the button on the
-   landing page (production).
+   landing page (production). **Files done** (`deploy/demo/`, `.github/workflows/demo-deploy.yml`,
+   `DEMO_URL` and the landing page's Try the demo, shown only when it is set). The web
+   container runs `demo_init`, never `migrate`; the worker builds the template. **Still to do,
+   by hand:** the droplet, DNS, the secrets, the first deploy, trying it on a computer and a
+   phone, then `DEMO_URL` on production.
 
 ## 15. Keeping it alive
 

@@ -38,4 +38,5 @@ def landing(request):
         "roadmap": ROADMAP, "SOURCE_URL": settings.SOURCE_URL,
         "excon_url": settings.PUBLIC_URL.rstrip("/") + "/login/",
         "mail_url": (settings.MAIL_URL or settings.PUBLIC_URL.rstrip("/") + "/inbox") + "/",
+        "demo_url": settings.DEMO_URL,  # the public demo's start page (DEMO_PLAN.md §11): "" no button
     }))

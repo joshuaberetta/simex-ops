@@ -14,8 +14,16 @@ def source(request):
 
 
 def demo(request):
-    """The public demo (ops/demo/): templates hide what it refuses (ops/demo/guard.py)."""
-    return {"demo_mode": True} if settings.DEMO_MODE else {}
+    """The public demo (ops/demo/): templates hide what it refuses (ops/demo/guard.py); the
+    demo bar's content (ops/demo/bar.py), lazily: only pages with the bar ask."""
+    if not settings.DEMO_MODE:
+        return {}
+    user = getattr(request, "user", None)
+    if not user or not user.is_authenticated:
+        return {"demo_mode": True}
+    from django.utils.functional import SimpleLazyObject
+    from .demo import bar
+    return {"demo_mode": True, "demo_bar": SimpleLazyObject(lambda: bar.context(request))}
 
 
 def whatsnew(request):

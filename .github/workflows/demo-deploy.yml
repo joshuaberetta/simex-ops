@@ -1,0 +1,26 @@
+# The public demo instance (deploy/demo/RUNBOOK.md): by hand, or on a push to the demo branch.
+# Never on main (production deploys from main through DigitalOcean App Platform).
+name: demo-deploy
+on:
+  workflow_dispatch:
+  push:
+    branches: [demo]
+concurrency: demo-deploy
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: demo
+    steps:
+      - name: Deploy over SSH
+        env:
+          SSH_KEY: ${{ secrets.DEMO_SSH_KEY }}
+          HOST: ${{ secrets.DEMO_HOST }}
+          USER: ${{ secrets.DEMO_USER }}
+          KNOWN_HOSTS: ${{ secrets.DEMO_KNOWN_HOSTS }}
+          REF: ${{ github.ref_name }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh "$USER@$HOST" "cd ~/simex-ops && git fetch --quiet origin && git checkout --quiet '$REF' \
+            && git pull --quiet --ff-only && cd deploy/demo && docker compose up -d --build"

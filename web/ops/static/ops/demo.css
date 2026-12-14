@@ -1,0 +1,36 @@
+/* The public demo (ops/demo/): its own pages and the bar on every page. */
+.dm-page{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1f1f1f;background:#f6f8fc;margin:0;min-height:100vh}
+.dm-wrap{max-width:880px;margin:0 auto;padding:40px 20px 60px}
+.dm-page h1{font-size:30px;line-height:1.2;margin:0 0 8px}
+.dm-page h2{font-size:19px;margin:28px 0 10px}
+.dm-lead{font-size:17px;color:#444;margin:0 0 20px}
+.dm-card{background:#fff;border:1px solid #dde3ea;border-radius:14px;padding:20px 22px;margin:14px 0}
+.dm-note{font-size:13px;color:#5f6368}
+.dm-msg{background:#fff4e5;border:1px solid #f0c36d;border-radius:10px;padding:10px 14px;margin:0 0 16px}
+.dm-btn{display:inline-block;border:0;border-radius:999px;background:#0b57d0;color:#fff;font:600 15px system-ui,sans-serif;padding:11px 22px;cursor:pointer;text-decoration:none}
+.dm-btn.ghost{background:#e8eef9;color:#0b57d0}
+.dm-btn.small{padding:6px 14px;font-size:13px}
+.dm-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.dm-roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.dm-role{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid #dde3ea;border-radius:14px;padding:18px}
+.dm-role h3{margin:0;font-size:17px}
+.dm-role p{margin:0;font-size:14px;color:#444}
+.dm-role .try{color:#0b57d0;font-size:13px}
+.dm-role form{margin-top:auto;padding-top:8px}
+.dm-page ul{padding-left:20px}
+.dm-page table{border-collapse:collapse;width:100%;font-size:13px}
+.dm-page td,.dm-page th{border-bottom:1px solid #e5e7eb;padding:6px 8px;text-align:left}
+/* the bar: a pill at the bottom left of every page, opening a small panel */
+.dm-bar{position:fixed;left:12px;bottom:12px;z-index:2147483000;font:13px/1.4 system-ui,-apple-system,sans-serif;color:#1f1f1f}
+.dm-bar>summary{list-style:none;cursor:pointer;background:#1f1f1f;color:#fff;border-radius:999px;padding:6px 12px;box-shadow:0 2px 8px rgba(0,0,0,.25);white-space:nowrap}
+.dm-bar>summary::-webkit-details-marker{display:none}
+.dm-bar>summary b{color:#ffd166;font-weight:600}
+.dm-bar .dm-panel{position:absolute;left:0;bottom:40px;width:290px;max-width:calc(100vw - 24px);background:#fff;border:1px solid #dde3ea;border-radius:14px;padding:14px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.dm-bar .dm-panel p{margin:0 0 8px}
+.dm-bar select{width:100%;font:inherit;padding:5px;border-radius:8px;border:1px solid #c4c7c5;margin:2px 0 8px}
+.dm-bar button,.dm-bar .dm-link{font:inherit;background:#e8eef9;color:#0b57d0;border:0;border-radius:999px;padding:5px 12px;cursor:pointer;text-decoration:none;display:inline-block;margin:2px 4px 2px 0}
+.dm-bar ol{margin:4px 0 8px;padding-left:18px}
+.dm-bar li.done{color:#188038}
+.dm-bar li.done::marker{content:"✓ "}
+.dm-bar form{display:inline}
+@media print{.dm-bar{display:none}}

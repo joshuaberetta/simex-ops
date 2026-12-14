@@ -199,3 +199,62 @@ def test_the_shipped_ai_json_matches_the_seed(fresh):
         pytest.skip("no ai.json yet: DEMO_MODE=1 manage.py demo_seed --with-ai, then demo_freeze")
     assert frozen.matches() == "", "the story changed: re-run demo_seed --with-ai and demo_freeze"
     assert fresh["ai"].split()[0].isdigit()
+
+
+# --- the way in (ops/demo/views.py, the bar) -----------------------------------------------------
+
+def test_the_demo_pages_are_only_in_the_demo(client):
+    assert client.get("/demo/").status_code == 404
+    assert client.post("/demo/as/member/").status_code == 404
+
+
+def test_start_choose_a_role_and_switch(built, client):
+    from ops.models import LoginEvent
+    assert b"Start the demo" in client.get("/demo/").content
+    r = client.post("/demo/", {"action": "start"})
+    assert r["Location"] == "/demo/roles/"
+    page = client.get("/demo/roles/").content.decode()
+    for label in ("Team member", "Team leader", "Persona desk", "ExCon", "Role player", "Team trainer"):
+        assert label in page
+    r = client.post("/demo/as/member/")
+    assert r.status_code == 302 and r["Location"].endswith("/inbox/")
+    assert LoginEvent.objects.filter(username="demo-a-amina", method="demo").exists()
+    inbox = client.get("/inbox/").content.decode()
+    assert "data-demo-bar" in inbox and "AI answers left" in inbox and "Tour" in inbox
+    r = client.post("/demo/as/excon/")
+    assert r["Location"].endswith("/dashboard/") and client.get("/dashboard/").status_code == 200
+    assert client.post("/demo/as/undac/").status_code == 404  # only the role logins, by their fixed usernames
+
+
+def test_the_bar_is_on_every_base_and_light(built, client):
+    from pathlib import Path
+    tpl = Path(__file__).resolve().parent.parent / "templates"
+    for f in tpl.rglob("*.html"):
+        text = f.read_text()
+        if "ops/_whatsnew.html" in text and "{% include" in text and f.name != "_whatsnew.html":
+            assert "ops/demo/_bar.html" in text, f"the demo bar is missing from {f.relative_to(tpl)}"
+    client.post("/demo/as/member/")
+    page = client.get("/inbox/").content.decode()
+    bar = page[page.index("<details class=\"dm-bar\""):page.index("</div></details>", page.index("dm-bar"))]
+    assert len(bar.encode()) < 4000  # within the low-bandwidth budget (test_bandwidth.py runs without the demo)
+
+
+def test_the_phone_hand_off(built, client):
+    import re
+    client.post("/demo/as/desk/")
+    page = client.get("/demo/phone/").content.decode()
+    link = re.search(r"/demo/join/([^/\"]+)/", page).group(0)
+    phone = type(client)()
+    r = phone.get(link)
+    assert r.status_code == 302 and r["Location"].endswith("/inbox/desk/")
+    assert phone.get("/inbox/desk/").status_code == 200
+    assert phone.get("/demo/join/forged/")["Location"].startswith("/demo/?m=link")
+
+
+def test_the_operators_page_needs_its_password(built, client, settings):
+    import base64
+    assert client.get("/demo/admin/").status_code == 401
+    settings.DEMO_ADMIN_PASSWORD = "op-pw"
+    auth = "Basic " + base64.b64encode(b"op:op-pw").decode()
+    assert client.get("/demo/admin/", HTTP_AUTHORIZATION=auth).status_code == 200
+    assert client.get("/demo/admin/", HTTP_AUTHORIZATION="Basic " + base64.b64encode(b"op:no").decode()).status_code == 401

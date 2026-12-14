@@ -64,6 +64,23 @@ One instance runs one exercise at a time: settings, teams, personas, injects, th
 2. Settings → **New exercise** (or `python manage.py new_exercise`): everything goes but ExCon's own logins, and the Settings unless you tick the box. Participants' names, personal emails and sign-ins go with it. Files' bytes leave the store with the sweep a week later.
 3. Load the next exercise from the private exercise repository: MEL, personas, roster, role plays, Library, websites.
 
+## The public demo
+
+A separate deployment where anyone can try SimexOS without signing up: each visitor gets a
+private copy (a Postgres schema) of a made-up exercise under way, Cyclone Ilse, and can be every
+role in turn. Plan and progress in `docs/DEMO_PLAN.md`; the instance (one droplet, Docker
+Compose) in `../deploy/demo/` with its `RUNBOOK.md` and `.env.example`; the operator's page at
+`/demo/admin/`. Everything for it is switched on by `DEMO_MODE=1` only.
+
+- The made-up exercise: `ops/demo/content/` and `manage.py demo_seed`. To look at it locally on
+  SQLite (one exercise, no sandboxes): `DEMO_MODE=1 DATABASE_URL=sqlite:////tmp/demo.db
+  python manage.py migrate`, then `... demo_seed`, `runserver`, and open `/demo/`.
+- SimexOS AI's readings of it are frozen in `ops/demo/content/ai.json`: after changing the story,
+  on a fresh database, `DEMO_MODE=1 python manage.py demo_seed --with-ai` (a real key), then
+  `demo_freeze`, and bump `ops/demo/seed.py` `VERSION`.
+- The sandboxes' tests need Postgres: `DATABASE_URL=postgres://... python -m pytest -q
+  ops/tests/test_demo_pg.py` before each deploy of the demo.
+
 ## Another exercise at the same time
 
 Two exercises on the same days, or one that must be kept apart: deploy a second instance of the same code, never two exercises in one.
