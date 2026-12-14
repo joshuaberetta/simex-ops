@@ -103,9 +103,11 @@ def _sign_in(page, role):
 def _steps(page, steps, name):
     for step in steps:
         act, sel = step[0], step[1]
-        loc = page.locator(sel).first
+        loc = page.locator(sel).first if act != "goto" else None
         try:
-            if act == "goto_first":
+            if act == "goto":  # a page of the seed's own (its ids are the same on every build)
+                page.goto(sel)
+            elif act == "goto_first":
                 page.goto(loc.get_attribute("href", timeout=5000))
             elif act == "click":
                 loc.click(timeout=5000)

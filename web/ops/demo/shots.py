@@ -70,13 +70,12 @@ SHOTS = [
     landing("memories", "excon", "/memories/", 1250),
     landing("npcs", "excon", "/npcs/", 1056),
     landing("pacing", "excon", "/injects/pacing/", 1250),
-    landing("reply", "excon", "/replies/", 972, steps=(("goto_first", "a[href^='/replies/'][href$='/']"),)),
-    landing("report_c", "excon", "/reports/", 1056, steps=(("goto_first", "a[href^='/reports/'][href$='/']:not([href*='kind'])"),
-                                                                 ("goto_first", "a[href^='/reports/part/'][href$='/']"))),
+    landing("reply", "excon", "/grades/4/2/", 972),  # D1-04, the journalist, and Team A's answer
+    landing("report_c", "excon", "/reports/part/1/", 1056),  # Team A's report
     landing("roleplay", "excon", "/roleplay/", 1222),
     landing("slips", "excon", "/people/slips/", 833),
     landing("gov", "excon", "/web/meca/", 1250),
-    landing("doc_d", "excon", "/documents/", 1222, steps=(("goto_first", "a[href^='/documents/'][href$='/']"),)),
+    landing("doc_d", "excon", "/documents/4/", 1222),  # Team A's draft situation report
     landing("assistant", "member", "/assistant/", 1306, needs="an Assistant chat with a drafted report"),
     landing("suggest", "desk", "/inbox/desk/", 1333, needs="a Suggest a reply draft"),
     landing("hub", "excon", "/web/", 1250, needs="a reports portal site"),
