@@ -77,7 +77,8 @@ class SiteHost:
         from django.conf import settings
         from . import website
         request.web_site_key, request.web_portal = "", False
-        if not settings.WEB_HOSTS:
+        # the demo without a sandbox (its start page, static files): no Site table to read
+        if not settings.WEB_HOSTS or getattr(request, "demo_sandbox", "") is None:
             return self.get_response(request)
         hosts, here = website.hosts(), request.get_host().split(":")[0]
         portal = website.portal_host()
