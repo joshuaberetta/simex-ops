@@ -23,7 +23,7 @@
   </ul>
   <div class="gm-side-foot">
     <p>{{ drive.usage.files }} file{{ drive.usage.files|pluralize }}, {{ drive.usage.versions }} version{{ drive.usage.versions|pluralize }}. Your whole team (and its leader) shares this Drive; ExCon can read it.</p>
-    <p>Exercise files for the UNDAC SIMEX. Not a real emergency. <a href="{{ base }}/help/" class="gm-link">Help</a></p>
+    <p>{% if demo_mode %}Exercise files in the SimexOS demo: all made up.{% else %}Exercise files for the UNDAC SIMEX. Not a real emergency.{% endif %} <a href="{{ base }}/help/" class="gm-link">Help</a></p>
     <p class="gm-source">Open source (AGPL-3.0). <a href="{{ SOURCE_URL }}" class="gm-link" target="_blank" rel="noopener">Source code</a></p>
   </div>
 </nav>{% endblock %}

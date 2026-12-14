@@ -3,6 +3,7 @@
 .gm-search { position: relative; }
 .gm-adv { flex: none; }
 .gm-adv > summary { list-style: none; }
+.gm-adv:not([open]) > .gm-adv-panel { display: none; } /* closed: never laid out (a phone's page grew wider by it) */
 .gm-adv > summary::-webkit-details-marker { display: none; }
 .gm-adv[open] > summary { background: rgba(11, 87, 208, .12); color: #0b57d0; }
 .gm-adv-panel { position: absolute; z-index: 40; left: 0; right: 0; top: calc(100% + 4px); background: #fff; border-radius: 12px;

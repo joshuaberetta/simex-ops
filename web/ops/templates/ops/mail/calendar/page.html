@@ -17,7 +17,7 @@
   </ul>
   <div class="gm-side-foot">
     <p class="cal-clocknote">{% if cal.clock == "sim" %}Times are in the exercise scenario's time.{% elif cal.both %}Times are real, with the <span class="cal-simmark">{% icon "clock" 12 %} scenario</span> time beside them.{% else %}Times are in exercise time.{% endif %}</p>
-    <p>Exercise calendar for the UNDAC SIMEX. Not a real emergency. <a href="{{ base }}/help/" class="gm-link">Help</a></p>
+    <p>{% if demo_mode %}Exercise calendar in the SimexOS demo: all made up.{% else %}Exercise calendar for the UNDAC SIMEX. Not a real emergency.{% endif %} <a href="{{ base }}/help/" class="gm-link">Help</a></p>
     <p class="gm-source">Open source (AGPL-3.0). <a href="{{ SOURCE_URL }}" class="gm-link" target="_blank" rel="noopener">Source code</a></p>
   </div>
 </nav>{% endblock %}

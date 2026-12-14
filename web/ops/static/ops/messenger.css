@@ -248,7 +248,9 @@ body.mx-offline .mx-room-net { display: inline; }
 @media (max-width: 760px) {
   body.mx { font-size: 16px; background: #fff; }
   .mx-who, .mx-clock small { display: none; }
-  .mx-logo span { font-size: 18px; }
+  .mx-logo span { font-size: 18px; overflow: hidden; text-overflow: ellipsis; }
+  .mx-logo { min-width: 0; }  /* the header fits with the simulation clock: the name gives way */
+  .mx-top { gap: 8px; }
   .mx-list { width: 100%; border: 0; }
   .mx-placeholder { display: none; }
   body.mx-in-room .mx-list, body.mx-in-room .mx-top, body.mx-in-room .mx-alerts { display: none; }

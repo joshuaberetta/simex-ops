@@ -34,3 +34,6 @@
 .dm-bar li.done::marker{content:"✓ "}
 .dm-bar form{display:inline}
 @media print{.dm-bar{display:none}}
+/* room under the pill, so it never covers the source code link (AGPL) or the last line of a side bar */
+body:has(.dm-bar) .gm-source, body:has(.dm-bar) .mx-foot, body:has(.dm-bar) .as-foot,
+body:has(.dm-bar) .rp-foot, body:has(.dm-bar) footer.foot { padding-bottom: 46px; }
