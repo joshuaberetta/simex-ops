@@ -16,10 +16,15 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--with-ai", action="store_true",
                             help="have SimexOS AI read the seed with the real model (then run demo_freeze)")
+        parser.add_argument("--at", help="build it around this time (ISO, exercise timezone), not now: the screenshots")
 
     def handle(self, *args, **opts):
         try:
-            out = seed.build(with_ai=opts["with_ai"], out=self.stdout.write)
+            t0 = None
+            if opts["at"]:
+                from ops import simclock
+                t0 = simclock.parse(opts["at"])
+            out = seed.build(t0=t0, with_ai=opts["with_ai"], out=self.stdout.write)
         except seed.Refused as e:
             raise CommandError(str(e))
         self.stdout.write(f"Demo seed v{seed.VERSION} built at {out['t0']:%Y-%m-%d %H:%M}: "

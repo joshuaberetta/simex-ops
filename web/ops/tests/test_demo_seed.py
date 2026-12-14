@@ -258,3 +258,30 @@ def test_the_operators_page_needs_its_password(built, client, settings):
     auth = "Basic " + base64.b64encode(b"op:op-pw").decode()
     assert client.get("/demo/admin/", HTTP_AUTHORIZATION=auth).status_code == 200
     assert client.get("/demo/admin/", HTTP_AUTHORIZATION="Basic " + base64.b64encode(b"op:no").decode()).status_code == 401
+
+
+# --- the screenshots' list (ops/demo/shots.py; manage.py screenshots, no browser here) ------------
+
+def test_every_shot_is_of_a_demo_role_and_a_picture_there_is():
+    from ops.demo import shots, views
+    from ops.demo.screenshots import STATIC
+    roles = {r[0] for r in views.ROLES}
+    for s in shots.SHOTS:
+        for role in [s.role] if not s.phones else [p[0] for p in s.phones]:
+            assert role in roles, (s.name, role)
+        assert (STATIC / s.out).exists(), s.out
+
+
+def test_landing_pictures_keep_the_size_landing_html_gives_them():
+    import re
+    from pathlib import Path
+    from PIL import Image
+    from ops.demo import shots
+    from ops.demo.screenshots import STATIC
+    html = (Path(__file__).resolve().parent.parent / "templates" / "ops" / "landing.html").read_text()
+    sizes = {m[0]: (int(m[1]), int(m[2])) for m in
+             re.findall(r"static 'ops/(landing/[a-z_]+\.webp)' %}\"[^>]*?width=\"(\d+)\" height=\"(\d+)\"", html)}
+    for s in shots.SHOTS:
+        if s.out.startswith("landing/"):
+            assert sizes.get(s.out) == s.out_size, (s.out, sizes.get(s.out), s.out_size)
+            assert Image.open(STATIC / s.out).size == s.out_size, s.out

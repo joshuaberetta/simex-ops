@@ -51,3 +51,21 @@ def running(clock):
         timezone.now = _real_now
         for f in swapped:
             _set_default(f, _real_now)
+
+
+def freeze_from_env():
+    """The screenshots' server (ops/demo/screenshots.py): with DEMO_MODE and SIMEX_SHOT_NOW (an ISO
+    time) the app's clock stands still there, so "12 min ago", the simulation clock and the
+    calendar's today are the same on every run. Never set elsewhere."""
+    import os
+    from datetime import datetime
+    from django.conf import settings
+    at = os.environ.get("SIMEX_SHOT_NOW")
+    if not (settings.DEMO_MODE and at):
+        return
+    fixed = Clock(datetime.fromisoformat(at))
+    timezone.now = fixed.now
+    for model in apps.get_models():
+        for f in model._meta.concrete_fields:
+            if getattr(f, "default", None) is _real_now:
+                _set_default(f, fixed.now)

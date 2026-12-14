@@ -80,6 +80,10 @@ Compose) in `../deploy/demo/` with its `RUNBOOK.md` and `.env.example`; the oper
   demo_seed --with-ai` (a real key, or `AI_PROVIDER=bedrock` with an AWS SSO session; about 150
   calls), then `demo_freeze`. Bump `ops/demo/seed.py` `VERSION` before that run if at all: it is
   part of the fingerprint ai.json is matched by (the template's version already follows the files).
+- The landing page's and the manual's pictures come from the seed: `python manage.py screenshots`
+  (all, or some by name; `--into /tmp/shots` to look first), listed in `ops/demo/shots.py`. It needs
+  Playwright, a dev dependency: `uv pip install --python .venv/bin/python playwright`, then
+  `.venv/bin/python -m playwright install chromium`.
 - The sandboxes' tests need Postgres: `DATABASE_URL=postgres://... python -m pytest -q
   ops/tests/test_demo_pg.py` before each deploy of the demo.
 

@@ -14,4 +14,6 @@ class OpsConfig(AppConfig):
         from .demo import guard
         guard.connect()  # ... and its role logins stay as the seed made them
         from .demo import limits
-        limits.connect()  # ... and SimexOS AI's spending counted across its sandboxes  # a request's memo empties when a Setting, Sender, Team or Person changes
+        limits.connect()  # ... and SimexOS AI's spending counted across its sandboxes
+        from .demo import clock
+        clock.freeze_from_env()  # the screenshots' server only (SIMEX_SHOT_NOW)  # a request's memo empties when a Setting, Sender, Team or Person changes

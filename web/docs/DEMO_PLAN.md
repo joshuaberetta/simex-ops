@@ -944,8 +944,15 @@ Each step ends with the tests passing and something to look at.
 
 ### Not done yet
 
-- **2b, the screenshots** (§12): Playwright isn't installed in this environment; the seed is
-  ready for them.
+- ~~2b, the screenshots~~ built (`ops/demo/shots.py`, `screenshots.py`, `manage.py screenshots
+  [names] [--into DIR] [--dry]`): the seed built around Tuesday 24 November 2026, 10:40, the app
+  run on it with its clock frozen there (`SIMEX_SHOT_NOW`, read by `demo.clock.freeze_from_env`
+  with `DEMO_MODE` only) and the browser's too, the demo bar and animations hidden, the local
+  address replaced by the app's, the scheduler's tick set to that moment; a failing shot is
+  reported and the others go on. Landing pictures are taken in a 1440 px window, the manual's
+  in 1280, cropped to the files' sizes. 26 of the 36 are taken; the others wait for seed content
+  (`needs`: an Assistant chat, a Suggest a reply draft, a reports portal, a recorded call).
+  Not yet: a seed for `network.js`'s layout (it differs a little from run to run).
 - ~~`ai.json`~~ made (Bedrock through AWS SSO, 144 calls, about $0.60 estimated, no failure):
   204 readings (every reply, rubric suggestions, inject reviews, documents, 57 conversations'
   notes, 15 persona memories, the desk's readings, the exercise summary and the three reports);
