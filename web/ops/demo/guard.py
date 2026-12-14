@@ -35,6 +35,13 @@ VIEWS = {
     "ops.views_recordings.audio": "recordings",
 }
 
+# What people write, capped in the demo (the app's own caps are far higher).
+TEXT_VIEWS = {"ops.views_inbox.send", "ops.views_inbox.draft_save", "ops.views_messenger.send",
+              "ops.views_messenger.desk_send", "ops.views_assistant.ask"}
+MAX_TEXT = 20_000
+TOO_LONG = "In the demo, a message can be up to 20,000 characters."
+TOO_BIG = "In the demo, files are capped: {mb} MB each and {total} MB in all for your copy."
+
 # Paths refused, by prefix: Django's admin, OAuth sign-in for the MCP server.
 PATHS = ("/admin/", "/django-admin/", "/oauth/", "/.well-known/oauth-", "/.well-known/openid-")
 
@@ -84,6 +91,11 @@ class Middleware:
             return None
         if refused(request.path, view_func):
             raise Http404("Not in the demo.")
+        if request.method == "POST" and view_name(view_func) in TEXT_VIEWS:
+            n = sum(len(request.POST.get(k, "")) for k in ("body", "html", "question"))
+            if n > MAX_TEXT:
+                from django.http import JsonResponse
+                return JsonResponse({"ok": False, "error": TOO_LONG}, status=400)
         if request.method == "POST" and view_name(view_func) in ROLE_VIEWS and _changes_role_login(
                 request, view_name(view_func), view_kwargs):
             from django.contrib import messages
@@ -169,3 +181,28 @@ def connect():
     pre_delete.connect(_user_pre_delete, sender=User, dispatch_uid="demo-role-user-delete")
     pre_save.connect(_person_pre_save, sender=Person, dispatch_uid="demo-role-person-save")
     pre_delete.connect(_person_pre_delete, sender=Person, dispatch_uid="demo-role-person-delete")
+
+
+
+# --- files (§8): one upload at most DEMO_MAX_UPLOAD_MB, a sandbox's files DEMO_SANDBOX_MB in all
+
+def stored_bytes():
+    """The bytes of every file kept in this database (BLOB_STORE=db: in their rows)."""
+    from django.db import connection
+    from ..blobstore import file_models
+    total = 0
+    with connection.cursor() as c:
+        for m in file_models():
+            c.execute(f"SELECT COALESCE(SUM(LENGTH(data)), 0) FROM {m._meta.db_table}")
+            total += int(c.fetchone()[0] or 0)
+    return total
+
+
+def check_file(size):
+    """Before a new file is kept: refuse one too big, or one too many for this sandbox."""
+    from django.core.exceptions import PermissionDenied
+    if not on():
+        return
+    mb, total = settings.DEMO_MAX_UPLOAD_MB, settings.DEMO_SANDBOX_MB
+    if size > mb * 1024 * 1024 or stored_bytes() + size > total * 1024 * 1024:
+        raise PermissionDenied(TOO_BIG.format(mb=mb, total=total))

@@ -249,6 +249,9 @@ class FileContent(models.Model):
         if self.data is not None:
             from . import blobstore
             raw = bytes(self.data)
+            if settings.DEMO_MODE and self._state.adding and not self.blob_id:  # the demo's caps (ops/demo/guard.py)
+                from .demo import guard
+                guard.check_file(len(raw))
             if hasattr(self, "sha256") and not self.sha256:
                 self.sha256 = file_hash(raw)
             if blobstore.enabled():

@@ -266,3 +266,35 @@ def test_outside_the_demo_only_the_spending_cap_counts():
     conf.put("ai_daily_usd", "5")
     _calls(500, "assistant")
     assert ai.under_cap("assistant") and ai.refused("npc") == ""
+
+
+# --- what a visitor can put in (§8, §10) and the AI personas' rule (§6) --------------------------
+
+@override_settings(DEMO_MODE=True)
+def test_very_long_messages_are_refused(client):
+    from ops.tests.test_ops import participant
+    pa = participant("a")
+    r = pa.post("/inbox/send/", {"to": "p:x", "subject": "s", "body": "x" * 20_001}, HTTP_X_REQUESTED_WITH="fetch")
+    assert r.status_code == 400 and "20,000" in r.json()["error"]
+
+
+@override_settings(DEMO_MODE=True, DEMO_MAX_UPLOAD_MB=1, DEMO_SANDBOX_MB=2, BLOB_STORE="db")
+def test_files_are_capped_per_upload_and_per_sandbox():
+    from django.core.exceptions import PermissionDenied
+    from ops.models import Inject
+    inj = Inject.objects.create(mel_id="F1")
+    mb = 1024 * 1024
+    with pytest.raises(PermissionDenied):
+        inj.attachments.create(filename="big.pdf", data=b"x" * (mb + 1))
+    inj.attachments.create(filename="a.pdf", data=b"x" * (mb - 10))
+    inj.attachments.create(filename="b.pdf", data=b"x" * (mb - 10))
+    with pytest.raises(PermissionDenied, match="in all"):
+        inj.attachments.create(filename="c.pdf", data=b"x" * 100)
+
+
+def test_the_ai_personas_stay_in_the_made_up_scenario_in_the_demo():
+    from ops import ai
+    assert ai.DEMO_PERSONA_RULE not in ai.system("npc")
+    with demo_on:
+        assert ai.system("npc").endswith(ai.DEMO_PERSONA_RULE)
+        assert ai.DEMO_PERSONA_RULE not in ai.system("reply")

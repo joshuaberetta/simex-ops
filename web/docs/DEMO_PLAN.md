@@ -932,6 +932,23 @@ Each step ends with the tests passing and something to look at.
    by hand:** the droplet, DNS, the secrets, the first deploy, trying it on a computer and a
    phone, then `DEMO_URL` on production.
 
+### Also done, from §6, §8 and §10
+
+- the AI personas' demo rule (`ai.DEMO_PERSONA_RULE`, added to their system prompt by `ai.system("npc")`)
+- uploads: `max_upload_mb` held at `DEMO_MAX_UPLOAD_MB` (SimexOS Mail, the Drive and Messenger
+  check it, and tell the browser), and every new file row refused past `DEMO_MAX_UPLOAD_MB` or
+  past `DEMO_SANDBOX_MB` stored in the sandbox (`guard.check_file`, from `FileContent.save`); the
+  seed's own files are about 25 KB
+- what people write: 20,000 characters at most per message, draft, chat post or Assistant
+  question (`guard.TEXT_VIEWS`)
+
+### Not done yet
+
+- **2b, the screenshots** (§12): Playwright isn't installed in this environment; the seed is
+  ready for them.
+- **`ai.json`**: needs a run with a real key (step 2).
+- Trying the whole demo in a browser, on a computer and a phone.
+
 ## 15. Keeping it alive
 
 - `CLAUDE.md` and `web/README.md` get a paragraph on the demo: the module, `DEMO_MODE`, the rule
