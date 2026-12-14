@@ -42,3 +42,12 @@ def test_its_screenshots_are_there():
                  "memories", "recording", "pacing"):
         assert f"ops/landing/{name}.webp" in page
         assert os.path.getsize(os.path.join(root, f"{name}.webp")) < 300 * 1024, name
+
+
+def test_try_the_demo_only_when_there_is_one(settings):
+    _on(settings)
+    c = Client(HTTP_HOST="humex.org")
+    assert "Try the demo" not in c.get("/").content.decode()
+    settings.DEMO_URL = "https://demo.humex.org/demo/"
+    page = c.get("/").content.decode()
+    assert page.count('href="https://demo.humex.org/demo/"') == 2
