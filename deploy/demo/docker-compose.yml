@@ -5,6 +5,7 @@ name: simex-demo
 
 x-app: &app
   build: ../../web
+  image: simex-demo-app  # one image for web and worker, built once
   env_file: .env
   restart: unless-stopped
   depends_on:
@@ -28,10 +29,12 @@ services:
     <<: *app
     # Never `migrate` here: public holds only the demo's registry; every Django table lives in the
     # template's and each sandbox's schema (the worker builds them).
-    command: >
+    # (one folded line: a line indented deeper than the first would keep its newline, and sh would
+    # run the rest of gunicorn's flags as a command of their own)
+    command: >-
       sh -c "python manage.py demo_init &&
-             exec gunicorn simex.wsgi --bind 0.0.0.0:8080 --workers 3 --worker-class gthread --threads 1
-             --worker-connections 1 --keep-alive 0 --timeout 120 --access-logfile -"
+      exec gunicorn simex.wsgi --bind 0.0.0.0:8080 --workers 3 --worker-class gthread --threads 1
+      --worker-connections 1 --keep-alive 0 --timeout 120 --access-logfile -"
     expose: ["8080"]
 
   worker:

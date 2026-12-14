@@ -1,0 +1,10 @@
+# Trying the demo on your own computer (deploy/demo/RUNBOOK.md, "Trying it locally"): no Caddy
+# (ports 80/443 and real certificates don't work locally), the web container on 127.0.0.1:8090.
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
+# with .env's PUBLIC_URL=http://demo.localhost:8090, MAIL_URL=http://mail.demo.localhost:8090 and
+# WEB_HOSTS=web.demo.localhost (browsers resolve *.localhost to this computer).
+services:
+  caddy:
+    profiles: ["caddy"]  # never started locally
+  web:
+    ports: ["127.0.0.1:8090:8080"]

@@ -34,6 +34,20 @@ that changed the migrations or the seed builds a new template; the sandboxes of 
 Before deploying, run the Postgres tests locally:
 `DATABASE_URL=postgres://... .venv/bin/python -m pytest -q ops/tests/test_demo_pg.py`.
 
+## Trying it locally
+
+Without Caddy (ports 80/443 and real certificates don't work on a laptop), the web container on
+127.0.0.1:8090: `docker-compose.local.yml`. In `.env`: `PUBLIC_URL=http://demo.localhost:8090`,
+`MAIL_URL=http://mail.demo.localhost:8090`, `WEB_HOSTS=web.demo.localhost` (browsers resolve
+`*.localhost` to the computer itself), `AI_PROVIDER=off` unless you mean to spend, and a higher
+`DEMO_PER_IP_HOUR` (every request comes from the same Docker address). Then:
+
+    export COMPOSE_FILE=docker-compose.yml:docker-compose.local.yml
+    docker compose up -d --build
+
+The http addresses make `settings.PRODUCTION` false: DEBUG on (error pages with tracebacks), cookies
+without `Secure`, static files under their plain names. Behind Caddy on https none of that holds.
+
 ## Looking at it
 
 - `docker compose logs -f worker` (the template, the pool, expiries, the ticks), `... web`.
