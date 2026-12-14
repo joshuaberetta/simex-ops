@@ -16,4 +16,6 @@ class OpsConfig(AppConfig):
         from .demo import limits
         limits.connect()  # ... and SimexOS AI's spending counted across its sandboxes
         from .demo import clock
-        clock.freeze_from_env()  # the screenshots' server only (SIMEX_SHOT_NOW)  # a request's memo empties when a Setting, Sender, Team or Person changes
+        clock.freeze_from_env()  # the screenshots' server only (SIMEX_SHOT_NOW)
+        from .demo import teammates
+        teammates.connect()  # the demo's AI teammates in Messenger (DEMO_MODE only)  # a request's memo empties when a Setting, Sender, Team or Person changes

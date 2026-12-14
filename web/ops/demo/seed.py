@@ -29,8 +29,9 @@ from . import files
 VERSION = 1  # bump whenever the story or ai.json changes (the template is rebuilt)
 CONTENT = Path(__file__).resolve().parent / "content"
 PASSWORD_LENGTH = 24
-# AI personas answer fast in the demo: a visitor isn't left waiting (§6).
-FAST = {"timing": "custom", "min_minutes": 0.5, "max_minutes": 2, "quick_chance": 0, "no_reply_chance": 0,
+# AI personas answer fast in the demo: a visitor isn't left waiting (§6): mail in 6 to 18 seconds
+# (Messenger: npc.DEMO_CHAT_MINUTES).
+FAST = {"timing": "custom", "min_minutes": 0.1, "max_minutes": 0.3, "quick_chance": 0, "no_reply_chance": 0,
         "auto_send": True}
 
 

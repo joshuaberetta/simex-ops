@@ -206,7 +206,8 @@ def on_response(r):
             return NpcReply.objects.create(npc=p, team_id=r.team_id, response=r, thread_key=key, status="skipped",
                                            note="Its timing drew no answer this time.")
         if r.channel == "chat":  # SimexOS Messenger: people expect an answer in a chat within a minute or two
-            minutes = CHAT_MINUTES[0] + RNG.random() * (CHAT_MINUTES[1] - CHAT_MINUTES[0])
+            lo, hi = chat_minutes()
+            minutes = lo + RNG.random() * (hi - lo)
         due = office_hours(p, days.add_open(timezone.now(), minutes * 60))  # working time only (exercise days)
         return NpcReply.objects.create(npc=p, team_id=r.team_id, response=r, thread_key=key, due_at=due)
 
@@ -214,6 +215,12 @@ def on_response(r):
 # --- persona mail: another persona writes to an AI persona (on the persona desk) -------------------
 
 CHAT_MINUTES = (0.3, 2.0)  # an AI persona's answer in SimexOS Messenger, drawn in this range
+DEMO_CHAT_MINUTES = (0.05, 0.15)  # the public demo: 3 to 9 seconds, near instant for a visitor
+
+
+def chat_minutes():
+    from django.conf import settings
+    return DEMO_CHAT_MINUTES if settings.DEMO_MODE else CHAT_MINUTES
 
 PP_AI_TURNS = 3  # AI personas answering each other: at most this many in a row in one conversation
 

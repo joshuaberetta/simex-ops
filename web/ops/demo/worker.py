@@ -23,7 +23,7 @@ from . import registry, sandbox, use
 
 log = logging.getLogger("simex.demo")
 HOUSEKEEPING_SECONDS = 60
-AI_IDLE_SECONDS = 15
+AI_IDLE_SECONDS = 3  # AI personas' answers fall due within seconds in the demo: look often
 
 
 def main_ticks():

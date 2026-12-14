@@ -285,3 +285,54 @@ def test_landing_pictures_keep_the_size_landing_html_gives_them():
         if s.out.startswith("landing/"):
             assert sizes.get(s.out) == s.out_size, (s.out, sizes.get(s.out), s.out_size)
             assert Image.open(STATIC / s.out).size == s.out_size, s.out
+
+
+# --- the demo's AI teammates in Messenger (ops/demo/teammates.py) and its fast personas ------------
+
+def test_a_teammate_answers_in_a_chat_with_no_persona(built, django_capture_on_commit_callbacks):
+    from django.contrib.auth import get_user_model
+    from ops import messenger as mx
+    from ops.demo import teammates
+    from ops.models import AiCall, Person, Post, Room
+    from ops.tests.test_ai import FakeClient
+    teammates.RUN_INLINE = True
+    ai.set_client(FakeClient(lambda kw: ({"text": "On it, back in ten."}, "end_turn")))
+    try:
+        amina = Person.objects.get(user__username="demo-a-amina")
+        v = mx.ChatViewer(amina.user, person=amina)
+        room = mx.team_room(amina.team)
+        with django_capture_on_commit_callbacks(execute=True):
+            mx.post(v, room, "Hey everyone, who has the sat phone?")
+        reply = Post.objects.filter(room=room).order_by("-id").first()
+        assert reply.body == "On it, back in ten." and reply.author != amina and reply.author.team == amina.team
+        assert reply.client_key.startswith(teammates.AI_KEY)
+        assert AiCall.objects.filter(purpose="teammate").count() == 1  # and its own post set off nothing more
+        # a chat with a persona: the persona answers, no teammate
+        boats = Room.objects.get(kind="group", title="Dunmore Bay boats")
+        with django_capture_on_commit_callbacks(execute=True):
+            mx.post(v, boats, "hello")
+        assert not Post.objects.filter(room=boats, client_key__startswith=teammates.AI_KEY).exists()
+    finally:
+        teammates.RUN_INLINE = False
+        ai.set_client(None)
+
+
+def test_outside_the_demo_no_teammate_answers(built, settings, django_capture_on_commit_callbacks):
+    from ops import messenger as mx
+    from ops.models import Person, Post
+    settings.DEMO_MODE = False
+    amina = Person.objects.get(user__username="demo-a-amina")
+    room = mx.team_room(amina.team)
+    n = Post.objects.filter(room=room).count()
+    with django_capture_on_commit_callbacks(execute=True):
+        mx.post(mx.ChatViewer(amina.user, person=amina), room, "Anyone?")
+    assert Post.objects.filter(room=room).count() == n + 1
+
+
+def test_personas_answer_within_seconds_in_the_demo(built, settings):
+    from ops import npc
+    from ops.models import NpcProfile
+    assert npc.chat_minutes()[1] * 60 <= 10
+    assert all(p.max_minutes <= 0.3 for p in NpcProfile.objects.all())
+    settings.DEMO_MODE = False
+    assert npc.chat_minutes() == npc.CHAT_MINUTES

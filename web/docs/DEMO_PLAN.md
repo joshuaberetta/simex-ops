@@ -942,6 +942,16 @@ Each step ends with the tests passing and something to look at.
 - what people write: 20,000 characters at most per message, draft, chat post or Assistant
   question (`guard.TEXT_VIEWS`)
 
+### Added after it went live
+
+- AI teammates (`ops/demo/teammates.py`): a visitor is alone in their team, so in a chat with no
+  persona (the team's room, a direct chat with a teammate, a group of teammates) one of the seed's
+  teammates answers, written by SimexOS AI a few seconds later (AiCall purpose `teammate`, within
+  the visitor's calls; while `npc_enabled`, so never during the seed's build; their posts never
+  set off another answer).
+- Near-instant personas: mail answers in 6 to 18 seconds (`seed.FAST`), Messenger in 3 to 9
+  (`npc.DEMO_CHAT_MINUTES`), the worker's AI loop looking every 3 seconds.
+
 ### Not done yet
 
 - ~~2b, the screenshots~~ built (`ops/demo/shots.py`, `screenshots.py`, `manage.py screenshots
