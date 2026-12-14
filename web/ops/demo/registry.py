@@ -9,7 +9,7 @@ Every name is schema-qualified (public.), as the connection's search_path is a s
 import hashlib
 import secrets
 
-from django.db import connection
+from django.db import connection, transaction
 
 TABLES = """
 CREATE TABLE IF NOT EXISTS public.demo_template_version (
@@ -39,14 +39,19 @@ CREATE TABLE IF NOT EXISTS public.demo_spend (
     usd numeric NOT NULL DEFAULT 0);
 """
 
+INIT_LOCK = 0x51DE0  # pg_advisory_xact_lock key of init()
+
 COLUMNS = ("id", "secret_hash", "state", "template", "created_at", "claimed_at", "last_seen_at", "expires_at",
            "ip_hash", "ai_calls", "ai_usd", "bytes", "role", "join_hash")
 
 
 def init():
     """Create the registry's tables if missing (manage.py demo_init; idempotent). Never migrate:
-    public holds no Django tables."""
-    with connection.cursor() as c:
+    public holds no Django tables. The web and the worker both run it at start, at the same time:
+    CREATE TABLE IF NOT EXISTS isn't safe against that (a duplicate pg_type row), so one waits for
+    the other on a lock."""
+    with transaction.atomic(), connection.cursor() as c:
+        c.execute("SELECT pg_advisory_xact_lock(%s)", [INIT_LOCK])
         c.execute(TABLES)
 
 
