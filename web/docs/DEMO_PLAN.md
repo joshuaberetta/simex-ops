@@ -870,16 +870,31 @@ Each step ends with the tests passing and something to look at.
    builds in about 3 s: `DEMO_MODE=1 DATABASE_URL=sqlite:////tmp/demo.db manage.py migrate`
    then `manage.py demo_seed`. The team leaders are ExCon, never participants, so they write
    only to their team and members; the replies to personas come from members (Lukas Berg,
-   Deputy Team Leader, speaks for Team A). **Still to do:** `--with-ai` and `demo_freeze`
-   (`ai.json`, keyed by stable seed keys: injects' serials, teams' codes, mail.json keys, file
-   names, not ids or sha256s, as the generated spreadsheets and Word files differ by their
-   timestamps on each build) and loading it; until then the instance's AI loop would analyse
-   the seed's ~30 replies in every sandbox, so step 3 must not ship before it. Walk every role
-   in a browser and tune the story; refuse renaming the role logins (guard).
+   Deputy Team Leader, speaks for Team A). Also done: the role logins guarded (`guard.ROLE_VIEWS`:
+   People & logins refuses deleting, deactivating or moving them, with a 403 and a line; signals
+   on User and Person as a backstop); `demo_seed --with-ai` and `manage.py demo_freeze`
+   (`ops/demo/frozen.py`). *As built:* rather than seed keys, the frozen rows keep their ids:
+   the seed is deterministic, so on an empty database every build gives every row the same id,
+   and the generated documents the same bytes (`files.steady_zip`); conversation ids (random) are
+   written as their first Mail's id and times move by the two builds' T0. A `fingerprint` (the
+   content files, `VERSION`, each model's row count and highest id) is stored by every build and
+   in `ai.json`, which is loaded only into a build with the same one: a changed story never
+   gets another's readings, and `test_the_shipped_ai_json_matches_the_seed` fails until it is
+   frozen again. Run `--with-ai` on a fresh database (SQLite is fine: the ids match Postgres's
+   unless something rolls back mid-build, which the fingerprint would catch). **Still to do:**
+   make `ai.json` (a developer, with a real key: `DEMO_MODE=1 DATABASE_URL=sqlite:////tmp/ai.db
+   manage.py migrate && ... demo_seed --with-ai && ... demo_freeze`), and walk every role in a
+   browser to tune the story.
 2b. **The screenshots.** `manage.py screenshots` and the shot list (§12), retaking the landing
    page's and the manual's pictures from the seed.
 3. **The AI limits.** `ai.under_cap(purpose)` with the per-sandbox, per-purpose and daily caps (per
-   database for now), the fast persona timing, the friendly refusals.
+   database for now), the fast persona timing, the friendly refusals. **Done** (`ops/demo/limits.py`; `ai.refused(purpose)`
+   is the one check, `ai.under_cap(purpose)` its yes/no, every caller passing its `AiCall`
+   purpose; `ai.call`, `tool_create` and `tool_stream` refuse past the limits in the demo
+   whoever calls; the refusals' lines come from `ai.refused`). *Not done, on purpose:*
+   `DEMO_TOOL_TURNS`: the loops' last rounds force an answer (`MAX_ROUNDS`), so cutting them
+   would turn answers into errors; the per-purpose caps bound a loop's cost already. The daily
+   cap is per database until the registry's `demo_spend` (step 4).
 4. **Sandboxes.** The registry, the template build, the copy, the rebase, the middleware, the
    `connection_created` hook, cache keys, the uid in the offline copies, the cookie. The Postgres
    tests.

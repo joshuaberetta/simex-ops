@@ -43,8 +43,8 @@ def _status():
         return "AI analysis is off (Settings → AI analysis)."
     if not desk_chat.enabled():
         return "AI chat is off (Settings → AI analysis)."
-    if not ai.under_cap():
-        return "Today's AI spending cap is reached (Settings → AI analysis)."
+    if not ai.under_cap("chat"):
+        return ai.refused("chat")
     return ""
 
 

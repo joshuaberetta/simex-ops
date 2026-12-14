@@ -204,3 +204,64 @@ def test_every_time_setting_is_rebased_or_known_not_real():
     for key in conf.DEFAULTS:
         if timelike.search(key):
             assert key in rebase.SETTINGS or key in rebase.NOT_REAL, f"rebase.SETTINGS or NOT_REAL: {key}"
+
+
+# --- SimexOS AI's limits in the demo (ops/demo/limits.py) ---------------------------------------
+
+def _calls(n, purpose="summary", cost=0.0):
+    from ops.models import AiCall
+    AiCall.objects.bulk_create([AiCall(purpose=purpose, ref="x", model="m", cost_usd=cost) for _ in range(n)])
+
+
+@override_settings(DEMO_MODE=True, DEMO_AI_CALLS=20)
+def test_the_last_calls_are_kept_for_the_ai_personas():
+    from ops import ai
+    from ops.demo import limits
+    assert ai.under_cap("summary") and ai.under_cap("npc") and limits.left() == 20
+    _calls(10)
+    assert ai.refused("summary") == ai.refused("assistant") == limits.USED  # the rest is the personas'
+    assert ai.under_cap("npc")
+    _calls(10, "npc")
+    assert ai.refused("npc") == limits.USED and limits.left() == 0
+
+
+@override_settings(DEMO_MODE=True, DEMO_AI_CALLS=60)
+def test_one_feature_cant_eat_the_rest():
+    from ops import ai
+    from ops.demo import limits
+    _calls(limits.CAPS["suggest"] - 1, "suggest_tl")
+    _calls(1, "suggest")
+    assert ai.refused("suggest") == ai.refused("suggest_tl") == limits.USED  # the desk's and the leaders' share one
+    assert ai.under_cap("assistant") and ai.under_cap("chat") and ai.under_cap("reply")
+
+
+@override_settings(DEMO_MODE=True, DEMO_AI_DAILY_USD=1)
+def test_the_daily_cap_rests_the_ai():
+    from ops import ai
+    from ops.demo import limits
+    _calls(2, cost=0.6)
+    assert ai.refused("npc") == limits.RESTING
+
+
+@override_settings(DEMO_MODE=True, DEMO_AI_CALLS=12)
+def test_no_model_call_past_the_limits_whoever_calls():
+    from ops import ai
+
+    class NoModel:
+        def __getattr__(self, name):
+            raise AssertionError("called the model")
+
+    ai.set_client(NoModel())
+    _calls(2)
+    with pytest.raises(ai.AiError, match="used up"):
+        ai.call("summary", "x", "fast", "s", "c", {"type": "object"}, "low", 100)
+    with pytest.raises(ai.AiError, match="used up"):
+        ai.tool_create({"model": "m"}, "assistant", "x")
+    ai.set_client(None)
+
+
+def test_outside_the_demo_only_the_spending_cap_counts():
+    from ops import ai
+    conf.put("ai_daily_usd", "5")
+    _calls(500, "assistant")
+    assert ai.under_cap("assistant") and ai.refused("npc") == ""

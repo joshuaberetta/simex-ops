@@ -184,8 +184,9 @@ def daily_limit():
 
 def over_cap():
     """Why SimexOS AI's spending stops the Assistant now ("" if it doesn't)."""
-    if not ai.under_cap():
-        return "SimexOS AI has reached today's limit. Try again tomorrow."
+    if not ai.under_cap("assistant"):
+        why = ai.refused("assistant")
+        return "SimexOS AI has reached today's limit. Try again tomorrow." if why == ai.CAP_REACHED else why
     try:
         cap = float(setting("assistant_daily_usd") or 0)
     except ValueError:

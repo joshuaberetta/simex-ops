@@ -115,7 +115,7 @@ def tick(limit):
         discover()
     n = 0
     for d in pending()[:limit]:
-        if not ai.under_cap():
+        if not ai.under_cap("document"):
             break
         ai._guarded(analyse, DocumentAnalysis, {"pk": d.pk}, d)
         n += 1

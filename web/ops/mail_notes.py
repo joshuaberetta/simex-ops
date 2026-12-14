@@ -303,7 +303,7 @@ def tick(limit):
         return 0
     n = 0
     for tr in pending(limit):
-        if not ai.under_cap():
+        if not ai.under_cap("review"):
             break
         if tr.pk is None:
             tr, _ = ThreadReview.objects.get_or_create(box=tr.box, thread=tr.thread,

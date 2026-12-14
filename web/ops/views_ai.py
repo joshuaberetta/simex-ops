@@ -228,8 +228,8 @@ def dashboard_summary(request):
     kind = "test" if request.POST.get("kind") == "test" else "live"
     if not ai.enabled():
         messages.error(request, "AI analysis is off (Settings → AI analysis).")
-    elif not ai.under_cap():
-        messages.error(request, "Today's AI spending cap is reached (Settings → AI analysis).")
+    elif not ai.under_cap("summary"):
+        messages.error(request, ai.refused("summary"))
     else:
         ai.start_summary(kind, _u(request))
         audit("ai_summary", kind, _u(request))
@@ -477,8 +477,8 @@ def drafts_page(request):
         prompt = (src.get("prompt") or "").strip()[:4000]
         if not ai.enabled():
             messages.error(request, "AI analysis is off (Settings → AI analysis).")
-        elif not ai.under_cap():
-            messages.error(request, "Today's AI spending cap is reached (Settings → AI analysis).")
+        elif not ai.under_cap("draft"):
+            messages.error(request, ai.refused("draft"))
         elif not prompt and mode == "new" and not inj and not team:
             messages.error(request, "Say what the inject should be about, or start from an inject or a team.")
         else:

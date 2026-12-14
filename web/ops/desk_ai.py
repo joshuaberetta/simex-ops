@@ -118,7 +118,7 @@ def tick(limit):
         return 0
     n = 0
     for c in pending()[:limit]:
-        if not ai.under_cap():
+        if not ai.under_cap("desk"):
             break
         try:
             triage(c)

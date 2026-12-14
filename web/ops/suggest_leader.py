@@ -297,8 +297,8 @@ def suggest(s, scope):
     system = [{"type": "text", "text": ai.instructions("exercise") + "\n\n" + RULES, "cache_control": {"type": "ephemeral"}}]
     used = ai.model_id("deep")
     for n in range(1, MAX_ROUNDS + 1):
-        if n > 1 and not ai.under_cap():
-            raise ai.AiError("The daily AI spending cap was reached.")
+        if n > 1 and not ai.under_cap("suggest_tl"):
+            raise ai.AiError(ai.refused("suggest_tl"))
         ai.uncache(messages)
         messages[-1]["content"][-1]["cache_control"] = {"type": "ephemeral"}
         params = dict(model=ai.model_id("deep"), max_tokens=MAX_TOKENS, system=system, tools=TOOLS, messages=messages,

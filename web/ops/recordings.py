@@ -197,7 +197,7 @@ def tick(limit):
         return 0
     n = 0
     for rec in Recording.objects.filter(read_status="queued").order_by("id")[:limit]:
-        if not ai.under_cap():
+        if not ai.under_cap("recording"):
             break
         try:
             read(rec)

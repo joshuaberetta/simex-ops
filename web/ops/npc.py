@@ -385,7 +385,7 @@ def tick(limit=LIMIT):
         drafts = (queued.exclude(CURRENT).exclude(error__isnull=False, updated_at__gt=now - RETRY_AFTER)
                   .order_by("due_at"))
         for job in drafts[:limit]:
-            if not ai.under_cap():
+            if not ai.under_cap("npc"):
                 break
             if not NpcReply.objects.filter(pk=job.pk, status="queued").update(
                     status="writing", attempts=F("attempts") + 1, updated_at=now):
@@ -846,7 +846,7 @@ def seed(senders, brief="", user=""):
 
 def _seed_all(ids):
     for pid in ids:
-        if not ai.under_cap():
+        if not ai.under_cap("npc_new"):
             NpcProfile.objects.filter(pk=pid, gen_status="running").update(
                 gen_status="failed", gen_error="Today's AI spending cap is reached.")
             continue

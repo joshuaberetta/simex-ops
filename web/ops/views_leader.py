@@ -124,8 +124,9 @@ def suggestion(request):
     thread = (request.POST.get("thread") or "")[:40]
     if not suggest_leader.enabled():
         return JsonResponse({"error": "Suggestions are off: ask ExCon."}, status=400)
-    if not ai.under_cap():
-        return JsonResponse({"error": "Today's AI budget is spent: ask ExCon."}, status=400)
+    if not ai.under_cap("suggest_tl"):
+        why = ai.refused("suggest_tl")
+        return JsonResponse({"error": "Today's AI budget is spent: ask ExCon." if why == ai.CAP_REACHED else why}, status=400)
     mail = suggest_leader.target(lead, thread)
     if not mail:
         return JsonResponse({"error": "There is no message from your team in this conversation to answer."}, status=400)

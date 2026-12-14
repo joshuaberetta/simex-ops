@@ -42,8 +42,8 @@ def npcs_page(request):
                 messages.error(request, "Describe the persona to generate.")
             elif not ai.enabled():
                 messages.error(request, "AI analysis is off (Settings → AI analysis).")
-            elif not ai.under_cap():
-                messages.error(request, "Today's AI spending cap is reached (Settings → AI analysis).")
+            elif not ai.under_cap("npc_new"):
+                messages.error(request, ai.refused("npc_new"))
             else:
                 p = npc.generate(brief, _u(request))
                 return redirect(f"/npcs/{p.id}/")
@@ -51,8 +51,8 @@ def npcs_page(request):
         if P.get("seed") is not None:  # every persona the injects use, profiled from its injects
             if not ai.enabled():
                 messages.error(request, "AI analysis is off (Settings → AI analysis).")
-            elif not ai.under_cap():
-                messages.error(request, "Today's AI spending cap is reached (Settings → AI analysis).")
+            elif not ai.under_cap("npc_new"):
+                messages.error(request, ai.refused("npc_new"))
             else:
                 ids = npc.seed(npc.seedable(), user=_u(request))
                 messages.success(request, f"Writing {len(ids)} profile{'s' if len(ids) != 1 else ''} from the injects: "
@@ -66,7 +66,7 @@ def npcs_page(request):
         if "{" in s.local_part:
             messages.error(request, f"{s.local_part} is filled in per team ({{team}}): an AI persona needs one address.")
             return redirect("/npcs/")
-        if P.get("ai") == "1" and ai.enabled() and ai.under_cap():
+        if P.get("ai") == "1" and ai.enabled() and ai.under_cap("npc_new"):
             p = NpcProfile.objects.get(pk=npc.seed([s], P.get("hint", ""), _u(request))[0])
         else:
             p = NpcProfile(sender=s)
@@ -180,8 +180,8 @@ def npc_try(request, pid):
         messages.error(request, "It is still answering your last message.")
     elif not ai.enabled():
         messages.error(request, "AI analysis is off (Settings → AI analysis).")
-    elif not ai.under_cap():
-        messages.error(request, "Today's AI spending cap is reached (Settings → AI analysis).")
+    elif not ai.under_cap("npc_try"):
+        messages.error(request, ai.refused("npc_try"))
     else:
         npc.try_it(box, text)
     return redirect(f"/npcs/{p.id}/#try")

@@ -579,8 +579,8 @@ def suggest(s):
     system = [{"type": "text", "text": ai.instructions("exercise") + "\n\n" + RULES, "cache_control": {"type": "ephemeral"}}]
     used, searched = ai.model_id("deep"), False
     for n in range(1, MAX_ROUNDS + 1):
-        if n > 1 and not ai.under_cap():
-            raise ai.AiError("The daily AI spending cap was reached (Settings → AI analysis).")
+        if n > 1 and not ai.under_cap("suggest"):
+            raise ai.AiError(ai.refused("suggest"))
         ai.uncache(messages)
         last = messages[-1]["content"][-1]
         last["cache_control"] = {"type": "ephemeral"}

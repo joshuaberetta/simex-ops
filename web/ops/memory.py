@@ -219,7 +219,7 @@ def tick(limit):
         return 0
     n = 0
     for mem in discover()[:limit]:
-        if not ai.under_cap():
+        if not ai.under_cap("memory"):
             break
         if mem.pk is None:
             mem.save()

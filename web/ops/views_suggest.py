@@ -72,8 +72,8 @@ def suggestion(request):
         return JsonResponse({"error": "This message has no team: match it to a team first (Replies)."}, status=400)
     if not ai.enabled():
         return JsonResponse({"error": "AI analysis is off (Settings → AI analysis)."}, status=400)
-    if not ai.under_cap():
-        return JsonResponse({"error": "Today's AI spending cap is reached (Settings → AI analysis)."}, status=400)
+    if not ai.under_cap("suggest"):
+        return JsonResponse({"error": ai.refused("suggest")}, status=400)
     running = ReplySuggestion.objects.filter(response=r, status="running").first()
     s = running or suggest.start(r, thread, (src.get("prompt") or "").strip(), _who(request))
     if not running:

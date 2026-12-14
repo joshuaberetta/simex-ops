@@ -145,13 +145,40 @@ def cap():
         return 0.0
 
 
-def under_cap():
-    return spent_today() < cap()
+CAP_REACHED = "Today's AI spending cap is reached (Settings → AI analysis)."
+
+
+def refused(purpose=None):
+    """Why a model call for purpose (an AiCall purpose) can't be made now: today's spending cap,
+    and in the public demo its own limits (ops/demo/limits.py). "" if it can."""
+    demo = settings.DEMO_MODE
+    if spent_today() >= cap():
+        if demo:
+            from .demo import limits
+            return limits.RESTING
+        return CAP_REACHED
+    if demo:
+        from .demo import limits
+        return limits.check(purpose)
+    return ""
+
+
+def under_cap(purpose=None):
+    return not refused(purpose)
+
+
+def _demo_stop(purpose):
+    """The public demo's hard stop, whoever calls: a model call past its limits is never made."""
+    if settings.DEMO_MODE:
+        why = refused(purpose)
+        if why:
+            raise AiError(why)
 
 
 def call(purpose, ref, kind, system, content, schema, effort, max_tokens):
     """One structured-output request. Returns the parsed JSON object; raises AiError."""
     global _no_fallbacks
+    _demo_stop(purpose)
     import anthropic
     model = model_id(kind)
     params = dict(model=model, max_tokens=max_tokens, system=system,
@@ -208,6 +235,7 @@ def tool_create(params, purpose, ref):
     """One request of a tool loop (Suggest a reply), logged as an AiCall. Returns (response,
     model used); raises AiError."""
     global _no_fallbacks
+    _demo_stop(purpose)
     import anthropic
     c, model = client(), params["model"]
     try:
@@ -245,6 +273,7 @@ def tool_stream(params, purpose, ref, on_text=None):
     (response, model used); raises AiError."""
     global _no_fallbacks
     import anthropic
+    _demo_stop(purpose)
     c, model = client(), params["model"]
     if on_text is None or not hasattr(c.messages, "stream"):
         r, used = tool_create(params, purpose, ref)
@@ -850,14 +879,14 @@ def tick(limit=BATCH):
         return 0
     n = 0
     for r in pending_replies()[:limit]:
-        if not under_cap():
+        if not under_cap("reply"):
             return n
         _guarded(analyse_reply, ReplyAnalysis, {"response": r}, r)
         n += 1
     if n >= limit:
         return n
     for inj, team in pending_grades()[:limit - n]:
-        if not under_cap():
+        if not under_cap("grade"):
             return n
         _guarded(grade_thread, AiGrade, {"inject": inj, "team": team}, inj, team)
         n += 1
@@ -884,7 +913,7 @@ def tick(limit=BATCH):
     if n >= limit:
         return n
     for inj in pending_reviews()[:limit - n]:
-        if not under_cap():
+        if not under_cap("inject"):
             return n
         _guarded(review_inject, InjectReview, {"inject": inj}, inj)
         n += 1
