@@ -15,7 +15,7 @@ from django.utils import timezone
 from django.utils.http import content_disposition_header
 from django.views.decorators.http import require_POST
 
-from . import ai, answered, conf, docx_out, drive
+from . import ai, answered, conf, demo, docx_out, drive
 from . import assistant as asst
 from .access import desk_of, excon_required, is_excon, leader_of, login_required_any, participant_of, rp_of
 from .models import AssistantChat, AssistantFile, AssistantTurn, MailAction, Person, Site, Team, audit
@@ -61,7 +61,7 @@ def mail_base(person):
 
 
 def _config(request, person, chat_id=None):
-    return {"chat": chat_id, "uid": request.user.id, "offline": conf.flag("offline_mail"), "sw": "/assistant/sw.js",
+    return {"chat": chat_id, "uid": demo.offline_uid(request.user.id), "offline": conf.flag("offline_mail"), "sw": "/assistant/sw.js",
             "ideas": [{"label": a, "prompt": b} for a, b in asst.ideas(web=asst.flag("assistant_web"))], "me": person.name, "team": person.team.name, "maxMb": asst.MAX_FILE_BYTES // (1024 * 1024),
             "maxFiles": asst.MAX_FILES, "files": asst.flag("assistant_files"), "types": asst.FILE_TYPES,
             "drive": drive.enabled(), "limit": asst.daily_limit(), "off": asst.why_not(person),

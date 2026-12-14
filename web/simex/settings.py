@@ -131,6 +131,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "ops.middleware.HealthCheck",
+    "ops.demo.middleware.DemoSandbox",  # DEMO_MODE on Postgres only: the visitor's sandbox (ops/demo/)
     "ops.middleware.HostRename",
     "ops.demo.guard.Middleware",  # DEMO_MODE only: what the demo refuses (ops/demo/guard.py)
     "ops.reqcache.Middleware",  # a memo for one request (ops/reqcache.py)
@@ -181,6 +182,9 @@ CACHES = {
                "LOCATION": env("SHARED_CACHE_DIR", os.path.join(tempfile.gettempdir(), "simex-shared-cache")),
                "OPTIONS": {"MAX_ENTRIES": 2000}},
 }
+if DEMO_MODE:  # every cache key the current sandbox's own (ops/demo/)
+    for _c in CACHES.values():
+        _c["KEY_FUNCTION"] = "ops.demo.cache_key"
 
 AUTH_PASSWORD_VALIDATORS = []  # exercise accounts; passwords are generated
 LOGIN_URL = "/login/"

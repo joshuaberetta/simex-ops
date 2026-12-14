@@ -65,10 +65,17 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--once", action="store_true", help="Run one tick and exit.")
         parser.add_argument("--no-ai", action="store_true", help="Don't run the AI analysis loop.")
+        parser.add_argument("--demo", action="store_true",
+                            help="The public demo: the ticks for each active sandbox (ops/demo/worker.py).")
 
     def handle(self, *args, **opts):
         stop = {"now": False}
         signal.signal(signal.SIGTERM, lambda *_: stop.update(now=True))
+        if opts["demo"]:
+            if not settings.DEMO_MODE:
+                raise SystemExit("--demo needs DEMO_MODE=1.")
+            from ops.demo import worker
+            return worker.run(stop, ai_on=not opts["no_ai"] and ai.available())
         if opts["once"]:
             delivery.tick()
             roleplay.tick()

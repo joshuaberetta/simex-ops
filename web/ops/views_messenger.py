@@ -15,7 +15,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import content_disposition_header
 from django.views.decorators.http import require_POST
 
-from . import conf, push, richtext, signin
+from . import conf, demo, push, richtext, signin
 from . import messenger as mx
 from . import messenger_desk
 from .access import desk_of, excon_required, is_excon, leader_of, leader_required, login_required_any, participant_of, rp_of
@@ -78,7 +78,7 @@ def _config(request, v, room_id=None):
             "mailUrl": "/inbox/desk/" if v.desk else "/inbox/", "sw": "/chat/sw.js",
             "sections": dict(messenger_desk.SECTIONS) if v.desk else {},
             # Offline (chat/sw.js, messenger.js): this login's chats kept on the device, an outbox.
-            "uid": request.user.id, "offline": conf.flag("offline_mail") and not v.readonly and not v.desk}
+            "uid": demo.offline_uid(request.user.id), "offline": conf.flag("offline_mail") and not v.readonly and not v.desk}
 
 
 def _page(request, v, room_id=None):

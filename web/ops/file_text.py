@@ -69,17 +69,18 @@ def _todo(limit):
 
 
 IDLE_SECONDS = 60  # once nothing is left to read, look again only this often
-_idle = {"until": 0.0}
+_idle = {}  # per sandbox (ops/demo/; None outside the demo): idle until
 
 
 def tick(limit=PER_TICK, force=False):
     """Reads up to limit files that have no text yet. Returns how many."""
-    now = time.monotonic()
-    if not force and now < _idle["until"]:
+    from . import demo
+    now, key = time.monotonic(), demo.current.get()
+    if not force and now < _idle.get(key, 0.0):
         return 0
     todo = _todo(limit)
     if not todo:
-        _idle["until"] = now + IDLE_SECONDS
+        _idle[key] = now + IDLE_SECONDS
         return 0
     n = 0
     for sha, aid, f in todo:

@@ -5,8 +5,9 @@ the one check every model call goes through:
    table: a plain count), the last NPC_RESERVE kept for the AI personas' answers, so a visitor
    who spends everything on the Assistant still sees the personas answer;
 2. per sandbox per purpose (CAPS), so one feature can't eat the rest;
-3. per day, settings.DEMO_AI_DAILY_USD (conf ai_daily_usd is held at it, ops/demo/guard.py),
-   for now per database; the whole instance's, across sandboxes, comes with the registry.
+3. per day, settings.DEMO_AI_DAILY_USD for the whole instance: every AiCall's cost is added to
+   the registry's demo_spend (with sandboxes, on Postgres); on SQLite, this database's spending
+   (conf ai_daily_usd is held at the same value, ops/demo/guard.py).
 
 The seed's own readings are frozen (ops/demo/frozen.py): no AiCall, so a visitor starts at 0."""
 
@@ -47,3 +48,40 @@ def check(purpose):
     if g and used(GROUPS[g]) >= CAPS[g]:
         return USED
     return ""
+
+
+def daily_spent():
+    """SimexOS AI's spending today, every sandbox together (this database's on SQLite)."""
+    from django.db import connection
+    from django.utils import timezone
+    from .. import ai
+    if connection.vendor == "postgresql":
+        from . import registry
+        try:
+            return registry.spent(timezone.localdate())
+        except Exception:  # no registry (a single exercise on Postgres with DEMO_MODE)
+            return ai.spent_today()
+    return ai.spent_today()
+
+
+def resting():
+    return daily_spent() >= settings.DEMO_AI_DAILY_USD
+
+
+def _counted(sender, instance, created, **kwargs):
+    """Every model call's cost into the instance's daily total and the sandbox's figures."""
+    from django.db import connection
+    from . import current, registry
+    if not created or not settings.DEMO_MODE or connection.vendor != "postgresql" or not current.get():
+        return
+    from django.utils import timezone
+    try:
+        registry.add_spend(timezone.localdate(), float(instance.cost_usd or 0), current.get())
+    except Exception:
+        pass  # the figures are the operator's; never fail the call for them
+
+
+def connect():
+    from django.db.models.signals import post_save
+    from ..models import AiCall
+    post_save.connect(_counted, sender=AiCall, dispatch_uid="demo-ai-spend")

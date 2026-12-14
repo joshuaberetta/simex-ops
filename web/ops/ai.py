@@ -152,14 +152,13 @@ def refused(purpose=None):
     """Why a model call for purpose (an AiCall purpose) can't be made now: today's spending cap,
     and in the public demo its own limits (ops/demo/limits.py). "" if it can."""
     demo = settings.DEMO_MODE
-    if spent_today() >= cap():
-        if demo:
-            from .demo import limits
-            return limits.RESTING
-        return CAP_REACHED
     if demo:
         from .demo import limits
+        if spent_today() >= cap() or limits.resting():
+            return limits.RESTING
         return limits.check(purpose)
+    if spent_today() >= cap():
+        return CAP_REACHED
     return ""
 
 

@@ -897,9 +897,21 @@ Each step ends with the tests passing and something to look at.
    cap is per database until the registry's `demo_spend` (step 4).
 4. **Sandboxes.** The registry, the template build, the copy, the rebase, the middleware, the
    `connection_created` hook, cache keys, the uid in the offline copies, the cookie. The Postgres
-   tests.
+   tests. **Done** (`ops/demo/registry.py`, `sandbox.py`, `middleware.py`;
+   `manage.py demo_init`, `demo_build [--pool N]`; `demo.in_schema` for the template's build,
+   `demo.cache_key` as both caches' `KEY_FUNCTION` with `DEMO_MODE`, `demo.offline_uid` in
+   SimexOS Mail's, Messenger's and the Assistant's `uid`; `file_text`'s idle timer per sandbox;
+   `tests/test_demo_pg.py`). The template's version also hashes the content files, so a story
+   change can't go out on an old template if `VERSION` isn't bumped. Foreign keys are copied
+   `NOT VALID` (230 of them; a sandbox copies in well under a second locally, the template builds
+   in about 7 s). On SQLite (tests, a local demo, the screenshots) the middleware does nothing:
+   `DEMO_MODE` there is one locked-down exercise. While the seed builds a template its own
+   requests pass the middleware (`demo._schema` set).
 5. **The worker.** `run_scheduler --demo`: ticks per active sandbox, the pool, expiry, orphans,
-   deploys.
+   deploys. **Done** (`ops/demo/worker.py`). Also the instance-wide daily AI cap
+   (`limits.daily_spent` from `public.demo_spend`, every `AiCall`'s cost added by a signal, with
+   the sandbox's `ai_calls` / `ai_usd`). Not yet: the web process building a sandbox when the pool
+   is empty (step 6, with the start page).
 6. **The way in.** `/demo/`, the role picker, the demo bar on every base, the tour, the phone
    hand-off, `/demo/admin/`.
 7. **The instance.** `deploy/demo/` (Compose, Caddyfile, `.env.example`, runbook), the droplet

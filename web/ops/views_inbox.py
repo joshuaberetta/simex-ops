@@ -41,7 +41,7 @@ from django.utils.http import content_disposition_header
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from . import (addresses, answered, conf, delivery, desk, desk_ai, inbound, mail_filters, mail_search, push, render as rnd, richtext, signatures, signin,
+from . import (addresses, answered, conf, delivery, demo, desk, desk_ai, inbound, mail_filters, mail_search, push, render as rnd, richtext, signatures, signin,
                simclock, suggest_leader)
 from .access import desk_of, is_excon, leader_of, login_required_any, participant_of, rp_of, trainer_of
 from .models import (CalendarEvent, Mail, MailAction, MailAttachment, MailLabel, MessageAttachment, Person, PushSubscription, Response,
@@ -1175,7 +1175,7 @@ def _ctx(v, **extra):
                      "pushBase": "/inbox" if v.leader or v.member_box else v.base,
                      "labels": [{"id": lab["id"], "name": lab["name"]} for lab in c["labels"]],
                      # Offline (sw.js, mail_offline.js): pages kept on this device for this login, an Outbox.
-                     "uid": v.user.id if v.user else None, "offline": offline_here(v),
+                     "uid": demo.offline_uid(v.user.id) if v.user else None, "offline": offline_here(v),
                      "prefetch": int(conf.get("offline_prefetch") or 0) if offline_here(v) and not c["light"] else 0,
                      "light": c["light"],
                      # Signatures (ops/signatures.py): the From's key -> its HTML, put under a new message by mail.js.

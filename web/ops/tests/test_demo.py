@@ -130,7 +130,8 @@ def test_the_rest_works_in_the_demo(excon):
 # --- threads ------------------------------------------------------------------------------------
 
 def test_no_thread_is_started_but_through_ops_threads():
-    allowed = {OPS / "threads.py", OPS / "management" / "commands" / "run_scheduler.py"}
+    allowed = {OPS / "threads.py", OPS / "management" / "commands" / "run_scheduler.py",
+               OPS / "demo" / "worker.py"}  # the scheduler's own loops
     found = [str(p.relative_to(OPS)) for p in OPS.rglob("*.py")
              if "tests" not in p.parts and p not in allowed and "threading.Thread(" in p.read_text()]
     assert not found, f"start threads with ops.threads.start (or bound for a pool): {found}"

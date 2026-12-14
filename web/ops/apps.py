@@ -12,4 +12,6 @@ class OpsConfig(AppConfig):
         from . import demo
         demo.connect()  # the public demo: a new connection starts in the current sandbox (ops/demo/)
         from .demo import guard
-        guard.connect()  # ... and its role logins stay as the seed made them  # a request's memo empties when a Setting, Sender, Team or Person changes
+        guard.connect()  # ... and its role logins stay as the seed made them
+        from .demo import limits
+        limits.connect()  # ... and SimexOS AI's spending counted across its sandboxes  # a request's memo empties when a Setting, Sender, Team or Person changes
