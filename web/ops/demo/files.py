@@ -1,8 +1,11 @@
 """Made-up documents for the seed (ops/demo/seed.py): small PDFs, spreadsheets and Word files
 written in code, no dependency beyond the app's own (openpyxl, docx_out)."""
 
+import datetime
 import io
+import re
 import textwrap
+import zipfile
 
 from .. import docx_out
 
@@ -74,13 +77,32 @@ def xlsx(sheets):
             c.font = Font(bold=True)
         for col in ws.columns:
             ws.column_dimensions[col[0].column_letter].width = min(40, max(10, *(len(str(c.value or "")) + 2 for c in col)))
+    wb.properties.created = wb.properties.modified = FIXED
     buf = io.BytesIO()
     wb.save(buf)
-    return buf.getvalue()
+    return steady_zip(buf.getvalue())
 
 
 def docx(title, md):
-    return docx_out.build(md, title)
+    return steady_zip(docx_out.build(md, title))
+
+
+FIXED = datetime.datetime(2031, 1, 1)
+
+
+def steady_zip(data):
+    """The same zip with every entry dated FIXED: the same document gives the same bytes (and
+    sha256) on every build, so the frozen AI readings of it (ops/demo/frozen.py) still match."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(data)) as src, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as dst:
+        for info in src.infolist():
+            z = zipfile.ZipInfo(info.filename, date_time=FIXED.timetuple()[:6])
+            z.compress_type, z.external_attr = zipfile.ZIP_DEFLATED, info.external_attr
+            body = src.read(info.filename)
+            if info.filename == "docProps/core.xml":  # openpyxl stamps the time of saving
+                body = re.sub(rb"(<dcterms:modified[^>]*>)[^<]*", rb"\g<1>2031-01-01T00:00:00Z", body)
+            dst.writestr(z, body)
+    return out.getvalue()
 
 
 TYPES = {"pdf": "application/pdf",

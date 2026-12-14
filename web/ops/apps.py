@@ -10,4 +10,6 @@ class OpsConfig(AppConfig):
         from . import reqcache
         reqcache.connect()
         from . import demo
-        demo.connect()  # the public demo: a new connection starts in the current sandbox (ops/demo/)  # a request's memo empties when a Setting, Sender, Team or Person changes
+        demo.connect()  # the public demo: a new connection starts in the current sandbox (ops/demo/)
+        from .demo import guard
+        guard.connect()  # ... and its role logins stay as the seed made them  # a request's memo empties when a Setting, Sender, Team or Person changes

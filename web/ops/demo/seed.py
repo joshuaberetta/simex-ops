@@ -569,11 +569,22 @@ class _Seed:
             self.finish()
 
 
-def build(t0=None):
-    """Build the demo's exercise around t0 (default now). Returns {"t0", "counts"}."""
+def build(t0=None, with_ai=False, out=print):
+    """Build the demo's exercise around t0 (default now), then put in SimexOS AI's frozen readings
+    of it (ops/demo/frozen.py; with_ai: make them with the real model instead, for demo_freeze).
+    Returns {"t0", "counts", "ai"}."""
+    from . import frozen
     from ..models import Mail, Message, Post, Response
     check_allowed()
     s = _Seed(t0 or _clock._real_now().replace(second=0, microsecond=0))
     s.run()
-    return {"t0": s.clock.t0, "counts": {"mails": Mail.objects.count(), "messages": Message.objects.count(),
-                                         "responses": Response.objects.count(), "posts": Post.objects.count()}}
+    frozen.stamp(s.clock.t0)
+    if with_ai:
+        frozen.run_ai(out=out)
+        ai = "made with the model: run demo_freeze"
+    else:
+        n = frozen.load()
+        ai = f"{n} frozen reading(s)" if n else f"none ({frozen.matches() or 'empty'})"
+    return {"t0": s.clock.t0, "ai": ai,
+            "counts": {"mails": Mail.objects.count(), "messages": Message.objects.count(),
+                       "responses": Response.objects.count(), "posts": Post.objects.count()}}

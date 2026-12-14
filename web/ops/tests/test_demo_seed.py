@@ -109,3 +109,93 @@ def test_every_role_has_full_pages(built):
         for url in pages:
             r = c.get(url, follow=True)
             assert r.status_code == 200, (login, url, r.status_code)
+
+
+def test_the_role_logins_stay_as_the_seed_made_them(built):
+    from django.contrib.auth import get_user_model
+    from django.test import Client
+    from ops.models import Person, Team
+    c = Client()
+    c.force_login(get_user_model().objects.get(username="demo-excon"))
+    amina = Person.objects.get(user__username="demo-a-amina")
+    assert c.post(f"/people/{amina.id}/delete/").status_code == 403
+    assert c.post(f"/people/{amina.id}/account/", {"action": "deactivate"}).status_code == 403
+    assert c.post("/people/save/", {"id": amina.id, "name": amina.name, "role": "member", "active": "1",
+                                    "team_id": Team.objects.get(code="b").id}).status_code == 403
+    amina.refresh_from_db()
+    assert amina.team.code == "a" and amina.user.is_active
+    u = amina.user
+    u.username = "someone-else"
+    with pytest.raises(Exception):
+        u.save()
+    # the visitor's own additions are theirs to change
+    assert c.post("/people/save/", {"name": "New Person", "role": "member", "team_id": amina.team_id, "account": "1"}).status_code == 302
+    new = Person.objects.get(name="New Person")
+    assert c.post(f"/people/{new.id}/delete/").status_code in (200, 302)
+    assert not Person.objects.filter(pk=new.pk).exists()
+
+
+# --- SimexOS AI's frozen readings (ops/demo/frozen.py) ------------------------------------------
+
+def test_frozen_readings_come_back_on_another_build(built, tmp_path):
+    from datetime import datetime
+    from ops import conf
+    from ops.demo import frozen
+    from ops.models import DeskConversation, Mail, ReplyAnalysis, Response, ThreadReview
+    r = Response.objects.filter(inject__isnull=False).order_by("id").first()
+    ReplyAnalysis.objects.create(response=r, summary="Names a focal point.", tone="calm")
+    mail = Mail.objects.filter(team=r.team, owner=None).order_by("id").first()
+    tr = ThreadReview.objects.create(box=f"t{r.team_id}", team=r.team, thread=mail.thread, summary="So far.", status="done",
+                                     read_at=built["t0"])
+    desk = DeskConversation.objects.exclude(thread__startswith="chat:").first()
+    DeskConversation.objects.filter(pk=desk.pk).update(ai_status="done", ai_need="reply", ai_ask="Figures", ai_at=built["t0"])
+    path = tmp_path / "ai.json"
+    assert frozen.freeze(path) >= 3
+    assert "@mail:" in path.read_text() and mail.thread not in path.read_text()  # conversation ids by their first mail
+    ReplyAnalysis.objects.all().delete()
+    ThreadReview.objects.all().delete()
+    DeskConversation.objects.filter(pk=desk.pk).update(ai_status="", ai_need="", ai_ask="", ai_at=None)
+    later = built["t0"] + timedelta(hours=2)  # a later build: everything two hours on
+    conf.put(frozen.T0_KEY, later.isoformat())
+    assert frozen.load(path) >= 3
+    assert ReplyAnalysis.objects.get(response=r).summary == "Names a focal point."
+    back = ThreadReview.objects.get(pk=tr.pk)
+    assert back.thread == mail.thread and back.read_at == later
+    desk.refresh_from_db()
+    assert desk.ai_need == "reply" and desk.ai_at == later
+    # another story: never loaded
+    ReplyAnalysis.objects.all().delete()
+    conf.put(frozen.FINGERPRINT_KEY, "another")
+    assert frozen.load(path) == 0 and not ReplyAnalysis.objects.exists()
+
+
+@pytest.fixture
+def fresh(settings):
+    """The seed built as on a fresh database (the template, demo_seed --with-ai): seed_simex's rows
+    gone and the ids starting again from 1, so the fingerprint is the one ai.json was made with."""
+    from django.contrib.auth import get_user_model
+    from django.contrib.auth.models import Group
+    from django.db import connection
+    from ops.models import Audit, Person, Team
+    settings.DEMO_MODE = True
+    Audit.objects.all().delete()
+    Person.objects.all().delete()
+    Team.objects.all().delete()
+    get_user_model().objects.all().delete()
+    Group.objects.all().delete()
+    if connection.vendor == "sqlite":
+        with connection.cursor() as c:
+            for t in ("ops_audit", "ops_person", "ops_team", "auth_user", "auth_group"):
+                c.execute("DELETE FROM sqlite_sequence WHERE name = %s", [t])
+    ai.set_client(NoModel())
+    out = seed.build()
+    ai.set_client(None)
+    return out
+
+
+def test_the_shipped_ai_json_matches_the_seed(fresh):
+    from ops.demo import frozen
+    if not frozen.PATH.exists():
+        pytest.skip("no ai.json yet: DEMO_MODE=1 manage.py demo_seed --with-ai, then demo_freeze")
+    assert frozen.matches() == "", "the story changed: re-run demo_seed --with-ai and demo_freeze"
+    assert fresh["ai"].split()[0].isdigit()
