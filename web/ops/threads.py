@@ -10,16 +10,18 @@ the queue instead, so each job runs in the sandbox that queued it.
 tests/test_demo.py fails if a threading.Thread( appears anywhere else in ops/."""
 
 import threading
+from contextlib import nullcontext
 
 from . import demo
 
 
 def bound(fn, close_db=False):
-    """fn, to be run later (in another thread) in the sandbox current now."""
+    """fn, to be run later (in another thread) in the sandbox (or the template) current now."""
     sid = demo.current.get()
+    tpl = demo._schema.get()  # a template being built (the seed's pushes, threads): its schema too
 
     def run(*args, **kwargs):
-        with demo.use(sid):
+        with demo.use(sid), (demo.in_schema(tpl) if tpl else nullcontext()):
             try:
                 return fn(*args, **kwargs)
             finally:

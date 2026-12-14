@@ -16,6 +16,7 @@ from django.core.management import call_command
 from django.db import connection, transaction
 from django.utils import timezone
 
+from .. import push
 from . import in_schema, registry, schema, seed, use
 
 log = logging.getLogger(__name__)
@@ -62,7 +63,8 @@ def build_template(out=print):
         out(f"Template {v}: migrating {name}")
         call_command("migrate", interactive=False, verbosity=0)
         out(f"Template {v}: the seed")
-        built = seed.build(out=out)
+        with push.quiet():  # as demo_seed builds it: ai.json's fingerprint counts RoomState's pushes
+            built = seed.build(out=out)
     registry.complete_template(v, built["t0"])
     out(f"Template {v} complete: {built['counts']}; AI readings: {built['ai']}")
     return registry.template(v)

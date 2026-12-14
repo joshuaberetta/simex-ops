@@ -14,6 +14,8 @@ import json
 import logging
 import queue
 import threading
+from contextlib import contextmanager
+from contextvars import ContextVar
 
 from django.conf import settings
 from django.db import transaction
@@ -26,8 +28,27 @@ RUN_INLINE = False  # tests: no background thread
 _sender = None  # tests: set_sender(fake); fake(subscription_info, data) -> HTTP status
 
 
+_quiet = ContextVar("simex_push_quiet", default=False)
+
+
 def enabled():
     return bool(settings.VAPID_PRIVATE_KEY)
+
+
+def sending():
+    """Whether pushes go out now: a key (or the tests' fake sender), and not inside quiet()."""
+    return (enabled() or _sender is not None) and not _quiet.get()
+
+
+@contextmanager
+def quiet():
+    """No pushes from the block (the demo's seed, ops/demo/sandbox.py: nobody is subscribed, and
+    what the seed makes mustn't depend on whether this instance has a VAPID key)."""
+    token = _quiet.set(True)
+    try:
+        yield
+    finally:
+        _quiet.reset(token)
 
 
 def _vapid():
@@ -78,7 +99,7 @@ def notify_mail(mail):
     """Push a Mail that just landed in a mailbox (call inside or outside a transaction): the
     team's members' devices for the team inbox, the owner's for a leader's or member's own mailbox,
     the persona desk's for the desk."""
-    if not (enabled() or _sender) or mail.folder != "inbox":
+    if not sending() or mail.folder != "inbox":
         return
     transaction.on_commit(lambda: _start(mail.team_id, payload(mail), mail.author_id, mail.owner_id,
                                          "" if mail.team_id else mail.thread))
@@ -118,7 +139,7 @@ def notify_people(person_ids, data, app="mail"):
     """Push data (title, body, url, tag) to these people's devices (role-play reminders,
     ops/roleplay.py; app "chat": the devices with SimexOS Messenger, ops/messenger.py), after the
     transaction commits."""
-    if not (enabled() or _sender) or not person_ids:
+    if not sending() or not person_ids:
         return
     ids = list(person_ids)
     transaction.on_commit(lambda: _run(send_people, (ids, data, app)))

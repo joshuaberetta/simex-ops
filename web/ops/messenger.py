@@ -569,7 +569,7 @@ def post(v, room, body, files=(), reply_to=None, mentions=(), client_key=""):
 def notify(room, p, exclude=(), title=None):
     """Push a new post to the room's people (not the author, not who muted it; once per burst:
     nobody is pushed again about a room until they read it or PUSH_GAP has passed)."""
-    if not (push.enabled() or push._sender):
+    if not push.sending():
         return
     ids = people_of(room, exclude=exclude)
     if not ids:

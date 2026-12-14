@@ -7,6 +7,7 @@ loads instead of calling the model."""
 
 from django.core.management.base import BaseCommand, CommandError
 
+from ops import push
 from ops.demo import seed
 
 
@@ -24,7 +25,8 @@ class Command(BaseCommand):
             if opts["at"]:
                 from ops import simclock
                 t0 = simclock.parse(opts["at"])
-            out = seed.build(t0=t0, with_ai=opts["with_ai"], out=self.stdout.write)
+            with push.quiet():  # the same build with or without a VAPID key (ai.json's fingerprint)
+                out = seed.build(t0=t0, with_ai=opts["with_ai"], out=self.stdout.write)
         except seed.Refused as e:
             raise CommandError(str(e))
         self.stdout.write(f"Demo seed v{seed.VERSION} built at {out['t0']:%Y-%m-%d %H:%M}: "
