@@ -68,9 +68,18 @@ class DemoSandbox:
         sid = sandbox_of(request)
         request.demo_sandbox = sid
         if sid is None:
+            # No sandbox (none yet, or it ended: a deploy, End demo, expiry): a session or logins
+            # cookie left from it names a session public hasn't got; read it and the page is a 500.
+            stale = [c for c in (settings.SESSION_COOKIE_NAME, settings.LOGINS_COOKIE) if c in request.COOKIES]
+            for c in stale:
+                request.COOKIES.pop(c, None)
             if request.path.startswith(OPEN) or request.path == "/demo":
-                return self.get_response(request)
-            return redirect(settings.PUBLIC_URL.rstrip("/") + "/demo/")
+                resp = self.get_response(request)
+            else:
+                resp = redirect(settings.PUBLIC_URL.rstrip("/") + "/demo/")
+            for c in stale:  # and the browser forgets them
+                resp.delete_cookie(c, domain=settings.SESSION_COOKIE_DOMAIN)
+            return resp
         token = current.set(sid)
         try:
             apply()

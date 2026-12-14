@@ -200,3 +200,19 @@ def test_a_visitor_starts_plays_hands_off_and_ends(demo):
     c.post("/demo/end/")
     assert registry.get(sid) is None
     assert c.get("/inbox/")["Location"].endswith("/demo/")
+
+
+def test_a_visitor_whose_sandbox_ended_gets_the_start_page(demo):
+    from django.contrib.auth import get_user_model
+    from django.test import Client
+    from ops.demo import middleware, sandbox, use
+    sid = claimed("gone")
+    c = Client()
+    c.cookies[dj_settings.DEMO_COOKIE] = middleware.cookie_value(sid, "gone")
+    with use(sid):
+        c.force_login(get_user_model().objects.get(username="demo-a-amina"))
+    sandbox.drop(sid)  # a deploy, End demo, expiry: the session cookie stays in the browser
+    r = c.get("/demo/")
+    assert r.status_code == 200 and b"Start" in r.content
+    assert r.cookies[dj_settings.SESSION_COOKIE_NAME].value == ""  # forgotten
+    assert c.get("/inbox/")["Location"].endswith("/demo/")
