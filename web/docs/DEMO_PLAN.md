@@ -103,7 +103,7 @@ Docker Compose. Everything for it lives in `deploy/demo/` in this repo, with no 
     plus a margin: 40 is plenty).
 - `.env.example`: every variable below, with the secrets blank. The real `.env` is on the droplet
   only (`chmod 600`).
-- `Caddyfile`: the three hosts to `web:8000`; `/healthz` passed through.
+- `Caddyfile`: the three hosts to `web:8080`; `/healthz` passed through.
 - `RUNBOOK.md`: setting the droplet up, deploying, looking at the logs, rebuilding the template,
   what to do when the disk fills.
 

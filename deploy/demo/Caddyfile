@@ -1,9 +1,8 @@
 # The demo's three hosts to the web container; Caddy gets and renews their certificates itself.
-# X-Forwarded-For is set to the client's own address (never one a client sent): the per-IP limit
-# reads it. X-Forwarded-Proto is set by Caddy (SECURE_PROXY_SSL_HEADER reads it).
+# X-Forwarded-For is the client's own address, never one a client sent (Caddy's default with no
+# trusted_proxies: don't add any): the per-IP limit reads it. X-Forwarded-Proto is set by Caddy
+# too (SECURE_PROXY_SSL_HEADER reads it).
 demo.humex.org, mail.demo.humex.org, web.demo.humex.org {
 	encode gzip zstd
-	reverse_proxy web:8080 {
-		header_up X-Forwarded-For {remote_host}
-	}
+	reverse_proxy web:8080
 }
