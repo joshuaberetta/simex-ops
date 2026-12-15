@@ -24,7 +24,7 @@ def main():
     s3 = boto3.client("s3", region_name=region, endpoint_url=f"https://{region}.digitaloceanspaces.com",
                       aws_access_key_id=os.environ["BACKUP_KEY"],
                       aws_secret_access_key=os.environ["BACKUP_SECRET"])
-    key = f"backups/{name}-{datetime.datetime.utcnow():%Y%m%d-%H%M%S}.dump"
+    key = f"backups/{name}-{datetime.datetime.now(datetime.UTC):%Y%m%d-%H%M%S}.dump"
     dump = subprocess.Popen(["pg_dump", "--format=custom", "--no-owner", os.environ["DATABASE_URL"]],
                             stdout=subprocess.PIPE)
     s3.upload_fileobj(dump.stdout, bucket, key)
