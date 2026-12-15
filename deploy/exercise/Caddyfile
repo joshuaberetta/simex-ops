@@ -1,0 +1,16 @@
+# The exercise's hosts (from .env) to the web container; Caddy gets and renews their certificates.
+# X-Forwarded-For / -Proto are Caddy's own (no trusted_proxies: don't add any).
+{$OPS_HOST}, {$MAIL_HOST}, {$WEB_HOST} {
+	encode gzip zstd
+	reverse_proxy web:8080 {
+		# backups and database dumps stream for minutes
+		transport http {
+			read_timeout 0
+		}
+	}
+}
+
+# The bare name (e.g. br26.humex.org) to ExCon's address.
+{$REDIRECT_HOST} {
+	redir https://{$OPS_HOST}{uri}
+}

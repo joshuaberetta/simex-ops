@@ -1,0 +1,80 @@
+# One exercise on a droplet of its own (deploy/exercise/RUNBOOK.md): Caddy, the app's web and
+# scheduler, Postgres, and a backup job run by cron. Not the demo (deploy/demo/), never production
+# (App Platform, .do/app.yaml). Secrets in .env beside this file (chmod 600), never in git.
+#   docker compose up -d --build        (from deploy/exercise/)
+name: simex-exercise
+
+x-app: &app
+  build: ../../web
+  image: simex-exercise-app  # one image for web, worker and backup, built once
+  env_file: .env
+  restart: unless-stopped
+  logging: {driver: json-file, options: {max-size: "10m", max-file: "3"}}
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    env_file: .env  # OPS_HOST, MAIL_HOST, WEB_HOST, REDIRECT_HOST
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on: [web]
+    logging: {driver: json-file, options: {max-size: "10m", max-file: "3"}}
+
+  web:
+    <<: *app
+    # The image's own command: migrate, seed_simex (the ExCon login from APP_USERNAME /
+    # APP_PASSWORD), then gunicorn on 8080.
+    depends_on:
+      postgres:
+        condition: service_healthy
+    expose: ["8080"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 6
+
+  worker:
+    <<: *app
+    command: python manage.py run_scheduler
+    depends_on:
+      web:
+        condition: service_healthy  # after web's migrate
+
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: simex
+      POSTGRES_DB: simex
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    command: ["postgres", "-c", "max_connections=40", "-c", "shared_buffers=512MB"]
+    volumes: ["pg-data:/var/lib/postgresql/data"]
+    # on the Compose network only: never published on a host port
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U simex -d simex"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: {driver: json-file, options: {max-size: "10m", max-file: "3"}}
+
+  backup:
+    # Run by cron (RUNBOOK.md): pg_dump straight to the Spaces bucket, nothing kept on the droplet.
+    <<: *app
+    profiles: ["backup"]  # never started by `up`
+    restart: "no"
+    command: python /backup.py
+    volumes: ["./backup.py:/backup.py:ro"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pg-data:
+  caddy-data:
+  caddy-config:

@@ -1,0 +1,66 @@
+# The Belgium refresher's instance, br26 (deploy/exercise/RUNBOOK.md): tested, then copied to its
+# droplet and rebuilt. Runs on a push to the br26 branch, or by hand (Actions → br26-deploy → Run
+# workflow, any branch). Production (App Platform, from main) and the demo are untouched.
+# For another run, copy this file with its own branch, secrets and address.
+#
+# Repository secrets: BR26_SSH_KEY (a deploy key of its own, in simex's authorized_keys on the
+# droplet), BR26_HOST (the droplet's reserved IP), BR26_USER (simex), BR26_KNOWN_HOSTS (ssh-keyscan).
+name: br26-deploy
+on:
+  workflow_dispatch:
+  push:
+    branches: [br26]
+    paths: ["web/**", "deploy/exercise/**", ".github/workflows/br26-deploy.yml"]
+concurrency:
+  group: br26-deploy
+  cancel-in-progress: false
+env:
+  URL: https://ops.br26.humex.org
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: {run: {working-directory: web}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip, cache-dependency-path: web/requirements.txt}
+      - name: Tests
+        run: |
+          pip install -q -r requirements.txt pytest pytest-django
+          python -m pytest -q
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: SSH key
+        env:
+          SSH_KEY: ${{ secrets.BR26_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.BR26_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Copy the code (the droplet's .env files and anything git ignores stay as they are)
+        env: {HOST: "${{ secrets.BR26_HOST }}", USER: "${{ secrets.BR26_USER }}"}
+        run: |
+          rsync -az --delete --exclude '.git/' --exclude 'deploy/*/.env' --exclude '__pycache__/' \
+            ./ "$USER@$HOST:/home/$USER/simex-ops/"
+      - name: Rebuild and restart
+        env: {HOST: "${{ secrets.BR26_HOST }}", USER: "${{ secrets.BR26_USER }}"}
+        run: |
+          ssh "$USER@$HOST" "cd simex-ops/deploy/exercise && docker compose up -d --build --remove-orphans && docker image prune -f >/dev/null"
+      - name: Is it up?
+        run: |
+          for i in $(seq 1 36); do
+            curl -fsS -o /dev/null "$URL/healthz?db=1" && exit 0
+            sleep 5
+          done
+          echo "$URL didn't come back" && exit 1
+      - name: The last lines
+        if: always()
+        env: {HOST: "${{ secrets.BR26_HOST }}", USER: "${{ secrets.BR26_USER }}"}
+        run: ssh "$USER@$HOST" "cd simex-ops/deploy/exercise && docker compose logs web worker --since 5m | tail -30" || true
