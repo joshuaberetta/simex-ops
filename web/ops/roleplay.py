@@ -521,10 +521,24 @@ def split_players(text):
     return [p for p in (" ".join(x.split()) for x in SPLIT.split(t)) if p and not _none(p)]
 
 
+PLAYER_ROLES = ("rp", "tl", "desk", "trainer")
+
+
 def candidates():
-    """Who may be assigned a role play: role players, team leaders and the persona desk (never
-    participants)."""
-    return list(Person.objects.filter(role__in=("rp", "tl", "desk"), active=True).select_related("team"))
+    """Who may be assigned a role play: role players, team leaders, the persona desk and team
+    trainers (never participants)."""
+    return list(Person.objects.filter(role__in=PLAYER_ROLES, active=True).select_related("team"))
+
+
+def plays_sitting(p, team_ids):
+    """Whether p plays a sitting with these teams (none: every team): a team leader only their
+    own team's; a team trainer only the other teams' (a team doesn't meet its own trainer in
+    character, PRODUCT-529), unless Settings rp_trainer_own_team."""
+    if p.role == "tl":
+        return not team_ids or p.team_id in team_ids
+    if p.role == "trainer" and not conf.flag("rp_trainer_own_team"):
+        return bool(team_ids) and p.team_id not in team_ids
+    return True
 
 
 def match_player(name, people):
@@ -681,15 +695,40 @@ def slots_for(person):
     team is (or all teams are) in it."""
     qs = (RolePlaySlot.objects.filter(play__players=person).select_related("play")
           .prefetch_related("teams", "play__players").order_by("start", "id"))
-    if person.role == "tl":
-        return [s for s in qs if not s.teams.all() or any(t.id == person.team_id for t in s.teams.all())]
-    return list(qs)
+    return [s for s in qs if plays_sitting(person, {t.id for t in s.teams.all()})]
 
 
 def players_of(slot):
     """Who plays a slot (as slots_for)."""
     teams = {t.id for t in slot.teams.all()}
-    return [p for p in slot.play.players.all() if p.active and (p.role != "tl" or not teams or p.team_id in teams)]
+    return [p for p in slot.play.players.all() if p.active and plays_sitting(p, teams)]
+
+
+def loads():
+    """Each person who plays role plays, with how many sittings and what else they hold (team
+    trainer, a thematic area's focal point, the persona desk): the board's Load card, so nobody
+    ends up trainer, focal point and role player at once without ExCon seeing it."""
+    from .models import ThematicArea
+    focal = {}
+    for a in ThematicArea.objects.prefetch_related("focal_points"):
+        for u in a.focal_points.all():
+            focal.setdefault(u.id, []).append(a.code or a.name)
+    out = []
+    for p in (Person.objects.filter(role_plays__isnull=False, active=True).distinct().select_related("team")
+              .order_by("name")):
+        sittings = slots_for(p)
+        also = []
+        if p.role == "trainer":
+            also.append(f"trainer of {p.team.name}" if p.team else "trainer")
+        if p.role == "tl":
+            also.append(f"leader of {p.team.name}" if p.team else "team leader")
+        if p.role == "desk":
+            also.append("persona desk")
+        if p.user_id and focal.get(p.user_id):
+            also.append("focal point " + ", ".join(focal[p.user_id]))
+        out.append({"person": p, "sittings": len(sittings), "minutes": sum(s.minutes or 0 for s in sittings),
+                    "also": also, "busy": len(also) >= 2})
+    return out
 
 
 def has_role_plays(person):

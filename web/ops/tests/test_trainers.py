@@ -105,3 +105,37 @@ def test_trainer_pages_are_trainers_only():
         assert Client().get(url).status_code == 302, url
         n += 1
     assert n >= 4
+
+
+# --- team trainers who play role plays (PRODUCT-529) ---------------------------------------------
+
+def test_a_trainer_plays_the_other_teams_sittings_and_shows_on_the_load(excon, settings):
+    import datetime as dt
+    from django.contrib.auth import get_user_model
+    from django.test import Client
+    from django.utils import timezone
+    from ops import conf, roleplay
+    from ops.models import Person, RolePlay, RolePlaySlot, Team, ThematicArea
+    a_, b_ = Team.objects.get(code="a"), Team.objects.get(code="b")
+    u = get_user_model().objects.create_user("trainer.x", password="pw")
+    tr = Person.objects.create(name="Tara Trainer", role="trainer", team=a_, user=u)
+    ThematicArea.objects.create(name="Humanitarian coordination", code="HC").focal_points.add(u)
+    assert tr in roleplay.candidates()
+    play = RolePlay.objects.create(key="HC04", serial="HC04", title="Governor's meeting")
+    play.players.add(tr)
+    start = timezone.make_aware(dt.datetime(2027, 1, 19, 10, 0))
+    own = RolePlaySlot.objects.create(play=play, start=start, minutes=20)
+    own.teams.set([a_])
+    other = RolePlaySlot.objects.create(play=play, start=start + dt.timedelta(hours=1), minutes=30)
+    other.teams.set([b_])
+    assert roleplay.slots_for(tr) == [other]  # never in character with their own team
+    assert tr in roleplay.players_of(other) and tr not in roleplay.players_of(own)
+    conf.put("rp_trainer_own_team", "1")
+    assert roleplay.slots_for(tr) == [own, other]
+    conf.put("rp_trainer_own_team", "0")
+    c = Client()
+    c.force_login(u)
+    assert c.get("/inbox/rp/").status_code == 200 and b"My role plays" in c.get("/inbox/trainer/").content
+    load = next(l for l in roleplay.loads() if l["person"] == tr)
+    assert load["sittings"] == 1 and load["busy"] and "focal point HC" in load["also"]
+    assert b"Load" in excon.get("/roleplay/").content

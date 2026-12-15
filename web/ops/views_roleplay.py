@@ -110,7 +110,7 @@ def board(request):
         "teams": Team.objects.filter(active=True), "locations": sorted(set(RolePlay.objects.exclude(location="")
                                                                            .values_list("location", flat=True))),
         "f": {"player": player, "team": team, "location": place, "status": status}, "v": roleplay.version(),
-        "lead": roleplay.lead(), "days_map": roleplay.days_map(),
+        "lead": roleplay.lead(), "days_map": roleplay.days_map(), "loads": roleplay.loads(),
     })
 
 
@@ -175,7 +175,7 @@ def play_page(request, pid):
             play.personas = ", ".join(dict.fromkeys(roleplay.persona_list(P.get("personas"))))[:500]
         play.save()
         ids = [i for i in map(_int, P.getlist("players")) if i]
-        people = list(Person.objects.filter(pk__in=ids, role__in=("rp", "tl", "desk")))
+        people = list(Person.objects.filter(pk__in=ids, role__in=roleplay.PLAYER_ROLES))
         play.players.set(people)
         if {p.id for p in people} != before:  # tell the role players their schedule changed
             play.slots.filter(status="pending").update(changed_at=timezone.now(), was_start=None)

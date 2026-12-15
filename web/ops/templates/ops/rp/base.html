@@ -26,6 +26,7 @@
   <a href="/inbox/rp/" class="{% if tab == 'home' %}on{% endif %}">My role plays</a>
   <a href="/inbox/rp/help/" class="{% if tab == 'briefing' %}on{% endif %}">Briefing &amp; FAQ</a>
   {% if leader %}<a href="/inbox/">My mail</a>{% endif %}
+  {% if trainer %}<a href="/inbox/trainer/">My team</a>{% endif %}
 {% endblock %}</nav>
 <div class="rp-alert" data-alert-bar hidden>
   <span>Turn on alerts to be reminded before each role play, even with the screen locked.</span>

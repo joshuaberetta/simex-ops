@@ -65,6 +65,7 @@ DEFAULTS = {
     # Recordings of calls, VTCs and meetings (ops/recordings.py): off until ExCon turns them on;
     # recording_notice is what the recorder reads out to the team (empty: recordings.NOTICE).
     "recordings_enabled": "0",
+    "rp_trainer_own_team": "0",  # team trainers may play their own team's role-play sittings (ops/roleplay.py)
     "recording_notice": "",  # each persona's memory of each team (ops/memory.py), for AI personas, Suggest a reply and AI chat
     "mail_review": "1",  # SimexOS AI's summary of each conversation and assessment of each email the team wrote (ops/mail_notes.py)
     "desk_triage": "1",  # read the persona desk's waiting conversations: needs an answer? (ops/desk_ai.py)

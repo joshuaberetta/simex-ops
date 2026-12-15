@@ -76,6 +76,11 @@
       {% for c in g.items %}<div class="small"><a href="/roleplay/{{ c.play.id }}/">{{ c.text }}</a></div>{% endfor %}</details>
     {% empty %}<p class="small muted">Nothing to report: everyone is assigned, timed and in one place at a time.</p>{% endfor %}
   </div>
+  {% if loads %}<div class="card">
+    <h3>Load</h3>
+    <p class="small muted">Who plays how much, and what else they do in the exercise.</p>
+    {% for l in loads %}<div class="small"><b>{{ l.person.name }}</b>: {{ l.sittings }} sitting{{ l.sittings|pluralize }}{% if l.minutes %}, {{ l.minutes }} min{% endif %}{% if l.also %} · <span class="{% if l.busy %}warn{% else %}muted{% endif %}">{{ l.also|join:", " }}</span>{% endif %}</div>{% endfor %}
+  </div>{% endif %}
 </div>
 <form method="post" action="/roleplay/new/" class="rowform">{% csrf_token %}<input name="title" placeholder="Title of a new role play" required> <button class="btn small">Add a role play</button></form>
 {% endif %}

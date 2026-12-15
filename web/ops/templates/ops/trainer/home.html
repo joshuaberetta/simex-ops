@@ -24,6 +24,7 @@
   <a href="{{ root }}/">{{ team.name }} inbox</a>
   <a href="{{ root }}/calendar/">Calendar</a>
   <a href="{{ root }}/drive/">Drive</a>
+  {% if plays_roles %}<a href="/inbox/rp/">My role plays</a>{% endif %}
 </nav>
 <main class="rp-main">
 {% for m in messages %}<p class="tr-flash {{ m.tags }}">{{ m }}</p>{% endfor %}
