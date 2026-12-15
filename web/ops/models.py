@@ -24,7 +24,7 @@ CHANNELS = {"inapp": "In-app inbox", "email": "Email (Resend)"}
 # Fields an import may update; their last imported values are kept in Inject.imported so
 # a re-import can tell local edits apart from MEL changes.
 IMPORT_FIELDS = ["seq", "method", "mailbox", "scenario_dt", "send_at", "sender_local", "recipients_label",
-                 "delivery", "to_leaders", "team_ids", "subject", "body", "supporting_documents"]
+                 "delivery", "to_leaders", "team_ids", "team_roles", "subject", "body", "supporting_documents"]
 # A team member is a participant: one of the few people sharing the team's SimexOS Mail inbox.
 # The team leader is the ExCon person who monitors the team (one per team): never a
 # participant, with their own mailbox, a read-only view of the team's and the team Dashboard.
@@ -200,6 +200,9 @@ class Inject(models.Model):
     expects_reply = models.BooleanField(default=False)
     critical = models.BooleanField(default=False)  # ExCon's key inject: no reply in time is a critical miss (reports)
     to_leaders = models.BooleanField(default=False)  # also a copy to each team's leader
+    # Only to the members holding these team roles (TeamRole names, PRODUCT-524): one message each,
+    # in their own mailboxes, as each_person ([]: everyone the delivery reaches).
+    team_roles = models.JSONField(default=list, blank=True)
     # In-app: also emailed (Resend) to each recipient's personal email (Person.personal_email).
     also_email = models.BooleanField(default=False)
     reply_due_minutes = models.IntegerField(null=True, blank=True)

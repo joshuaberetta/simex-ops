@@ -168,6 +168,14 @@ def leader_locals():
     return {fill(s.local_part, team_ctx(t)).lower(): t.id for t in Team.objects.filter(active=True)}
 
 
+def profile_filter(inj, people):
+    """The people an inject for some team roles reaches (Inject.team_roles), else all of them."""
+    roles = {r.lower() for r in (inj.team_roles or [])}
+    if not roles:
+        return list(people)
+    return [p for p in people if p.team_role_id and p.team_role.name.lower() in roles]
+
+
 def scope_teams(inj):
     teams = list(Team.objects.filter(active=True, is_test=False))
     if inj.team_ids:
@@ -182,9 +190,11 @@ def _targets(inj, warnings, personal=False):
     teams = scope_teams(inj)
     addr = (lambda p: p.personal_email) if personal else (lambda p: p.email)
     mode = "all_bcc" if personal and inj.delivery == "custom" else inj.delivery
+    if inj.team_roles:
+        mode = "each_person"  # some profiles in each team: one message each
 
     def members(t):
-        return [p for p in t.people.participants() if p.active and addr(p)]
+        return profile_filter(inj, [p for p in t.people.participants().select_related("team_role") if p.active and addr(p)])
     if personal:
         for t in teams:
             missing = [p.name for p in t.people.participants() if p.active and not p.personal_email]
@@ -213,7 +223,7 @@ def _targets(inj, warnings, personal=False):
                 out.append((f"{p.name} ({t.name})",
                             {"team": t.code, "team_name": t.name, "name": p.name, "first_name": first}, [addr(p)],
                             t.id, p.id))
-        if not inj.team_ids and not personal:  # people not in a team are included when sending to everyone
+        if not inj.team_ids and not personal and not inj.team_roles:  # people not in a team are included when sending to everyone
             for p in Person.objects.participants().filter(active=True, team=None).exclude(email="").order_by("name"):
                 first = p.name.split()[0] if p.name.split() else p.name
                 out.append((p.name, {"team": "", "team_name": "", "name": p.name, "first_name": first}, [p.email],
@@ -297,10 +307,10 @@ def build_inapp(inj, cfg):
         warnings.append("No active teams: add teams on the People tab.")
     targets = []
     for t in teams:
-        if inj.delivery == "each_person":
-            people = [p for p in t.people.participants() if p.active]
+        if inj.delivery == "each_person" or inj.team_roles:
+            people = profile_filter(inj, [p for p in t.people.participants().select_related("team_role") if p.active])
             if not people:
-                warnings.append(f"{t.name} has no participants.")
+                warnings.append(f"{t.name} has no participants{' with the team role ' + ' / '.join(inj.team_roles) if inj.team_roles else ''}.")
             for p in people:
                 targets.append((f"{p.name} ({t.name})", {"team": t.code, "team_name": t.name, "name": p.name,
                                                           "first_name": p.first_name}, t, p, f"{t.name} ({p.name})"))

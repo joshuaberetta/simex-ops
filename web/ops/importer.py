@@ -214,6 +214,32 @@ def teams_for(label, lookup):
     return sorted(ids) or None
 
 
+class UnknownRoles(Exception):
+    pass
+
+
+def role_lookup():
+    """{team role name, lower case: its name} (People & logins → Team roles)."""
+    from .models import TeamRole
+    return {r.name.strip().lower(): r.name for r in TeamRole.objects.all()}
+
+
+def roles_for(label, lookup):
+    """The team roles Recipients names after a colon ("Team A: IM, A&A", "All teams: TL / DTL"):
+    the inject goes to the members holding them only. Nothing after the colon that is a team role:
+    [] (every member, as before). Some named and some unknown: UnknownRoles."""
+    _, colon, rest = (label or "").partition(":")
+    if not colon:
+        return []
+    toks = [t.strip() for t in re.split(r"\s*(?:,|/|;|\band\b)\s*", rest, flags=re.I) if t.strip()]
+    toks = [re.sub(r"\s+(profiles?|only|focal points?)$", "", t, flags=re.I) if t.lower() not in lookup else t for t in toks]
+    known = [lookup[t.lower()] for t in toks if t.lower() in lookup]
+    unknown = [t for t in toks if t.lower() not in lookup]
+    if known and unknown:
+        raise UnknownRoles(", ".join(unknown))
+    return sorted(set(known))
+
+
 def is_email(raw):
     return bool(raw.get("sender")) or "mail" in (raw.get("method") or "").lower()
 
@@ -221,7 +247,7 @@ def is_email(raw):
 def normalise(raw_items):
     """Raw MEL rows or injects.json records -> import records (participant-facing fields)."""
     out, seen = [], {}
-    lookup, unknown = team_lookup(), {}
+    lookup, unknown, roles_known = team_lookup(), {}, role_lookup()
     for seq, raw in enumerate(raw_items):
         if not raw.get("inject_id") or not is_email(raw):
             continue
@@ -236,6 +262,11 @@ def normalise(raw_items):
         except UnknownTeams as e:
             unknown.setdefault(str(e), []).append(mel_id)
             team_ids = None
+        try:
+            team_roles = roles_for(raw.get("recipients"), roles_known)
+        except UnknownRoles as e:
+            unknown.setdefault(f"team roles {e}", []).append(mel_id)
+            team_roles = []
         docs = [d.strip() for d in (raw.get("supporting_documents") or "").splitlines()]
         docs = [d for d in docs if d and d.lower() not in ("none", "n/a", "-")]
         out.append({  # cut to the field sizes (Postgres rejects longer values)
@@ -248,17 +279,18 @@ def normalise(raw_items):
             "sender_local": _cut(sender_local(raw.get("sender")), 120),
             "sender_domain": _cut(sender_domain(raw.get("sender")), 200),
             "recipients_label": _cut(raw.get("recipients"), 200),
-            "delivery": delivery_for(raw.get("recipients")),
+            "delivery": "each_person" if team_roles else delivery_for(raw.get("recipients")),
             "to_leaders": to_leaders_for(raw.get("recipients")),
             "team_ids": team_ids,
+            "team_roles": team_roles,
             "subject": raw.get("subject"),
             "body": raw.get("content"),
             "supporting_documents": "\n".join(docs) or None,
         })
     if unknown:
-        raise ImportError_("Recipients name teams this exercise hasn't got: " + "; ".join(
+        raise ImportError_("Recipients name teams or team roles this exercise hasn't got: " + "; ".join(
             f"{names} ({', '.join(ids[:5])}{'...' if len(ids) > 5 else ''})" for names, ids in unknown.items())
-            + ". Add them on People & teams first, or correct the MEL.")
+            + ". Add them on People & logins (teams, team roles) first, or correct the MEL.")
     _split_shared_usernames(out)
     return out
 
@@ -336,9 +368,9 @@ def _team_names(ids):
 
 
 def _untracked(f, new):
-    """An inject imported before the MEL could name teams: a row naming none leaves the teams
-    ExCon set by hand (and is tracked from now on)."""
-    return f == "team_ids" and new is None
+    """An inject imported before the MEL could name teams or team roles: a row naming none
+    leaves what ExCon set by hand (and is tracked from now on)."""
+    return (f == "team_ids" and new is None) or (f == "team_roles" and not new)
 
 
 def _droppable(inj):

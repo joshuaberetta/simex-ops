@@ -71,6 +71,9 @@
     <fieldset class="teams"><legend>Teams</legend>
       {% for t in teams %}{% if t.active %}<label class="chk"><input type="checkbox" name="team_ids" value="{{ t.id }}" {% if t.id in selected_teams %}checked{% endif %}> {{ t.name }}</label>{% endif %}{% endfor %}
     </fieldset>
+    {% if team_roles %}<fieldset class="teams"><legend>Only to <span class="hint">(team roles: one message each, in their own mailboxes; none ticked: everyone)</span></legend>
+      {% for r in team_roles %}<label class="chk"><input type="checkbox" name="team_roles" value="{{ r.name }}" {% if r.name in inj.team_roles %}checked{% endif %}> {{ r.name }}</label>{% endfor %}
+    </fieldset>{% endif %}
     <label class="chk" title="A copy in each team leader's own mailbox (not when the sender is the team leader persona: the leader has it in Sent)"><input type="checkbox" name="to_leaders" value="1" {% if inj.to_leaders %}checked{% endif %}> also to team leaders</label>
     {% if channel_mode != 'email' %}<label class="chk" title="When delivered in SimexOS Mail, also emailed (Resend) to each recipient's personal email (People &amp; logins). Replies to the email come into Replies."><input type="checkbox" name="also_email" value="1" {% if inj.also_email %}checked{% endif %}> also by email to personal addresses</label>{% endif %}
   </div>

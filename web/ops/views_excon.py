@@ -209,6 +209,7 @@ def inject_page(request, iid):
         "with_rubric": Inject.objects.filter(rubric__isnull=False).exclude(pk=iid).distinct().order_by("mel_id"),
         "send_at_input": local_input(inj.send_at), "DELIVERY_MODES": DELIVERY_MODES, "CHANNELS": CHANNELS,
         "selected_teams": inj.team_ids or [t.id for t in Team.objects.filter(is_test=False)],
+        "team_roles": TeamRole.objects.all(),
         "test_team_id": delivery.test_team().id, "followup_targets": targets,
         "ai_draft": ai_draft, "followup_checked": checked, "drafted_from": InjectDraft.objects.filter(created=inj).first(),
     }
@@ -244,6 +245,8 @@ def _inject_save(request, inj):
     if P.get("footer_mode") in ("default", "custom", "none"):
         inj.footer_mode = P.get("footer_mode")
     inj.to_leaders = P.get("to_leaders") == "1"
+    roles = {r.name for r in TeamRole.objects.all()}
+    inj.team_roles = sorted(r for r in P.getlist("team_roles") if r in roles)
     if conf.get("channel_mode") != "email":  # the box is only on the page then
         inj.also_email = P.get("also_email") == "1"
     team_ids = [int(x) for x in P.getlist("team_ids")]
@@ -358,7 +361,7 @@ def inject_test(request, iid):
 
 COPY_FIELDS = ("method", "mailbox", "scenario_dt", "send_at", "channel", "sender_local", "from_name", "reply_to",
                "delivery", "team_ids", "to_extra", "cc", "bcc", "recipients_label", "subject", "body", "footer_mode",
-               "footer", "supporting_documents", "expects_reply", "critical", "to_leaders", "also_email",
+               "footer", "supporting_documents", "expects_reply", "critical", "to_leaders", "team_roles", "also_email",
                "reply_due_minutes")
 
 

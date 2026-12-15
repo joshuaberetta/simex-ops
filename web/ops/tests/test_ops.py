@@ -1501,3 +1501,34 @@ def test_reimport_keeps_teams_set_by_hand_when_the_mel_names_none(excon):
     assert Inject.objects.get(mel_id="1-15").team_ids == [Team.objects.get(code="b").id]
     do_import(excon, [dict(SAMPLE[0], recipients="Team A")] + SAMPLE[1:], overwrite=True)
     assert Inject.objects.get(mel_id="1-15").team_ids == [Team.objects.get(code="a").id]
+
+
+# --- injects for some profiles in each team (PRODUCT-524) ----------------------------------------
+
+def test_an_inject_for_some_team_roles_reaches_only_their_holders(excon):
+    from ops import importer
+    from ops.models import TeamRole
+    im, aa = TeamRole.objects.create(name="IM"), TeamRole.objects.create(name="A&A")
+    TeamRole.objects.create(name="Admin focal point")
+    lookup = importer.role_lookup()
+    assert importer.roles_for("Team A: IM, A&A", lookup) == ["A&A", "IM"]
+    assert importer.roles_for("All teams: Admin focal point", lookup) == ["Admin focal point"]
+    assert importer.roles_for("Each team: members & TL", lookup) == []  # nothing a team role: everyone
+    with pytest.raises(importer.UnknownRoles, match="Logistics"):
+        importer.roles_for("Team A: IM, Logistics", lookup)
+    rows = [dict(SAMPLE[0], inject_id="IMAA01-01", recipients="Teams A, B: IM, A&A", subject="Briefing, IM and A&A")]
+    do_import(excon, rows)
+    inj = Inject.objects.get(mel_id="IMAA01-01")
+    assert inj.team_roles == ["A&A", "IM"] and inj.delivery == "each_person"
+    ann, bob, cat = participant("a", "Ann"), participant("a", "Bob"), participant("b", "Cat")
+    ann.person.team_role = im
+    ann.person.save()
+    cat.person.team_role = aa
+    cat.person.save()
+    arm()
+    from ops.models import Team
+    Inject.objects.filter(pk=inj.pk).update(channel="inapp")
+    deliver_now("IMAA01-01")
+    got = Mail.objects.filter(inject=inj, folder="inbox")
+    assert {(m.team.code, m.owner.name if m.owner else None) for m in got} == {("a", "Ann"), ("b", "Cat")}
+    assert not Mail.objects.filter(inject=inj, owner=None).exists()  # never the team inbox

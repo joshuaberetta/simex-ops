@@ -55,7 +55,8 @@ def recipients(inj, teams=None):
     """Who an inject goes to, in words: its teams (all, or those named), how, and the leaders."""
     teams = rnd.scope_teams(inj) if teams is None else teams
     every = not inj.team_ids
-    out = f"{'All teams' if every else ', '.join(t.name for t in teams) or 'No team'}: {WHO.get(inj.delivery, inj.delivery)}"
+    who = (f"the {', '.join(inj.team_roles)} of each team" if inj.team_roles else WHO.get(inj.delivery, inj.delivery))
+    out = f"{'All teams' if every else ', '.join(t.name for t in teams) or 'No team'}: {who}"
     if inj.to_leaders:
         out += ", and the team leaders"
     return out
