@@ -9,8 +9,7 @@ name: br26-deploy
 on:
   workflow_dispatch:
   push:
-    branches: [br26]
-    paths: ["web/**", "deploy/exercise/**", ".github/workflows/br26-deploy.yml"]
+    branches: [br26]  # every push: the branch is only for this instance
 concurrency:
   group: br26-deploy
   cancel-in-progress: false
