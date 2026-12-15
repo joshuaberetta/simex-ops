@@ -214,7 +214,7 @@ def test_start_choose_a_role_and_switch(built, client):
     r = client.post("/demo/", {"action": "start"})
     assert r["Location"] == "/demo/roles/"
     page = client.get("/demo/roles/").content.decode()
-    for label in ("Team member", "Team leader", "Persona desk", "ExCon", "Role player", "Team trainer"):
+    for label in ("Team member", "Team leader", "Persona desk", "Exercise control", "Role player", "Team trainer"):
         assert label in page
     r = client.post("/demo/as/member/")
     assert r.status_code == 302 and r["Location"].endswith("/inbox/")

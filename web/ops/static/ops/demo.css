@@ -1,25 +1,48 @@
-/* The public demo (ops/demo/): its own pages and the bar on every page. */
-.dm-page{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1f1f1f;background:#f6f8fc;margin:0;min-height:100vh}
-.dm-wrap{max-width:880px;margin:0 auto;padding:40px 20px 60px}
-.dm-page h1{font-size:30px;line-height:1.2;margin:0 0 8px}
-.dm-page h2{font-size:19px;margin:28px 0 10px}
-.dm-lead{font-size:17px;color:#444;margin:0 0 20px}
-.dm-card{background:#fff;border:1px solid #dde3ea;border-radius:14px;padding:20px 22px;margin:14px 0}
-.dm-note{font-size:13px;color:#5f6368}
-.dm-msg{background:#fff4e5;border:1px solid #f0c36d;border-radius:10px;padding:10px 14px;margin:0 0 16px}
-.dm-btn{display:inline-block;border:0;border-radius:999px;background:#0b57d0;color:#fff;font:600 15px system-ui,sans-serif;padding:11px 22px;cursor:pointer;text-decoration:none}
-.dm-btn.ghost{background:#e8eef9;color:#0b57d0}
-.dm-btn.small{padding:6px 14px;font-size:13px}
-.dm-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.dm-roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
-.dm-role{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid #dde3ea;border-radius:14px;padding:18px}
-.dm-role h3{margin:0;font-size:17px}
-.dm-role p{margin:0;font-size:14px;color:#444}
-.dm-role .try{color:#0b57d0;font-size:13px}
-.dm-role form{margin-top:auto;padding-top:8px}
-.dm-page ul{padding-left:20px}
-.dm-page table{border-collapse:collapse;width:100%;font-size:13px}
-.dm-page td,.dm-page th{border-bottom:1px solid #e5e7eb;padding:6px 8px;text-align:left}
+/* The public demo (ops/demo/): its own pages (on the landing page's styles, landing/landing.css)
+   and the bar on every page of the app. */
+.dm-site .top-in { gap: 18px; }
+.dm-site .top .tape { font-size: 0.8rem; }
+.dm-steps { display: flex; gap: 18px; color: #8d9bb0; font-size: 0.92rem; }
+.dm-steps .on { color: #fff; font-weight: 650; border-bottom: 3px solid var(--hivis); padding-bottom: 2px; }
+.dm-hero { padding-top: 64px; }
+.dm-msg { background: var(--hivis-soft); border-left: 4px solid var(--hivis); padding: 10px 14px; margin: 0 0 20px; max-width: 36em; }
+.dm-go { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin: 28px 0 22px; }
+.dm-go button { font: inherit; cursor: pointer; border: 0; }
+.btn.dm-big { font-size: 1.1rem; padding: 13px 26px; }
+.dm-quiet { background: none; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; padding: 0; }
+.dm-fine { font-size: 0.88rem; color: var(--slate); max-width: 40em; }
+.dm-inside { padding: 8px 0 64px; }
+.dm-roles-page { padding: 56px 0 56px; }
+.dm-roles-page h1 { font-size: clamp(2rem, 4vw, 2.9rem); font-weight: 650; letter-spacing: -0.02em; }
+.dm-group { font-size: 1.05rem; margin: 40px 0 0; padding-bottom: 8px; border-bottom: 2px solid var(--ink); max-width: none; }
+.dm-role-list { margin-top: 16px; }
+.dm-role-list form { height: 100%; }
+.dm-role { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 10px; height: 100%; width: 100%;
+  padding: 16px 18px 18px; background: var(--sheet); border: 1px solid var(--rule); border-top: 4px solid var(--ink); border-radius: 6px; color: var(--ink); }
+.dm-role:hover, .dm-role:focus-visible { border-top-color: var(--hivis); box-shadow: 0 8px 24px -16px rgba(21, 36, 59, 0.45); }
+.dm-role-list .dm-role-head { color: var(--ink); }
+.dm-role-head b { display: block; font: 650 1.15rem var(--display); }
+.dm-who { display: block; color: var(--slate); font-size: 0.88rem; }
+.dm-what { color: #2b3a50; font-size: 0.95rem; line-height: 1.45; }
+.dm-try { font-size: 0.9rem; line-height: 1.45; }
+.dm-role-list .dm-try { color: var(--ink); }
+.dm-role-list .dm-try .tape { display: inline-block; font-size: 0.75rem; margin-right: 4px; color: var(--ink); }
+.dm-role-list .dm-enter { color: var(--blue); }
+.dm-enter { margin-top: auto; padding-top: 4px; font-weight: 650; color: var(--blue); }
+.dm-role:hover .dm-enter { text-decoration: underline; text-underline-offset: 3px; }
+.dm-tour { margin-top: 48px; max-width: 760px; }
+.dm-tour time { color: var(--ink); }
+.dm-qr { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; max-width: 760px; }
+.dm-qr p { margin: 0; flex: 1; min-width: 220px; }
+.dm-page .dm-go button { padding: 7px 14px; }
+.dm-card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 20px 22px; margin: 14px 0; }
+.dm-page table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.dm-page td, .dm-page th { border-bottom: 1px solid var(--rule); padding: 6px 8px; text-align: left; }
+@media (max-width: 760px) {
+  .dm-steps { display: none; }
+  .dm-site .roles { grid-template-columns: 1fr; }
+}
+
 /* the bar: a pill at the bottom left of every page, opening a small panel */
 .dm-bar{position:fixed;left:12px;bottom:12px;z-index:2147483000;font:13px/1.4 system-ui,-apple-system,sans-serif;color:#1f1f1f}
 .dm-bar>summary{list-style:none;cursor:pointer;background:#1f1f1f;color:#fff;border-radius:999px;padding:6px 12px;box-shadow:0 2px 8px rgba(0,0,0,.25);white-space:nowrap}

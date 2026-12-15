@@ -26,24 +26,29 @@ from . import middleware, registry, sandbox
 # The roles a visitor can be: (key, label, username, landing path, what it does, what to try first)
 ROLES = [
     ("member", "Team member", "demo-a-amina", "/inbox/",
-     "Amina Okello, in Team A: SimexOS Mail, Messenger, the Calendar, the Drive and the Assistant.",
+     "Reads and answers the personas in SimexOS Mail, chats with the team in Messenger, plans in the Calendar and the Drive, asks the Assistant.",
      "Open the newest message from a persona and reply to it."),
     ("leader", "Team leader", "demo-a-tl", "/inbox/",
-     "Samuel Adeyemi, Team A's leader: reads the team's inbox with SimexOS AI's reading, writes to the team.",
+     "Writes to the team, reads its inbox with SimexOS AI's reading of every reply, follows the team's Dashboard.",
      "Open the team's inbox and look at SimexOS AI's notes."),
     ("desk", "Persona desk", "demo-desk", "/inbox/desk/",
-     "Jordan Pike: answers the teams as any of the personas, with SimexOS AI's help.",
+     "Answers the teams as any of the personas: the government, the clusters, the press. The AI personas answer by themselves too.",
      "Find your reply in Needs attention, and answer it, or let the AI persona."),
-    ("excon", "ExCon", "demo-excon", "/dashboard/",
-     "Exercise control: the injects, the Dashboard, the Network of who writes to whom, the reports.",
+    ("excon", "Exercise control", "demo-excon", "/dashboard/",
+     "Runs the exercise: the injects and their schedule, the Dashboard, the Network of who writes to whom, the reports.",
      "Open Dashboard → Network and find your message."),
     ("rp", "Role player", "demo-rp", "/inbox/rp/",
-     "Nadia Petrov plays the Mayor of Dunmore Bay face to face with Team A.",
+     "Plays a character face to face with a team: the sittings, the script, the briefing.",
      "Read the script of the next sitting."),
     ("trainer", "Team trainer", "demo-trainer", "/inbox/trainer/",
-     "Elena Rossi follows Team A's learning activities and gives feedback.",
+     "Follows the team's learning activities and its meetings, and gives feedback.",
      "Look at Team A's activities and leave feedback."),
 ]
+# Who each role signs in as, and where they sit, for the role picker.
+PEOPLE = {"member": ("Amina Okello", "Team A"), "leader": ("Samuel Adeyemi", "Team A"),
+          "trainer": ("Elena Rossi", "Team A's trainer"), "desk": ("Jordan Pike", "Exercise control's persona desk"),
+          "excon": ("Exercise control", "the people running the exercise"), "rp": ("Nadia Petrov", "plays the Mayor of Dunmore Bay")}
+GROUPS = [("In Team A", ("member", "leader", "trainer")), ("Behind the scenes", ("desk", "excon", "rp"))]
 BY_KEY = {r[0]: r for r in ROLES}
 JOIN_SALT = "simex-demo-join"
 JOIN_MINUTES = 10
@@ -143,7 +148,10 @@ def _needs_sandbox(request):
 def roles(request):
     if _needs_sandbox(request):
         return redirect("/demo/")
-    return render(request, "ops/demo/roles.html", {"roles": ROLES, "row": current_row(request) if sandboxes_on() else None})
+    groups = [(title, [{"key": k, "label": BY_KEY[k][1], "what": BY_KEY[k][4], "try": BY_KEY[k][5],
+                        "name": PEOPLE[k][0], "where": PEOPLE[k][1]} for k in keys]) for title, keys in GROUPS]
+    return render(request, "ops/demo/roles.html", {"groups": groups, "roles": ROLES,
+                                                   "row": current_row(request) if sandboxes_on() else None})
 
 
 def _sign_in(request, key):

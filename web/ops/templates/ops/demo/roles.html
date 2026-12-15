@@ -1,23 +1,34 @@
-{% include "ops/demo/_head.html" with title="Choose who to be" %}
-<h1>Choose who to be</h1>
-<p class="dm-lead">You can switch at any time from the <b>Demo</b> button at the bottom left of every page.</p>
-<div class="dm-roles">
-{% for key, label, username, path, what, try in roles %}
-  <div class="dm-role">
-    <h3>{{ label }}</h3>
-    <p>{{ what }}</p>
-    <p class="try">Try: {{ try }}</p>
-    <form method="post" action="/demo/as/{{ key }}/">{% csrf_token %}<button class="dm-btn small">Be the {{ label|lower }}</button></form>
-  </div>
-{% endfor %}
-</div>
-<h2>A short tour</h2>
-<ol>
-  <li>As a team member: open the newest message from a persona and reply to it.</li>
-  <li>Wait a minute for the persona's answer, or chat with a persona in Messenger.</li>
-  <li>As the persona desk: find your reply in Needs attention; answer it yourself, or let the AI persona.</li>
-  <li>As the team leader: read the team's inbox with SimexOS AI's reading.</li>
-  <li>As ExCon: open the Network and find your message; open the Dashboard; compile a team report.</li>
-  <li>Ask the Assistant to draft a situation report from your mail and save it to the Drive.</li>
-</ol>
+{% include "ops/demo/_head.html" with title="Choose who to be" step=2 %}
+<section class="wrap dm-roles-page">
+  <h1>Choose who to be</h1>
+  <p class="intro">Each role signs you in as one of the exercise's people. Switch whenever you like from the <b>Demo</b> button at the
+  bottom left of every page: what you write as one, you'll find as the next.</p>
+  {% for title, cards in groups %}
+  <h2 class="dm-group">{{ title }}</h2>
+  <ul class="roles dm-role-list">
+    {% for r in cards %}
+    <li><form method="post" action="/demo/as/{{ r.key }}/">{% csrf_token %}
+      <button class="dm-role">
+        <span class="dm-role-head"><b>{{ r.label }}</b><span class="dm-who">{{ r.name }} · {{ r.where }}</span></span>
+        <span class="dm-what">{{ r.what }}</span>
+        <span class="dm-try"><span class="tape">Try</span> {{ r.try }}</span>
+        <span class="dm-enter">Sign in as {{ r.name|cut:"Exercise control"|default:"exercise control" }} →</span>
+      </button>
+    </form></li>
+    {% endfor %}
+  </ul>
+  {% endfor %}
+
+  <figure class="log dm-tour" aria-label="A short tour">
+    <figcaption><span class="tape">A short tour</span> Ten minutes, one message followed all the way round</figcaption>
+    <ol>
+      <li><time>1</time><p>As the team member, open the newest message from a persona and reply to it.</p></li>
+      <li><time>2</time><p>Wait a few seconds for the persona's answer, or chat with your team or a persona in Messenger.</p></li>
+      <li><time>3</time><p>As the persona desk, find your reply and answer it yourself, as the persona.</p></li>
+      <li><time>4</time><p>As the team leader, read the team's inbox with SimexOS AI's reading of each reply.</p></li>
+      <li><time>5</time><p>As exercise control, find your message on the Network, then open the Dashboard and the reports.</p></li>
+      <li><time>6</time><p>Ask the Assistant for a situation report from your mail, and save it to the Drive.</p></li>
+    </ol>
+  </figure>
+</section>
 {% include "ops/demo/_foot.html" %}

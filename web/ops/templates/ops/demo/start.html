@@ -1,30 +1,48 @@
-{% include "ops/demo/_head.html" with title="Try SimexOS" %}
-<h1>Try SimexOS</h1>
-<p class="dm-lead">Your own copy of a made-up exercise that is already under way. Be a team member, the team's leader,
-the persona desk and exercise control in turn, and watch what you write go round.</p>
-{% if message == "full" %}<p class="dm-msg">The demo is full just now. Try again in a few minutes.</p>
-{% elif message == "limit" %}<p class="dm-msg">You've started several demos in the last hour. Try again a little later.</p>
-{% elif message == "ended" %}<p class="dm-msg">Your demo has ended and everything in it is deleted. Thanks for trying SimexOS.</p>
-{% elif message == "link" %}<p class="dm-msg">That link has expired or was already used. Open the demo on your computer and make a new one.</p>
-{% elif updated %}<p class="dm-msg">Your earlier demo has ended (it ran out of time, or the demo was just updated). Start a new one.</p>{% endif %}
-<div class="dm-card">
-  <h2 style="margin-top:0">What's in it</h2>
-  <ul>
-    <li><b>Cyclone Ilse</b> has hit the made-up country of Marrovia. Two teams are deployed; you're in Team A.</li>
-    <li>Messages from the personas have been arriving for a few hours, and more arrive while you look around.</li>
-    <li>Every persona answers by itself (AI personas, by SimexOS AI), or you answer as them from the persona desk.</li>
-    <li>Mail, Messenger, the Calendar, the Drive, the Assistant, the Dashboards, the Network and the reports are all full.</li>
-  </ul>
-  <p class="dm-note">It's all made up. Please don't type anything personal or real. {% if not single %}Your copy is deleted after
-  {{ hours|floatformat }} hours, or after {{ idle }} minutes unused.{% endif %} The AI is Claude, through Anthropic's API, which
-  receives what is sent to it. No email is ever sent.</p>
-  <form method="post" class="dm-row">{% csrf_token %}
-    {% if row %}
-      <button class="dm-btn" name="action" value="continue">Continue your demo</button>
-      <button class="dm-btn ghost" name="action" value="restart">Start over</button>
-    {% else %}
-      <button class="dm-btn" name="action" value="start">Start the demo</button>
-    {% endif %}
-  </form>
-</div>
+{% include "ops/demo/_head.html" with title="Try SimexOS" step=1 %}
+<section class="hero wrap dm-hero">
+  <div class="hero-text">
+    <h1>Step into an exercise that is already under way.</h1>
+    <p class="lede">You get your own copy of a made-up simulation, a few hours in. Be a team member, the team's leader, the persona
+    desk and exercise control in turn, and watch what you write travel from one to the other.</p>
+    {% if message == "full" %}<p class="dm-msg">The demo is full just now. Try again in a few minutes.</p>
+    {% elif message == "limit" %}<p class="dm-msg">You've started several demos in the last hour. Try again a little later.</p>
+    {% elif message == "ended" %}<p class="dm-msg">Your demo has ended and everything in it is deleted. Thanks for trying SimexOS.</p>
+    {% elif message == "link" %}<p class="dm-msg">That link has expired or was already used. Open the demo on your computer and make a new one.</p>
+    {% elif updated %}<p class="dm-msg">Your earlier demo has ended: it ran out of time, or the demo was just updated. Start a new one.</p>{% endif %}
+    <form method="post" class="dm-go">{% csrf_token %}
+      {% if row %}
+        <button class="btn dm-big" name="action" value="continue">Continue your demo</button>
+        <button class="dm-quiet" name="action" value="restart">Start over</button>
+      {% else %}
+        <button class="btn dm-big" name="action" value="start">Start the demo</button>
+        <span class="try-note">No sign-up. It takes a second.</span>
+      {% endif %}
+    </form>
+    <p class="dm-fine">It's all made up: please don't type anything personal or real.{% if not single %} Your copy is deleted after
+    {{ hours|floatformat }} hours, or after {{ idle }} minutes unused.{% endif %} The AI is Claude, through Anthropic's API, which receives
+    what is sent to it. No email is ever sent.</p>
+  </div>
+
+  <figure class="log" aria-label="What has happened so far">
+    <figcaption><span class="tape">Situation</span> Day 1 in Kestrel Province, Marrovia (made up)</figcaption>
+    <ol>
+      <li><time>06:00</time><p>Cyclone Ilse makes landfall near Port Saline.<small>Category 4, a three-metre storm surge, the port closed</small></p></li>
+      <li><time>09:30</time><p>Team A and Team B set up in the coordination agency's building.<small>Two international coordination teams</small></p></li>
+      <li><time>11:35</time><p>The first messages arrive: the agency's director, the clusters, a local NGO.<small>Twenty injects so far, each team answering</small></p></li>
+      <li class="flag"><time>14:08</time><p>A journalist asks Team A for the death toll.<small>Flagged for exercise control by SimexOS AI</small></p></li>
+      <li class="now"><time>15:30</time><p>You join Team A.<small>New messages keep arriving while you look around</small></p></li>
+    </ol>
+  </figure>
+</section>
+
+<section class="wrap dm-inside">
+  <div class="feature-cols">
+    <div class="group"><h3>The team's own apps</h3><ul>
+      <li>Mail, with the personas' messages and the team's answers</li><li>Messenger, the Calendar and the Drive</li><li>The Assistant, which drafts from the team's mail</li></ul></div>
+    <div class="group"><h3>Behind the scenes</h3><ul>
+      <li>The persona desk, answering as anyone in the scenario</li><li>AI personas that answer within seconds</li><li>Role players and the team's trainer</li></ul></div>
+    <div class="group"><h3>Exercise control</h3><ul>
+      <li>The injects and their schedule</li><li>The Dashboard and the Network of who writes to whom</li><li>The reports, drafted from the record</li></ul></div>
+  </div>
+</section>
 {% include "ops/demo/_foot.html" %}

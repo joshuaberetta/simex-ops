@@ -4,8 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ title|default:"Try SimexOS" }} · SimexOS demo</title>
-<link rel="stylesheet" href="{% static 'ops/demo.css' %}">
 {% include "ops/_favicon.html" %}
+<link rel="stylesheet" href="{% static 'ops/landing/landing.css' %}">
+<link rel="stylesheet" href="{% static 'ops/demo.css' %}">
 </head>
-<body class="dm-page">
-<main class="dm-wrap">
+<body class="dm-site">
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="https://humex.org/">SimexOS</a>
+    <span class="tape">Demo</span>
+    <nav aria-label="The demo">{% if step %}<span class="dm-steps"><span{% if step == 1 %} class="on"{% endif %}>1 Start</span><span{% if step == 2 %} class="on"{% endif %}>2 Choose who to be</span><span>3 Play</span></span>{% endif %}</nav>
+    <div class="signin"><a href="https://humex.org/">About SimexOS</a></div>
+  </div>
+</header>
+<main id="main">
