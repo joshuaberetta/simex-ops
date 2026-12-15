@@ -43,6 +43,8 @@
 <div class="card">
   <h3>The activity</h3>
   {% if a.description %}<p>{{ a.description|linebreaksbr }}</p>{% endif %}
+  {% if a.expected_outcomes %}<div class="lo-outcomes"><b>Expected outcomes</b> <span class="small muted">(ExCon, focal points and team trainers only)</span>
+    <p>{{ a.expected_outcomes|linebreaksbr }}</p></div>{% endif %}
   <p class="small">{% if a.area %}<span class="lchip" style="--c: {{ a.area.colour|default:'#888' }}">{{ a.area.name }}</span> {% endif %}{% if a.focal %}Focal point: <b>{{ a.focal.get_username }}</b>{% endif %}</p>
   <p class="small"><b>Objectives:</b> {% for o in a.objectives.all %}{{ o.code }} {{ o.title }}{% if not forloop.last %}; {% endif %}{% empty %}none{% endfor %}</p>
   <p class="small"><b>Prompting injects:</b> {% for i in a.injects.all %}<a href="/injects/{{ i.id }}/">{{ i.mel_id }}</a> ({{ i.status }}{% if i.send_at %}, {{ i.send_at|date:"D j M H:i" }}{% endif %}){% if not forloop.last %}, {% endif %}{% empty %}none{% endfor %}</p>

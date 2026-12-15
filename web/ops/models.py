@@ -2108,6 +2108,10 @@ class LearningActivity(models.Model):
     objectives = models.ManyToManyField(LearningObjective, blank=True, related_name="activities")
     injects = models.ManyToManyField("Inject", blank=True, related_name="activities")  # its prompting injects
     outputs = models.JSONField(default=list, blank=True)  # the deliverables' names
+    # What the faculty expects of a team (PRODUCT-526): control-side, walled off like the role
+    # plays: read only by ExCon's Learning pages, its focal points and the team trainers
+    # (tests/test_learning.py scans everything else), never by participants, leaders or SimexOS AI.
+    expected_outcomes = models.TextField(blank=True, default="")
     focal = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     day = models.ForeignKey(ExerciseDay, null=True, blank=True, on_delete=models.SET_NULL, related_name="activities")
     due_at = models.DateTimeField(null=True, blank=True)  # its outputs are due

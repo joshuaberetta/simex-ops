@@ -53,6 +53,7 @@
 <div class="rp-slot">
   <div class="rp-what"><div class="rp-title">{{ x.a.code }} · {{ x.a.title }} <span class="lc lc-{{ x.status }}{% if x.late %} late{% endif %}">{{ x.name }}</span></div>
     <div class="rp-meta">{% if x.outputs %}{% for o in x.outputs %}{% if o in x.done %}✓{% else %}○{% endif %} {{ o }}{% if not forloop.last %} · {% endif %}{% endfor %}{% else %}No output named{% endif %}{% if x.due %} · due {{ x.due|date:"D H:i" }}{% endif %}{% if x.answers %} · {{ x.answers }} answer{{ x.answers|pluralize }}{% endif %}</div>
+    {% if x.a.expected_outcomes %}<details class="rp-meta"><summary>Expected outcomes (for you, never the team)</summary>{{ x.a.expected_outcomes|linebreaksbr }}</details>{% endif %}
     {% if x.products %}<div class="rp-meta">{% for p in x.products %}<a href="{{ root }}/drive/f/{{ p.id }}/">{{ p.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</div>{% endif %}
   </div>
 </div>

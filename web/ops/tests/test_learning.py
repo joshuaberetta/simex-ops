@@ -185,3 +185,41 @@ def test_team_record_and_report_section(excon):
     assert figs["learning"][0]["code"] == "LO1" and "Jane quiet" not in str(figs)
     secs = report.to_sections({"learning_objectives": [{"code": "LO1", "objective": "Sitrep", "assessment": "Met it."}]})
     assert secs["learning"].startswith("**LO1 Sitrep**")
+
+
+# --- expected outcomes: control-side, walled off (PRODUCT-526) ------------------------------------
+
+def test_expected_outcomes_are_read_only_by_excon_focal_points_and_trainers():
+    """Only the Learning model, its ExCon pages (and import/export) and the trainers' page read
+    them: never a participant's or leader's page, SimexOS AI, the reports or the AI personas."""
+    import pathlib
+    import re
+    here = pathlib.Path(__file__).resolve().parent.parent
+    allowed = {"models.py", "learning.py", "views_learning.py"}
+    for p in here.glob("*.py"):
+        if p.name not in allowed:
+            assert "expected_outcomes" not in p.read_text(), p.name
+    for p in (here / "templates" / "ops").rglob("*.html"):
+        rel = p.relative_to(here / "templates" / "ops").as_posix()
+        if not (rel.startswith("learning/") or rel == "trainer/home.html"):
+            assert "expected_outcomes" not in p.read_text(), rel
+    assert re.search(r"expected_outcomes", (here / "templates/ops/trainer/home.html").read_text())
+
+
+def test_expected_outcomes_from_the_workbook_shown_to_excon_and_the_trainer(excon):
+    from django.contrib.auth import get_user_model
+    from django.test import Client
+    from ops import learning
+    from ops.models import LearningActivity, Person, Team
+    learning.apply_sheets({"Activities": [{"code": "HC05", "title": "Governor's visit", "outputs": "Talking points",
+                                           "expected outcomes": "Team agrees key messages before the visit"}]})
+    a = LearningActivity.objects.get(code="HC05")
+    assert a.expected_outcomes == "Team agrees key messages before the visit"
+    assert b"Team agrees key messages" in excon.get(f"/learning/a/{a.id}/").content
+    team = Team.objects.get(code="a")
+    u = get_user_model().objects.create_user("trainer.a", password="pw")
+    Person.objects.create(name="Tess Trainer", role="trainer", team=team, user=u)
+    t = Client()
+    t.force_login(u)
+    assert b"Team agrees key messages" in t.get("/inbox/trainer/").content
+    assert "expected outcomes" in [c.lower() for c in learning.SHEETS["Activities"]]

@@ -429,3 +429,5 @@ textarea.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; fon
 .builtby .builtby-sep { opacity: 0.4; }
 .login-foot .builtby { justify-content: center; }
 .login-foot .builtby-sep { display: none; }
+.lo-outcomes { background: #fff8e1; border-left: 3px solid #f3c318; padding: 8px 12px; margin: 8px 0; }
+.lo-outcomes p { margin: 4px 0 0; }

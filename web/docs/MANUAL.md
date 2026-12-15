@@ -604,7 +604,7 @@ Every team has a **Drive** in SimexOS Mail (the **Drive** tab, or **Drive** in t
 ### 5.19 Learning: objectives, activities, thematic areas
 The **Learning** tab follows what the teams learn rather than which injects went out. Its parts:
 - **Learning objectives** (a code such as *LO1* and the faculty's wording).
-- **Learning activities** that serve them. Each has a code, a title, its objectives, its **prompting injects** (the email that starts it), its **outputs** (the names of what the teams hand in, e.g. *Situation report*), a focal point, a day and a due time.
+- **Learning activities** that serve them. Each has a code, a title, its objectives, its **prompting injects** (the email that starts it), its **outputs** (the names of what the teams hand in, e.g. *Situation report*), a focal point, a day and a due time. It can also have **expected outcomes**: what the faculty expects a team to get to, for monitoring. They are control-side: shown only on the activity's page (ExCon and the area's focal points) and on the team trainers' page, never to the teams or their leaders, never in the reports and never to SimexOS AI. Set them on the activity's form or in the workbook's **Activities** sheet (column *expected outcomes*).
 - **Thematic areas**, each with its **focal points**, its injects and its personas.
 
 Keep only the faculty's wording of the objectives and the names of the outputs here. What a team is expected to say or do stays out of the app, as for the injects.

@@ -177,6 +177,7 @@ def setup_save(request):
             return redirect("/learning/setup/#activities")
         a.code, a.title = code, (P.get("title") or "").strip()[:300] or code
         a.description = (P.get("description") or "").strip()
+        a.expected_outcomes = (P.get("expected_outcomes") or "").strip()
         a.area = ThematicArea.objects.filter(pk=P.get("area") or 0).first()
         a.outputs = learning._split(P.get("outputs"), ";\n")
         a.focal = get_user_model().objects.filter(pk=P.get("focal") or 0).first()

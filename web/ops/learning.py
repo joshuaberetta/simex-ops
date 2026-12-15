@@ -297,7 +297,8 @@ def by_area(team=None):
 SHEETS = {
     "Areas": ["code", "name", "focal points", "colour"],
     "Objectives": ["code", "title", "description", "area"],
-    "Activities": ["code", "title", "description", "area", "objectives", "injects", "outputs", "focal point", "day", "due"],
+    "Activities": ["code", "title", "description", "area", "objectives", "injects", "outputs", "focal point", "day", "due",
+                   "expected outcomes"],
 }
 
 
@@ -327,7 +328,7 @@ def export_xlsx():
                    ", ".join(o.code for o in a.objectives.all()), ", ".join(i.mel_id for i in a.injects.all()),
                    "; ".join(a.outputs or []), a.focal.get_username() if a.focal else "",
                    a.day.date.isoformat() if a.day else "",
-                   timezone.localtime(a.due_at).strftime("%Y-%m-%d %H:%M") if a.due_at else ""])
+                   timezone.localtime(a.due_at).strftime("%Y-%m-%d %H:%M") if a.due_at else "", a.expected_outcomes])
     buf = io.BytesIO()
     wb.save(buf)
     return buf.getvalue()
@@ -412,6 +413,8 @@ def apply_sheets(sheets):
         if not code:
             continue
         a = LearningActivity.objects.filter(code__iexact=code).first() or LearningActivity(code=code, sort=i)
+        if str(r.get("expected outcomes") or "").strip():
+            a.expected_outcomes = str(r["expected outcomes"]).strip()
         for f in ("title", "description"):
             if str(r.get(f) or "").strip():
                 setattr(a, f, str(r[f]).strip())
