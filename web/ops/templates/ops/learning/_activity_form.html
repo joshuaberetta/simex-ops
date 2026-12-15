@@ -5,7 +5,8 @@
   <label>Description <textarea name="description" rows="2">{{ x.description|default:'' }}</textarea></label>
   <label>Area <select name="area"><option value="">—</option>{% for a in area_rows %}<option value="{{ a.id }}"{% if x.area_id == a.id %} selected{% endif %}>{{ a.name }}</option>{% endfor %}</select></label>
   <label>Objectives <select name="objectives" multiple size="5">{% for o in objectives %}<option value="{{ o.id }}"{% if x and o in x.objectives.all %} selected{% endif %}>{{ o.code }} {{ o.title|truncatechars:70 }}</option>{% endfor %}</select></label>
-  <label>Prompting injects (MEL ids, comma-separated) <input name="injects" value="{% if x %}{% for i in x.injects.all %}{{ i.mel_id }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}" placeholder="1-15, 2-03"></label>
+  <label>Prompted by (injects' MEL ids or role plays' serials, comma-separated) <input name="injects" value="{% if x %}{% for i in x.injects.all %}{{ i.mel_id }}{% if not forloop.last or x.roleplays.all %}, {% endif %}{% endfor %}{% for r in x.roleplays.all %}{{ r.key }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}" placeholder="1-15, 2-03, IMAA01-01">
+    <span class="hint">a role play prompts the activity for a team once its sitting with the team has started (a briefing in the room, an interception, a plenary)</span></label>
   <label>Outputs (the deliverables' names, one per line) <textarea name="outputs" rows="2" placeholder="Situation report&#10;3W map">{% if x %}{% for o in x.outputs %}{{ o }}{% if not forloop.last %}
 {% endif %}{% endfor %}{% endif %}</textarea></label>
   <label>Expected outcomes <span class="hint">what a team should get to; ExCon, the focal points and the team trainers only, never the teams or SimexOS AI</span>

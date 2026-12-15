@@ -42,7 +42,7 @@ def teams(test=False):
 
 def activities(area=None, objective=None):
     qs = LearningActivity.objects.filter(active=True).select_related("area", "focal", "day").prefetch_related(
-        "objectives", "injects")
+        "objectives", "injects", "roleplays")
     if area:
         qs = qs.filter(area=area)
     if objective:
@@ -50,14 +50,41 @@ def activities(area=None, objective=None):
     return list(qs)
 
 
-def _due(a):
-    """When an activity's outputs are due: its due time, else the end of its day, else None."""
+def _due(a, st=None):
+    """When an activity's outputs are due (for one team, st its ActivityTeam): the team's own due
+    time or day, else the activity's due time, else the end of its day, else None."""
+    from . import days
+    if st is not None and st.due_at:
+        return st.due_at
+    if st is not None and st.day_id:
+        return days.window(st.day)[1]
     if a.due_at:
         return a.due_at
     if a.day_id:
-        from . import days
         return days.window(a.day)[1]
     return None
+
+
+def _prompted_in_person(acts, tid, now):
+    """{(activity id, team id)} whose prompting role play has a sitting for that team that has
+    started (none skipped): an in-person briefing, an interception, a plenary. Only the sittings'
+    times and teams are read, never the role plays' material."""
+    from .models import RolePlaySlot
+    of = {}
+    for a in acts:
+        for rp in a.roleplays.all():
+            of.setdefault(rp.id, []).append(a.id)
+    out = set()
+    if not of:
+        return out
+    for s in (RolePlaySlot.objects.filter(play_id__in=list(of), start__lte=now).exclude(status="skipped")
+              .prefetch_related("teams")):
+        teams = [t.id for t in s.teams.all()] or tid  # no team: every team
+        for a in of.get(s.play_id, []):
+            for t in teams:
+                if t in tid:
+                    out.add((a, t))
+    return out
 
 
 def status_cells(acts, team_list, now=None):
@@ -80,6 +107,7 @@ def status_cells(acts, team_list, now=None):
             if t1 is None and t2 is None:  # one email to every team
                 for t in tid:
                     prompted.add((a, t))
+    prompted |= _prompted_in_person(acts, tid, now)
     for iid, t in Response.objects.filter(kind="live", inject_id__in=list(inj_of), team_id__in=tid).values_list("inject_id", "team_id"):
         for a in inj_of.get(iid, []):
             answered[(a, t)] = answered.get((a, t), 0) + 1
@@ -98,9 +126,9 @@ def status_cells(acts, team_list, now=None):
     out = {}
     for a in acts:
         outs = [o for o in (a.outputs or []) if o]
-        due = _due(a)
         for t in team_list:
             key = (a.id, t.id)
+            due = _due(a, sets.get(key))
             prods = products.get(key, [])
             done = {p.output for p in prods if p.output} if outs else set()
             if outs and len(outs) == 1 and prods and not done:
@@ -161,6 +189,15 @@ def team_view(team, now=None):
     acts = activities()
     cells = status_cells(acts, [team], now)
     return [{"a": a, **cells[(a.id, team.id)]} for a in acts]
+
+
+def set_timing(activity, team, day=None, due_at=None, user=""):
+    """When this team plays the activity, if not when the activity says (None: as the activity)."""
+    st, _ = ActivityTeam.objects.get_or_create(activity=activity, team=team)
+    st.day, st.due_at = day, due_at
+    st.updated_by = str(user or "")[:150]
+    st.save()
+    return st
 
 
 def set_status(activity, team, status, note=None, user=""):
@@ -300,6 +337,9 @@ SHEETS = {
     "Activities": ["code", "title", "description", "area", "objectives", "injects", "outputs", "focal point", "day", "due",
                    "expected outcomes"],
 }
+# Besides SHEETS' columns, an Activities sheet may have "day <team>" and "due <team>" columns
+# ("due A", "due Team B"): when that team plays the activity (ActivityTeam.day / due_at).
+# Its injects column names prompting injects (MEL ids) or role plays (their serials).
 
 
 def _split(v, seps=",;\n"):
@@ -322,13 +362,23 @@ def export_xlsx():
     for o in LearningObjective.objects.select_related("area"):
         ws.append([o.code, o.title, o.description, o.area.code or o.area.name if o.area else ""])
     ws = wb.create_sheet("Activities")
-    ws.append(SHEETS["Activities"])
-    for a in LearningActivity.objects.select_related("area", "focal", "day").prefetch_related("objectives", "injects"):
+    team_list = teams()
+    ws.append(SHEETS["Activities"] + [f"{k} {t.code.upper()}" for t in team_list for k in ("day", "due")])
+    timing = {(s.activity_id, s.team_id): s for s in ActivityTeam.objects.select_related("day")}
+    for a in LearningActivity.objects.select_related("area", "focal", "day").prefetch_related("objectives", "injects",
+                                                                                                "roleplays"):
+        per_team = []
+        for t in team_list:
+            s = timing.get((a.id, t.id))
+            per_team += [s.day.date.isoformat() if s and s.day else "",
+                         timezone.localtime(s.due_at).strftime("%Y-%m-%d %H:%M") if s and s.due_at else ""]
         ws.append([a.code, a.title, a.description, (a.area.code or a.area.name) if a.area else "",
-                   ", ".join(o.code for o in a.objectives.all()), ", ".join(i.mel_id for i in a.injects.all()),
+                   ", ".join(o.code for o in a.objectives.all()),
+                   ", ".join([i.mel_id for i in a.injects.all()] + [r.key for r in a.roleplays.all()]),
                    "; ".join(a.outputs or []), a.focal.get_username() if a.focal else "",
                    a.day.date.isoformat() if a.day else "",
-                   timezone.localtime(a.due_at).strftime("%Y-%m-%d %H:%M") if a.due_at else "", a.expected_outcomes])
+                   timezone.localtime(a.due_at).strftime("%Y-%m-%d %H:%M") if a.due_at else "", a.expected_outcomes]
+                  + per_team)
     buf = io.BytesIO()
     wb.save(buf)
     return buf.getvalue()
@@ -355,6 +405,60 @@ def read_xlsx(data):
 def _area(ref, areas):
     ref = str(ref or "").strip().lower()
     return areas.get(ref) if ref else None
+
+
+def _when(v):
+    """A sheet cell -> (date or None, aware datetime or None, error)."""
+    if v in (None, ""):
+        return None, None, ""
+    if isinstance(v, datetime):
+        dt = v
+    else:
+        s = str(v).strip()
+        try:
+            dt = datetime.strptime(s[:16], "%Y-%m-%d %H:%M")
+        except ValueError:
+            try:
+                return datetime.strptime(s[:10], "%Y-%m-%d").date(), None, ""
+            except ValueError:
+                return None, None, f"{s} is not like 2027-01-19 or 2027-01-19 15:00"
+    dt = timezone.make_aware(dt, timezone.get_current_timezone()) if timezone.is_naive(dt) else dt
+    return None, dt, ""
+
+
+def _team_timing(a, r, code):
+    """The row's "day <team>" / "due <team>" columns into the activity's ActivityTeam rows."""
+    from .models import ExerciseDay
+    from .importer import team_lookup
+    lookup, warn, got = team_lookup(), [], {}
+    for k, v in r.items():
+        kind, _, name = str(k).partition(" ")
+        if kind not in ("day", "due") or not name.strip() or v in (None, ""):
+            continue
+        tid = lookup.get(name.strip().lower())
+        if not tid:
+            warn.append(f"Activity {code}: no team {name.strip()} (column {k})")
+            continue
+        d, dt, err = _when(v.date() if kind == "day" and isinstance(v, datetime) else v)
+        if err:
+            warn.append(f"Activity {code}, {k}: {err}")
+            continue
+        slot = got.setdefault(tid, {})
+        if kind == "day":
+            day = ExerciseDay.objects.filter(date=d or (dt.date() if dt else None)).first()
+            if not day:
+                warn.append(f"Activity {code}, {k}: not an exercise day (Dashboard → Exercise days)")
+                continue
+            slot["day"] = day
+        else:
+            slot["due_at"] = dt or (timezone.make_aware(datetime.combine(d, datetime.max.time().replace(microsecond=0)))
+                                    if d else None)
+    for tid, vals in got.items():
+        st, _ = ActivityTeam.objects.get_or_create(activity=a, team_id=tid)
+        for f, v in vals.items():
+            setattr(st, f, v)
+        st.save()
+    return warn
 
 
 def apply_sheets(sheets):
@@ -458,14 +562,21 @@ def apply_sheets(sheets):
                     warn.append(f"Activity {code}: no objective {c}")
             a.objectives.set(objs)
         if str(r.get("injects") or "").strip():
-            injs = []
+            from .models import RolePlay
+            injs, plays = [], []
             for c in _split(r.get("injects")):
                 x = Inject.objects.filter(mel_id__iexact=c).first()
+                rp = None if x else (RolePlay.objects.filter(key__iexact=c).first()
+                                     or RolePlay.objects.filter(serial__iexact=c).first())
                 if x:
                     injs.append(x)
+                elif rp:
+                    plays.append(rp)
                 else:
-                    warn.append(f"Activity {code}: no inject {c}")
+                    warn.append(f"Activity {code}: no inject or role play {c}")
             a.injects.set(injs)
+            a.roleplays.set(plays)
+        warn += _team_timing(a, r, code)
         n["activities"] += 1
     return n, warn
 

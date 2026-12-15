@@ -15,7 +15,7 @@ from django.views.decorators.http import require_POST
 
 from . import learning
 from .access import desk_of, excon_required, is_excon
-from .models import (DriveFile, ExerciseDay, Inject, LearningActivity, LearningFeedback, LearningObjective, Sender, Team,
+from .models import (ActivityTeam, DriveFile, ExerciseDay, Inject, LearningActivity, LearningFeedback, LearningObjective, Sender, Team,
                      ThematicArea, audit)
 
 
@@ -71,7 +71,12 @@ def activity(request, aid):
             f.rating_name = learning.RATING_NAMES.get(f.rating, "")
         rows.append({"team": t, "cell": cells[(a.id, t.id)], "feedback": fb,
                      "files": DriveFile.objects.filter(team=t, deleted_at__isnull=True).order_by("name")[:300]})
-    return render(request, "ops/learning/activity.html", _ctx(request, a=a, rows=rows, due=learning._due(a)))
+    from .models import ExerciseDay
+    timing = {s.team_id: s for s in ActivityTeam.objects.filter(activity=a)}
+    for r in rows:
+        r["timing"] = timing.get(r["team"].id)
+    return render(request, "ops/learning/activity.html", _ctx(request, a=a, rows=rows, due=learning._due(a),
+                                                              days=ExerciseDay.objects.all()))
 
 
 @focal_or_excon
@@ -83,6 +88,13 @@ def activity_act(request, aid):
     if op == "status":
         learning.set_status(a, team, request.POST.get("status", ""), request.POST.get("note"), _u(request))
         messages.success(request, f"{team.name}: saved.")
+    elif op == "timing":
+        from .models import ExerciseDay
+        day = ExerciseDay.objects.filter(pk=request.POST.get("day") or 0).first()
+        due = (request.POST.get("due") or "").strip()
+        from . import simclock
+        learning.set_timing(a, team, day, simclock.parse(due) if due else None, _u(request))
+        messages.success(request, f"{team.name}: when it plays {a.code} saved.")
     elif op == "link":
         f = get_object_or_404(DriveFile, pk=request.POST.get("file"), team=team)
         learning.link_product(f, f"{a.id}:{request.POST.get('output', '')}")
@@ -190,10 +202,16 @@ def setup_save(request):
             a.due_at = None
         a.save()
         a.objectives.set(LearningObjective.objects.filter(pk__in=P.getlist("objectives")))
-        missing = [c for c in learning._split(P.get("injects")) if not Inject.objects.filter(mel_id__iexact=c).exists()]
-        a.injects.set(Inject.objects.filter(mel_id__in=learning._split(P.get("injects"))))
+        from .models import RolePlay
+        injs, plays, missing = [], [], []
+        for c in learning._split(P.get("injects")):  # MEL ids of injects, or role plays' serials
+            x = Inject.objects.filter(mel_id__iexact=c).first()
+            rp = None if x else RolePlay.objects.filter(key__iexact=c).first()
+            (injs.append(x) if x else plays.append(rp) if rp else missing.append(c))
+        a.injects.set(injs)
+        a.roleplays.set(plays)
         if missing:
-            messages.warning(request, f"No inject {', '.join(missing)}.")
+            messages.warning(request, f"No inject or role play {', '.join(missing)}.")
     else:
         return redirect("/learning/setup/")
     audit(f"learning_{kind}", oid or "new", _u(request))

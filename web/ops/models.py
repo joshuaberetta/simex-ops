@@ -2107,6 +2107,10 @@ class LearningActivity(models.Model):
     area = models.ForeignKey(ThematicArea, null=True, blank=True, on_delete=models.SET_NULL, related_name="activities")
     objectives = models.ManyToManyField(LearningObjective, blank=True, related_name="activities")
     injects = models.ManyToManyField("Inject", blank=True, related_name="activities")  # its prompting injects
+    # ... and its prompting role plays (PRODUCT-528): a sitting for a team that has started
+    # prompts it for that team (in-person briefings, interceptions, plenaries). Only the sittings'
+    # times and teams are read for this, never the role plays' material.
+    roleplays = models.ManyToManyField("RolePlay", blank=True, related_name="activities")
     outputs = models.JSONField(default=list, blank=True)  # the deliverables' names
     # What the faculty expects of a team (PRODUCT-526): control-side, walled off like the role
     # plays: read only by ExCon's Learning pages, its focal points and the team trainers
@@ -2126,11 +2130,15 @@ class LearningActivity(models.Model):
 
 
 class ActivityTeam(models.Model):
-    """ExCon's word on one activity for one team: a status set by hand (else computed) and a note."""
+    """ExCon's word on one activity for one team: a status set by hand (else computed) and a note;
+    and when this team plays it, if not when the activity says (a course whose teams take the
+    activities in turn, PRODUCT-528): its own day and due time."""
     activity = models.ForeignKey(LearningActivity, on_delete=models.CASCADE, related_name="team_states")
     team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name="+")
     status = models.CharField(max_length=12, blank=True, default="")  # "" computed | learning.STATUSES
     note = models.TextField(blank=True, default="")
+    day = models.ForeignKey(ExerciseDay, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    due_at = models.DateTimeField(null=True, blank=True)
     updated_by = models.CharField(max_length=150, blank=True, default="")
     updated_at = models.DateTimeField(auto_now=True)
 

@@ -223,3 +223,43 @@ def test_expected_outcomes_from_the_workbook_shown_to_excon_and_the_trainer(exco
     t.force_login(u)
     assert b"Team agrees key messages" in t.get("/inbox/trainer/").content
     assert "expected outcomes" in [c.lower() for c in learning.SHEETS["Activities"]]
+
+
+# --- per-team timing and activities prompted in person (PRODUCT-528) -----------------------------
+
+def test_each_team_has_its_own_due_time_and_is_late_by_it(excon):
+    import datetime as dt
+    from django.utils import timezone
+    from ops import learning
+    from ops.models import ActivityTeam, LearningActivity, Team
+    a_, b_ = Team.objects.get(code="a"), Team.objects.get(code="b")
+    n, warn = learning.apply_sheets({"Activities": [{"code": "HC04", "title": "Coordination meeting", "outputs": "Minutes",
+                                                     "due": "2027-01-19 12:00", "due A": "2027-01-19 10:00",
+                                                     "due Team B": "2027-01-20 16:00", "due Q": "2027-01-19 10:00"}]})
+    assert any("no team Q" in w for w in warn)
+    a = LearningActivity.objects.get(code="HC04")
+    assert timezone.localtime(ActivityTeam.objects.get(activity=a, team=a_).due_at).hour == 10
+    now = timezone.make_aware(dt.datetime(2027, 1, 19, 11, 0))
+    cells = learning.status_cells([a], [a_, b_, Team.objects.get(code="c")], now)
+    assert cells[(a.id, a_.id)]["late"] and not cells[(a.id, b_.id)]["late"]
+    assert not cells[(a.id, Team.objects.get(code="c").id)]["late"]  # the activity's own 12:00
+    ws = __import__("openpyxl").load_workbook(__import__("io").BytesIO(learning.export_xlsx()))["Activities"]
+    assert "due A" in [c.value for c in ws[1]]
+
+
+def test_a_role_play_sitting_that_started_prompts_the_activity_for_its_team(excon):
+    import datetime as dt
+    from django.utils import timezone
+    from ops import learning
+    from ops.models import LearningActivity, RolePlay, RolePlaySlot, Team
+    a_, b_ = Team.objects.get(code="a"), Team.objects.get(code="b")
+    play = RolePlay.objects.create(key="IMAA01-01", serial="IMAA01-01", title="Interception on arrival")
+    start = timezone.make_aware(dt.datetime(2027, 1, 18, 9, 0))
+    RolePlaySlot.objects.create(play=play, start=start, minutes=20).teams.set([a_])
+    learning.apply_sheets({"Activities": [{"code": "IMAA01", "title": "Arrival", "injects": "IMAA01-01"}]})
+    a = LearningActivity.objects.get(code="IMAA01")
+    assert list(a.roleplays.all()) == [play]
+    before = learning.status_cells([a], [a_, b_], start - dt.timedelta(minutes=1))
+    after = learning.status_cells([a], [a_, b_], start + dt.timedelta(minutes=1))
+    assert before[(a.id, a_.id)]["status"] == "not_started"
+    assert after[(a.id, a_.id)]["status"] == "prompted" and after[(a.id, b_.id)]["status"] == "not_started"
