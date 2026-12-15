@@ -173,6 +173,47 @@ def to_leaders_for(label):
     return bool(TO_LEADERS.search(label or ""))
 
 
+# The teams a row names in Recipients ("Team A", "Teams A, C", "Teams A and C", "Team Alpha"):
+# the inject goes to those only (Inject.team_ids). Words after "team" that aren't a team
+# ("Team members & TL", "Each team", "Team leaders") name none.
+TEAMS_NAMED = re.compile(r"\bteams?\s+([a-z0-9]+(?:\s*(?:,|&|\+|/|\band\b)\s*[a-z0-9]+)*)", re.I)
+NOT_TEAMS = {"members", "member", "leader", "leaders", "lead", "tl", "tls", "all", "each", "of", "the", "and",
+             "trainer", "trainers", "inbox", "inboxes", "mailbox", "only"}
+
+
+class UnknownTeams(Exception):
+    pass
+
+
+def team_lookup():
+    """{name or code, lower case: team id} of the exercise's teams ("a", "team a", "alpha"...)."""
+    from .models import Team
+    out = {}
+    for t in Team.objects.filter(is_test=False):
+        name = t.name.strip().lower()
+        for k in (t.code.lower(), name, re.sub(r"^team\s+", "", name)):
+            out.setdefault(k, t.id)
+    return out
+
+
+def teams_for(label, lookup):
+    """The ids of the teams Recipients names (sorted), or None: every team. A single letter
+    naming no team of this exercise ("Team E") raises UnknownTeams."""
+    ids, unknown = set(), []
+    for m in TEAMS_NAMED.finditer(label or ""):
+        for tok in re.split(r"\s*(?:,|&|\+|/|\band\b)\s*", m.group(1), flags=re.I):
+            t = tok.strip().lower()
+            if not t or t in NOT_TEAMS:
+                continue
+            if t in lookup:
+                ids.add(lookup[t])
+            elif len(t) == 1:
+                unknown.append(tok.strip().upper())
+    if unknown:
+        raise UnknownTeams(", ".join(f"Team {u}" for u in unknown))
+    return sorted(ids) or None
+
+
 def is_email(raw):
     return bool(raw.get("sender")) or "mail" in (raw.get("method") or "").lower()
 
@@ -180,6 +221,7 @@ def is_email(raw):
 def normalise(raw_items):
     """Raw MEL rows or injects.json records -> import records (participant-facing fields)."""
     out, seen = [], {}
+    lookup, unknown = team_lookup(), {}
     for seq, raw in enumerate(raw_items):
         if not raw.get("inject_id") or not is_email(raw):
             continue
@@ -189,6 +231,11 @@ def normalise(raw_items):
         seen[mel_id] = n + 1
         if n:
             mel_id = f"{mel_id}-{chr(ord('a') + n)}"
+        try:
+            team_ids = teams_for(raw.get("recipients"), lookup)
+        except UnknownTeams as e:
+            unknown.setdefault(str(e), []).append(mel_id)
+            team_ids = None
         docs = [d.strip() for d in (raw.get("supporting_documents") or "").splitlines()]
         docs = [d for d in docs if d and d.lower() not in ("none", "n/a", "-")]
         out.append({  # cut to the field sizes (Postgres rejects longer values)
@@ -203,10 +250,15 @@ def normalise(raw_items):
             "recipients_label": _cut(raw.get("recipients"), 200),
             "delivery": delivery_for(raw.get("recipients")),
             "to_leaders": to_leaders_for(raw.get("recipients")),
+            "team_ids": team_ids,
             "subject": raw.get("subject"),
             "body": raw.get("content"),
             "supporting_documents": "\n".join(docs) or None,
         })
+    if unknown:
+        raise ImportError_("Recipients name teams this exercise hasn't got: " + "; ".join(
+            f"{names} ({', '.join(ids[:5])}{'...' if len(ids) > 5 else ''})" for names, ids in unknown.items())
+            + ". Add them on People & teams first, or correct the MEL.")
     _split_shared_usernames(out)
     return out
 
@@ -275,6 +327,20 @@ def status_after(status, old_send_at, new_send_at, now):
     return status
 
 
+def _team_names(ids):
+    from .models import Team
+    if not ids:
+        return "every team"
+    names = dict(Team.objects.filter(pk__in=ids).values_list("id", "name"))
+    return ", ".join(names.get(i, f"#{i}") for i in ids)
+
+
+def _untracked(f, new):
+    """An inject imported before the MEL could name teams: a row naming none leaves the teams
+    ExCon set by hand (and is tracked from now on)."""
+    return f == "team_ids" and new is None
+
+
 def _droppable(inj):
     """Came from an import (not created by hand) and has not gone out."""
     return inj.imported is not None and inj.status in DROPPABLE
@@ -296,10 +362,15 @@ def plan(records):
             new, cur = r.get(f), current_value(inj, f)
             if f in snap and new == snap.get(f):
                 continue  # unchanged in the MEL since the last import
+            if f not in snap and _untracked(f, new):
+                continue
             if new == cur:
                 continue
             local_edit = f in snap and cur != snap.get(f)
             changes.append({"field": f, "current": cur, "new": new, "local_edit": local_edit})
+        for c in changes:  # teams by name on the plan, not their ids
+            if c["field"] == "team_ids":
+                c["current"], c["new"] = _team_names(c["current"]), _team_names(c["new"])
         action = "unchanged" if not changes else ("conflict" if any(c["local_edit"] for c in changes) else "update")
         if changes and all(c["field"] == "seq" for c in changes):
             action = "unchanged"  # only moved within the sheet
@@ -341,6 +412,9 @@ def apply(records, overwrite_local=False, cancel_missing=False, sender_domains=F
             new, cur = r.get(f), current_value(inj, f)
             if f in snap and new == snap.get(f):
                 continue  # unchanged in the MEL since the last import: keep what is here (as plan() shows)
+            if f not in snap and _untracked(f, new):
+                snap[f] = new
+                continue
             local_edit = f in snap and cur != snap.get(f)
             if new != cur and (not local_edit or overwrite_local):
                 set_value(inj, f, new)

@@ -24,7 +24,7 @@ CHANNELS = {"inapp": "In-app inbox", "email": "Email (Resend)"}
 # Fields an import may update; their last imported values are kept in Inject.imported so
 # a re-import can tell local edits apart from MEL changes.
 IMPORT_FIELDS = ["seq", "method", "mailbox", "scenario_dt", "send_at", "sender_local", "recipients_label",
-                 "delivery", "to_leaders", "subject", "body", "supporting_documents"]
+                 "delivery", "to_leaders", "team_ids", "subject", "body", "supporting_documents"]
 # A team member is a participant: one of the few people sharing the team's SimexOS Mail inbox.
 # The team leader is the ExCon person who monitors the team (one per team): never a
 # participant, with their own mailbox, a read-only view of the team's and the team Dashboard.

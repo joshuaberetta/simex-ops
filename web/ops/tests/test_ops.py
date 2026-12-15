@@ -1459,3 +1459,45 @@ def test_list_shows_replied_arrow(excon):
     first = Response.objects.get()
     excon.post(f"/replies/{first.id}/answer/", {"body": "Persona answer"})  # a new message: not replied to yet
     assert 'class="gm-replied"' not in pa.get("/inbox/").content.decode()
+
+
+# --- the MEL's Recipients naming teams (PRODUCT-523) ---------------------------------------------
+
+def test_recipients_naming_teams_send_to_those_only(excon):
+    from ops import importer
+    from ops.models import Team
+    a, b, c = (Team.objects.get(code=x).id for x in "abc")
+    lookup = importer.team_lookup()
+    assert importer.teams_for("Team A", lookup) == [a]
+    assert importer.teams_for("Teams A, C", lookup) == sorted([a, c])
+    assert importer.teams_for("Teams A and B (TL only)", lookup) == sorted([a, b])
+    assert importer.teams_for("Team members & TL", lookup) is None  # no team named: every team
+    assert importer.teams_for("Each team", lookup) is None and importer.teams_for("All teams (Bcc)", lookup) is None
+    with pytest.raises(importer.UnknownTeams, match="Team Z"):
+        importer.teams_for("Team Z", lookup)
+    rows = [dict(SAMPLE[0], inject_id="HC04-01A", recipients="Team A"),
+            dict(SAMPLE[0], inject_id="HC04-01BC", recipients="Teams B, C"),
+            dict(SAMPLE[1])]
+    do_import(excon, rows)
+    got = {i.mel_id: i.team_ids for i in Inject.objects.all()}
+    assert got == {"HC04-01A": [a], "HC04-01BC": sorted([b, c]), "3-13": None}
+
+
+def test_recipients_with_a_team_the_exercise_hasnt_got_are_refused(excon):
+    r = excon.post("/import/", {"file": _upload(json.dumps([dict(SAMPLE[0], recipients="Team Q")]).encode())}, follow=True)
+    assert b"Team Q" in r.content and not Inject.objects.exists()
+
+
+def test_reimport_keeps_teams_set_by_hand_when_the_mel_names_none(excon):
+    from ops.models import Team
+    do_import(excon, SAMPLE)
+    inj = Inject.objects.get(mel_id="1-15")
+    Inject.objects.filter(pk=inj.pk).update(team_ids=[Team.objects.get(code="b").id],
+                                            imported={k: v for k, v in inj.imported.items() if k != "team_ids"})
+    do_import(excon, SAMPLE)  # an MEL from before Recipients could name teams
+    assert Inject.objects.get(mel_id="1-15").team_ids == [Team.objects.get(code="b").id]
+    # the MEL now names a team: tracked like any field, so ExCon's own choice wins unless overwritten
+    do_import(excon, [dict(SAMPLE[0], recipients="Team A")] + SAMPLE[1:])
+    assert Inject.objects.get(mel_id="1-15").team_ids == [Team.objects.get(code="b").id]
+    do_import(excon, [dict(SAMPLE[0], recipients="Team A")] + SAMPLE[1:], overwrite=True)
+    assert Inject.objects.get(mel_id="1-15").team_ids == [Team.objects.get(code="a").id]
