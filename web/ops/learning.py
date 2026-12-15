@@ -108,6 +108,10 @@ def status_cells(acts, team_list, now=None):
                 for t in tid:
                     prompted.add((a, t))
     prompted |= _prompted_in_person(acts, tid, now)
+    from .models import CardUse
+    for a, t in CardUse.objects.filter(card__activity_id__in=aid, team_id__in=tid, at__lte=now).values_list(
+            "card__activity_id", "team_id"):
+        prompted.add((a, t))  # a challenge card for it, sent or on paper (ops/cards.py)
     for iid, t in Response.objects.filter(kind="live", inject_id__in=list(inj_of), team_id__in=tid).values_list("inject_id", "team_id"):
         for a in inj_of.get(iid, []):
             answered[(a, t)] = answered.get((a, t), 0) + 1
@@ -336,6 +340,7 @@ SHEETS = {
     "Objectives": ["code", "title", "description", "area"],
     "Activities": ["code", "title", "description", "area", "objectives", "injects", "outputs", "focal point", "day", "due",
                    "expected outcomes"],
+    "Cards": ["code", "title", "text", "area", "activity", "profiles"],  # challenge cards (ops/cards.py)
 }
 # Besides SHEETS' columns, an Activities sheet may have "day <team>" and "due <team>" columns
 # ("due A", "due Team B"): when that team plays the activity (ActivityTeam.day / due_at).
@@ -379,6 +384,12 @@ def export_xlsx():
                    a.day.date.isoformat() if a.day else "",
                    timezone.localtime(a.due_at).strftime("%Y-%m-%d %H:%M") if a.due_at else "", a.expected_outcomes]
                   + per_team)
+    from .models import ChallengeCard
+    ws = wb.create_sheet("Cards")
+    ws.append(SHEETS["Cards"])
+    for c in ChallengeCard.objects.select_related("area", "activity"):
+        ws.append([c.code, c.title, c.text, (c.area.code or c.area.name) if c.area else "",
+                   c.activity.code if c.activity else "", ", ".join(c.team_roles or [])])
     buf = io.BytesIO()
     wb.save(buf)
     return buf.getvalue()
@@ -467,7 +478,7 @@ def apply_sheets(sheets):
     from django.contrib.auth import get_user_model
     from .models import ExerciseDay
     User = get_user_model()
-    n = {"areas": 0, "objectives": 0, "activities": 0}
+    n = {"areas": 0, "objectives": 0, "activities": 0, "cards": 0}
     warn = []
     for r in sheets.get("Areas", []):
         code, name = str(r.get("code") or "").strip(), str(r.get("name") or "").strip()
@@ -578,6 +589,35 @@ def apply_sheets(sheets):
             a.roleplays.set(plays)
         warn += _team_timing(a, r, code)
         n["activities"] += 1
+    from .importer import role_lookup
+    roles = role_lookup()
+    for i, r in enumerate(sheets.get("Cards", [])):
+        from .models import ChallengeCard
+        code = str(r.get("code") or "").strip()[:40]
+        if not code:
+            continue
+        c = ChallengeCard.objects.filter(code__iexact=code).first() or ChallengeCard(code=code, sort=i)
+        for f in ("title", "text"):
+            if str(r.get(f) or "").strip():
+                setattr(c, f, str(r[f]).strip())
+        if not c.title:
+            c.title = code
+        if str(r.get("area") or "").strip():
+            c.area = _area(r.get("area"), areas)
+            if not c.area:
+                warn.append(f"Card {code}: no area {r.get('area')}")
+        if str(r.get("activity") or "").strip():
+            c.activity = LearningActivity.objects.filter(code__iexact=str(r["activity"]).strip()).first()
+            if not c.activity:
+                warn.append(f"Card {code}: no activity {r['activity']}")
+        if str(r.get("profiles") or "").strip():
+            names = _split(r.get("profiles"), ",;/\n")
+            c.team_roles = sorted({roles[x.lower()] for x in names if x.lower() in roles})
+            for x in names:
+                if x.lower() not in roles:
+                    warn.append(f"Card {code}: no team role {x} (People & logins → Team roles)")
+        c.save()
+        n["cards"] += 1
     return n, warn
 
 

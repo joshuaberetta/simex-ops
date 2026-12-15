@@ -32,6 +32,7 @@ GROUPS = [
     ("train", "Role play & learning", [
         ("roleplay", "Role play", "/roleplay/"),
         ("learning", "Learning", "/learning/"),
+        ("cards", "Challenge cards", "/learning/cards/"),
         ("recordings", "Recordings", "/recordings/"),
     ]),
     ("content", "Scenario content", [

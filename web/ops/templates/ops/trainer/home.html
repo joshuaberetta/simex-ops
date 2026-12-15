@@ -49,6 +49,20 @@
 {% empty %}<p class="rp-empty">No meetings on {{ team.name }}'s calendars or role plays {% if day == today %}today{% else %}that day{% endif %}.</p>{% endfor %}
 <p class="rp-meta">A meeting marked <b>Missed</b> tells ExCon at once. So far: {{ attendance.attended }} attended, {{ attendance.late }} late, {{ attendance.missed }} missed, {{ attendance.excused }} excused.</p>
 
+{% if cards %}<h2 class="rp-h" id="cards">Challenge cards</h2>
+<p class="rp-meta">Hand your team a card when it fits: send it to their mailboxes, or mark it handed out on paper. Then tick when they have answered and when the hotwash is done.</p>
+{% for x in cards %}<div class="rp-slot"><div class="rp-what">
+  <div class="rp-title">{{ x.card.code }} · {{ x.card.title }}{% if x.card.team_roles %} <span class="rp-meta">(only {{ x.card.team_roles|join:", " }})</span>{% endif %}</div>
+  {% if x.card.text %}<details class="rp-meta"><summary>The card</summary>{{ x.card.text|linebreaksbr }}</details>{% endif %}
+  <form method="post" action="/inbox/trainer/card/" class="rp-meta">{% csrf_token %}<input type="hidden" name="card" value="{{ x.card.id }}">
+  {% if x.use %}<b>{% if x.use.way == 'sent' %}Sent{% else %}On paper{% endif %}</b> {{ x.use.at|date:"D H:i" }} ·
+    <input type="hidden" name="op" value="mark">
+    <label><input type="checkbox" name="answered" value="1" {% if x.use.answered_at %}checked{% endif %} onchange="this.form.submit()"> answered</label>
+    <label><input type="checkbox" name="hotwash" value="1" {% if x.use.hotwash_at %}checked{% endif %} onchange="this.form.submit()"> hotwash done</label>
+  {% else %}<button class="rp-btn" name="way" value="sent">Send to {{ team.name }}</button> <button class="rp-link" name="way" value="paper">Handed out on paper</button>{% endif %}
+  </form>
+</div></div>{% endfor %}{% endif %}
+
 <h2 class="rp-h">Learning activities and products</h2>
 {% for x in activities %}
 <div class="rp-slot">

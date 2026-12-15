@@ -10,7 +10,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from . import learning, push, roleplay, signin, trainers, recordings
+from . import cards, learning, push, roleplay, signin, trainers, recordings
 from .access import excon_required, trainer_required
 from .models import Attendance, CalendarEvent, LearningActivity, LearningFeedback, LearningObjective, Person, RolePlaySlot, audit
 
@@ -39,7 +39,7 @@ def home(request):
         "root": f"/inbox/as/{team.id}", "vapid": push.public_key(),
         "app_url": signin.path(request.user) + "?app=1" if signin.can_use(request.user) else "",
         "attendance": trainers.attendance_figures(team), "recording_on": recordings.enabled(),
-        "plays_roles": roleplay.has_role_plays(me)})
+        "plays_roles": roleplay.has_role_plays(me), "cards": cards.deck(team)})
 
 
 @trainer_required
@@ -96,6 +96,29 @@ def message(request):
     except ValueError as e:
         messages.error(request, str(e))
     return redirect("/inbox/trainer/#message")
+
+
+@trainer_required
+@require_POST
+def card(request):
+    """The trainer hands a challenge card to their team (op use: way sent | paper), or marks one
+    used (op mark: answered, hotwash)."""
+    from . import cards
+    from .models import CardUse, ChallengeCard
+    me, P = request.trainer, request.POST
+    c = get_object_or_404(ChallengeCard, pk=P.get("card"), active=True)
+    try:
+        if P.get("op") == "mark":
+            u = get_object_or_404(CardUse, card=c, team=me.team)
+            cards.mark(u, answered=P.get("answered") == "1", hotwash=P.get("hotwash") == "1")
+            messages.success(request, f"{c.code}: saved.")
+        else:
+            cards.use(c, me.team, P.get("way", "sent"), me)
+            messages.success(request, f"{c.code} {'sent to' if P.get('way', 'sent') == 'sent' else 'handed out on paper to'} {me.team.name}.")
+        audit(f"card_{P.get('op') or 'use'}", f"{c.code} {me.team.name}", request.user.get_username())
+    except cards.CardError as e:
+        messages.error(request, str(e))
+    return redirect("/inbox/trainer/#cards")
 
 
 @excon_required

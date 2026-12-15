@@ -114,6 +114,32 @@ def activity_act(request, aid):
     return redirect(f"/learning/a/{a.id}/#t{team.id}")
 
 
+@excon_required
+def cards_page(request):
+    """ExCon: the challenge cards, and which went to which team, how and when."""
+    from . import cards as cd
+    from .models import CardUse, ChallengeCard
+    if request.method == "POST":
+        P = request.POST
+        c = get_object_or_404(ChallengeCard, pk=P.get("card"))
+        team = get_object_or_404(Team, pk=P.get("team"))
+        try:
+            if P.get("op") == "mark":
+                cd.mark(get_object_or_404(CardUse, card=c, team=team), answered=P.get("answered") == "1",
+                        hotwash=P.get("hotwash") == "1")
+            else:
+                cd.use(c, team, P.get("way", "sent"), _u(request))
+            audit(f"card_{P.get('op') or 'use'}", f"{c.code} {team.name}", _u(request))
+        except cd.CardError as e:
+            messages.error(request, str(e))
+        return redirect(f"/learning/cards/#c{c.id}")
+    team_list = learning.teams()
+    uses = {(u.card_id, u.team_id): u for u in CardUse.objects.all()}
+    rows = [{"card": c, "cells": [{"team": t, "use": uses.get((c.id, t.id))} for t in team_list]}
+            for c in ChallengeCard.objects.select_related("area", "activity")]
+    return render(request, "ops/learning/cards.html", _ctx(request, rows=rows, team_list=team_list, page="cards"))
+
+
 @focal_or_excon
 def area_page(request, area_id):
     area = get_object_or_404(ThematicArea, pk=area_id)
@@ -247,7 +273,7 @@ def import_sheets(request):
         messages.warning(request, w)
     audit("learning_import", f"{n}", _u(request))
     messages.success(request, f"Imported: {n['areas']} area(s), {n['objectives']} objective(s), {n['activities']} activit"
-                              f"{'y' if n['activities'] == 1 else 'ies'} (created or updated; nothing deleted).")
+                              f"{'y' if n['activities'] == 1 else 'ies'}, {n['cards']} challenge card(s) (created or updated; nothing deleted).")
     return redirect("/learning/setup/")
 
 

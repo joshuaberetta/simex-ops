@@ -1,0 +1,28 @@
+{% extends "ops/base.html" %}
+{% block title %}Challenge cards · Learning · SimexOS{% endblock %}
+{% block body %}
+<div class="bar">
+  <h1><a href="/learning/" class="muted">Learning</a> / Challenge cards</h1>
+  {% include "ops/learning/_nav.html" %}
+</div>
+<p class="small muted">Short problems the team trainers hand their teams, sent in SimexOS Mail or on paper, then a hotwash. The deck comes
+from the Learning workbook's <b>Cards</b> sheet (Setup → import): code, title, text, area, activity, profiles (team roles: only they get it).
+A card used counts as prompting its activity.</p>
+{% if rows %}
+<table class="tbl">
+  <thead><tr><th>Card</th>{% for t in team_list %}<th>{{ t.name }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for r in rows %}<tr id="c{{ r.card.id }}">
+    <td><b>{{ r.card.code }}</b> {{ r.card.title }}{% if r.card.area %} <span class="lchip" style="--c: {{ r.card.area.colour|default:'#888' }}">{{ r.card.area.name }}</span>{% endif %}
+      {% if r.card.activity %}<div class="small muted">for {{ r.card.activity.code }}</div>{% endif %}{% if r.card.team_roles %}<div class="small muted">only {{ r.card.team_roles|join:", " }}</div>{% endif %}
+      {% if r.card.text %}<details class="small"><summary>Text</summary>{{ r.card.text|linebreaksbr }}</details>{% endif %}</td>
+    {% for c in r.cells %}<td class="small">{% if c.use %}
+      <b>{% if c.use.way == 'sent' %}Sent{% else %}On paper{% endif %}</b> {{ c.use.at|date:"D H:i" }}{% if c.use.by %} · {{ c.use.by }}{% endif %}
+      <form method="post" class="inline">{% csrf_token %}<input type="hidden" name="op" value="mark"><input type="hidden" name="card" value="{{ r.card.id }}"><input type="hidden" name="team" value="{{ c.team.id }}">
+        <label class="chk"><input type="checkbox" name="answered" value="1" {% if c.use.answered_at %}checked{% endif %} onchange="this.form.submit()"> answered</label>
+        <label class="chk"><input type="checkbox" name="hotwash" value="1" {% if c.use.hotwash_at %}checked{% endif %} onchange="this.form.submit()"> hotwash done</label></form>
+    {% else %}<form method="post" class="inline">{% csrf_token %}<input type="hidden" name="card" value="{{ r.card.id }}"><input type="hidden" name="team" value="{{ c.team.id }}">
+      <button class="btn small" name="way" value="sent" data-confirm="Send {{ r.card.code }} to {{ c.team.name }} now?">Send</button> <button class="btn link small" name="way" value="paper">on paper</button></form>{% endif %}</td>{% endfor %}
+  </tr>{% endfor %}</tbody>
+</table>
+{% else %}<p class="muted">No challenge cards yet: add a <b>Cards</b> sheet to the Learning workbook and import it (Setup).</p>{% endif %}
+{% endblock %}

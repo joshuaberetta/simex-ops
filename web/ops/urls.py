@@ -179,6 +179,7 @@ urlpatterns = [
     path("inbox/trainer/attend/", trn.attend),
     path("inbox/trainer/feedback/", trn.feedback),
     path("inbox/trainer/message/", trn.message),
+    path("inbox/trainer/card/", trn.card),
     path("inbox/trainer/record/", recv.trainer_record),  # a meeting or sitting recorded (ops/recordings.py)
     path("inbox/rp/", rpp.home),
     path("inbox/rp/setup/", rpp.setup),
@@ -386,6 +387,7 @@ urlpatterns = [
     path("learning/feedback/", lrn.feedback),
     path("learning/team/<int:tid>/", lrn.team_record),
     path("learning/trainers/", trn.overview),
+    path("learning/cards/", lrn.cards_page),  # challenge cards (ops/cards.py)
     path("learning/setup/", lrn.setup),
     path("learning/setup/save/", lrn.setup_save),
     path("learning/export.xlsx", lrn.export),

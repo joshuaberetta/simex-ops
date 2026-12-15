@@ -271,6 +271,10 @@ def learning_figures(team):
         out["learning"] = learning.by_objective(team)
     if Attendance.objects.filter(team=team).exists():
         out["attendance"] = trainers.attendance_figures(team)
+    from . import cards
+    used = cards.report_figures(team)
+    if used:
+        out["cards"] = used  # the challenge cards it got (ops/cards.py)
     return out
 
 

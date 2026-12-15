@@ -263,3 +263,53 @@ def test_a_role_play_sitting_that_started_prompts_the_activity_for_its_team(exco
     after = learning.status_cells([a], [a_, b_], start + dt.timedelta(minutes=1))
     assert before[(a.id, a_.id)]["status"] == "not_started"
     assert after[(a.id, a_.id)]["status"] == "prompted" and after[(a.id, b_.id)]["status"] == "not_started"
+
+
+# --- challenge cards (PRODUCT-525) -------------------------------------------------------------------
+
+def test_challenge_cards_from_the_workbook_sent_by_the_trainer_prompt_their_activity(excon):
+    from django.contrib.auth import get_user_model
+    from django.test import Client
+    from ops import cards, conf, learning, report
+    from ops.models import CardUse, LearningActivity, Mail, Message, Person, Team, TeamRole
+    from ops.tests.test_ops import participant
+    conf.put("personal_mailboxes", "1")
+    im = TeamRole.objects.create(name="IM")
+    n, warn = learning.apply_sheets({
+        "Activities": [{"code": "IMAA02", "title": "Data cleaning", "outputs": "Clean dataset"}],
+        "Cards": [{"code": "IM-3", "title": "A duplicated district", "text": "Two districts share a P-code. What now?",
+                   "activity": "IMAA02", "profiles": "IM"},
+                  {"code": "HC-1", "title": "The minister calls", "text": "The minister wants a briefing in 10 minutes."}]})
+    assert n["cards"] == 2 and not warn
+    team = Team.objects.get(code="a")
+    ann, bob = participant("a", "Ann"), participant("a", "Bob")
+    ann.person.team_role = im
+    ann.person.save()
+    u = get_user_model().objects.create_user("trainer.a", password="pw")
+    Person.objects.create(name="Tess Trainer", role="trainer", team=team, user=u)
+    t = Client()
+    t.force_login(u)
+    page = t.get("/inbox/trainer/").content.decode()
+    assert "IM-3" in page and "Challenge cards" in page
+    a = LearningActivity.objects.get(code="IMAA02")
+    assert learning.status_cells([a], [team])[(a.id, team.id)]["status"] == "not_started"
+    from ops.models import ChallengeCard
+    im3, hc1 = ChallengeCard.objects.get(code="IM-3"), ChallengeCard.objects.get(code="HC-1")
+    assert t.post("/inbox/trainer/card/", {"card": im3.id, "way": "sent"}).status_code == 302
+    got = Mail.objects.filter(message__kind="card")
+    assert {(m.owner.name if m.owner else None) for m in got} == {"Ann"}  # only the IM, in her own mailbox
+    assert learning.status_cells([a], [team])[(a.id, team.id)]["status"] == "prompted"
+    t.post("/inbox/trainer/card/", {"card": hc1.id, "way": "paper"})
+    assert CardUse.objects.get(card=hc1).message is None and Message.objects.filter(kind="card").count() == 1
+    t.post("/inbox/trainer/card/", {"card": im3.id, "way": "sent"})  # once per team
+    assert Message.objects.filter(kind="card").count() == 1
+    t.post("/inbox/trainer/card/", {"card": im3.id, "op": "mark", "answered": "1", "hotwash": "1"})
+    u3 = CardUse.objects.get(card=im3)
+    assert u3.answered_at and u3.hotwash_at
+    figs = report.learning_figures(team)["cards"]
+    assert {c["code"] for c in figs} == {"IM-3", "HC-1"} and any(c["hotwash"] for c in figs)
+    assert b"IM-3" in excon.get("/learning/cards/").content
+    ws = __import__("openpyxl").load_workbook(__import__("io").BytesIO(learning.export_xlsx()))["Cards"]
+    assert [c.value for c in ws[2]][:2] in (["HC-1", "The minister calls"], ["IM-3", "A duplicated district"])
+    cards.clear()
+    assert not CardUse.objects.exists() and ChallengeCard.objects.count() == 2

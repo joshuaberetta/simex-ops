@@ -2222,3 +2222,45 @@ class Recording(FileContent):
     class Meta:
         ordering = ["-started_at", "-id"]
 
+
+
+class ChallengeCard(models.Model):
+    """A challenge card (PRODUCT-525): a short problem a team trainer hands their team during the
+    simulation (in the Refresher, about 60 across five themes), then a hotwash. Participant-facing
+    text only: no expected outcomes here. Optionally for an activity (a card used prompts it, in
+    Learning) and for some profiles (team roles: only they get it)."""
+    code = models.CharField(max_length=40, unique=True)
+    title = models.CharField(max_length=300)
+    text = models.TextField(blank=True, default="")
+    area = models.ForeignKey(ThematicArea, null=True, blank=True, on_delete=models.SET_NULL, related_name="cards")
+    activity = models.ForeignKey(LearningActivity, null=True, blank=True, on_delete=models.SET_NULL, related_name="cards")
+    team_roles = models.JSONField(default=list, blank=True)  # TeamRole names; [] the whole team
+    sort = models.IntegerField(default=0)
+    active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["area__sort", "sort", "code"]
+
+    def __str__(self):
+        return f"{self.code} {self.title}"
+
+
+CARD_WAYS = {"sent": "Sent in SimexOS Mail", "paper": "Handed out on paper"}
+
+
+class CardUse(models.Model):
+    """One card used with one team: sent (a Message and its Mail, like the trainer's messages) or
+    handed out on paper, then answered and its hotwash done (marked by the trainer or ExCon)."""
+    card = models.ForeignKey(ChallengeCard, on_delete=models.CASCADE, related_name="uses")
+    team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name="+")
+    way = models.CharField(max_length=10, default="sent")  # CARD_WAYS
+    message = models.ForeignKey(Message, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    by = models.CharField(max_length=150, blank=True, default="")
+    at = models.DateTimeField(default=timezone.now)
+    answered_at = models.DateTimeField(null=True, blank=True)
+    hotwash_at = models.DateTimeField(null=True, blank=True)
+    note = models.TextField(blank=True, default="")
+
+    class Meta:
+        unique_together = [("card", "team")]
+        ordering = ["at", "id"]

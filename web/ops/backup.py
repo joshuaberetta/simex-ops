@@ -30,7 +30,7 @@ MODELS = [Group, get_user_model(), m.Setting, m.Team, m.TeamRole, m.Person, m.Th
           m.RoomChange, m.Site, m.WebFile, m.WebPage, m.WebRevision, m.WebMenuItem, m.OAuthClient, m.McpToken, m.OAuthCode,
           m.ExerciseDay, m.DayReport, m.LearningObjective, m.LearningActivity,
           m.DriveFolder, m.DriveFile, m.DriveVersion, m.DriveComment,
-          m.ActivityTeam, m.LearningFeedback, m.Attendance, m.FileText, m.Recording]
+          m.ActivityTeam, m.LearningFeedback, m.Attendance, m.FileText, m.Recording, m.ChallengeCard, m.CardUse]
 
 
 # Rows serialized at a time: few for tables holding files, so a large exercise's backup (hundreds

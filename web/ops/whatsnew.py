@@ -17,6 +17,19 @@ EVERYONE = {PARTICIPANT, LEADER, DESK, RP, EXCON}
 SHOWN = 8  # notes listed in the drawer (the newest)
 
 ENTRIES = [
+    {"key": "2026-12-cards", "date": date(2026, 12, 15), "who": {EXCON},
+     "title": "Challenge cards",
+     "body": "A deck of challenge cards for the team trainers to hand their teams: add a **Cards** sheet to the "
+             "Learning workbook (code, title, text, area, activity, profiles). Trainers send a card to the team's "
+             "mailboxes or mark it handed out on paper, then tick answered and hotwash done; Learning → **Challenge "
+             "cards** shows every team, and a card used prompts its activity."},
+    {"key": "2026-12-rotation", "date": date(2026, 12, 15), "who": {EXCON},
+     "title": "Courses where the teams take turns",
+     "body": "The MEL's Recipients can name teams (\"Teams A, C\") and profiles (\"Team A: IM, A&A\"): the import "
+             "sends to those only. Each team can have its own day and due time for an activity (its page, or "
+             "*due A* columns in the workbook); a role-play sitting can prompt an activity; activities can hold "
+             "**expected outcomes** for ExCon and the trainers only; and team trainers can play role plays, with "
+             "everyone's load on the Role play board."},
     {"key": "2026-12-desk-memory", "date": date(2026, 12, 10), "who": {DESK},
      "title": "What the persona remembers, beside the conversation",
      "body": "At the top of each conversation, **What … remembers of Team A** (click it to open) gives the persona's "

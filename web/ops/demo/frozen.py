@@ -44,7 +44,8 @@ def ai_models():
 
 # Left out of the fingerprint: rows the AI runs make besides their readings (it is taken before),
 # and the blob store's own (BLOB_STORE local or s3 has them, db none; no reading points at one).
-NOT_COUNTED = {"ops.blob", "ops.aicall", "ops.notice", "ops.noticestate", "ops.filetext", "ops.desknotice", "sessions.session"}
+NOT_COUNTED = {"contenttypes.contenttype", "auth.permission",  # grow with every new model, nothing points at them
+               "ops.blob", "ops.aicall", "ops.notice", "ops.noticestate", "ops.filetext", "ops.desknotice", "sessions.session"}
 DESK_AI = ("ai_upto", "ai_status", "ai_need", "ai_urgency", "ai_ask", "ai_reason", "ai_at")
 THREADED = {"ops.threadreview": "thread", "ops.replysuggestion": "thread"}  # fields holding a conversation id
 # Seed rows the AI fills in: only these fields are frozen, by id (the seed's ids are steady).
