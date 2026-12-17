@@ -1,9 +1,16 @@
 </main>
 <footer class="foot">
   <div class="wrap foot-in">
-    <p><strong>SimexOS</strong> is open source under the AGPL-3.0. <a href="{{ SOURCE_URL }}">Source code on GitHub</a></p>
-    <p class="credit">{% include "ops/_builtby.html" with white=1 %}</p>
-    <p class="note">Everything in the demo is made up: the country, the storm, the people and the organisations.</p>
+    <div>
+      <p class="tagline"><strong>SimexOS</strong> runs, watches and reviews humanitarian simulation exercises.</p>
+      <p class="credit">{% include "ops/_builtby.html" with white=1 %}</p>
+    </div>
+    <div class="links">
+      <p class="label">SimexOS</p>
+      <a href="https://humex.org/">About SimexOS</a>
+      <a href="{{ SOURCE_URL }}">Source code on GitHub</a>
+    </div>
+    <p class="note">SimexOS is open source under the AGPL-3.0. Everything in the demo is made up: the country, the storm, the people and the organisations.</p>
   </div>
 </footer>
 </body>
