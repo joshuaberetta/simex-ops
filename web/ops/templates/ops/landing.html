@@ -33,6 +33,7 @@
 <main id="main">
 <section class="hero wrap">
   <div class="hero-text">
+    <p class="eyebrow">Exercise control for humanitarian simulations</p>
     <h1>Run, watch and review a humanitarian simulation from one place.</h1>
     <p class="lede">SimexOS is the exercise control system for field-coordination simulations such as the UNDAC SIMEX. It sends the injects on time; gives every team its own mail, chat, calendar, drive and the scenario's websites; lets a persona desk, role players and AI personas answer as the government, the clusters and the press; and shows exercise control what each team is doing while it happens.</p>
     <p class="lede">When the exercise ends, every message has already been read, and the debrief reports are drafted.</p>
@@ -59,7 +60,7 @@
   </figure>
 </section>
 
-<section id="why" class="why wrap">
+<section id="why" class="why wrap band-light">
   <h2>Why not a spreadsheet and a few webmail accounts?</h2>
   <p class="intro">Most simulations still run on a MEL spreadsheet, a dozen shared webmail logins and a group chat for control staff. It works, until you need to know what a team has actually done, or why it missed something.</p>
   <div class="table-scroll">
@@ -89,7 +90,7 @@
   </ul>
 </section>
 
-<section id="participants" class="phase wrap">
+<section id="participants" class="phase wrap band-light">
   <header class="phase-head">
     <p class="when">Participants</p>
     <div>
@@ -186,7 +187,7 @@
   </div>
 </section>
 
-<section id="desk" class="phase wrap">
+<section id="desk" class="phase wrap band-light">
   <header class="phase-head">
     <p class="when">Persona desk</p>
     <div>
@@ -273,7 +274,7 @@
   </div>
 </section>
 
-<section id="control" class="phase wrap">
+<section id="control" class="phase wrap band-light">
   <header class="phase-head">
     <p class="when">Exercise control</p>
     <div>
@@ -340,7 +341,7 @@
   </div>
 </section>
 
-<section id="after" class="phase wrap">
+<section id="after" class="phase wrap band-light">
   <header class="phase-head">
     <p class="when">Review</p>
     <div>
@@ -381,6 +382,7 @@
 </section>
 
 <section class="rules wrap" aria-labelledby="rules-h">
+  <div class="panel">
   <h2 id="rules-h">Two rules the system keeps</h2>
   <div class="rules-grid">
     <div>
@@ -392,9 +394,10 @@
       <p>Every AI reading is visible to exercise control only, labelled as an estimate, and never written into a grade. Nothing the AI drafts is sent unless a person chooses to send it, or switches on an AI persona for that purpose.</p>
     </div>
   </div>
+  </div>
 </section>
 
-<section id="features" class="features wrap">
+<section id="features" class="features wrap band-light">
   <h2>Features</h2>
   <div class="feature-cols">
     <div class="group">
@@ -496,15 +499,26 @@
     {% endfor %}
   </div>
 </section>
-<section class="wrap try-end"><p><a class="btn try" href="{{ demo_url }}">Try the demo</a> Be a team member, the persona desk and exercise control in a made-up exercise, in your browser.</p></section>
+<section class="wrap try-end cta" aria-labelledby="try-h">
+  <h2 id="try-h">See it from every side</h2>
+  <p>Be a team member, the persona desk and exercise control in a made-up exercise, in your browser.</p>
+  <a class="btn btn-light try" href="{{ demo_url }}">Try the demo</a>
+</section>
 </main>
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <p><strong>SimexOS</strong> is open source under the AGPL-3.0. <a href="{{ SOURCE_URL }}">Source code on GitHub</a></p>
-    <p class="credit">{% include "ops/_builtby.html" with white=1 %}</p>
-    <p class="note">The screenshots show a made-up exercise: the country, people and organisations are fictional.</p>
-    <p class="links"><a href="{{ demo_url }}">Try the demo</a></p>
+    <div>
+      <p class="tagline"><strong>SimexOS</strong> runs, watches and reviews humanitarian simulation exercises.</p>
+      <p class="credit">{% include "ops/_builtby.html" with white=1 %}</p>
+    </div>
+    <div class="links">
+      <p class="label">SimexOS</p>
+      <a href="{{ demo_url }}">Try the demo</a>
+      <a href="{{ SOURCE_URL }}">Source code on GitHub</a>
+      <a href="#roadmap">Roadmap</a>
+    </div>
+    <p class="note">SimexOS is open source under the AGPL-3.0. The screenshots show a made-up exercise: the country, people and organisations are fictional.</p>
   </div>
 </footer>
 </body>
