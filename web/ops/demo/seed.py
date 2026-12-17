@@ -553,6 +553,28 @@ class _Seed:
                 if threads:
                     self.act.post(p.user, f"{base}/action/", {"threads": sorted(threads), "action": "read"})
 
+    def desk_shifts(self):
+        """The visitor's colleagues on the persona desk (people.json `shift`) share out the open
+        conversations, so the Assign board has its people: each takes some in turn, one is given to
+        the visitor (a notice for them), and every fourth stays with nobody."""
+        from .. import desk
+        from ..models import Mail
+        shift = [p["login"] for p in content("people.json")["others"] if p.get("shift")]
+        first = {t: i for t, i in Mail.objects.filter(team=None, owner=None, folder="inbox")
+                 .order_by("-id").values_list("thread", "id")}
+        open_ = sorted(desk.attention_threads(), key=lambda t: first.get(t, 0))
+        mine = False
+        for n, thread in enumerate(open_):
+            if n % 4 == 3:
+                continue  # Not assigned
+            login = shift[n % len(shift)]
+            if not mine and n % len(shift) == len(shift) - 1:
+                self.act.post(self.people[login].user, "/inbox/desk/mark/",
+                              {"threads": thread, "act": "assign", "assignee": self.desk.user.id})
+                mine = True
+            else:
+                self.act.post(self.people[login].user, "/inbox/desk/mark/", {"threads": thread, "act": "take"})
+
     def finish(self):
         from .. import conf
         for inj, i in self.injects.values():
@@ -591,6 +613,7 @@ class _Seed:
             self.clock.set(-2)
             self.recording()
             self.clock.set(-1)
+            self.desk_shifts()
             self.reads()
             self.clock.set(0)
             self.finish()

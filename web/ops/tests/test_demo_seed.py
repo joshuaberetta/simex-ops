@@ -53,6 +53,12 @@ def test_the_seed_builds_the_exercise_under_way(built):
     assert Response.objects.filter(channel="chat").exists()
     convs = DeskConversation.objects.all()
     assert convs.filter(done_upto__gt=0).exists() and convs.filter(follow_upto__gt=0).exists() and convs.exclude(owner=None).exists()
+    # the Assign board has its people: three colleagues hold open conversations, one is the visitor's, some nobody's
+    from ops import desk
+    waiting = desk.attention_threads()
+    owners = Counter(DeskConversation.objects.filter(thread__in=waiting).values_list("owner__username", flat=True))
+    assert {"demo-desk-grace", "demo-desk-tomas", "demo-desk-marta", "demo-desk"} <= set(owners)
+    assert len(waiting) - sum(owners.values()) + owners.get(None, 0) >= 1
     assert Room.objects.filter(kind="team").exists() and Room.objects.filter(kind="group").exists() and Post.objects.count() >= 10
     assert CalendarEvent.objects.count() >= 3
     assert DriveFile.objects.filter(product=True).exists()

@@ -1,5 +1,5 @@
 {
-  "_doc": "The demo's people (ops/demo/seed.py). Made-up names, .invalid addresses. `login` is the username of each one's login; the role picker (§5) finds them by it, never by id.",
+  "_doc": "The demo's people (ops/demo/seed.py). Made-up names, .invalid addresses. `login` is the username of each one's login; the role picker (§5) finds them by it, never by id. `shift`: the visitor's colleagues on the persona desk, who share out the open conversations at the end (seed.desk_shifts).",
   "teams": [
     {"code": "a", "name": "Team A", "people": [
       {"login": "demo-a-tl", "name": "Samuel Adeyemi", "role": "tl"},
@@ -19,7 +19,10 @@
   "others": [
     {"login": "demo-desk", "name": "Jordan Pike", "role": "desk"},
     {"login": "demo-rp", "name": "Nadia Petrov", "role": "rp"},
-    {"login": "demo-trainer", "name": "Elena Rossi", "role": "trainer", "team": "a"}
+    {"login": "demo-trainer", "name": "Elena Rossi", "role": "trainer", "team": "a"},
+    {"login": "demo-desk-grace", "name": "Grace Mwangi", "role": "desk", "shift": true},
+    {"login": "demo-desk-tomas", "name": "Tomás Reyes", "role": "desk", "shift": true},
+    {"login": "demo-desk-marta", "name": "Marta Nowak", "role": "desk", "shift": true}
   ],
   "excon": {"login": "demo-excon", "first_name": "Demo", "last_name": "ExCon"}
 }
