@@ -16,6 +16,6 @@
     {% endfor %}
   </nav>
 </main>
-<footer class="ws-foot"><span>{{ engine_tagline }}</span><span>{% if not excon %}<form action="{{ root }}leave/" method="post" class="ws-inline">{% csrf_token %}<button class="ws-link">Leave the websites</button></form> · {% endif %}<a href="{{ SOURCE_URL }}">Source code</a> (AGPL-3.0)</span></footer>
+<footer class="ws-foot"><span>{{ engine_tagline }}</span><span>{% if not excon %}<form action="{{ root }}leave/" method="post" class="ws-inline">{% csrf_token %}<button class="ws-link">Leave the websites</button></form> · {% endif %}Simulated websites for a training exercise · <a href="{{ SOURCE_URL }}">Source code</a> (AGPL-3.0)</span></footer>
 </body>
 </html>

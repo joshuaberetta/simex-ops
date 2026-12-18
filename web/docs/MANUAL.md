@@ -6,7 +6,7 @@ Read section 7, "Safety controls", before your first shift.
 
 **Names.** SimexOS is the whole system: ExCon's side (this site) and the apps the teams use, **Mail** (SimexOS Mail), **Messenger**, **Calendar**, **Drive** and the **Assistant**, with **SimexOS AI** reading for ExCon and the persona desk's **AI chat**. Until December 2026 they were called SIMEX ops, SIMEX Mail, SIMEX Messenger, SIMEX Calendar, SIMEX AI and ChatSIMEX.
 
-SimexOS is open source under the GNU AGPL-3.0: every page, ExCon's and the apps', links to the source code on GitHub (the footer in ops, the bottom of the folder list and the sign-in page in SimexOS Mail). Exercise content is never in the repository.
+SimexOS is open source under the GNU AGPL-3.0: every page, ExCon's and the apps', links to the source code on GitHub (the footer in ops, the bottom of the folder list and the sign-in page in SimexOS Mail). Exercise content is never in the repository. The sign-in pages also link a privacy page (`/privacy/`) and say the app is a training exercise; the scenario websites say in their footer that they are simulated. Only the public landing page is open to search engines. If an organisation's network blocks the app, see "Corporate networks" in the README: the filter vendors can be asked to categorise the domain, and the participants' IT to allow it.
 
 ---
 

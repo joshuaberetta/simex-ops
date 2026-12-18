@@ -19,6 +19,7 @@
     <h1 class="sl-only-username">Sign in</h1>
     <h1 class="sl-only-password">Welcome</h1>
     <p class="sl-sub sl-only-username">to continue to SimexOS Mail</p>
+    <p class="sl-exercise">A simulated mailbox for a humanitarian training exercise. Use the login your exercise control gave you, never your work or personal password.</p>
     <button type="button" class="sl-chip sl-only-password" data-back aria-label="Change username">
       <span class="sl-chip-av" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-3.3 0-8 1.7-8 5v1h16v-1c0-3.3-4.7-5-8-5z"/></svg></span>
       <span data-chip-name>{{ form.username.value|default:'' }}</span>
@@ -64,8 +65,8 @@
   </div>{% endif %}
 </main>
 <footer class="sl-foot">
-  <span class="sl-foot-left"><span>English (United Kingdom)</span>{% include "ops/_builtby.html" %}</span>
-  <span class="sl-foot-links"><a href="{{ SOURCE_URL }}" target="_blank" rel="noopener" title="SimexOS Mail is open source under the AGPL-3.0">Source code</a><span>Help</span><span>Privacy</span><span>Terms</span></span>
+  <span class="sl-foot-left"><span>SimexOS · simulation exercise platform</span>{% include "ops/_builtby.html" %}</span>
+  <span class="sl-foot-links"><a href="{{ PRIVACY_URL }}">Privacy</a><a href="{{ SOURCE_URL }}" target="_blank" rel="noopener" title="SimexOS Mail is open source under the AGPL-3.0">Source code</a></span>
 </footer>
 <script>
 (function () {

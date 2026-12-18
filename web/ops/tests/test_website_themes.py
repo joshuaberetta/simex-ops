@@ -14,7 +14,7 @@ def test_the_government_portal():
     load(theme="gov")
     c = visitor()
     front = c.get("/web/testweb/").content.decode()
-    assert "ops/website_gov.css" in front and 'class="gv-hero' in front and "An official government website" in front
+    assert "ops/website_gov.css" in front and 'class="gv-hero' in front and "A simulated government website" in front
     assert 'href="/web/testweb/home/government/" class="gv-card"' in front  # the sections as cards
     assert "Latest news" in front and "Visa waiver signed" in front and "Floods hit" not in front  # released only
     gov = c.get("/web/testweb/home/government/").content.decode()

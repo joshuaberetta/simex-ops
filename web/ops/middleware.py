@@ -43,6 +43,44 @@ class HostRename:
         return self.get_response(request)
 
 
+class Crawlers:
+    """What crawlers and the filters of corporate networks see. Only the landing page is meant to
+    be found: every other host and page answers robots.txt with Disallow and carries
+    X-Robots-Tag: noindex (sign-in pages and the scenario websites, which look like real mail and
+    real sites, are what gets a new domain flagged as phishing). /.well-known/security.txt names a
+    contact on every host."""
+
+    ROBOTS_OPEN = "User-agent: *\nAllow: /\nDisallow: /login/\n"
+    ROBOTS_SHUT = "User-agent: *\nDisallow: /\n"
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    @staticmethod
+    def security_txt():
+        from datetime import date, timedelta
+        from django.conf import settings
+        expires = (date.today() + timedelta(days=180)).isoformat()
+        lines = [f"Contact: {settings.SECURITY_CONTACT}", f"Expires: {expires}T00:00:00Z",
+                 "Preferred-Languages: en", f"Policy: {settings.SOURCE_URL}"]
+        return "\n".join(lines) + "\n"
+
+    def __call__(self, request):
+        from django.conf import settings
+        from django.http import HttpResponse
+        hosts = getattr(settings, "LANDING_HOSTS", [])
+        landing = bool(hosts) and request.get_host().split(":")[0].lower() in hosts
+        if request.path == "/robots.txt":
+            resp = HttpResponse(self.ROBOTS_OPEN if landing else self.ROBOTS_SHUT, content_type="text/plain")
+        elif request.path in ("/.well-known/security.txt", "/security.txt"):
+            resp = HttpResponse(self.security_txt(), content_type="text/plain; charset=utf-8")
+        else:
+            resp = self.get_response(request)
+        if not landing:
+            resp.setdefault("X-Robots-Tag", "noindex, nofollow")
+        return resp
+
+
 class Landing:
     """The public landing page's hosts (settings.LANDING_HOSTS): the first serves only the page
     (urls_landing.py) and static files; the others are sent to it."""
@@ -110,7 +148,7 @@ class MailHost:
     PUBLIC_URL sends a participant's own mailbox pages to the mail host. ExCon's "view as team"
     (/inbox/as/) and attachment links (/inbox/file/) stay on PUBLIC_URL. Sessions are shared."""
 
-    MAIL_PATHS = ("/inbox/", "/chat/", "/assistant/", "/web/", "/login/", "/logout/", "/static/")
+    MAIL_PATHS = ("/inbox/", "/chat/", "/assistant/", "/web/", "/login/", "/logout/", "/static/", "/privacy/")
     EXCON_PATHS = ("/inbox/as/", "/inbox/file/")
 
     def __init__(self, get_response):

@@ -10,7 +10,7 @@ from .models import Inject, Mail, Response
 
 
 def source(request):
-    return {"SOURCE_URL": settings.SOURCE_URL}
+    return {"SOURCE_URL": settings.SOURCE_URL, "PRIVACY_URL": settings.PRIVACY_URL}
 
 
 def demo(request):

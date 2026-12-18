@@ -261,3 +261,10 @@ figure figcaption { color: var(--gray-6); font-size: 14px; margin-top: 12px; max
 .builtby img { display: inline-block; height: 16px; width: auto; }
 .builtby .builtby-un img { height: 20px; }
 .builtby .builtby-sep { opacity: 0.5; }
+
+/* The privacy page (views_landing.privacy) */
+.doc-in { max-width: 720px; padding: 40px 0 64px; }
+.doc-in h1 { margin: 8px 0 16px; }
+.doc-in h2 { font-size: 1.15rem; margin: 32px 0 8px; }
+.doc-in li { margin: 6px 0; }
+.doc-back { margin: 0; color: #5b6675; }
