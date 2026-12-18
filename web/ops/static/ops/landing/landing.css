@@ -226,7 +226,6 @@ figure figcaption { color: var(--gray-6); font-size: 14px; margin-top: 12px; max
 .foot a:hover { color: #fff; text-decoration: underline 2px var(--teal-4); }
 .foot .links { display: flex; flex-direction: column; align-items: flex-start; }
 .foot .credit img { height: 18px; }
-.foot .credit .builtby-un img { height: 22px; }
 .foot .note { grid-column: 1 / -1; padding-top: 24px; margin-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.2); color: #fff; font-size: 14px; }
 
 @media (max-width: 1140px) { .top nav a { padding: 0 8px; } }
@@ -259,7 +258,6 @@ figure figcaption { color: var(--gray-6); font-size: 14px; margin-top: 12px; max
 .builtby a, .builtby span { display: inline-flex; align-items: center; gap: 6px; color: inherit; text-decoration: none; }
 .builtby a:hover { opacity: 0.75; text-decoration: none; }
 .builtby img { display: inline-block; height: 16px; width: auto; }
-.builtby .builtby-un img { height: 20px; }
 .builtby .builtby-sep { opacity: 0.5; }
 
 /* The privacy page (views_landing.privacy) */
