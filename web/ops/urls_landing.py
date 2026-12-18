@@ -6,4 +6,5 @@ from . import views_landing
 
 urlpatterns = [
     path("", views_landing.landing),
+    path("privacy/", views_landing.privacy),
 ]

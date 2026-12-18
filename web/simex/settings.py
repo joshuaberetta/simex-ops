@@ -64,6 +64,10 @@ TICK_SECONDS = float(env("TICK_SECONDS", "10"))
 
 # The source code (AGPL-3.0, which asks that network users are offered it), linked in the app's footers.
 SOURCE_URL = env("SOURCE_URL", "https://github.com/joshuaberetta/simex-ops")
+# What the app is, for people and for the filters of corporate networks (ops/middleware.Crawlers):
+# the privacy page (on the landing host when there is one) and security.txt's contact.
+PRIVACY_URL = f"https://{LANDING_HOSTS[0]}/privacy/" if LANDING_HOSTS and PRODUCTION else "/privacy/"
+SECURITY_CONTACT = env("SECURITY_CONTACT", SOURCE_URL.rstrip("/") + "/security/advisories/new")
 
 # Push notifications for new SimexOS Mail (optional, ops/push.py): a VAPID key pair, made with
 # `manage.py vapid_keys`. Only the private key is set; the public key is derived from it.
@@ -108,6 +112,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "ops.middleware.HealthCheck",
     "ops.middleware.HostRename",
+    "ops.middleware.Crawlers",  # robots.txt, security.txt, noindex outside the landing page
     "ops.reqcache.Middleware",  # a memo for one request (ops/reqcache.py)
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
@@ -182,6 +187,9 @@ if MAIL_HOST and MAIL_HOST != _host and _parent.count(".") and MAIL_HOST.endswit
     SESSION_COOKIE_DOMAIN, SESSION_COOKIE_NAME = _parent, "simex_session"
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = PRODUCTION
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+# Browsers keep to HTTPS (HSTS). HSTS_SUBDOMAINS=1 once every host under the parent domain is HTTPS.
+SECURE_HSTS_SECONDS = int(env("HSTS_SECONDS", "31536000" if PRODUCTION else "0"))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = env("HSTS_SUBDOMAINS", "0") == "1"
 X_FRAME_OPTIONS = "SAMEORIGIN"  # email previews are sandboxed iframes on our own pages
 
 LOGGING = {"version": 1, "disable_existing_loggers": False,

@@ -28,6 +28,7 @@ from . import views_roleplay as rpx
 from . import views_rp as rpp
 from . import views_suggest as sg
 from . import views_website as web
+from . import views_landing
 
 # The participant mail client, mounted on a mailbox: /inbox/ for the logged-in member (their
 # team's inbox) or team leader (their own mailbox), /inbox/me/ for a member's own mailbox,
@@ -242,6 +243,7 @@ urlpatterns = [
     path(".well-known/oauth-authorization-server", oauth.server_metadata),
     path(".well-known/oauth-authorization-server/mcp", oauth.server_metadata),
     path(".well-known/openid-configuration", oauth.server_metadata),
+    path("privacy/", views_landing.privacy),
     path("oauth/register", oauth.register),
     path("oauth/authorize", oauth.authorize),
     path("oauth/token", oauth.token),

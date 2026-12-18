@@ -44,3 +44,13 @@ def landing(request):
         "excon_url": settings.PUBLIC_URL.rstrip("/") + "/login/",
         "mail_url": (settings.MAIL_URL or settings.PUBLIC_URL.rstrip("/") + "/inbox") + "/",
     }))
+
+
+@require_safe
+@cache_control(public=True, max_age=600)
+def privacy(request):
+    """What SimexOS keeps about the people in an exercise: on the landing host and on the app's
+    own (settings.PRIVACY_URL), linked from every sign-in page. Static, like the landing page."""
+    return HttpResponse(render_to_string("ops/privacy.html", {
+        "SOURCE_URL": settings.SOURCE_URL, "home": "/" if getattr(request, "landing", False) else None,
+    }))

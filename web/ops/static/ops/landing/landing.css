@@ -162,3 +162,10 @@ figure figcaption { color: var(--slate); font-size: 0.92rem; margin-top: 12px; m
   .foot .links { grid-column: 1; grid-row: auto; }
   .log li { grid-template-columns: 3.6em 1fr; padding-inline: 14px 12px; }
 }
+
+/* The privacy page (views_landing.privacy) */
+.doc-in { max-width: 720px; padding: 40px 0 64px; }
+.doc-in h1 { margin: 8px 0 16px; }
+.doc-in h2 { font-size: 1.15rem; margin: 32px 0 8px; }
+.doc-in li { margin: 6px 0; }
+.doc-back { margin: 0; color: #5b6675; }

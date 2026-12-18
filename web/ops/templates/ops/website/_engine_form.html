@@ -5,5 +5,5 @@
     <input id="ws-q" type="search" name="q" value="{{ q }}" autocomplete="off"{% if not small %} autofocus{% endif %}>
     {% if kind %}<input type="hidden" name="kind" value="{{ kind }}">{% endif %}
   </div>
-  {% if not small %}<div class="ws-buttons"><button>{{ engine }} Search</button><button name="lucky" value="1">I'm Feeling Lucky</button></div>{% endif %}
+  {% if not small %}<div class="ws-buttons"><button>{{ engine }} Search</button><button name="lucky" value="1">Open the first result</button></div>{% endif %}
 </form>
