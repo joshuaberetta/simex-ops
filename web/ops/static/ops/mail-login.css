@@ -42,6 +42,7 @@ button { font: inherit; }
   cursor: pointer; border-radius: 4px; }
 .sl-link:hover { text-decoration: underline; }
 .sl-hint { background: #f0f4f9; border-radius: 8px; padding: 10px 12px; margin: 12px 0 0; color: var(--ink2); }
+.sl-exercise { margin: 16px 0 0; max-width: 340px; font-size: 13px; color: var(--ink2); background: #f1f4f9; border-radius: 8px; padding: 8px 12px; }
 .sl-note { color: var(--ink2); margin: 40px 0 0; }
 .sl-check { display: flex; align-items: center; gap: 12px; margin-top: 16px; cursor: pointer; }
 .sl-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--blue); }
@@ -85,5 +86,4 @@ html:not(.js) h1.sl-only-password, html:not(.js) .sl-chip, html:not(.js) .sl-act
 .builtby a, .builtby span { display: inline-flex; align-items: center; gap: 6px; color: inherit; text-decoration: none; }
 .builtby a:hover { opacity: 0.75; }
 .builtby img { display: inline-block; height: 16px; width: auto; }
-.builtby .builtby-un img { height: 20px; }
 .builtby .builtby-sep { opacity: 0.4; }

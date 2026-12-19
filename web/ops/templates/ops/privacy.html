@@ -1,0 +1,53 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · SimexOS</title>
+<meta name="description" content="What SimexOS, a platform for humanitarian simulation exercises, keeps about the people taking part.">
+<link rel="icon" href="{% static 'ops/icon-192.png' %}">
+<link rel="stylesheet" href="{% static 'ops/landing/landing.css' %}">
+</head>
+<body class="doc">
+<main class="wrap doc-in">
+  <p class="doc-back">{% if home %}<a href="{{ home }}">← SimexOS</a>{% else %}SimexOS{% endif %}</p>
+  <h1>Privacy</h1>
+  <p class="lede">SimexOS is a training platform for humanitarian simulation exercises. The mail, chat, calendar,
+    drive and websites in it are simulated: they belong to the exercise, not to any real organisation, and the
+    people and organisations in an exercise's scenario are fictional.</p>
+
+  <h2>Who is responsible</h2>
+  <p>Each exercise is run by its exercise control (ExCon), the organisation or team that invited you. They decide
+    who takes part and what is kept, and they are the people to ask about your data. SimexOS itself is open-source
+    software (<a href="{{ SOURCE_URL }}">source code</a>).</p>
+
+  <h2>What is kept</h2>
+  <ul>
+    <li>Your name, your team and your role in the exercise, and the login ExCon made for you. If ExCon adds it,
+      an email address to send your login or copies of the exercise's messages to.</li>
+    <li>What you write and share in the exercise: mail, chat messages, calendar entries and files.</li>
+    <li>What you do in it, so the exercise can be reviewed: sign-ins, when you read or download a message, and
+      actions such as starring, labelling or searching your mailbox.</li>
+    <li>If you allow notifications, the address your browser gives for sending them to your device.</li>
+  </ul>
+
+  <h2>What it is used for</h2>
+  <p>Running the exercise, and reviewing it afterwards with the teams and ExCon. ExCon may turn on SimexOS AI,
+    which sends the exercise's messages to an AI model provider (Anthropic) to help assess replies and play
+    characters; it is never used to train their models. Nothing is sold, and nothing is used for advertising.</p>
+
+  <h2>Where it is kept</h2>
+  <p>{{ hosting }} Email is sent through Resend. There are no analytics,
+    advertising or tracking scripts: the cookies SimexOS sets keep you signed in, protect its forms and remember
+    your display settings.</p>
+
+  <h2>How long</h2>
+  <p>For the exercise and its review. ExCon can clear a team's mail at any time and deletes everything when the
+    platform is set up for the next exercise. Ask your ExCon if you want your data removed sooner.</p>
+
+  <h2>Security</h2>
+  <p>Every page is served over HTTPS. To report a security problem, see
+    <a href="/.well-known/security.txt">security.txt</a>.</p>
+</main>
+</body>
+</html>
