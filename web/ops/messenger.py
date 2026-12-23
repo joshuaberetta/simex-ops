@@ -326,10 +326,11 @@ def change(room, kind, post_id=None, key="", name=""):
     seen only at the commit, so a change made in a longer transaction could land behind a
     client's cursor and never be read: a transaction-level advisory lock makes the changes
     commit in the order of their ids. Call it last in a transaction, so the lock is short."""
-    if connection.vendor == "postgresql":
-        with connection.cursor() as cur:
-            cur.execute("SELECT pg_advisory_xact_lock(%s)", [CHANGE_LOCK])
-    c = RoomChange.objects.create(room=room, kind=kind, post_id=post_id, key=key[:130], name=name[:200])
+    with transaction.atomic():  # a caller outside a transaction: the lock still held over the insert
+        if connection.vendor == "postgresql":
+            with connection.cursor() as cur:
+                cur.execute("SELECT pg_advisory_xact_lock(%s)", [CHANGE_LOCK])
+        c = RoomChange.objects.create(room=room, kind=kind, post_id=post_id, key=key[:130], name=name[:200])
     cache.delete("msgr-head")
     return c
 
@@ -471,9 +472,10 @@ def settings_action(v, room, act, keys=(), title=""):
             at = Room.objects.filter(pk=room.pk).values_list("last_post_id", flat=True).first() or 0
             for k in keys:
                 _member_row(room, k, names, added_by=me, joined_post_id=at)  # reads from now on (plan, decision 5)
-                change(room, "member", key=k)
             _refresh_teams(room)
             system(room, f"{me} added {', '.join(names.name(k) for k in keys)}")
+            for k in keys:  # last: change()'s lock is taken after the Room row, as post() does
+                change(room, "member", key=k)
         track(v, "chat_room", room, act="add", n=len(keys))
     elif act == "remove":
         gone = [k for k in keys if k != v.key]
@@ -890,7 +892,11 @@ def poll(v, cursor, open_room=None):
     rooms_changed = {c.room_id for c in changes if c.kind != "typing" and (c.kind != "read" or c.key == v.key)}
     names = Names(v)
     out = {"c": new_c, "rooms": [], "posts": [], "typing": [], "unread": None}
-    if rooms_changed:  # the whole list once: the changed rooms, and the badge
+    if rooms_changed and (v.desk or v.readonly or not v.person):
+        # the desk, ExCon, a leader reading: their badge doesn't come from the list, so only the changed rooms
+        out["rooms"] = _lister(v)(v, only=rooms_changed)
+        out["unread"] = unread_total(v)
+    elif rooms_changed:  # a member: the whole list once, for the changed rooms and the badge
         every = _lister(v)(v)
         out["rooms"] = [r for r in every if r["id"] in rooms_changed]
         out["unread"] = unread_total(v, every)

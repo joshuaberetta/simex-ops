@@ -62,8 +62,10 @@ HISTORY = 8  # earlier questions and answers sent with a new one
 SAVE_EVERY = 1.0  # seconds between saves of a streaming answer
 # A running answer beats (AssistantTurn.beat_at) with every save and after every step; one silent
 # for longer than a single model call may take was lost with its thread (the app restarted).
-STALE = timedelta(seconds=ai.TIMEOUT + 60)
-MAX_RUNNING = 8  # answers being written at once, by everyone: each holds a thread and a database connection
+# No beat for this long = its thread is gone. A round that streams no text (a long document written
+# as a tool's input) is silent for up to a whole model call, retries included, so not less.
+STALE = timedelta(seconds=(ai.RETRIES + 1) * ai.TIMEOUT + 60)
+MAX_RUNNING = 12  # answers being written at once, by everyone: each holds a thread and a database connection
 BUSY = "SimexOS AI is busy answering others right now. Try again in a moment."
 FILE_TYPES = ".pdf,.docx,.pptx,.xlsx,.odt,.ods,.odp,.txt,.md,.csv,.json,.html,.htm,.png,.jpg,.jpeg,.gif,.webp"
 TOOL_NAMES = {"search_web": "Searched the web", "search_files": "Searched files", "search_mail": "Searched mail",
@@ -778,8 +780,11 @@ def run(tid):
     t.answer = t.answer.strip()
     t.finished_at = timezone.now()
     t.cost_usd = AiCall.objects.filter(purpose="assistant", ref=f"a{t.id}").aggregate(s=Sum("cost_usd"))["s"] or 0.0
-    if AssistantTurn.objects.filter(pk=t.pk, status="stopped").exists() and t.status == "done":
+    now = AssistantTurn.objects.filter(pk=t.pk).values_list("status", flat=True).first()
+    if now == "stopped" and t.status == "done":
         t.status = "stopped"
+    if now == "failed":  # expired meanwhile (expire()): its person may have asked again, so it stays failed
+        t.status, t.error = "failed", t.error or "Interrupted. Ask again."
     t.save()
     AssistantChat.objects.filter(pk=t.chat_id).update(updated_at=timezone.now())
     return t

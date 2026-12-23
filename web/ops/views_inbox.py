@@ -63,16 +63,17 @@ LABEL_COLOURS = {"#fb4c2f": "#fff", "#ffad47": "#462a00", "#fad165": "#4a3b00", 
 
 class ThrottledLogin(LoginView):
     """Sign-in with limits on wrong passwords (ops/throttle.py; counted for every worker): a
-    username is locked for 10 minutes after PER_USER wrong passwords, wherever they came from
-    (an address is whatever the guesser makes it), and one address gets PER_IP in 10 minutes in
-    all (a whole venue is often one address behind its NAT, so a few mistyped passwords must not
+    username is locked for 10 minutes after PER_USER wrong passwords from one address, or
+    PER_USER_ALL from anywhere (so someone guessing at ExCon's name from their own network can't
+    keep ExCon out, and guessing from many addresses still ends), and one address gets PER_IP in
+    10 minutes in all (a whole venue is often one address behind its NAT, so a few mistyped passwords must not
     lock every team, or ExCon, out). A browser that login already signed in on (ops/accounts.py's
     remembered logins) isn't held by the username's lock, so guessing at someone's name doesn't
     keep them out of their own device; the QR code and "Continue as" never come through here.
     Django admin's sign-in comes here too (simex/urls.py). On the mail host it looks like the
     webmail sign-in page."""
     redirect_authenticated_user = True
-    PER_USER, PER_IP = 10, 200
+    PER_USER, PER_USER_ALL, PER_IP = 10, 100, 200
 
     def get_template_names(self):
         return ["ops/mail/login.html" if getattr(self.request, "mail_host", False) else "ops/login.html"]
@@ -103,7 +104,9 @@ class ThrottledLogin(LoginView):
         if throttle.blocked("login-ip", ip, self.PER_IP):
             messages.error(request, "Too many attempts from this network. Try again in a few minutes.")
             return redirect("/login/")
-        if username and throttle.blocked("login-user", username, self.PER_USER) and not self._known_here(username):
+        if username and not self._known_here(username) and (
+                throttle.blocked("login-user-ip", f"{username}|{ip}", self.PER_USER)
+                or throttle.blocked("login-user", username, self.PER_USER_ALL)):
             messages.error(request, "Too many attempts for this username: it is locked for 10 minutes. Wait, scan the "
                                     "QR code on your login slip, or ask ExCon for a new password.")
             return redirect("/login/")
@@ -113,12 +116,14 @@ class ThrottledLogin(LoginView):
         from . import throttle
         if self._username():
             throttle.hit("login-user", self._username())
+            throttle.hit("login-user-ip", f"{self._username()}|{throttle.client_ip(self.request)}")
         throttle.hit("login-ip", throttle.client_ip(self.request))
         return super().form_invalid(form)
 
     def form_valid(self, form):
         from . import throttle
         throttle.clear("login-user", self._username())
+        throttle.clear("login-user-ip", f"{self._username()}|{throttle.client_ip(self.request)}")
         resp = super().form_valid(form)
         resp.delete_cookie(SIGNED_OUT, domain=settings.SESSION_COOKIE_DOMAIN)
         return resp

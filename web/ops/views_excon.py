@@ -272,6 +272,13 @@ def inject_status(request, iid):
         inj.status = "draft"
     elif action == "cancel" and inj.status in ("draft", "scheduled", "overdue"):
         inj.status = "cancelled"
+    elif action == "stop" and inj.status == "sending":  # held part-way by Pause or disarming
+        if delivery.stop(inj):
+            audit("inject_stop", inj.mel_id, _u(request))
+            messages.success(request, "Stopped: what had not gone will not be sent.")
+        else:
+            messages.error(request, "It is being sent right now. Pause or disarm live sending first, then stop it.")
+        return redirect(f"/injects/{iid}/")
     elif action == "reset" and inj.status in ("sent", "partial", "failed"):
         inj.status = "draft"
     inj.save()
@@ -543,8 +550,8 @@ def injects_clear(request):
     if (request.POST.get("confirm") or "").strip() != "DELETE":
         messages.error(request, "Type DELETE to confirm.")
         return redirect("/import/")
-    if Inject.objects.filter(status="sending").exists():
-        messages.error(request, "An inject is being sent; try again when it has finished.")
+    if Inject.objects.filter(status="sending").exists():  # held part-way too: its messages would outlive it
+        messages.error(request, "An inject is being sent; try again when it has finished (or stop it on its page).")
         return redirect("/import/")
     if any(j.active for j in AttachmentImport.objects.filter(status="running")):
         messages.error(request, "A zip of documents is being matched; try again when it has finished.")
@@ -1309,8 +1316,8 @@ def inbox_clear(request):
     scope = P.get("scope") if P.get("scope") in reset.SCOPES else "all"
     teams = (list(Team.objects.all()) if P.get("team") == "all"
              else [get_object_or_404(Team, pk=int(P.get("team") or 0))])
-    if Inject.objects.filter(status="sending").exists():
-        messages.error(request, "An inject is being sent; try again when it has finished.")
+    if Inject.objects.filter(status="sending").exists():  # held part-way too: arming again would send the rest
+        messages.error(request, "An inject is being sent; try again when it has finished (or stop it on its page).")
         return redirect("/inboxes/")
     deliveries = P.get("deliveries") == "1"
     done = []
@@ -1338,7 +1345,7 @@ def settings_afresh(request):
     if (request.POST.get("confirm") or "").strip().upper() != "START AFRESH":
         messages.error(request, "Type START AFRESH to clear the exercise's activity.")
         return redirect("/settings/#afresh")
-    if Inject.objects.filter(status="sending").exists():
+    if delivery.in_flight():
         messages.error(request, "An inject is being sent; try again when it has finished.")
         return redirect("/settings/#afresh")
     n = reset.start_afresh(reschedule=request.POST.get("reschedule") == "1")
@@ -1357,7 +1364,7 @@ def settings_new_exercise(request):
     if (request.POST.get("confirm") or "").strip().upper() != "NEW EXERCISE":
         messages.error(request, "Type NEW EXERCISE to clear the app for the next exercise.")
         return redirect("/settings/#new-exercise")
-    if Inject.objects.filter(status="sending").exists():
+    if delivery.in_flight():
         messages.error(request, "An inject is being sent; try again when it has finished.")
         return redirect("/settings/#new-exercise")
     n = reset.new_exercise(keep_settings=request.POST.get("reset_settings") != "1", user=_u(request))

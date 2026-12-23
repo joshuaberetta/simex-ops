@@ -128,6 +128,7 @@ async function data(e) {  // a file or a draft: the network, else the copy kept 
   } catch (err) {
     const hit = await (await pagesOf(st.uid)).match(req.url);
     if (hit) return hit;
+    if (req.mode === "navigate") return offlinePage(url);  // opened in a tab of its own: a page, not JSON
     return new Response(JSON.stringify({ error: "You're offline, and this isn't saved on this device." }),
       { status: 503, headers: { "Content-Type": "application/json" } });
   }

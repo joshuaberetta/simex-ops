@@ -337,7 +337,7 @@ def file_released(site, f):
     ok = cache.get(key)
     if ok is None:
         ok = _file_released(site, f)
-        cache.set(key, ok, 20)
+        cache.set(key, ok, 60 if ok else 15)  # a file held back is asked about again soon: its page may be out
     return ok
 
 
@@ -357,6 +357,14 @@ def _file_released(site, f):
 
     if uses(visible(site)):
         return True
+    # A page of another site, on the web now, that links to it (/__web__/<key>/files/...)
+    from urllib.parse import quote
+    there = Q()
+    for path in {htmlmod.escape(f.path, quote=True), quote(f.path)}:
+        there |= Q(html__contains=f"{WEB}{site.key}/files/{path}")
+    for other in Site.objects.exclude(pk=site.pk):
+        if visible(other).filter(there).exists():
+            return True
     return not uses(WebPage.objects.filter(site=site))
 
 

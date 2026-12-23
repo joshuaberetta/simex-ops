@@ -737,10 +737,13 @@
       inline = new Composer($("form", box), { inline: true, onClose: () => { box.hidden = true; box.classList.remove("popped"); document.body.classList.remove("reply-popped"); $("[data-reply-actions]").hidden = false; } });
       const re = (s) => /^re:/i.test(s) ? s : `Re: ${s}`;
       const fw = (s) => /^fwd?:/i.test(s) ? s : `Fwd: ${s}`;
+      // Something was typed, attached or already saved (an opened reply always has a To and a subject,
+      // so empty() can't tell).
+      const written = (c) => !!(c.dirty || c.form.elements.draft_id.value || c.files.length);
       const openInline = async (mode, id) => {
         // A reply being written is never thrown away by asking for another: the same one again
         // just goes back to it; another one is asked about, and the first kept in Drafts.
-        if (!box.hidden && !inline.sending && !inline.empty()) {
+        if (!box.hidden && !inline.sending && written(inline)) {
           const was = $(".gm-inline-form", box).dataset.mode || "reply";
           const same = mode === "forward" ? was === "forward" && inline.form.elements.forward_of.value === String(id)
             : was !== "forward" && inline.form.elements.in_reply_to.value === String(id) && (mode === "all") === (was === "all");
@@ -811,7 +814,7 @@
       // Suggest a reply (suggest.js): answer that message with the suggested text.
       window.simexReplyWith = async (id, body) => {
         const to = tdata.msgs[id] ? id : String(tdata.last);
-        if (!box.hidden && !inline.sending && !inline.empty()) {  // a reply being written: asked before it is written over
+        if (!box.hidden && !inline.sending && written(inline)) {  // a reply being written: asked before it is written over
           if (!confirm("Put this text in place of the reply you are writing? Yours is kept in Drafts.")) return;
           await inline.save();
           inline.load({});

@@ -34,7 +34,8 @@ REFRESH_DAYS = 30
 CODE_MINUTES = 10
 REGISTER_PER_HOUR = 30  # per address
 MAX_UNCLAIMED = 200  # apps registered that nobody has signed in yet, in all
-UNCLAIMED_MINUTES = 60  # ... and how long one is kept
+UNCLAIMED_MINUTES = 24 * 60  # ... and how long one is kept: an app signs in when its user gets to it, and
+# few register again if their client id is gone (MAX_UNCLAIMED is what bounds the table)
 SCOPE = "websites"
 
 

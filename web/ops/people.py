@@ -133,6 +133,7 @@ def moved(person, before):
         for m in gone:
             if m.room.kind != "team":
                 messenger._refresh_teams(m.room)
+        for m in gone:  # last: change()'s lock after every Room row (messenger.post's order)
             messenger.change(m.room, "member", key=m.key)
     if old_team and Mail.objects.filter(team_id=old_team, owner=person).exists():
         what = "team" if old_team != person.team_id else "role"

@@ -212,8 +212,6 @@ def on_response(r):
     this conversation answer this message too."""
     if not r.persona or not r.team_id or r.status == "ignored" or r.match == "leader" or not active():
         return None
-    if not ai.enabled():  # nothing would write it: the persona desk answers (Needs attention)
-        return None
     if r.mail_id and r.mail.event_id:  # an invitation, or an answer to one: always the persona desk's
         return None
     p = NpcProfile.objects.filter(sender__local_part=r.persona, enabled=True, sender__team_leader=False).first()
@@ -227,6 +225,8 @@ def on_response(r):
             q.response = r
             _moved_on(q, r.team.name if r.team_id else "The team")
             return q
+        if not ai.enabled():  # nothing would write a new one: the persona desk answers (Needs attention)
+            return None
         minutes = draw_minutes(p)
         if minutes is None:
             return NpcReply.objects.create(npc=p, team_id=r.team_id, response=r, thread_key=key, status="skipped",
@@ -639,7 +639,6 @@ def send_now(job, body, who, user=None):
         raise JobError("Sending is paused (Settings): nothing was sent. Send it once sending is on again.")
     if body != job.body:
         job = edit(job, body, who)
-    was = job.status
     if not NpcReply.objects.filter(pk=job.pk, status__in=("queued", "held", "failed")).update(
             status="writing", updated_at=timezone.now()):
         raise JobError("That answer has moved on (sent, cancelled or being written): nothing changed.")
@@ -654,8 +653,8 @@ def send_now(job, body, who, user=None):
         raise JobError(f"Not sent: {job.error}")
     if job.status == "failed":
         raise JobError(job.error or "Not sent.")
-    if job.status != "sent":  # sending was paused meanwhile: it waits as it was, and goes when sending is on again
-        NpcReply.objects.filter(pk=job.pk, status="queued").update(status=was if was != "failed" else "held")
+    if job.status != "sent":  # sending was paused meanwhile: its Message waits and goes when sending is on
+        # again, so the job stays queued (never back to held: the next tick finds the Message sent)
         raise JobError("Sending is paused (Settings): it goes once sending is on again.")
     notices.npc(job)
     return job
@@ -816,9 +815,13 @@ def sent_injects_block(teams=None):
     if teams is not None:
         teams = list(teams)
         kinds = ["live", "followup"] + (["test", "oneoff"] if any(t.is_test for t in teams) else [])
+        from . import report
+        everyone = list(Inject.objects.only("id", "delivery", "team_ids"))
         for t in teams:  # several teams in copy of persona mail: only what every one of them has
+            bcc = [i.id for i in everyone if report.reaches(i, t)]  # one email to all (Bcc) names no team
             got = (Message.objects.filter(kind__in=kinds, status="sent", inject__isnull=False)
-                   .filter(Q(team=t) | Q(inbox_team=t) | Q(person__team=t))
+                   .filter(Q(team=t) | Q(inbox_team=t) | Q(person__team=t)
+                           | Q(team=None, inbox_team=None, person=None, inject_id__in=bcc))
                    .exclude(inbox_owner__role="tl").values("inject_id"))  # as kb.delivered: never the leaders' copies
             injects = injects.filter(id__in=got)
     for i in injects.order_by("sent_at", "seq"):

@@ -210,7 +210,7 @@ def test_an_answer_lost_with_its_thread_is_failed_after_its_last_beat(excon, on)
                                      created_at=now - timedelta(hours=1))
     alive = AssistantTurn.objects.create(chat=AssistantChat.objects.create(person=w.pa.person, team=w.ta), question="q2",
                                          created_at=now - timedelta(hours=1), beat_at=now - timedelta(seconds=30))
-    assert assistant.STALE < timedelta(minutes=10)
+    assert assistant.STALE < timedelta(minutes=20)  # was 28 minutes from the question, whatever it was doing
     got = w.pa.get(f"/assistant/turn/{t.id}/", headers={"x-requested-with": "fetch"}).json()["turn"]
     assert got["status"] == "failed" and "Ask again" in got["error"]
     alive.refresh_from_db()

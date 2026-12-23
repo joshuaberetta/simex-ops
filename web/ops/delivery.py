@@ -238,6 +238,30 @@ def deliver(msgs, dry_run=False, respect_pause=True):
         m.refresh_from_db()
 
 
+def in_flight():
+    """Whether an inject may be going out right now: one is "sending" and nothing holds it.
+    Paused or disarmed part-way, it stays "sending" but nothing moves until ExCon arms again
+    (the rest then goes) or stops it for good (stop())."""
+    return (Inject.objects.filter(status="sending").exists()
+            and conf.flag("live_armed") and not conf.flag("paused"))
+
+
+def stop(inj):
+    """End a live send that Pause or disarming held part-way: what hasn't gone never will, and
+    the inject is "partial" (or "failed") with what did go. False while a message is still on
+    its way out (try again in a moment) or when there is nothing to stop."""
+    if inj.status != "sending" or in_flight():
+        return False
+    prefix = f"live-{inj.id}-a{inj.attempt}-"
+    Message.objects.filter(idem_key__startswith=prefix, status="pending").update(
+        status="failed", error="Stopped by ExCon before it was sent")
+    status, err = _outcome(list(Message.objects.filter(idem_key__startswith=prefix)))
+    if status == "sending":
+        return False
+    return bool(Inject.objects.filter(pk=inj.pk, status="sending").update(
+        status=status, last_error=err or "Stopped by ExCon", sent_at=timezone.now()))
+
+
 def _outcome(msgs):
     if any(m.status in ("pending", "sending") for m in msgs):
         return "sending", None

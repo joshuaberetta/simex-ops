@@ -11,6 +11,8 @@
     <form method="post" action="/injects/{{ inj.id }}/status/" class="inline">{% csrf_token %}<button class="btn" name="action" value="unschedule">Back to draft</button></form>{% endif %}
     {% if st == 'draft' or st == 'scheduled' or st == 'overdue' %}
     <form method="post" action="/injects/{{ inj.id }}/status/" class="inline">{% csrf_token %}<button class="btn" name="action" value="cancel" data-confirm="Cancel this inject?">Cancel inject</button></form>{% endif %}
+    {% if st == 'sending' %}{% if cfg.live_armed != '1' or cfg.paused == '1' %}
+    <form method="post" action="/injects/{{ inj.id }}/status/" class="inline">{% csrf_token %}<button class="btn danger" name="action" value="stop" data-confirm="Stop this send for good? What has not gone yet will not be sent; what has gone stays.">Stop this send</button></form>{% endif %}{% endif %}
     {% if st == 'sent' or st == 'partial' or st == 'failed' %}
     <form method="post" action="/injects/{{ inj.id }}/status/" class="inline">{% csrf_token %}<button class="btn" name="action" value="reset" data-confirm="Move back to draft so it can be sent again?">Back to draft</button></form>{% endif %}
   </div>

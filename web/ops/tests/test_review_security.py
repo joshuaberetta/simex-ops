@@ -10,6 +10,7 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.test import Client, RequestFactory
 
+from ops.views_inbox import ThrottledLogin
 from ops import conf, oauth, passwords, signin, throttle, web_media, website
 from ops.models import Mail, OAuthClient, Person, Site, Team, WebFile, WebPage
 from ops.tests.test_oauth import BACK, auth_url, register
@@ -41,11 +42,18 @@ def test_a_username_is_locked_whatever_address_the_guesser_claims():
     pa = participant("a", "amina")
     c = Client()
     for i in range(10):
-        r = c.post("/login/", {"username": "a.amina", "password": f"guess{i}"}, HTTP_X_FORWARDED_FOR=f"10.0.{i}.1, 203.0.113.{i}")
+        r = c.post("/login/", {"username": "a.amina", "password": f"guess{i}"}, HTTP_X_FORWARDED_FOR=f"10.0.{i}.1, 203.0.113.5")
         assert r.status_code == 200
-    # the right password, from yet another address: still locked, and told so
-    r = c.post("/login/", {"username": "A.Amina ", "password": "pw"}, HTTP_X_FORWARDED_FOR="10.9.9.9, 203.0.113.99", follow=True)
+    # the right password, claiming yet another address: still locked, and told so
+    r = c.post("/login/", {"username": "A.Amina ", "password": "pw"}, HTTP_X_FORWARDED_FOR="10.9.9.9, 203.0.113.5", follow=True)
     assert b"locked for 10 minutes" in r.content and not r.wsgi_request.user.is_authenticated
+    # from a really different address the login isn't held (guessing at a name keeps nobody out) ...
+    assert not throttle.blocked("login-user", "a.amina", ThrottledLogin.PER_USER_ALL)
+    # ... until the guesses from everywhere together reach the higher ceiling
+    for i in range(ThrottledLogin.PER_USER_ALL):
+        throttle.hit("login-user", "a.amina")
+    r = c.post("/login/", {"username": "a.amina", "password": "pw"}, HTTP_X_FORWARDED_FOR="203.0.113.77", follow=True)
+    assert b"locked for 10 minutes" in r.content
     # someone else, from the same place, signs in
     participant("b", "bo")
     assert Client().post("/login/", {"username": "b.bo", "password": "pw"})["Location"] != "/login/"

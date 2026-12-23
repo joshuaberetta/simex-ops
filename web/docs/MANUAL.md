@@ -654,7 +654,7 @@ Responders use AI assistants on real deployments, so the teams get one inside th
   ![The Assistant's settings: on, team leaders, teams, what it may do, websites, model and limits, instructions and starter prompts.](../ops/static/ops/manual/assistants_settings.webp)
 
 - **Elsewhere**: each person's questions are in their activity (People & logins → a person); the files attached are in **Files** (source *Assistant*, ExCon only); the end-of-exercise reports give each team's use (questions, members who used it, numbered, web searches, documents drafted and saved, and how many of the team's messages to personas were sent within two hours of their writer asking it) and compare the teams in ExCon's report.
-- **When many ask at once**: SimexOS AI writes at most eight answers at a time, for everyone together; the next person is told *SimexOS AI is busy answering others right now. Try again in a moment.* An answer cut short by a restart of the app is marked *Interrupted* within about eight minutes, and its person can ask again (or press **Stop** at once).
+- **When many ask at once**: SimexOS AI writes at most twelve answers at a time, for everyone together; the next person is told *SimexOS AI is busy answering others right now. Try again in a moment.* An answer cut short by a restart of the app is marked *Interrupted* within about a quarter of an hour, and its person can ask again (or press **Stop** at once).
 - **Start afresh** deletes every chat and its files (6.2).
 
 ## 6. After the exercise
@@ -690,7 +690,7 @@ None of these can be undone: download a backup first.
 ---
 
 ## 7. Safety controls
-- **Live sending switch** (Settings): disarmed = nothing reaches teams; arming needs `SEND LIVE`. A restored backup always comes back disarmed.
+- **Live sending switch** (Settings): disarmed = nothing reaches teams; arming needs `SEND LIVE`. A restored backup always comes back disarmed. Disarming (or **Pause all sending**) while an inject is going out stops it part-way: it stays *sending*, and arming again sends the rest. To stop it for good instead, open the inject and press **Stop this send** (shown while disarmed or paused): what hadn't gone is never sent, and the inject is *partial* with what did go.
 - **Pause all sending:** stops live and test deliveries immediately, even halfway through an inject's teams; resuming never delivers anything twice.
 - **Overdue instead of late:** an inject more than the grace period past its time (after an outage, or arming late) is held as **overdue**. Send it by hand or reschedule it.
 - **No duplicates:** every delivery is recorded before it happens; an in-app message is created in the same transaction that marks it delivered.
