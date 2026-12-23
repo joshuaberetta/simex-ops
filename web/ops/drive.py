@@ -12,7 +12,7 @@ Mounted on the mailboxes (views_inbox.mail_patterns, drive/): a member's (team i
 the leader's are the same team Drive; never the persona desk's, another team's or a peer's.
 Teams never cross: every query goes through team_of(v)."""
 
-from django.db.models import Count, Max, Q
+from django.db.models import Count, F, Max, Q
 from django.utils import timezone
 
 from . import conf, simclock
@@ -63,6 +63,32 @@ def folder_of(team, fid):
     return f
 
 
+def dead_folders(team=None):
+    """The ids of the folders in the Trash or inside one that is (a team's, or every team's):
+    a folder is trashed alone, so what is in it is found through it."""
+    qs = DriveFolder.objects.all() if team is None else DriveFolder.objects.filter(team=team)
+    rows = {i: (parent, gone) for i, parent, gone in qs.values_list("id", "parent_id", "deleted_at")}
+    dead = set()
+    for i in rows:
+        seen, at = [], i
+        while at is not None and at in rows and at not in seen and len(seen) < 60:
+            seen.append(at)
+            if rows[at][1] is not None or at in dead:
+                dead.update(seen)
+                break
+            at = rows[at][0]
+    return dead
+
+
+def live_files(team=None):
+    """The files a team has now (every team's for None): not in the Trash, nor in a folder that is."""
+    qs = DriveFile.objects.filter(deleted_at__isnull=True)
+    if team is not None:
+        qs = qs.filter(team=team)
+    dead = dead_folders(team)
+    return qs.exclude(folder_id__in=dead) if dead else qs
+
+
 def path(folder):
     """The folders from the root to folder, for the breadcrumb."""
     out = []
@@ -86,7 +112,7 @@ def listing(team, folder=None, trash=False, products=False, q=""):
                 files = files.filter(product=True)
             if q:
                 files = files.filter(Q(name__icontains=q) | Q(versions__note__icontains=q)).distinct()
-            files = files.exclude(folder__deleted_at__isnull=False)
+            files = files.exclude(folder_id__in=dead_folders(team))  # nor what is in a trashed folder
         else:
             folders = folders.filter(parent=folder)
             files = files.filter(folder=folder)
@@ -129,13 +155,14 @@ def upload(v, folder, uploads, note="", target=None):
     team = team_of(v)
     if target is not None and (target.team_id != team.id or len(uploads) != 1):
         raise DriveError("Upload one file as its new version.")
-    limit = int(conf.get("max_upload_mb") or 10) * 1024 * 1024
+    limit = conf.upload_limit()
     out = []
     for name, ctype, data in uploads:
         name = _clean(name, "file name")
         if len(data) > limit:
             raise DriveError(f"“{name}” is over {limit // (1024 * 1024)} MB.")
-        f = target or DriveFile.objects.filter(team=team, folder=folder, name__iexact=name).order_by("deleted_at", "-id").first()
+        f = target or DriveFile.objects.filter(team=team, folder=folder, name__iexact=name).order_by(
+            F("deleted_at").asc(nulls_first=True), "-id").first()  # the one there now before a trashed namesake
         new = f is None
         now = timezone.now()
         if new:
@@ -175,11 +202,21 @@ def move(v, f, folder):
 
 
 def trash(v, obj, back=False):
+    if back:  # never two of one name in a folder
+        is_file = isinstance(obj, DriveFile)
+        twins = (DriveFile.objects.filter(team=obj.team, folder=obj.folder) if is_file
+                 else DriveFolder.objects.filter(team=obj.team, parent=obj.parent))
+        if twins.filter(name__iexact=obj.name, deleted_at__isnull=True).exclude(pk=obj.pk).exists():
+            raise DriveError(f"There is already “{obj.name}” there: rename one of them first.")
     obj.deleted_at = None if back else timezone.now()
     obj.save(update_fields=["deleted_at"])
-    if back and isinstance(obj, DriveFile) and obj.folder_id and obj.folder.deleted_at:
-        obj.folder.deleted_at = None  # its folder comes back with it
-        obj.folder.save(update_fields=["deleted_at"])
+    if back:  # the folders it is in come back with it
+        up, n = (obj.folder if isinstance(obj, DriveFile) else obj.parent), 0
+        while up is not None and n < 60:
+            if up.deleted_at:
+                up.deleted_at = None
+                up.save(update_fields=["deleted_at"])
+            up, n = up.parent, n + 1
 
 
 def set_product(v, f, on):
@@ -215,6 +252,9 @@ def _file_rows(ctx, flt):
     from .file_index import file_type
     qs = (DriveVersion.objects.filter(file__deleted_at__isnull=True).select_related("file", "file__team", "author")
           .defer("data"))
+    dead = dead_folders(ctx.team if ctx.who == "leader" else flt.team)
+    if dead:
+        qs = qs.exclude(file__folder_id__in=dead)
     if ctx.who == "leader":
         qs = qs.filter(file__team=ctx.team)
     elif flt.team:
@@ -241,7 +281,7 @@ def team_files():
     """(team id, sha256, values) of every Drive version, for SimexOS AI's document readings."""
     from .models import HAS_FILE
     rows = (DriveVersion.objects.filter(HAS_FILE, file__deleted_at__isnull=True, author__isnull=False).exclude(sha256="")
-            .order_by("id").values("id", "sha256", "filename", "content_type", "size", "author_id", "file__team_id",
+            .exclude(file__folder_id__in=dead_folders()).order_by("id").values("id", "sha256", "filename", "content_type", "size", "author_id", "file__team_id",
                                    "file__team__is_test", "created_at"))
     for d in rows:
         yield d["file__team_id"], d["sha256"], {

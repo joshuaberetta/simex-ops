@@ -20,12 +20,6 @@ STATUSES = [("attended", "Attended"), ("late", "Late"), ("missed", "Missed"), ("
 STATUS_NAMES = dict(STATUSES)
 
 
-def team_of(user):
-    from .access import trainer_of
-    p = trainer_of(user)
-    return p.team if p else None
-
-
 def _day(day=None):
     tz = timezone.get_current_timezone()
     d = day or timezone.localdate()
@@ -48,9 +42,9 @@ def meetings(team, day=None):
     slots = (RolePlaySlot.objects.filter(start__gte=s, start__lt=e).filter(Q(teams=team) | Q(teams__isnull=True))
              .select_related("play").distinct().order_by("start"))
     for sl in slots:
-        end = sl.end() if callable(getattr(sl, "end", None)) else None
+        end = sl.end()
         out.append({"kind": "slot", "id": sl.id, "title": f"Role play: {sl.play.title or sl.play.key}", "start": sl.start,
-                    "end": end, "where": "", "mode": getattr(sl.play, "mode", ""), "mark": marks.get((None, sl.id))})
+                    "end": end, "where": sl.play.location, "mode": sl.play.method, "mark": marks.get((None, sl.id))})
     for x in out:
         x["mark_name"] = STATUS_NAMES.get(x["mark"].status, "") if x["mark"] else ""
     out.sort(key=lambda x: x["start"])

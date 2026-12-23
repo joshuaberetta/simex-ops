@@ -7,8 +7,9 @@ from functools import wraps
 from types import SimpleNamespace
 
 from django.contrib import messages
-from django.db.models import Q
+from django.db.models import Max, Q
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -90,7 +91,7 @@ def app_chat(request, person, cid):
 def service_worker(request):
     """The Assistant's service worker (scope /assistant/): its files, and the page and chats kept per login."""
     from django.templatetags.static import static
-    assets = [static(f) for f in ("ops/assistant.css", "ops/assistant.js", "ops/assistant-192.png", "ops/apps.css",
+    assets = [static(f) for f in ("ops/assistant.css", "ops/assistant.js", "ops/accounts.js", "ops/assistant-192.png", "ops/apps.css",
                                   "ops/whatsnew.css", "ops/whatsnew.js", "ops/apps.js", "ops/icons.svg")]
     import hashlib
     version = hashlib.sha1("|".join(assets).encode()).hexdigest()[:12]
@@ -122,7 +123,7 @@ def manifest(request):
 @assistant_view
 def chats(request, person):
     asst.expire()
-    rows = AssistantChat.objects.filter(person=person, hidden_at__isnull=True)[:200]
+    rows = AssistantChat.objects.filter(person=person, hidden_at__isnull=True).annotate(last_sim=Max("turns__sim_at"))[:200]
     return JsonResponse({"chats": [asst.chat_json(c, person, turns=False) for c in rows],
                          "left": max(0, asst.daily_limit() - asst.asked_today(person)) if asst.daily_limit() else None,
                          "off": asst.why_not(person)})
@@ -148,13 +149,20 @@ def ask(request, person):
     asst.expire()
     if asst.running(person):
         return _err("SimexOS AI is still answering your last question.", 409)
+    if asst.busy():
+        return _err(asst.BUSY, 503)
+    uploads = uploads[:asst.MAX_FILES]
+    for f in uploads:  # before any of it is read
+        if (f.size or 0) > asst.MAX_FILE_BYTES:
+            return _err(f"“{f.name}” is over {asst.MAX_FILE_BYTES // (1024 * 1024)} MB.")
     cid = request.POST.get("chat")
     c = _chat(person, int(cid)) if cid and str(cid).isdigit() else None
     new = c is None
     if new:
         c = AssistantChat.objects.create(person=person, team=person.team)
     try:
-        files = asst.add_files(c, [(f.name, f.content_type, f.read()) for f in uploads])
+        with transaction.atomic():  # all of the question's files, or none left behind in the chat
+            files = asst.add_files(c, [(f.name, f.content_type, f.read()) for f in uploads])
     except ValueError as e:
         if new:
             c.delete()
@@ -166,14 +174,19 @@ def ask(request, person):
 
 @assistant_view
 def turn(request, person, tid):
-    asst.expire()
-    return JsonResponse({"turn": asst.turn_json(_turn(person, tid), person)})
+    """The page polls this while the answer is written."""
+    t = _turn(person, tid)
+    if asst.stale(t):
+        asst.expire()
+        t.refresh_from_db()
+    return JsonResponse({"turn": asst.turn_json(t, person)})
 
 
 @assistant_view
 @require_POST
 def stop(request, person, tid):
-    asst.stop(_turn(person, tid))
+    # Also in a chat they deleted meanwhile: a running answer there still keeps them from asking.
+    asst.stop(get_object_or_404(AssistantTurn, pk=tid, chat__person=person))
     return JsonResponse({"ok": True})
 
 
@@ -246,7 +259,7 @@ def to_drive(request, person, tid, did):
 
 @assistant_view
 def file_get(request, person, fid):
-    f = get_object_or_404(AssistantFile, pk=fid, chat__person=person)
+    f = get_object_or_404(AssistantFile, pk=fid, chat__person=person, chat__hidden_at__isnull=True)
     return _serve(f)
 
 

@@ -42,9 +42,16 @@ PARAMS = ("f", "dir", "p", "t", "st", "own", "wait", "kind", "recent")
 def _ints(values):
     out = []
     for x in values:
-        if str(x).isdigit() and int(x) not in out:
-            out.append(int(x))
+        n = _int(x)
+        if n and n not in out:
+            out.append(n)
     return out
+
+
+def _int(x):
+    """A positive id from the URL, or 0 (str.isdigit alone lets "²" through to int())."""
+    x = str(x)
+    return int(x) if x.isascii() and x.isdigit() and len(x) < 19 else 0
 
 
 def _pick(value, choices):
@@ -71,7 +78,7 @@ class Filters:
             self.teams = _ints(GET.getlist("t"))
             self.states = [k for k in STATE_KEYS if k in GET.getlist("st")]
             own = GET.get("own") or ""
-            self.own = own if own in ("me", "none", "any") or own.isdigit() else ""
+            self.own = own if own in ("me", "none", "any") or _int(own) else ""
             self.wait = _pick(GET.get("wait"), WAITS)
             self.kind = GET.get("kind") if GET.get("kind") in dict(KINDS) else ""
             self.recent = _pick(GET.get("recent"), RECENTS)

@@ -42,6 +42,7 @@ FIELDS = ["serial", "seq", "day", "time_text", "duration", "title", "role", "pla
 MEL_ONLY = {"method", "script", "outcomes"}  # only the MEL-MIL has them
 SCHEDULE_ONLY = {"role", "players_text"}  # only a role-player schedule has them
 SCRIPTS_LACK = {"duration", "location"}  # a scripts document alone leaves them as they are
+SHARED = ("day", "time_text", "duration", "title", "location", "documents")  # either kind of sheet may give them
 NONE_WORDS = {"", "none", "n/a", "na", "-", "tbc", "tbd"}
 DEFAULT_LEAD = 15  # minutes before a slot its players are reminded
 
@@ -87,10 +88,13 @@ def weekday(s):
 
 # --- times -> slots --------------------------------------------------------------------------------
 
-TIME = r"(?:[01]?\d|2[0-3]):[0-5]\d(?::\d\d)?|(?:[01]\d|2[0-3])[0-5]\d"
+TIME = r"(?:[01]?\d|2[0-3])[:.][0-5]\d(?::\d\d)?|(?:[01]\d|2[0-3])[0-5]\d"
 TEAMS = r"[A-Z](?:\s*(?:-|–|&|,|\+|/|and)\s*[A-Z])*"
 TEAM_LINE = re.compile(rf"^\s*({TIME})\s*(?:[-–:]\s*)?({TEAMS})\s*$")
-ANY_TIME = re.compile(rf"(?<![\d:])({TIME})(?![\d])")
+ANY_TIME = re.compile(rf"(?<![\d:.])({TIME})(?![\d])")
+# "09:30-10:15", "0930 – 1015 A": one sitting from the first time to the second (teams optional).
+RANGE_LINE = re.compile(rf"^\s*({TIME})\s*(?:-|–|—|to|until)\s*({TIME})\s*(?:[-–:]\s*)?({TEAMS})?\s*$")
+ISO_DATE = re.compile(r"\b\d{4}-\d\d-\d\d\b")  # a date in the cell is no time ("2026" is not 20:26)
 ROLE_TEAMS = re.compile(rf"\bteams?\s+({TEAMS})\b")
 ORDER = re.compile(r"(?:\(|^)\s*([A-Z](?:[\s,]+[A-Z])+)\s*(?:\)|$)", re.M)
 COUNT = re.compile(r"(\d+)\s*x\s*(\d+)\s*min", re.I)
@@ -99,8 +103,8 @@ MINUTES = re.compile(r"(\d+)\s*min", re.I)
 
 def _hm(token):
     token = token.strip()
-    if ":" in token:
-        h, m = token.split(":")[:2]
+    if ":" in token or "." in token:
+        h, m = re.split(r"[:.]", token)[:2]
     else:
         h, m = token[:-2], token[-2:]
     return int(h), int(m)
@@ -124,7 +128,16 @@ def parse_slots(time_text, duration="", role="", team_order=()):
     codes lower case ([] = every team together). team_order: the teams' codes in order, for
     "4 x 5 min" without an order of its own."""
     minutes = minutes_of(duration)
-    lines = [ln.strip() for ln in (time_text or "").splitlines() if ln.strip()]
+    time_text = ISO_DATE.sub(" ", time_text or "")
+    lines = [ln.strip() for ln in time_text.splitlines() if ln.strip()]
+    ranges = [RANGE_LINE.match(ln) for ln in lines]
+    if lines and all(ranges):  # "09:30-10:15": one sitting per line, as long as the range says
+        out = []
+        for r in ranges:
+            (h, m), (h2, m2) = _hm(r.group(1)), _hm(r.group(2))
+            span = (h2 * 60 + m2) - (h * 60 + m)
+            out.append((h, m, span if span > 0 else minutes, _letters(r.group(3))))
+        return out
     per_line = [TEAM_LINE.match(ln) for ln in lines]
     found = [m for m in per_line if m]
     count = COUNT.search(duration or "")
@@ -205,8 +218,7 @@ def _columns(row, heads):
     for field, names in heads.items():
         for n in names:
             for i, c in enumerate(cells):
-                if field not in found and i not in found.values() and (c == n or c.startswith(n + " (")
-                                                                       or c.startswith(n + " (")):
+                if field not in found and i not in found.values() and (c == n or c.startswith(n + " (")):
                     found[field] = i
     return found
 
@@ -463,6 +475,7 @@ def records(sources, sheets=None):
     # A file with only one kind of sheet leaves the other kind's fields alone (the MEL and the
     # schedule may come in separate uploads).
     drop = set()
+    partial = not (any(s["kind"] == "mel" for s in chosen) and any(s["kind"] == "schedule" for s in chosen))
     scripts_only = all(s["kind"] == "scripts" for s in chosen) and bool(chosen)
     if not any(s["kind"] == "mel" for s in chosen):
         drop |= MEL_ONLY - {"script"} if any(s["kind"] == "scripts" for s in chosen) else MEL_ONLY
@@ -499,6 +512,12 @@ def records(sources, sheets=None):
             })
             for f in drop:
                 out[-1].pop(f, None)
+            if partial:  # an empty cell of a file that is half the picture never blanks the other half's value
+                for f in SHARED:
+                    if not out[-1].get(f):
+                        out[-1].pop(f, None)
+                if "title" not in out[-1]:
+                    out[-1].pop("optional", None)
     if scripts_only:  # an event already here takes only its script from the document
         known = set(RolePlay.objects.filter(key__in=[r["key"] for r in out]).values_list("key", flat=True))
         for r in out:
@@ -545,10 +564,6 @@ def resolve_players(text, people):
 
 # --- plan and apply --------------------------------------------------------------------------------
 
-def _value(play, f):
-    return getattr(play, f)
-
-
 def plan(recs):
     """Per record: new / unchanged / update / conflict (an ExCon edit the file would overwrite),
     and the events no longer in the file."""
@@ -568,14 +583,20 @@ def plan(recs):
         for f in FIELDS:
             if f not in r:
                 continue  # not in this file's sheets
-            new, cur = r.get(f), _value(play, f)
+            new, cur = r.get(f), getattr(play, f)
             if f == "seq" or (f in snap and new == snap.get(f)) or new == cur:
                 continue
             changes.append({"field": f, "current": cur, "new": new, "local_edit": f in snap and cur != snap.get(f)})
         action = "unchanged" if not changes else "conflict" if any(c["local_edit"] for c in changes) else "update"
         rows.append({"rec": r, "play": play, "action": action, "changes": changes, "players": players})
-    missing = list(existing.values())
+    missing = [p for p in existing.values() if _from_file(p)]
     return rows, missing, sorted(new_names)
+
+
+def _from_file(play):
+    """Whether a role play came from an import (not made by hand, RP-n, or from a meeting, CAL-n):
+    only those are "no longer in the file"."""
+    return bool(play.imported) and not play.event_id
 
 
 def _started(play):
@@ -647,13 +668,26 @@ def apply(recs, overwrite_local=False, delete_missing=False, days=None, user="")
         if is_new or changed & {"day", "time_text", "duration", "role"} or not play.slots.exists():
             build_slots(play, days, order)
         counts["new" if is_new else "updated"] += bool(is_new or changed)
+    _date_undated(days, order)
     if delete_missing:
         for play in existing.values():
-            if not _started(play):
+            if _from_file(play) and not _started(play):
                 play.delete()
                 counts["deleted"] += 1
     audit("roleplay_import", json.dumps(counts), user)
     return counts
+
+
+def _date_undated(days, order=None):
+    """Sittings made before their day had a date have no start: once it has one, they are rebuilt
+    from the time text (only role plays with no timed or started sitting). Returns how many got a start."""
+    n = 0
+    for play in RolePlay.objects.filter(slots__start__isnull=True).distinct():
+        if not days.get(weekday(play.day) or "") or play.slots.filter(start__isnull=False).exists():
+            continue
+        if build_slots(play, days, order):
+            n += play.slots.filter(start__isnull=False).count()
+    return n
 
 
 def redate(days, user=""):
@@ -670,6 +704,7 @@ def redate(days, user=""):
             s.start = new
             s.save(update_fields=["start"])
             n += 1
+    n += _date_undated(days)
     audit("roleplay_days", json.dumps(days), user)
     return n
 
@@ -817,7 +852,14 @@ def _char_words(text):
     return {w for w in re.findall(r"[a-zà-ÿ]+", (text or "").lower()) if len(w) >= 4} - CHAR_STOP
 
 
-def characters(sender, ctx=None, local=None):
+def _play_words(p):
+    """(the words of a role play's title and role, of its script), read once per RolePlay object."""
+    if not hasattr(p, "_char_words"):
+        p._char_words = _char_words(f"{p.title} {p.role}"), _char_words(p.script)
+    return p._char_words
+
+
+def characters(sender, ctx=None, local=None, plays=None, profiles=None):
     """The role plays that play this persona's character, best first: [(play, why)], why "linked"
     (ExCon named the persona on the role play) or "name" (the persona's name in its role, title or
     script). Whoever plays it, or whether anyone is assigned, doesn't matter: the desk answers as
@@ -826,20 +868,20 @@ def characters(sender, ctx=None, local=None):
     from .render import fill
     ctx = ctx or {}
     names = {x.lower() for x in (sender.local_part, local, fill(sender.local_part or "", ctx)) if x}
-    plays = list(RolePlay.objects.all())
+    plays = list(RolePlay.objects.all()) if plays is None else plays  # (personas_of passes them, read once)
     linked = [p for p in plays if names & set(persona_list(p.personas))]
     name = _char_words(fill(sender.display_name or "", ctx)) | _char_words((sender.local_part or "").replace("-", " "))
-    prof = NpcProfile.objects.filter(sender=sender).first()
+    prof = NpcProfile.objects.filter(sender=sender).first() if profiles is None else profiles.get(sender.id)
     role = (_char_words(f"{prof.role} {prof.organisation}") if prof else set()) - name
     # a word found in many role plays tells none apart
-    seen = Counter(w for p in plays for w in (name | role) & _char_words(f"{p.title} {p.role} {p.script}"))
+    seen = Counter(w for p in plays for w in (name | role) & (_play_words(p)[0] | _play_words(p)[1]))
     common = {w for w, n in seen.items() if n > max(2, len(plays) * 0.4)}
     name, role = name - common, role - common
     scored = []
     for p in plays:
         if p in linked or not (name or role):
             continue
-        head, body = _char_words(f"{p.title} {p.role}"), _char_words(p.script)
+        head, body = _play_words(p)
         score = 4 * len(name & head) + 2 * len(name & body) + 2 * len(role & head)
         if score >= 4:
             scored.append((-score, p.seq, p.id, p))
@@ -855,7 +897,11 @@ def personas_of(play):
     wanted = set(persona_list(play.personas))
     linked = [s for s in senders if s.local_part.lower() in wanted]
     unknown = sorted(wanted - {s.local_part.lower() for s in linked})
-    by_name = [s for s in senders if s not in linked and any(p.id == play.id for p, _ in characters(s))]
+    from .models import NpcProfile
+    plays = list(RolePlay.objects.all())
+    profiles = {p.sender_id: p for p in NpcProfile.objects.filter(sender__in=senders)}
+    by_name = [s for s in senders if s not in linked
+               and any(p.id == play.id for p, _ in characters(s, plays=plays, profiles=profiles))]
     return linked, by_name, unknown
 
 
@@ -896,18 +942,25 @@ def _short(play):
     return f"{play.serial} {(play.title.splitlines() or [''])[0][:50]}".strip()
 
 
-def grouped_checks(slots=None):
+def grouped_checks(slots=None, plays=None):
     """checks() by kind, worst first: [{"kind", "label", "items"}]."""
-    found = checks(slots)
+    found = checks(slots, plays)
     return [{"kind": k, "label": label, "items": [c for c in found if c["kind"] == k]}
             for k, label in CHECKS.items() if any(c["kind"] == k for c in found)]
 
 
-def checks(slots=None):
-    """What looks wrong on the schedule: [{"kind", "text", "play"}]."""
+def checks(slots=None, plays=None):
+    """What looks wrong on the schedule: [{"kind", "text", "play"}]. plays: role plays to flag when
+    they have no sitting at all (their time couldn't be read); with slots None, every such one."""
     if slots is None:
         slots = list(RolePlaySlot.objects.select_related("play").prefetch_related("teams", "play__players"))
+        plays = RolePlay.objects.filter(slots__isnull=True) if plays is None else plays
     out = []
+    have = {s.play_id for s in slots}
+    for p in plays or []:
+        if p.id not in have:
+            out.append({"kind": "time", "play": p, "text": f"{_short(p)} (no sitting: \"{p.time_text}\", "
+                                                           f"{p.day or 'no day'})"})
     seen_plays = set()
     for s in slots:
         p = s.play

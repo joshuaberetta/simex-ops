@@ -83,11 +83,49 @@ def read(filename, content_type, data):
         if e in TEXT or (content_type or "").startswith("text/"):
             text = data[:MAX_CHARS * 4].decode("utf-8", errors="replace")
             if e in (".html", ".htm"):
-                text = re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style).*?</\1>", " ", text))
+                text = strip_html(text)
             return _finish(text, {})
     except Exception as ex:  # a damaged file: reported, never raised
         return Doc("none", note=f"The file could not be read ({type(ex).__name__}).")
     return Doc("none", note="Not a document format read here.")
+
+
+_CLOSE = {"script": re.compile(r"</script", re.I), "style": re.compile(r"</style", re.I)}
+
+
+def strip_html(text):
+    """An HTML page's text: tags replaced by a space, <script> and <style> with what they hold.
+    One pass over the text whatever it holds (a regular expression here took time with the square
+    of the size on a page of unclosed tags: files are untrusted)."""
+    out, i, n = [], 0, len(text)
+    closed = dict.fromkeys(_CLOSE, True)  # False once a search for its closing tag found none
+    while i < n:
+        j = text.find("<", i)
+        if j < 0:
+            out.append(text[i:])
+            break
+        out.append(text[i:j])
+        k = text.find(">", j + 1)
+        if k < 0:  # no tag closes from here on: the rest is text
+            out.append(text[j:])
+            break
+        if k == j + 1:  # "<>" is not a tag
+            out.append("<>")
+            i = k + 1
+            continue
+        head = text[j + 1:j + 8].lower()
+        tag = next((t for t in _CLOSE if head.startswith(t) and not head[len(t):len(t) + 1].isalnum()), None)
+        if tag and closed[tag]:
+            m = _CLOSE[tag].search(text, k + 1)
+            if m is None:
+                closed[tag] = False
+            else:
+                k = text.find(">", m.end())
+                if k < 0:
+                    break
+        out.append(" ")
+        i = k + 1
+    return "".join(out)
 
 
 def _finish(text, facts, pages=None):

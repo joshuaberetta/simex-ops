@@ -15,6 +15,13 @@ from .access import excon_required, trainer_required
 from .models import Attendance, CalendarEvent, LearningActivity, LearningFeedback, LearningObjective, Person, RolePlaySlot, audit
 
 
+def _pk(value):
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        raise Http404
+
+
 def _day(request):
     try:
         return date.fromisoformat(request.GET.get("day") or "")
@@ -48,9 +55,9 @@ def attend(request):
     P = request.POST
     ev = sl = None
     if P.get("event"):
-        ev = get_object_or_404(CalendarEvent.objects.filter(attendees__team=team).distinct(), pk=P["event"])
+        ev = get_object_or_404(CalendarEvent.objects.filter(attendees__team=team).distinct(), pk=_pk(P["event"]))
     elif P.get("slot"):
-        sl = get_object_or_404(RolePlaySlot, pk=P["slot"])
+        sl = get_object_or_404(RolePlaySlot, pk=_pk(P["slot"]))
         if sl.teams.exists() and not sl.teams.filter(pk=team.id).exists():
             raise Http404
     else:

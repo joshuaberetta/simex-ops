@@ -21,7 +21,7 @@ from datetime import timedelta
 
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
-from django.db import transaction
+from django.db import IntegrityError, connection, transaction
 from django.db.models import Count, Max, Min, Q
 from django.utils import timezone
 
@@ -318,23 +318,41 @@ def _refresh_teams(room):
     room.save(update_fields=["teams", "team", "has_persona", "is_test"])
 
 
+CHANGE_LOCK = 0x51e3c4a7  # the advisory lock of change() (Postgres)
+
+
 def change(room, kind, post_id=None, key="", name=""):
-    c = RoomChange.objects.create(room=room, kind=kind, post_id=post_id, key=key[:130], name=name[:200])
+    """A row of the feed the clients poll by id. On Postgres an id is taken at the insert but
+    seen only at the commit, so a change made in a longer transaction could land behind a
+    client's cursor and never be read: a transaction-level advisory lock makes the changes
+    commit in the order of their ids. Call it last in a transaction, so the lock is short."""
+    with transaction.atomic():  # a caller outside a transaction: the lock still held over the insert
+        if connection.vendor == "postgresql":
+            with connection.cursor() as cur:
+                cur.execute("SELECT pg_advisory_xact_lock(%s)", [CHANGE_LOCK])
+        c = RoomChange.objects.create(room=room, kind=kind, post_id=post_id, key=key[:130], name=name[:200])
     cache.delete("msgr-head")
     return c
 
 
 def team_room(team):
     """The team's own room (its participants and its leader), made the first time it is asked for;
-    a new leader is added."""
-    room = Room.objects.filter(kind="team", team=team).first()
+    a new leader is added. One per team: made under a lock on the Team row, as a whole team
+    opening Messenger at once (several workers) would otherwise each make one."""
+    def has_lead(room, lead):
+        return not lead or RoomMember.objects.filter(room=room, key=f"l:{lead.id}", left_at__isnull=True).exists()
+    room = Room.objects.filter(kind="team", team=team).order_by("id").first()
+    lead = team.leader()
+    if room is not None and has_lead(room, lead):
+        return room  # every page load but the first: no lock
     with transaction.atomic():
+        Team.objects.select_for_update().filter(pk=team.pk).first()
+        room = Room.objects.filter(kind="team", team=team).order_by("id").first()  # another worker's, just made
         if room is None:
             room = Room.objects.create(kind="team", team=team, teams=[team.id], title=team.name, is_test=team.is_test)
             RoomMember.objects.create(room=room, key=f"t:{team.id}", team=team)
             change(room, "room")
-        lead = team.leader()
-        if lead and not RoomMember.objects.filter(room=room, key=f"l:{lead.id}", left_at__isnull=True).exists():
+        if not has_lead(room, lead):
             RoomMember.objects.create(room=room, key=f"l:{lead.id}", person=lead, team=team, admin=True)
             change(room, "member", key=f"l:{lead.id}")
     return room
@@ -454,9 +472,10 @@ def settings_action(v, room, act, keys=(), title=""):
             at = Room.objects.filter(pk=room.pk).values_list("last_post_id", flat=True).first() or 0
             for k in keys:
                 _member_row(room, k, names, added_by=me, joined_post_id=at)  # reads from now on (plan, decision 5)
-                change(room, "member", key=k)
             _refresh_teams(room)
             system(room, f"{me} added {', '.join(names.name(k) for k in keys)}")
+            for k in keys:  # last: change()'s lock is taken after the Room row, as post() does
+                change(room, "member", key=k)
         track(v, "chat_room", room, act="add", n=len(keys))
     elif act == "remove":
         gone = [k for k in keys if k != v.key]
@@ -544,24 +563,31 @@ def post(v, room, body, files=(), reply_to=None, mentions=(), client_key=""):
         old = Post.objects.filter(room=room, client_key=client_key).first()
         if old:
             return old, False
-    limit = int(conf.get("max_upload_mb") or 10) * 1024 * 1024
+    limit = conf.upload_limit()
     if sum(len(f[2]) for f in files) > limit:
-        raise ChatError(f"Files can be {conf.get('max_upload_mb')} MB in all.")
+        raise ChatError(f"Files can be {limit // (1024 * 1024)} MB in all.")
     reply = visible_posts(v, room).filter(pk=reply_to, kind="text").first() if reply_to else None
-    with transaction.atomic():
-        p = Post.objects.create(room=room, author=v.person, body=body, reply_to=reply, client_key=client_key,
-                                mentions=_mentions(room, mentions, body), is_test=room.is_test)
-        for name, ctype, data in files:
-            PostAttachment.objects.create(post=p, filename=(name or "file")[:300],
-                                          content_type=(ctype or "application/octet-stream")[:120], size=len(data), data=data)
-        Room.objects.filter(pk=room.pk).update(last_post_id=p.id, last_post_at=p.created_at)
-        change(room, "post", post_id=p.id)
-        st, _ = RoomState.objects.get_or_create(room=room, person=v.person)
-        if st.upto < p.id:
-            RoomState.objects.filter(pk=st.pk).update(upto=p.id, read_at=p.created_at)
-        for fn in HOOKS:
-            fn(p)
-        notify(room, p, exclude={v.person.id})
+    try:
+        with transaction.atomic():
+            p = Post.objects.create(room=room, author=v.person, body=body, reply_to=reply, client_key=client_key,
+                                    mentions=_mentions(room, mentions, body), is_test=room.is_test)
+            for name, ctype, data in files:
+                PostAttachment.objects.create(post=p, filename=(name or "file")[:300],
+                                              content_type=(ctype or "application/octet-stream")[:120], size=len(data),
+                                              data=data)
+            Room.objects.filter(pk=room.pk).update(last_post_id=p.id, last_post_at=p.created_at)
+            st, _ = RoomState.objects.get_or_create(room=room, person=v.person)
+            if st.upto < p.id:
+                RoomState.objects.filter(pk=st.pk).update(upto=p.id, read_at=p.created_at)
+            for fn in HOOKS:
+                fn(p)
+            notify(room, p, exclude={v.person.id})
+            change(room, "post", post_id=p.id)  # last: its lock is held to the commit
+    except IntegrityError:  # the same client_key sent twice at once (a retry while the first is on its way)
+        old = Post.objects.filter(room=room, client_key=client_key).first() if client_key else None
+        if old is None:
+            raise
+        return old, False
     track(v, "chat_post", room, files=len(files), reply=bool(reply))
     return p, True
 
@@ -614,6 +640,7 @@ def edit(v, p, body):
         PostEdit.objects.create(post=p, body=p.body, by=v.person.name[:150])
         p.body, p.edited_at = body, timezone.now()
         p.save(update_fields=["body", "edited_at"])
+        messenger_desk.on_post_changed(p)
         change(p.room, "edit", post_id=p.id)
     track(v, "chat_edit", p.room)
     return p
@@ -629,9 +656,11 @@ def delete(v, p, by_excon=""):
         who = v.person.name
     if p.deleted_at:
         return p
-    p.deleted_at, p.deleted_by = timezone.now(), who[:150]
-    p.save(update_fields=["deleted_at", "deleted_by"])
-    change(p.room, "edit", post_id=p.id)
+    with transaction.atomic():
+        p.deleted_at, p.deleted_by = timezone.now(), who[:150]
+        p.save(update_fields=["deleted_at", "deleted_by"])
+        messenger_desk.on_post_changed(p)
+        change(p.room, "edit", post_id=p.id)
     if not by_excon:
         track(v, "chat_delete", p.room)
     return p
@@ -702,7 +731,9 @@ def when(v, created, sim_at):
     return out
 
 
-def post_json(v, p, names, reads=None):
+def post_json(v, p, names, reads=None, start=0):
+    """start: the first post id the viewer may not read (joined_from): a reply to an earlier
+    post names it without quoting it."""
     key = post_key(p)
     deleted = bool(p.deleted_at)
     d = {"id": p.id, "room": p.room_id, "kind": p.kind, "by": key, "name": names.name(key) if key else "",
@@ -713,8 +744,11 @@ def post_json(v, p, names, reads=None):
     if p.reply_to_id and p.reply_to:
         r = p.reply_to
         rk = post_key(r)
-        d["reply"] = {"id": r.id, "name": names.name(rk), "body": "This message was deleted" if r.deleted_at and not
-                      v.sees_history else r.body[:140]}
+        if r.id <= (start or 0):  # from before they joined: not theirs to read
+            d["reply"] = {"id": r.id, "name": "", "body": "An earlier message"}
+        else:
+            d["reply"] = {"id": r.id, "name": names.name(rk), "body": "This message was deleted" if r.deleted_at and not
+                          v.sees_history else r.body[:140]}
     if not deleted or v.sees_history:
         d["files"] = [{"id": f.id, "name": f.filename, "size": f.size, "image": (f.content_type or "").startswith("image/"),
                        "url": f"{v.base}/f/{f.id}/"} for f in p.files.all()]
@@ -743,7 +777,8 @@ def _with(qs):
 def page(v, room, before=None, names=None):
     """The latest PAGE posts (before a post id), oldest first, and whether there are older ones."""
     names = names or Names(v)
-    qs = visible_posts(v, room)
+    start = joined_from(v, room)
+    qs = Post.objects.filter(room=room, id__gt=start) if start is not None else Post.objects.none()
     if before:
         qs = qs.filter(id__lt=before)
     got = list(_with(qs.order_by("-id"))[:PAGE + 1])
@@ -751,7 +786,7 @@ def page(v, room, before=None, names=None):
     got = got[:PAGE][::-1]
     names.load({post_key(p) for p in got if post_key(p)})
     reads = receipts(v, room)
-    return [post_json(v, p, names, reads) for p in got], more
+    return [post_json(v, p, names, reads, start) for p in got], more
 
 
 def receipts(v, room):
@@ -845,32 +880,41 @@ def poll(v, cursor, open_room=None):
     ids = room_ids(v)
     if v.mode != "excon":
         moved = RoomChange.objects.filter(id__gt=cursor, kind__in=("member", "room"))
-        if v.mode == "team" or moved.filter(Q(key__in=v.keys) | Q(room_id__in=ids)).exists():
+        # The desk has no keys of its own: a room a team opens with a persona is new to it too.
+        if (v.mode in ("team", "desk") and moved.exists()) or moved.filter(Q(key__in=v.keys) | Q(room_id__in=ids)).exists():
             ids = room_ids(v, fresh=True)
     qs = RoomChange.objects.filter(id__gt=cursor, id__lte=h)
     if ids is not None:
         qs = qs.filter(room_id__in=ids)
     changes = list(qs.order_by("id")[:CHANGES_MAX])
     new_c = changes[-1].id if len(changes) == CHANGES_MAX else h
-    rooms_changed = {c.room_id for c in changes if c.kind != "typing"}
+    # Someone else's read moves only the ticks ("seen" below), never the room list.
+    rooms_changed = {c.room_id for c in changes if c.kind != "typing" and (c.kind != "read" or c.key == v.key)}
     names = Names(v)
-    out = {"c": new_c, "rooms": _lister(v)(v, only=rooms_changed) if rooms_changed else [], "posts": [],
-           "typing": [], "unread": None}
+    out = {"c": new_c, "rooms": [], "posts": [], "typing": [], "unread": None}
+    if rooms_changed and (v.desk or v.readonly or not v.person):
+        # the desk, ExCon, a leader reading: their badge doesn't come from the list, so only the changed rooms
+        out["rooms"] = _lister(v)(v, only=rooms_changed)
+        out["unread"] = unread_total(v)
+    elif rooms_changed:  # a member: the whole list once, for the changed rooms and the badge
+        every = _lister(v)(v)
+        out["rooms"] = [r for r in every if r["id"] in rooms_changed]
+        out["unread"] = unread_total(v, every)
     if open_room is not None and open_room.id in (ids if ids is not None else {open_room.id}):
         pids = {c.post_id for c in changes if c.room_id == open_room.id and c.kind in ("post", "edit", "react")
                 and c.post_id}
         if pids:
-            got = list(_with(visible_posts(v, open_room).filter(id__in=pids)).order_by("id"))
+            start = joined_from(v, open_room)
+            got = [] if start is None else list(
+                _with(Post.objects.filter(room=open_room, id__gt=start, id__in=pids)).order_by("id"))
             names.load({post_key(p) for p in got if post_key(p)})
             reads = receipts(v, open_room)
-            out["posts"] = [post_json(v, p, names, reads) for p in got]
+            out["posts"] = [post_json(v, p, names, reads, start) for p in got]
         if any(c.room_id == open_room.id and c.kind == "read" for c in changes):
             out["seen"] = receipts(v, open_room)
         since = timezone.now() - timedelta(seconds=TYPING_SECONDS)
         out["typing"] = sorted({c.name for c in RoomChange.objects.filter(room=open_room, kind="typing", at__gte=since)
                                .exclude(key=v.key)})
-    if rooms_changed:
-        out["unread"] = unread_total(v)
     return out
 
 
@@ -880,13 +924,14 @@ def _lister(v):
     return lambda v, only=None: room_list(v, only=only)
 
 
-def unread_total(v):
-    """Rooms with unread posts (the app's badge); on the desk, the rooms needing attention."""
+def unread_total(v, rows=None):
+    """Rooms with unread posts (the app's badge); on the desk, the rooms needing attention.
+    rows: the viewer's whole room list, if the caller has it."""
     if v.desk:
         return messenger_desk.attention_count()
     if v.readonly or not v.person:
         return 0
-    return sum(1 for r in room_list(v) if r["unread"] and not r["muted"])
+    return sum(1 for r in (room_list(v) if rows is None else rows) if r["unread"] and not r["muted"])
 
 
 def unread_count(person):

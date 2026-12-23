@@ -20,7 +20,6 @@ from urllib.parse import urlencode, urlsplit
 
 from django.conf import settings
 from django.contrib.auth.views import redirect_to_login
-from django.core.cache import cache
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
@@ -34,6 +33,9 @@ ACCESS_HOURS = 8
 REFRESH_DAYS = 30
 CODE_MINUTES = 10
 REGISTER_PER_HOUR = 30  # per address
+MAX_UNCLAIMED = 200  # apps registered that nobody has signed in yet, in all
+UNCLAIMED_MINUTES = 24 * 60  # ... and how long one is kept: an app signs in when its user gets to it, and
+# few register again if their client id is gone (MAX_UNCLAIMED is what bounds the table)
 SCOPE = "websites"
 
 
@@ -107,12 +109,15 @@ def register(request):
         return _cors(HttpResponse(status=204))
     if request.method != "POST":
         return _error("invalid_request", "POST the client's metadata", 405)
-    ip = (request.META.get("HTTP_X_FORWARDED_FOR") or request.META.get("REMOTE_ADDR") or "").split(",")[0].strip()
-    key = f"oauth-reg:{ip}"
-    if cache.get(key, 0) >= REGISTER_PER_HOUR:
+    from . import throttle
+    ip = throttle.client_ip(request)
+    if throttle.blocked("oauth-reg", ip, REGISTER_PER_HOUR):
         return _error("invalid_request", "too many registrations from here: try again later", 429)
-    cache.set(key, cache.get(key, 0) + 1, 3600)
+    throttle.hit("oauth-reg", ip, 3600)
     prune()
+    # Registering needs no login, so what it may leave behind is capped whoever asks, from wherever.
+    if OAuthClient.objects.filter(tokens__isnull=True).count() >= MAX_UNCLAIMED:
+        return _error("invalid_request", "too many apps are waiting to be signed in: try again later", 429)
     try:
         meta = json.loads(request.body or b"{}")
     except ValueError:
@@ -150,17 +155,19 @@ def authorize(request):
             params["state"] = q["state"]
         return redirect(uri + ("&" if "?" in uri else "?") + urlencode(params))
 
+    # Anyone can register an app with any address to be sent back to, so nobody is sent there, not
+    # even with an error, before an ExCon login is signed in: this is no open redirect.
+    if not request.user.is_authenticated:
+        return redirect_to_login(request.get_full_path())
+    if not is_excon(request.user):
+        return render(request, "ops/oauth_error.html", {"why": "Only ExCon logins can let an app change the websites."},
+                      status=403)
     if q.get("response_type") != "code":
         return back(error="unsupported_response_type")
     if q.get("code_challenge_method") != "S256" or not 43 <= len(q.get("code_challenge", "")) <= 128:
         return back(error="invalid_request", error_description="PKCE with S256 is required")
     if q.get("resource") and q["resource"].rstrip("/") != resource().rstrip("/"):
         return back(error="invalid_target", error_description="this server signs in only for " + resource())
-    if not request.user.is_authenticated:
-        return redirect_to_login(request.get_full_path())
-    if not is_excon(request.user):
-        return render(request, "ops/oauth_error.html", {"why": "Only ExCon logins can let an app change the websites."},
-                      status=403)
     if request.method == "POST":
         if request.POST.get("allow") != "1":
             return back(error="access_denied")
@@ -235,7 +242,7 @@ def token(request):
 
 
 def prune():
-    """Codes over a day old, apps registered over a day ago that never got a token."""
-    day = timezone.now() - timedelta(days=1)
-    OAuthCode.objects.filter(expires_at__lt=day).delete()
-    OAuthClient.objects.filter(created_at__lt=day, tokens__isnull=True).delete()
+    """Codes over a day old, apps registered over an hour ago that never got a token."""
+    now = timezone.now()
+    OAuthCode.objects.filter(expires_at__lt=now - timedelta(days=1)).delete()
+    OAuthClient.objects.filter(created_at__lt=now - timedelta(minutes=UNCLAIMED_MINUTES), tokens__isnull=True).delete()

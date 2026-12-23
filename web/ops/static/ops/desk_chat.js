@@ -12,7 +12,8 @@
   const log = $("[data-cx-log]"), list = $("[data-cx-list]"), form = $("[data-cx-form]"), q = $("[data-cx-q]");
   const go = $("[data-cx-go]"), teamSel = $("[data-cx-team]");
   const pageThread = box.dataset.thread || "", pageTeam = box.dataset.team || "";
-  const csrf = () => (form.querySelector("[name=csrfmiddlewaretoken]") || {}).value || "";
+  // The cookie first: the page's own token is stale once another login was used in this browser.
+  const csrf = () => (document.cookie.match(/(?:^|; )csrftoken=([^;]+)/) || [])[1] || (form.querySelector("[name=csrfmiddlewaretoken]") || {}).value || "";
   const state = { chat: null, pinned: pageThread, persona: "", personaName: "", teams: [], loaded: false, timer: null };
   const KEY = "cx-chat", OPEN = "cx-open";
 
@@ -185,7 +186,9 @@
   async function poll(id) {
     try {
       const [r, j] = await get(`${base}turn/${id}/`);
-      if (!r.ok || !state.chat) return;
+      if (!state.chat) return;
+      // a struggling server: asked again, or the answer would never show
+      if (!r.ok) { if (r.status >= 500 || r.status === 429) state.timer = setTimeout(poll, 5000, id); return; }
       const i = state.chat.turns.findIndex((t) => t.id === id);
       if (i >= 0) state.chat.turns[i] = j.turn;
       render();
@@ -255,17 +258,23 @@
     const question = q.value.trim();
     if (!question || go.disabled) return;
     go.disabled = true;
-    if (!state.chat) {
-      const [r, j] = await post(base, scope());
-      if (!r.ok) { go.disabled = false; log.append(el("p", "cx-err", j.error || "Could not start a chat.")); return; }
-      state.chat = j.chat;
-      try { sessionStorage.setItem(KEY, j.chat.id); } catch (err) { /* private mode */ }
+    try {
+      if (!state.chat) {
+        const [r, j] = await post(base, scope());
+        if (!r.ok) { go.disabled = false; log.append(el("p", "cx-err", j.error || "Could not start a chat.")); return; }
+        state.chat = j.chat;
+        try { sessionStorage.setItem(KEY, j.chat.id); } catch (err) { /* private mode */ }
+      }
+      const [r, j] = await post(`${base}${state.chat.id}/ask/`, { question, ...scope() });
+      if (!r.ok) { go.disabled = false; log.append(el("p", "cx-err", j.error || "Could not ask.")); log.scrollTop = log.scrollHeight; return; }
+      q.value = "";
+      state.chat.turns = [...(state.chat.turns || []), j.turn];
+      render();
+    } catch (err) {  // no connection: the question stays in the box, and can be asked again
+      go.disabled = false;
+      log.append(el("p", "cx-err", "No connection: not asked. Try again."));
+      log.scrollTop = log.scrollHeight;
     }
-    const [r, j] = await post(`${base}${state.chat.id}/ask/`, { question, ...scope() });
-    if (!r.ok) { go.disabled = false; log.append(el("p", "cx-err", j.error || "Could not ask.")); log.scrollTop = log.scrollHeight; return; }
-    q.value = "";
-    state.chat.turns = [...(state.chat.turns || []), j.turn];
-    render();
   });
   q.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
 

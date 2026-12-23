@@ -13,8 +13,9 @@ from datetime import datetime, timedelta, timezone as dt_tz
 from email.utils import parseaddr
 
 from django.conf import settings
-from django.db import connection
-from django.db.models import Q
+from django.db import connection, transaction
+from django.db.models import F, Q
+from django.db.models.functions import Greatest
 from django.utils import timezone
 
 from . import conf, logins, mailer, notices, render, threads
@@ -187,6 +188,7 @@ def record_engagement(m, what, data, created_at=None):
     at = _when(click.get("timestamp") or created_at or data.get("created_at"))
     Event.objects.create(message=m, type=what, at=at, link=click.get("link"),
                          user_agent=(click.get("userAgent") or click.get("user_agent") or "")[:400] or None)
+    bump = {}
     if what in DELIVERY_STATES:
         # A late "delivered" must never hide a bounce.
         if not (m.delivery in ("bounced", "complained") and what in ("delivered", "delivery_delayed", "sent")):
@@ -194,14 +196,23 @@ def record_engagement(m, what, data, created_at=None):
         if what in ("bounced", "complained"):
             audit(f"email_{what}", f"{', '.join(m.to)}: {m.subject[:80]}")
     elif what == "opened":
-        m.open_count += 1
+        bump["open_count"] = F("open_count") + 1
         m.opened_at = min(m.opened_at, at) if m.opened_at else at
     elif what == "clicked":
-        m.click_count += 1
+        bump["click_count"] = F("click_count") + 1
         m.clicked_at = min(m.clicked_at, at) if m.clicked_at else at
         if not m.opened_at:  # a click proves an open, even with the tracking pixel blocked
-            m.opened_at, m.open_count = at, max(m.open_count, 1)
-    m.save(update_fields=["delivery", "delivery_at", "open_count", "opened_at", "click_count", "clicked_at"])
+            m.opened_at, bump["open_count"] = at, Greatest(F("open_count"), 1)
+    m.save(update_fields=["delivery", "delivery_at", "opened_at", "clicked_at"])
+    _bump(m, bump)
+
+
+def _bump(m, bump):
+    """The open / click counters, counted in the database (F): two people opening the same
+    message at once in two workers both count."""
+    if bump:
+        Message.objects.filter(pk=m.pk).update(**bump)
+        m.refresh_from_db(fields=list(bump))
 
 
 def record_read(mails, person, user_agent="", what="read", link=None):
@@ -213,35 +224,44 @@ def record_read(mails, person, user_agent="", what="read", link=None):
         if not m or m.kind not in ("live", "reply", "followup", "leader", "desk", "test", "oneoff"):
             continue
         Event.objects.create(message=m, type=what, at=now, person=person, link=link, user_agent=(user_agent or "")[:400] or None)
+        bump = {}
         if what == "read":
-            m.open_count += 1
+            bump["open_count"] = F("open_count") + 1
             m.opened_at = m.opened_at or now
-            m.save(update_fields=["open_count", "opened_at"])
         elif what == "preview":  # a file looked at in the page (ops/preview.py): the message was read
             if not m.opened_at:
-                m.opened_at, m.open_count = now, max(m.open_count, 1)
-                m.save(update_fields=["opened_at", "open_count"])
+                m.opened_at, bump["open_count"] = now, Greatest(F("open_count"), 1)
         else:
-            m.click_count += 1
+            bump["click_count"] = F("click_count") + 1
             m.clicked_at = m.clicked_at or now
             if not m.opened_at:
-                m.opened_at, m.open_count = now, max(m.open_count, 1)
-            m.save(update_fields=["click_count", "clicked_at", "opened_at", "open_count"])
+                m.opened_at, bump["open_count"] = now, Greatest(F("open_count"), 1)
+        m.save(update_fields=["opened_at", "clicked_at"])
+        _bump(m, bump)
+
+
+def _clean(value):
+    """Received text as the database takes it: no NUL bytes (Postgres refuses them in text and
+    JSON), in strings and in the lists and dicts of them (headers)."""
+    if isinstance(value, str):
+        return value.replace("\x00", "")
+    if isinstance(value, list):
+        return [_clean(v) for v in value]
+    if isinstance(value, dict):
+        return {_clean(k): _clean(v) for k, v in value.items()}
+    return value
 
 
 def _new_email(rid, data):
+    # Everything here is whatever a stranger sent: cut to the columns' lengths, or one odd
+    # address (a 40-character +tag, say) fails the insert and, with it, every catch-up after.
+    data = _clean(data)
     name, addr = _addr(data.get("from"))
     to, cc = list(data.get("to") or []), list(data.get("cc") or [])
     persona, token = persona_and_token(to + cc + list(data.get("received_for") or []))
-    created = data.get("created_at")
-    try:
-        received = datetime.fromisoformat(created.replace("Z", "+00:00")) if created else timezone.now()
-        if received.tzinfo is None:
-            received = received.replace(tzinfo=dt_tz.utc)
-    except ValueError:
-        received = timezone.now()
-    r = Response(channel="email", resend_id=rid, from_addr=addr, from_name=name, to=to, cc=cc,
-                 subject=data.get("subject") or "", persona=persona, reply_token=token, received_at=received)
+    r = Response(channel="email", resend_id=rid, from_addr=addr[:320], from_name=name[:200] if name else None,
+                 to=to, cc=cc, subject=data.get("subject") or "", persona=persona[:120] if persona else persona,
+                 reply_token=token[:20] if token else None, received_at=_when(data.get("created_at")))
     if _ours(addr) or is_auto_reply(r.subject) or persona == logins.FROM_LOCAL:
         # Our own all-Bcc emails arrive here too; so do out-of-office answers and answers to login emails.
         r.status = "ignored"
@@ -275,31 +295,46 @@ def _ignore_auto(r):
     NpcReply.objects.filter(response=r, status="queued").update(status="skipped", note="An automatic reply (out of office).")
 
 
+FETCHED = ["text", "html", "headers", "message_id_header", "subject", "fetched", "error"]
+
+
 def fetch(response_id):
+    """The content and files of a received email. Safe to run again, and twice at once (the
+    webhook's fetch and the scheduler's catch-up): the files are downloaded first, then saved
+    with the content in one transaction holding the Response's row, so a fetch that fails
+    part-way keeps nothing and a second one finds it fetched."""
     m_ = mailer.get()
     r = Response.objects.filter(pk=response_id).first()
     if not r or r.fetched or r.channel != "email":
         return
     try:
-        full = m_.get_received(r.resend_id)
+        full = _clean(m_.get_received(r.resend_id))
         r.text, r.html, r.headers = full.get("text"), full.get("html"), full.get("headers")
-        r.message_id_header = full.get("message_id")
+        r.message_id_header = (full.get("message_id") or "")[:400] or None
         r.subject = r.subject or full.get("subject") or ""
+        files = []
         for a in (m_.received_attachments(r.resend_id) if full.get("attachments") else []):
             size = int(a.get("size") or 0)
             data = m_.download(a["download_url"], MAX_ATTACHMENT) if size <= MAX_ATTACHMENT else None
-            ResponseAttachment.objects.create(response=r, filename=a.get("filename") or "attachment",
-                                              content_type=a.get("content_type") or "application/octet-stream",
-                                              size=size or len(data or b""), data=data)
-        r.fetched, r.error = True, None
-        if r.status != "ignored" and is_auto_reply(r.subject, r.headers):
-            _ignore_auto(r)
+            files.append(dict(filename=_clean(a.get("filename") or "attachment")[:300],
+                              content_type=_clean(a.get("content_type") or "application/octet-stream")[:120],
+                              size=size or len(data or b""), data=data))
+        auto = r.status != "ignored" and is_auto_reply(r.subject, r.headers)
+        with transaction.atomic():
+            if Response.objects.select_for_update().filter(pk=r.pk).values_list("fetched", flat=True).first():
+                return  # fetched meanwhile by the other one
+            r.attachments.all().delete()
+            for f in files:
+                ResponseAttachment.objects.create(response=r, **f)
+            if auto:
+                _ignore_auto(r)
+            r.fetched, r.error = True, None
+            # Only what the fetch filled in: ExCon may have matched or reviewed it in the meantime.
+            r.save(update_fields=FETCHED + (["status"] if r.status == "ignored" else []))
     except Exception as e:  # keep the row; Sync retries
         log.exception("fetch of received email failed")
-        r.error = f"{type(e).__name__}: {e}"
-    # Only what the fetch filled in: ExCon may have matched or reviewed it in the meantime.
-    r.save(update_fields=["text", "html", "headers", "message_id_header", "subject", "fetched", "error"]
-           + (["status"] if r.status == "ignored" else []))
+        r.fetched = False
+        Response.objects.filter(pk=r.pk, fetched=False).update(error=_clean(f"{type(e).__name__}: {e}")[:2000])
     if r.fetched:
         notices.reply(r)  # now with its opening words
         from . import calendar
@@ -364,13 +399,20 @@ def sync(limit=50, since=None):
         if since and _when(item.get("created_at")) < since:
             continue
         if rid and not Response.objects.filter(resend_id=rid).exists():
-            _new_email(rid, item)
-            added += 1
+            try:  # one email we can't take must not keep the others out
+                with transaction.atomic():
+                    _new_email(rid, item)
+                added += 1
+            except Exception:
+                log.exception("received email %s not recorded", rid)
     todo = list(Response.objects.filter(channel="email", fetched=False)
                 .exclude(received_at__gt=timezone.now() - timedelta(seconds=30))  # the webhook's own fetch
                 .values_list("id", flat=True))
     for rid in todo:
-        fetch(rid)
+        try:
+            fetch(rid)
+        except Exception:
+            log.exception("fetch of received email %s failed", rid)
     return added, len(todo)
 
 

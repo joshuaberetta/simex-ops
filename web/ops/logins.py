@@ -18,6 +18,7 @@ from django.utils import timezone
 
 from . import conf, mailer, render, signin
 from .models import Message, Person, audit
+from .people import ensure_account
 
 FROM_LOCAL = "exercise-control"  # answers to it (no reply-to set) are kept in Replies, ignored
 HIDDEN = "(only in the email sent)"
@@ -60,11 +61,14 @@ def subject(person):
 def send(person, note="", reply_to="", user=""):
     """Issue a new password for person's login (creating the login if need be) and email it,
     with the QR code, to their personal email. Returns an error message, or None when sent."""
-    from .views_excon import ensure_account
     err = problem(person)
     if err:
         return err
     addr = person.personal_email.strip()
+    # As it was, to put back if the email can't be sent: a new password nobody received would
+    # lock them out (their slip, QR code and signed-in devices stop working with the old one).
+    was = ((person.user.password, person.user.is_active, person.login_shared_at, person.login_shared_via)
+           if person.user else None)
     password = ensure_account(person, reset=True)
     person.refresh_from_db()
     link = signin.url(person.user) if signin.can_use(person.user) else ""
@@ -93,6 +97,9 @@ def send(person, note="", reply_to="", user=""):
         rid = mailer.get().send(payload, m.idem_key)
     except Exception as e:  # mailer.SendError, or anything else: the new password wasn't shared
         Message.objects.filter(pk=m.pk).update(status="failed", error=str(e)[:500])
+        if was:  # a login made just now for this email stays, unshared
+            type(person.user).objects.filter(pk=person.user.pk).update(password=was[0], is_active=was[1])
+            Person.objects.filter(pk=person.pk).update(login_shared_at=was[2], login_shared_via=was[3])
         audit("login_email_failed", f"{person.name} <{addr}>: {e}", user)
         return f"{person.name}: {e}"
     now = timezone.now()

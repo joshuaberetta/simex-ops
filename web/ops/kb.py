@@ -143,7 +143,7 @@ def read_file(filename, data):
         elif e in docscan.TEXT or e in (".md", ".markdown"):
             text = data.decode("utf-8", errors="replace")
             if e in (".html", ".htm"):
-                text = re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style).*?</\1>", " ", text))
+                text = docscan.strip_html(text)
         else:
             raise LibraryError("Not a format read here (PDF, Word, PowerPoint, Excel, OpenDocument or text).")
     except LibraryError:

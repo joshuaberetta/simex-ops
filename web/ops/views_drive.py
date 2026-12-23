@@ -5,14 +5,14 @@ member's own and the team leader's are the same Drive; ExCon reads a team's at
 import re
 
 from django.contrib import messages
-from django.http import Http404, HttpResponse
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
-from django.utils.http import content_disposition_header
 from django.views.decorators.http import require_POST
 
-from . import drive, richtext
+from . import conf, drive
 from .access import excon_required
 from .models import DriveFile, DriveFolder, DriveVersion, Team
+from .views_files import file_response
 from .views_inbox import _ctx, mailbox_view, track
 
 
@@ -23,9 +23,17 @@ def _team(v):
     return team
 
 
+def _id(value):
+    """A posted or linked id, or a 404 for anything that isn't one."""
+    value = (value or "").strip()
+    if not value.isdigit() or len(value) > 15:
+        raise Http404
+    return int(value)
+
+
 def _folder(team, fid):
     try:
-        return drive.folder_of(team, fid)
+        return drive.folder_of(team, _id(fid) if fid else None)
     except drive.DriveError:
         raise Http404
 
@@ -94,13 +102,7 @@ def download(request, v, vid):
     data = d.content()
     if data is None:
         raise Http404
-    shown = richtext.image_type(data) if request.GET.get("inline") else None
-    resp = HttpResponse(data, content_type=shown or "application/octet-stream")
-    resp["Content-Disposition"] = content_disposition_header(not shown, name)
-    resp["X-Content-Type-Options"] = "nosniff"
-    resp["Content-Security-Policy"] = "default-src 'none'; sandbox"
-    resp["Cache-Control"] = "private, max-age=86400"  # a version never changes
-    return resp
+    return file_response(request, data, name, strict=False)  # a version never changes: kept a day
 
 
 @mailbox_view
@@ -123,10 +125,15 @@ def act(request, v):
             back = f"{v.base}/drive/?folder={new.id}"
         elif op == "upload":
             folder = _folder(team, P.get("folder"))
-            target = get_object_or_404(DriveFile, pk=P["file"], team=team) if P.get("file") else None
-            ups = [(f.name, f.content_type, f.read()) for f in request.FILES.getlist("files")]
-            if not ups:
+            target = get_object_or_404(DriveFile, pk=_id(P["file"]), team=team) if P.get("file") else None
+            posted = request.FILES.getlist("files")
+            if not posted:
                 raise drive.DriveError("Choose a file to upload.")
+            limit = conf.upload_limit()
+            for f in posted:  # before any of it is read
+                if (f.size or 0) > limit:
+                    raise drive.DriveError(f"“{f.name}” is over {limit // (1024 * 1024)} MB.")
+            ups = [(f.name, f.content_type, f.read()) for f in posted]
             done = drive.upload(v, target.folder if target else folder, ups, P.get("note", ""), target=target)
             track(v, "drive_upload", [], files=[f.id for f, _ in done], new=sum(1 for _, n in done if n))
             versions = [f.name for f, n in done if not n]
@@ -134,7 +141,7 @@ def act(request, v):
                              + (f" (a new version of {', '.join(versions)})" if versions else "") + ".")
         elif op in ("rename", "trash", "restore", "move", "product"):
             kind = P.get("kind", "file")
-            obj = get_object_or_404(DriveFolder if kind == "folder" else DriveFile, pk=P.get("id"), team=team)
+            obj = get_object_or_404(DriveFolder if kind == "folder" else DriveFile, pk=_id(P.get("id")), team=team)
             if op == "rename":
                 drive.rename(v, obj, P.get("name"))
             elif op == "trash":
@@ -176,7 +183,7 @@ def excon_list(request):
     for t in Team.objects.order_by("is_test", "name"):
         u = drive.usage(t)
         rows.append({"team": t, **u})
-    products = (DriveFile.objects.filter(product=True, deleted_at__isnull=True).select_related("team", "product_by", "folder")
+    products = (drive.live_files().filter(product=True).select_related("team", "product_by", "folder")
                 .order_by("team__name", "-product_at"))
     return render(request, "ops/drive_excon.html", {"tab": "inboxes", "rows": rows, "products": products})
 

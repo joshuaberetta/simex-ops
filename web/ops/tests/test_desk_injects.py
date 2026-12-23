@@ -39,7 +39,7 @@ def test_desk_sees_what_is_coming_and_what_it_says(excon):
     assert got.status_code == 200 and got.content == b"%PDF"
     other = Inject.objects.exclude(pk=inj.pk).first()
     assert d.get(f"/inbox/desk/injects/{other.id}/files/{a.id}/").status_code == 404
-    assert d.get(f"/inbox/desk/injects/?show=sent").content.decode().count("Update for {team_name}") == 0
+    assert d.get("/inbox/desk/injects/?show=sent").content.decode().count("Update for {team_name}") == 0
 
 
 def test_sent_injects_link_to_the_desk_conversation(excon):

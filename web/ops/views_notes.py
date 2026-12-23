@@ -14,7 +14,7 @@ from django.utils import timezone
 from . import mail_notes
 from .access import desk_of, excon_required, leader_of, leader_required, login_required_any
 from .models import MailNote, Team
-from .views_inbox import DESK, Viewer, _desk_page, box_theme, desk_tabs, leader_tabs
+from .views_inbox import DESK, Viewer, _desk_page, _id, box_theme, desk_tabs, leader_tabs, stub_js
 
 LIST_MAX = 500  # rows on a list page (the CSV has them all)
 
@@ -66,7 +66,7 @@ def thread_notes(request, v, acc, thread):
     P, act = request.POST, request.POST.get("act", "")
     team_id, owner_id = (v.team.id if v.team else None), (v.owner.id if v.owner else None)
     if act == "add":
-        mail = get_object_or_404(v.mails().exclude(folder="drafts"), pk=P.get("mail") or 0, thread=thread)
+        mail = get_object_or_404(v.mails().exclude(folder="drafts"), pk=_id(P.get("mail")), thread=thread)
         body = (P.get("body") or "").replace("\r\n", "\n").strip()
         if not body:
             return _answer(request, v, acc, thread, "Write the note first.")
@@ -74,7 +74,7 @@ def thread_notes(request, v, acc, thread):
                                 about_team_id=mail.desk_team_id if team_id is None else team_id, user=request.user,
                                 author_name=mail_notes.author_name(request.user), body=body[:mail_notes.NOTE_MAX])
     elif act in ("edit", "delete"):
-        note = get_object_or_404(MailNote, pk=P.get("note") or 0, scope__in=acc.read, team_id=team_id, owner_id=owner_id,
+        note = get_object_or_404(MailNote, pk=_id(P.get("note")), scope__in=acc.read, team_id=team_id, owner_id=owner_id,
                                  thread=thread)
         if act == "delete":
             if not acc.can_delete(note):
@@ -145,11 +145,6 @@ def _rows(request, who, f, team=None):
     return rows
 
 
-def _mail_js(base):
-    return {"base": base, "readonly": True, "book": [], "team": "", "leader": False, "folder": "", "unread": 0,
-            "vapid": "", "pushBase": base, "labels": []}
-
-
 @_desk_page
 def desk_notes(request):
     """The persona desk's Notes tab: every note written on the desk, with SimexOS AI's
@@ -161,8 +156,7 @@ def desk_notes(request):
     out = _export(request, rows, "desk-notes", "Persona desk: notes on the mail")
     if out:
         return out
-    js = _mail_js("/inbox/desk")
-    js["team"] = DESK["name"]
+    js = stub_js("/inbox/desk", DESK["name"])
     return render(request, "ops/mail/notes.html", {
         "team": DESK, "me": person, "base": "/inbox/desk", "readonly": True, "v": None, "back_url": "/inbox/desk/",
         "desk_tabs": desk_tabs(person, "notes", request.user),
@@ -182,8 +176,7 @@ def leader_notes(request):
     out = _export(request, rows, f"{team.code}-notes", f"{team.name}: notes on the mail")
     if out:
         return out
-    js = _mail_js("/inbox")
-    js.update(team=team.name, leader=True)
+    js = stub_js("/inbox", team.name, leader=True)
     tabs = leader_tabs(lead, "notes")
     return render(request, "ops/mail/notes.html", {
         "team": team, "me": lead, "base": "/inbox", "readonly": True, "leader_tabs": tabs,

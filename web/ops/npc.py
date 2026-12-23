@@ -4,7 +4,7 @@ A team writes to a persona with an enabled NpcProfile (in SimexOS Mail or by ema
 an NpcReply is queued, due after a delay drawn from the persona's timing (or never, if it
 draws no answer). When it is due, the scheduler worker's AI loop (tick, never a request)
 has the deep model write the answer from the persona's profile, the conversation, what the
-persona said to the team before and the injects the teams have; it goes out through
+persona said to the team before and the injects that team has had; it goes out through
 delivery.answer (Message kind reply, npc=True, idempotency key npc-<id>), or waits for ExCon
 if the persona doesn't send on its own. Further messages in the same conversation while
 it is queued move it on to the latest: one answer to all of them.
@@ -51,6 +51,7 @@ LIMIT = 3  # answers written per pass
 MAX_ATTEMPTS = 3
 RETRY_AFTER = timedelta(minutes=2)
 STALE = timedelta(seconds=(ai.RETRIES + 1) * ai.TIMEOUT + 60)  # "writing" longer: the worker restarted
+OVERDUE = timedelta(minutes=10)  # an answer still not written this long after it was due: a person's (desk.states, tick)
 FLAGS = {
     "outside_knowledge": "Asked for something it doesn't know",
     "out_of_role": "The team stepped out of the exercise",
@@ -182,6 +183,29 @@ def _moved_on(q, who):
         fields += ["status", "note"]
     q.save(update_fields=fields)
 
+
+def _superseded(jobs):
+    """A new answer is queued for the conversation: its older ones that waited on a person (held
+    or failed) answer an earlier message, so they go (the new one answers them all)."""
+    return jobs.filter(status__in=("held", "failed")).update(
+        status="skipped", note="Superseded: the conversation moved on, a new answer is queued.", updated_at=timezone.now())
+
+
+def response_grew(r):
+    """A chat turn got another post (messenger_desk.on_team_post: the same Response, longer): the
+    answer drafted for it no longer answers it all, so SimexOS AI writes it again; one a person
+    edited is held for them, as in _moved_on."""
+    for q in NpcReply.objects.filter(response=r, status__in=WAITING):
+        if q.edited_by:
+            if q.status == "queued":
+                NpcReply.objects.filter(pk=q.pk, status="queued").update(
+                    status="held", updated_at=timezone.now(),
+                    note=f"{r.team.name if r.team_id else 'The team'} wrote again after {q.edited_by} edited "
+                         "this answer: check it before sending."[:300])
+        else:
+            NpcReply.objects.filter(pk=q.pk, status__in=WAITING).update(draft_for=None)
+
+
 def on_response(r):
     """A team's message to a persona (inbound.from_mail, inbound._new_email). If the persona is
     an enabled AI persona for that team, queue its answer, or let the one already queued for
@@ -201,6 +225,8 @@ def on_response(r):
             q.response = r
             _moved_on(q, r.team.name if r.team_id else "The team")
             return q
+        if not ai.enabled():  # nothing would write a new one: the persona desk answers (Needs attention)
+            return None
         minutes = draw_minutes(p)
         if minutes is None:
             return NpcReply.objects.create(npc=p, team_id=r.team_id, response=r, thread_key=key, status="skipped",
@@ -209,6 +235,7 @@ def on_response(r):
             lo, hi = chat_minutes()
             minutes = lo + RNG.random() * (hi - lo)
         due = office_hours(p, days.add_open(timezone.now(), minutes * 60))  # working time only (exercise days)
+        _superseded(NpcReply.objects.filter(npc=p, team_id=r.team_id, thread_key=key))
         return NpcReply.objects.create(npc=p, team_id=r.team_id, response=r, thread_key=key, due_at=due)
 
 
@@ -219,8 +246,8 @@ DEMO_CHAT_MINUTES = (0.05, 0.15)  # the public demo: 3 to 9 seconds, near instan
 
 
 def chat_minutes():
-    from django.conf import settings
     return DEMO_CHAT_MINUTES if settings.DEMO_MODE else CHAT_MINUTES
+
 
 PP_AI_TURNS = 3  # AI personas answering each other: at most this many in a row in one conversation
 
@@ -242,7 +269,7 @@ def on_persona_mail(mail, m, sender, to, teams):
     sender, everyone else in copy), with its timing; one already queued in the conversation answers
     this one too. AI personas answering each other stop after PP_AI_TURNS in a row. With teams in
     copy, only while the AI personas' scope (Settings) covers them all."""
-    if not active() or (teams and not all(in_scope(t) for t in teams)):
+    if not active() or not ai.enabled() or (teams and not all(in_scope(t) for t in teams)):
         return []
     if m.npc and ai_run(mail.thread) >= PP_AI_TURNS:
         return []
@@ -266,6 +293,7 @@ def on_persona_mail(mail, m, sender, to, teams):
                                                    note="Its timing drew no answer this time."))
                 continue
             due = office_hours(p, days.add_open(timezone.now(), minutes * 60))  # working time only (exercise days)
+            _superseded(NpcReply.objects.filter(npc=p, thread_key=key))
             out.append(NpcReply.objects.create(npc=p, mail=mail, thread_key=key, due_at=due))
     return out
 
@@ -293,15 +321,16 @@ def write_persona(job):
     rec = mail.recipients or {}
     frm, _ = rnd.sender_by_local((rec.get("from") or "p:")[2:])
     writer = (frm.display_name or frm.local_part) if frm else (mail.from_name or mail.from_addr)
-    teams = [t.name for t in Team.objects.filter(id__in=[int(k[2:]) for k in rec.get("cc", []) + rec.get("to", [])
-                                                        if k.startswith("t:") and k[2:].isdigit()])]
+    copied = list(Team.objects.filter(id__in=[int(k[2:]) for k in rec.get("cc", []) + rec.get("to", [])
+                                              if k.startswith("t:") and k[2:].isdigit()]))
+    teams = [t.name for t in copied]
     who = (f"This time it is not a team: {writer}, another persona (a partner organisation, a colleague or a "
            "contact), wrote to you. Answer them as your character would answer that person"
            + (f"; {', '.join(teams)} {'is' if len(teams) == 1 else 'are'} in copy and will read your answer, so "
               "write knowing the UNDAC team reads it." if teams else ", person to person: no team reads it."))
     parts = [ai.scenario_clock(), who, "The conversation, oldest first:", persona_conversation(mail),
              f"Write your answer to {writer}'s latest message, after your last one."]
-    content = [context(p), {"type": "text", "text": "\n\n".join(parts)}]
+    content = [context(p, copied or None), {"type": "text", "text": "\n\n".join(parts)}]
     return ai.call("npc", f"n{job.id}", "deep", ai.system("npc"), content, NPC_SCHEMA, "medium", 4000)
 
 
@@ -388,25 +417,57 @@ def tick(limit=LIMIT):
         delivery.deliver(left)
     n = 0
     queued = NpcReply.objects.filter(status="queued").exclude(response__channel="email", response__fetched=False)
-    if ai.enabled():
+    why = "SimexOS AI is switched off." if not ai.enabled() else ""
+    if not why:
         drafts = (queued.exclude(CURRENT).exclude(error__isnull=False, updated_at__gt=now - RETRY_AFTER)
                   .order_by("due_at"))
         for job in drafts[:limit]:
-            if not ai.under_cap("npc"):
+            why = ai.refused("npc")
+            if why:
                 break
             if not NpcReply.objects.filter(pk=job.pk, status="queued").update(
                     status="writing", attempts=F("attempts") + 1, updated_at=now):
                 continue
             n += 1
-            draft(job.pk)
+            try:
+                draft(job.pk)
+            except Exception as e:  # one answer's trouble never stops the others
+                _crashed(job.pk, e)
+    if why:  # nothing can be written: what is overdue is a person's to answer, and they hear of it
+        for job in (queued.exclude(CURRENT).filter(due_at__lt=now - OVERDUE)
+                    .select_related("npc__sender", "team", "response", "mail")[:50]):
+            if NpcReply.objects.filter(pk=job.pk, status="queued").update(
+                    status="failed", error=f"Not written: {why} Answer it yourself."[:500], updated_at=timezone.now()):
+                job.refresh_from_db()
+                notices.npc(job)
     if days.closed():  # outside the exercise day's hours (ops/days.py): drafted, sent at the next opening
         return n
     for job in queued.filter(CURRENT, due_at__lte=timezone.now()).order_by("due_at")[:limit * 4]:
         if not NpcReply.objects.filter(pk=job.pk, status="queued").update(status="writing", updated_at=timezone.now()):
             continue
         n += 1
-        release(job.pk)
+        try:
+            release(job.pk)
+        except Exception as e:
+            _crashed(job.pk, e, count=True)
     return n
+
+
+def _crashed(job_id, e, count=False):
+    """draft or release raised outside its own handling: the job is tried again after RETRY_AFTER
+    (error set), and fails for a person after MAX_ATTEMPTS; the pass goes on to the next one."""
+    log.exception("AI persona answer %s: %s", job_id, e)
+    error = f"{type(e).__name__}: {e}"[:500]
+    if count:
+        NpcReply.objects.filter(pk=job_id, status="writing").update(attempts=F("attempts") + 1)
+    if NpcReply.objects.filter(pk=job_id, status="writing", attempts__gte=MAX_ATTEMPTS).update(
+            status="failed", error=error, updated_at=timezone.now()):
+        try:
+            notices.npc(NpcReply.objects.select_related("npc__sender", "team", "response", "mail").get(pk=job_id))
+        except Exception:
+            log.exception("AI persona answer %s: notice failed", job_id)
+    else:
+        NpcReply.objects.filter(pk=job_id, status="writing").update(status="queued", error=error, updated_at=timezone.now())
 
 
 def _gone(job):
@@ -426,6 +487,7 @@ def draft(job_id):
     if _gone(job):
         return job
     upto = trigger(job)
+    read = job.response.text if job.response_id else None  # a chat turn grows while it is open
     try:
         out, used = write_persona(job) if job.mail_id else write(job)
         body = (out.get("body") or "").strip()
@@ -443,7 +505,12 @@ def draft(job_id):
         return job
     out = {"shared": out.get("shared") or [], "flags": [f for f in out.get("flags") or [] if f in FLAGS],
            "note": out.get("note") or ""}
-    out.update(name_check(job, body))
+    try:
+        out.update(name_check(job, body))
+    except Exception:  # the check is advice: never lose the answer over it
+        log.exception("AI persona answer %s: name check failed", job.id)
+    if read is not None and Response.objects.filter(pk=job.response_id).exclude(text=read).exists():
+        upto = None  # the turn got another post while it was written: written again
     # Only if nobody acted on it meanwhile (a person cancelled it, took it over or sent their own).
     NpcReply.objects.filter(pk=job.pk, status="writing", edited_by="").update(
         status="queued", body=body, model=used, error=None, out=out, draft_for=upto, attempts=0, updated_at=timezone.now())
@@ -467,18 +534,47 @@ def release(job_id):
         if (job.out or {}).get("names_hold") and not approved:  # it names someone of another team
             job.status, job.note = "held", ("Held: it names someone who isn't in this team. Check the names, "
                                             "then send it.")
-            job.save()
+            _save(job, "note")
         elif job.npc.auto_send or approved:
             send(job)
         else:
             job.status, job.note = "held", "Waiting for a person to send it (this persona doesn't send on its own)."
-            job.save()
+            _save(job, "note")
     except Exception as e:
         log.exception("AI persona answer %s not sent", job.id)
         job.status, job.error = "failed", f"{type(e).__name__}: {e}"[:500]
-        job.save()
+        _save(job, "error")
     notices.npc(job)
     return job
+
+
+def _save(job, *fields):
+    """Save a claimed job's outcome: its status and these fields only, and only while it is still
+    claimed (writing), so a message that arrived meanwhile (response / mail moved on) or a person
+    who cancelled it is never overwritten. False if it was no longer claimed."""
+    job.updated_at = timezone.now()
+    names_ = ["status", "updated_at", *fields]
+    done = NpcReply.objects.filter(pk=job.pk, status="writing").update(**{
+        ("message_id" if f == "message" else f): (job.message_id if f == "message" else getattr(job, f)) for f in names_})
+    return bool(done)
+
+
+def _sent(job, m, user):
+    """The answer went as Message m: the job is sent, whatever happened to it meanwhile. If a later
+    message arrived in the conversation while it was going (the job moved on to it), the job
+    keeps the one it answered and a new job is queued for the later one."""
+    now = trigger(job)
+    job.message, job.status, job.error = m, "sent", None
+    job.note = "" if user == "npc" else f"Sent by {user}."
+    job.save(update_fields=["message", "status", "error", "note", "updated_at"])
+    fresh = NpcReply.objects.filter(pk=job.pk).values("response_id", "mail_id").first() or {}
+    later = fresh.get("mail_id") if job.mail_id else fresh.get("response_id")
+    if later and later != now:
+        NpcReply.objects.filter(pk=job.pk).update(response_id=job.response_id, mail_id=job.mail_id)
+        minutes = draw_minutes(job.npc) or RNG.uniform(*QUICK)
+        due = office_hours(job.npc, days.add_open(timezone.now(), minutes * 60))
+        NpcReply.objects.create(npc=job.npc, team_id=job.team_id, thread_key=job.thread_key, due_at=due,
+                                **({"mail_id": later} if job.mail_id else {"response_id": later}))
 
 
 def run(job_id):
@@ -539,15 +635,27 @@ def send_now(job, body, who, user=None):
     body = (body or "").strip() or job.body
     if not body:
         raise JobError("The answer is empty: wait for SimexOS AI's draft, or write it.")
+    if conf.flag("paused"):
+        raise JobError("Sending is paused (Settings): nothing was sent. Send it once sending is on again.")
     if body != job.body:
         job = edit(job, body, who)
     if not NpcReply.objects.filter(pk=job.pk, status__in=("queued", "held", "failed")).update(
             status="writing", updated_at=timezone.now()):
         raise JobError("That answer has moved on (sent, cancelled or being written): nothing changed.")
     job.refresh_from_db()
-    send(job, user=user or who)
+    try:
+        send(job, user=user or who)
+    except Exception as e:  # never left "writing": failed, for the person to try again or answer themselves
+        log.exception("AI persona answer %s not sent", job.id)
+        job.status, job.error = "failed", f"{type(e).__name__}: {e}"[:500]
+        _save(job, "error")
+        notices.npc(job)
+        raise JobError(f"Not sent: {job.error}")
     if job.status == "failed":
         raise JobError(job.error or "Not sent.")
+    if job.status != "sent":  # sending was paused meanwhile: its Message waits and goes when sending is on
+        # again, so the job stays queued (never back to held: the next tick finds the Message sent)
+        raise JobError("Sending is paused (Settings): it goes once sending is on again.")
     notices.npc(job)
     return job
 
@@ -562,11 +670,9 @@ def send(job, body=None, user="npc"):
             m = send_persona(job, user)
         except DeskError as e:
             job.status, job.error = "failed", f"Not sent: {e}"[:500]
-            job.save()
+            _save(job, "error")
             return None
-        job.message, job.status, job.error = m, "sent", None
-        job.note = "" if user == "npc" else f"Sent by {user}."
-        job.save()
+        _sent(job, m, user)
         return m
     key = f"npc-{job.id}"
     if job.response_id and job.response.channel == "chat":  # SimexOS Messenger: a post in the room, as the persona
@@ -580,11 +686,9 @@ def send(job, body=None, user="npc"):
                                           user=None)
         except messenger_desk.PersonaPostError as e:
             job.status, job.error = "failed", f"Not sent: {e}"[:500]
-            job.save()
+            _save(job, "error")
             return None
-        job.message, job.status, job.error = post.message, "sent", None
-        job.note = "" if user == "npc" else f"Sent by {user}."
-        job.save()
+        _sent(job, post.message, user)
         return post.message
     m = Message.objects.filter(Q(idem_key=key) | Q(idem_key__startswith=f"{key}-r")).order_by("-id").first()
     if m is None or m.status == "failed":  # trying again: a new key, so the provider doesn't replay the failure
@@ -593,13 +697,14 @@ def send(job, body=None, user="npc"):
     elif m.status == "pending":
         delivery.deliver([m])
     m.refresh_from_db()
-    job.message = m
     if m.status == "failed":
-        job.status, job.error = "failed", f"Not delivered: {m.error or 'unknown error'}"[:500]
+        job.message, job.status, job.error = m, "failed", f"Not delivered: {m.error or 'unknown error'}"[:500]
+        _save(job, "message", "error")
+    elif m.status == "pending":  # sending is paused: not sent yet; tick sends it (the same Message) once it is on
+        job.message, job.status = m, "queued"
+        _save(job, "message")
     else:
-        job.status, job.error = "sent", None
-        job.note = "" if user == "npc" else f"Sent by {user}."
-    job.save()
+        _sent(job, m, user)
     return m
 
 
@@ -701,21 +806,37 @@ def profile_block(p):
     ])
 
 
-def sent_injects_block():
-    """The injects the teams have received: the persona knows no more of the scenario."""
+def sent_injects_block(teams=None):
+    """The injects the teams have received: the persona knows no more of the scenario. With teams
+    (the team it answers, or those in copy), only what was delivered to them: teams get different
+    injects, and get them at different times, so an answer never tells one what only another has."""
     out = []
-    for i in Inject.objects.filter(status__in=["sent", "partial"]).order_by("sent_at", "seq"):
+    injects = Inject.objects.filter(status__in=["sent", "partial"]) if teams is None else Inject.objects.all()
+    if teams is not None:
+        teams = list(teams)
+        kinds = ["live", "followup"] + (["test", "oneoff"] if any(t.is_test for t in teams) else [])
+        from . import report
+        everyone = list(Inject.objects.only("id", "delivery", "team_ids"))
+        for t in teams:  # several teams in copy of persona mail: only what every one of them has
+            bcc = [i.id for i in everyone if report.reaches(i, t)]  # one email to all (Bcc) names no team
+            got = (Message.objects.filter(kind__in=kinds, status="sent", inject__isnull=False)
+                   .filter(Q(team=t) | Q(inbox_team=t) | Q(person__team=t)
+                           | Q(team=None, inbox_team=None, person=None, inject_id__in=bcc))
+                   .exclude(inbox_owner__role="tl").values("inject_id"))  # as kb.delivered: never the leaders' copies
+            injects = injects.filter(id__in=got)
+    for i in injects.order_by("sent_at", "seq"):
         body = (i.body or "").strip()
         if len(body) > ai.INJECT_CHARS:
             body = body[:ai.INJECT_CHARS] + " […]"
         out.append(f"### {i.mel_id} sent {ai._local(i.sent_at)} | scenario {i.scenario_dt or '?'} | from "
                    f"{i.from_name or ''} <{i.sender_local or '?'}>\nSubject: {i.subject or ''}\n{body}")
     text = "\n\n".join(out) or "(none yet)"
-    return "The injects the teams have received, in order:\n\n" + text[:ai.INJECTS_BUDGET]
+    whose = "the teams have" if teams is None else "this team has" if len(teams) == 1 else "these teams have"
+    return f"The injects {whose} received, in order:\n\n" + text[:ai.INJECTS_BUDGET]
 
 
-def context(p):
-    return ai._cached(profile_block(p) + "\n\n" + ai.personas_block() + "\n\n" + sent_injects_block())
+def context(p, teams=None):
+    return ai._cached(profile_block(p) + "\n\n" + ai.personas_block() + "\n\n" + sent_injects_block(teams))
 
 
 def conversation_text(r, local):
@@ -768,7 +889,7 @@ def write(job):
     if r.channel == "chat":
         parts.append("This is a chat in SimexOS Messenger, like WhatsApp: answer as you would in a chat, short and "
                      "direct, a few sentences at most, no greeting line, no sign-off, no subject.")
-    content = [context(p), {"type": "text", "text": "\n\n".join(x for x in parts if x)}]
+    content = [context(p, [r.team]), {"type": "text", "text": "\n\n".join(x for x in parts if x)}]
     return ai.call("npc", f"n{job.id}", "deep", ai.system("npc"), content, NPC_SCHEMA, "medium", 4000)
 
 

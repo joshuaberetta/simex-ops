@@ -22,7 +22,7 @@ from .views_ai import ai_status
 from .views_excon import _int, _num, _u
 
 TEXT_MAX = 20_000
-OPEN = ["queued", "writing", "held", "failed"]
+OPEN = list(npc.OPEN)
 
 
 def _jobs(qs):

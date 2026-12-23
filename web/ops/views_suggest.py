@@ -74,7 +74,7 @@ def suggestion(request):
         return JsonResponse({"error": "AI analysis is off (Settings → AI analysis)."}, status=400)
     if not ai.under_cap("suggest"):
         return JsonResponse({"error": ai.refused("suggest")}, status=400)
-    running = ReplySuggestion.objects.filter(response=r, status="running").first()
+    running = suggest.supersede(r, _who(request))  # someone else's, still being written: that one is shown
     s = running or suggest.start(r, thread, (src.get("prompt") or "").strip(), _who(request))
     if not running:
         audit("suggest", f"#{s.id} reply {r.id}", _who(request))

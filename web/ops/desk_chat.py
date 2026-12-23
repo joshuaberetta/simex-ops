@@ -27,6 +27,7 @@ Runs on request in a thread of the web process, the deep model; each call an AiC
 import difflib
 import logging
 import re
+from datetime import timedelta
 
 from django.db.models import Q
 from django.utils import timezone
@@ -949,8 +950,20 @@ def _thread(tid):
 
 
 def expire():
-    DeskChatTurn.objects.filter(status="running", created_at__lt=timezone.now() - STALE).update(
-        status="failed", error="Interrupted (the app restarted). Ask again.")
+    return suggest.expire_running(DeskChatTurn.objects.filter(status="running"), "chat", "c")
+
+
+PATIENCE = timedelta(minutes=2)  # a question this young is still being answered: the next one waits
+
+
+def supersede(user, now=None):
+    """user asks a new question: a turn of theirs running for longer than PATIENCE is given up (if
+    its thread died it would hold their chat until it expired). Returns a younger one still
+    running, which the new question must wait for, or None."""
+    now = now or timezone.now()
+    DeskChatTurn.objects.filter(chat__user=user, status="running", created_at__lt=now - PATIENCE).update(
+        status="failed", error="Stopped: you asked another question.")
+    return running(user)
 
 
 def running(user):

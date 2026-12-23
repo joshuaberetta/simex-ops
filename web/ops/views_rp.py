@@ -13,7 +13,6 @@ from django.views.decorators.http import require_POST
 from . import conf, push, roleplay, signin
 from .access import rp_required
 from .models import RP_STATUSES, PushSubscription, RolePlay, RolePlayFile, RolePlaySeen, RolePlaySlot
-from .views_inbox import PUSH_HOSTS
 
 
 def _seen(person):
@@ -116,8 +115,7 @@ def push_subscribe(request):
     """Save (or with "off", remove) this device's push subscription for the role player."""
     P = request.POST
     endpoint = (P.get("endpoint") or "").strip()
-    host = endpoint.split("://", 1)[-1].split("/")[0].lower()
-    if not endpoint.startswith("https://") or not any(host == h.lstrip(".") or host.endswith(h) for h in PUSH_HOSTS):
+    if not push.endpoint_ok(endpoint):
         return JsonResponse({"error": "Unknown push service."}, status=400)
     if P.get("off"):
         PushSubscription.objects.filter(endpoint=endpoint, person=request.rp_person).delete()

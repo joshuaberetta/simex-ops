@@ -105,7 +105,9 @@
         } catch (e) { break; }  // still offline: the rest waits, in order
         if (signedOut(r)) { needSignIn = true; break; }
         needSignIn = false;
-        if (r.status >= 500) break;  // the server is struggling: try again later
+        // The server is struggling, or still sending this very message (its first try is on its
+        // way there): try again later, nothing dropped.
+        if (r.status >= 500 || r.status === 409 || r.status === 408 || r.status === 429) break;
         if (item.kind === "send") {
           const j = await r.json().catch(() => ({}));
           if (r.ok && j.ok) { await del(item.id); sent.push(item); }
@@ -203,7 +205,9 @@
     const w = navigator.serviceWorker.controller || (reg && (reg.active || reg.waiting || reg.installing));
     if (w) w.postMessage(msg);
   };
-  tell({ type: "hello", uid: CFG.uid, offline: true });
+  // home: this mailbox's first page, for the worker to open when /inbox/ itself only redirects there
+  // (a member's own mailbox in single-mailbox mode, the desk); said by a list page of one's own.
+  tell({ type: "hello", uid: CFG.uid, offline: true, home: !CFG.readonly && $("[data-bulk]") ? `${CFG.base}/` : "" });
   // Another login's Outbox on this browser can't be sent from here: it goes.
   tx("readonly", (s) => req(s.getAll())).then(async (items) => { for (const i of items) if (i.uid !== CFG.uid) await del(i.id); }).catch(() => null);
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => null);  // not to be evicted
@@ -249,6 +253,22 @@
     if (items.length) tell({ type: "prefetch", items: items.slice(0, 80), files: good });
   }
   setTimeout(saveAhead, 2500);  // after the page has settled
+
+  // An attachment, offline or on a copy from the device: a click on a download link doesn't go
+  // through the service worker in every browser (Chrome's downloads pass it by), so the file kept
+  // on the device is fetched here (which does) and handed over as a download. Before preview.js:
+  // a preview isn't kept, the file is.
+  document.addEventListener("click", async (e) => {
+    const a = e.target.closest && e.target.closest("a.gm-file[download]");
+    if (!a || (navigator.onLine && !api.isCopy) || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault(); e.stopPropagation();
+    const r = await fetch(a.href, { credentials: "same-origin" }).catch(() => null);
+    if (!r || !r.ok) { if (api.snack) api.snack("You're offline, and this file isn't saved on this device."); return; }
+    const url = URL.createObjectURL(await r.blob()), x = document.createElement("a");
+    x.href = url; x.download = (($(".gm-file-name", a) || {}).textContent || "file").trim();
+    document.body.appendChild(x); x.click(); x.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }, true);
 
   // Messenger's messages still to go on this device (messenger.js), asked about on sign-out too.
   const chatWaiting = () => new Promise((resolve) => {

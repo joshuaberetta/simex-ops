@@ -12,15 +12,14 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.utils.http import content_disposition_header
 from django.views.decorators.http import require_POST
 
-from . import conf, demo, push, richtext, signin
+from . import conf, demo, push, signin
 from . import messenger as mx
 from . import messenger_desk
 from .access import desk_of, excon_required, is_excon, leader_of, leader_required, login_required_any, participant_of, rp_of
 from .models import Post, PostAttachment, PushSubscription, Room, Team
-from .views_inbox import PUSH_HOSTS
+from .views_files import file_response
 
 
 def _fetch(request):
@@ -130,7 +129,7 @@ def _posts(request, v, rid):
         st = room.states.filter(person=v.person).first()
         out["room"].update(muted=bool(st and st.muted), pinned=bool(st and st.pinned))
     if v.desk:  # the personas it can post as, and the desk's state of the room
-        from . import messenger_desk as md
+        md = messenger_desk
         st = md.states([room.id], request.user).get(room.id, {})
         out["room"].update(personas=md.persona_names(room), section=st.get("section"), owner=st.get("owner", ""),
                            mine=st.get("mine", False), npc=st.get("npc"), admin=False,
@@ -148,6 +147,8 @@ def _addressed(room):
 
 def _poll(request, v):
     c = int(request.GET["c"]) if (request.GET.get("c") or "").isdigit() else 0
+    if c and c >= mx.head():  # nothing new (most polls): answered before anything is read
+        return HttpResponse(status=204)
     rid = int(request.GET["r"]) if (request.GET.get("r") or "").isdigit() else None
     room = mx.get_room(v, rid) if rid else None
     out = mx.poll(v, c, room)
@@ -172,15 +173,8 @@ def _file(request, v, fid):
     data = a.content()
     if data is None:
         raise Http404
-    shown = richtext.image_type(data) if request.GET.get("inline") else None
-    if request.GET.get("inline") and not shown:
-        raise Http404
-    resp = HttpResponse(data, content_type=shown or "application/octet-stream")
-    resp["Content-Disposition"] = content_disposition_header(not shown, re.sub(r"[\r\n]+", " ", a.filename))
-    resp["X-Content-Type-Options"] = "nosniff"
-    resp["Content-Security-Policy"] = "default-src 'none'; sandbox"
-    resp["Cache-Control"] = "private, max-age=31536000, immutable"  # a posted file never changes
-    if not shown and not v.readonly and not v.desk:
+    resp = file_response(request, data, a.filename, max_age=31536000)  # a posted file never changes
+    if not request.GET.get("inline") and not v.readonly and not v.desk:
         mx.track(v, "chat_download", a.post.room, file=a.filename[:120])
     return resp
 
@@ -245,19 +239,31 @@ def new_room(request, v):
     return JsonResponse({"id": room.id})
 
 
+def _files(request):
+    """The files posted, read only once their sizes are known to fit (conf.upload_limit())."""
+    ups = request.FILES.getlist("files")[:10]
+    limit = conf.upload_limit()
+    if sum(f.size or 0 for f in ups) > limit:
+        raise mx.ChatError(f"Files can be {limit // (1024 * 1024)} MB in all.")
+    return [(f.name, f.content_type, f.read()) for f in ups]
+
+
 @chat_view()
 @require_POST
 def send(request, v, rid):
     room = _room(v, rid)
     P = request.POST
-    files = [(f.name, f.content_type, f.read()) for f in request.FILES.getlist("files")][:10]
+    try:
+        files = _files(request)
+    except mx.ChatError as e:
+        return _err(e)
     reply = int(P["reply_to"]) if (P.get("reply_to") or "").isdigit() else None
     try:
         p, _ = mx.post(v, room, P.get("body"), files, reply, P.getlist("mentions"), P.get("client_key", ""))
     except mx.ChatError as e:
         return _err(e)
     names = mx.Names(v)
-    return JsonResponse({"post": mx.post_json(v, p, names, {})})
+    return JsonResponse({"post": mx.post_json(v, p, names, {}, mx.joined_from(v, room))})
 
 
 @chat_view()
@@ -314,7 +320,7 @@ def post_action(request, v, pid, act):
     except mx.ChatError as e:
         return _err(e)
     p = Post.objects.get(pk=p.pk)
-    return JsonResponse({"post": mx.post_json(v, p, mx.Names(v), mx.receipts(v, p.room))})
+    return JsonResponse({"post": mx.post_json(v, p, mx.Names(v), mx.receipts(v, p.room), mx.joined_from(v, p.room))})
 
 
 @chat_view()
@@ -322,8 +328,7 @@ def post_action(request, v, pid, act):
 def push_subscribe(request, v):
     P = request.POST
     endpoint = (P.get("endpoint") or "").strip()
-    host = endpoint.split("://", 1)[-1].split("/")[0].lower()
-    if not endpoint.startswith("https://") or not any(host == h.lstrip(".") or host.endswith(h) for h in PUSH_HOSTS):
+    if not push.endpoint_ok(endpoint):
         return _err("Unknown push service.")
     if P.get("off"):
         PushSubscription.objects.filter(endpoint=endpoint, person=v.person).delete()
@@ -340,7 +345,7 @@ def service_worker(request):
     """Messenger's service worker (scope /chat/): pushes, and the app's own files kept on the
     device (cache first: they are versioned by name), so it opens at once."""
     from django.templatetags.static import static
-    assets = [static(f) for f in ("ops/messenger.css", "ops/messenger.js", "ops/chat-192.png", "ops/apps.css",
+    assets = [static(f) for f in ("ops/messenger.css", "ops/messenger.js", "ops/accounts.js", "ops/chat-192.png", "ops/apps.css",
                                   "ops/whatsnew.css", "ops/whatsnew.js", "ops/apps.js", "ops/icons.svg")]
     import hashlib
     version = hashlib.sha1("|".join(assets).encode()).hexdigest()[:12]  # hashed names: a new release, a new cache
@@ -414,7 +419,7 @@ def desk_book(request, v):
 @chat_view("desk")
 @require_POST
 def desk_new(request, v):
-    from . import messenger_desk as md
+    md = messenger_desk
     try:
         room = md.open_room(v, (request.POST.get("persona") or "").strip().lower(), request.POST.get("key", ""),
                             user=request.user)
@@ -428,10 +433,13 @@ def desk_new(request, v):
 @require_POST
 def desk_send(request, v, rid):
     from . import desk
-    from . import messenger_desk as md
+    md = messenger_desk
     room = _room(v, rid)
     P = request.POST
-    files = [(f.name, f.content_type, f.read()) for f in request.FILES.getlist("files")][:10]
+    try:
+        files = _files(request)
+    except mx.ChatError as e:
+        return _err(e)
     reply = int(P["reply_to"]) if (P.get("reply_to") or "").isdigit() else None
     if not room.is_test and not conf.flag("live_armed") and not _team_wrote(room):
         return _err("Live sending isn't armed (Settings): only the Test team can be written to first.")
@@ -441,7 +449,7 @@ def desk_send(request, v, rid):
     except md.PersonaPostError as e:
         return _err(e)
     desk.mark([md.thread(room)], "take", request.user, desk.user_name(request.user)) if P.get("take") == "1" else None
-    return JsonResponse({"post": mx.post_json(v, p, mx.Names(v), {})})
+    return JsonResponse({"post": mx.post_json(v, p, mx.Names(v), {}, mx.joined_from(v, room))})
 
 
 def _team_wrote(room):
@@ -453,7 +461,7 @@ def _team_wrote(room):
 def desk_mark(request, v, rid):
     """take | release | done | reopen | watch | unwatch, through desk.mark (DeskConversation chat:<id>)."""
     from . import desk
-    from . import messenger_desk as md
+    md = messenger_desk
     room = _room(v, rid)
     act = request.POST.get("act", "")
     if act not in ("take", "release", "done", "reopen", "watch", "unwatch", "assign"):
@@ -563,11 +571,5 @@ def excon_file(request, fid):
     data = a.content()
     if data is None:
         raise Http404
-    shown = richtext.image_type(data) if request.GET.get("inline") else None
-    resp = HttpResponse(data, content_type=shown or "application/octet-stream")
-    resp["Content-Disposition"] = content_disposition_header(not shown, re.sub(r"[\r\n]+", " ", a.filename))
-    resp["X-Content-Type-Options"] = "nosniff"
-    resp["Content-Security-Policy"] = "default-src 'none'; sandbox"
-    resp["Cache-Control"] = "private, max-age=31536000, immutable"
-    return resp
+    return file_response(request, data, a.filename, max_age=31536000, strict=False)
 

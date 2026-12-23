@@ -38,6 +38,15 @@ def reports(request):
 @require_POST
 def reports_compile(request):
     kind = "test" if request.POST.get("kind") == "test" else "live"
+    report.expire()
+    why = ai.refused("report") if ai.enabled() else ""
+    if why:  # each team's write-up is a long call of the deep model: never past the cap
+        messages.error(request, why)
+        return redirect(f"/reports/?kind={kind}")
+    busy = Report.objects.filter(exercise__kind=kind, status__in=["queued", "running"]).first()
+    if busy:  # a second click: the same reports written (and paid for) twice
+        messages.error(request, "The reports are being written already: wait for them, or open that compile.")
+        return redirect(f"/reports/{busy.exercise_id}/")
     ex = report.start(kind, include_ai_written=request.POST.get("include_ai_written") == "1", user=_u(request))
     audit("reports_compile", f"#{ex.id} ({kind})", _u(request))
     return redirect(f"/reports/{ex.id}/")
@@ -83,6 +92,8 @@ def report_rewrite(request, rid):
         messages.error(request, "AI analysis is off (Settings).")
     elif rep.status in ("queued", "running"):
         messages.error(request, "It is being written already.")
+    elif ai.refused("report"):
+        messages.error(request, ai.refused("report"))
     else:
         report.rewrite(rep)
         audit("report_rewrite", f"#{rep.id}", _u(request))

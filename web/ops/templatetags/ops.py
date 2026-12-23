@@ -148,7 +148,7 @@ def fulldate(dt):
     return _fulldate(dt) if dt else ""
 
 
-# --- the simulation clock (ops/simclock.py): context "sim" from views_inbox.sim_context ------------
+# --- the simulation clock (ops/simclock.py): context "sim" from ops.context.sim ------------
 
 def _sim(context, m):
     """(sim on for this mail, show the real time too, the simulation time now)."""

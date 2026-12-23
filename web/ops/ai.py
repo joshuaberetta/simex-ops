@@ -1,6 +1,6 @@
 """Claude analysis of participants' replies, for ExCon only.
 
-Two readings, both run by the scheduler worker (ai_loop in run_scheduler), never in a request:
+Two readings, both run by the scheduler worker (a thread of run_scheduler), never in a request:
 - each reply, with the fast model (Claude Haiku 5.5): summary, sentiment and tone, quality,
   what the team asks for and commits to, flags, and an estimate of how likely the text is
   AI-written (ReplyAnalysis);
@@ -29,6 +29,7 @@ import logging
 import re
 import threading
 from datetime import timedelta
+from types import SimpleNamespace
 
 from django.conf import settings
 from django.db.models import F, Max, Sum
@@ -44,7 +45,8 @@ log = logging.getLogger("simex.ai")
 PROMPT_VERSION = 1
 # USD per million tokens (input, output): Anthropic list prices. Bedrock bills its own rates,
 # so costs here are estimates either way.
-PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.00, 10.00), "claude-opus-5-5": (4.00, 20.00)}
+PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.00, 10.00), "claude-opus-5-5": (4.00, 20.00),
+          "claude-sonnet-5-6": (2.00, 10.00), "claude-opus-5-6": (4.00, 20.00)}
 TONES = ["calm", "urgent", "stressed", "confused", "defensive", "assertive", "collaborative"]
 FLAGS = {
     "misread": "Misreads the inject",
@@ -284,9 +286,15 @@ def tool_stream(params, purpose, ref, on_text=None):
 
     def run(stream):
         with stream as s:
-            for text in s.text_stream:
-                on_text(text)
-            return s.get_final_message()
+            chars = 0
+            try:
+                for text in s.text_stream:
+                    chars += len(text)
+                    on_text(text)
+                return s.get_final_message()
+            except BaseException as e:  # stopped by the reader (on_text raised) or cut off: what was used is still billed
+                _spent_partial(s, model, purpose, ref, chars, e)
+                raise
 
     try:
         if provider() == "anthropic" and not _no_fallbacks:
@@ -317,6 +325,24 @@ def tool_stream(params, purpose, ref, on_text=None):
     if r.stop_reason == "refusal":
         raise AiError("The model declined to answer this.")
     return r, used
+
+
+def _spent_partial(s, model, purpose, ref, chars, why):
+    """An AiCall for a stream that never finished, from what it had counted so far (the input,
+    and the output estimated from the text written: the final count never came), so today's
+    spending includes it. Never raises."""
+    try:
+        snap = s.current_message_snapshot
+        u = snap.usage
+        usage = SimpleNamespace(input_tokens=u.input_tokens or 0, output_tokens=max(u.output_tokens or 0, chars // 3),
+                                cache_creation_input_tokens=getattr(u, "cache_creation_input_tokens", 0) or 0,
+                                cache_read_input_tokens=getattr(u, "cache_read_input_tokens", 0) or 0)
+        used = getattr(snap, "model", None) or model
+        AiCall.objects.create(purpose=purpose, ref=ref, model=used, ok=False, input_tokens=usage.input_tokens,
+                              output_tokens=usage.output_tokens, cache_read_tokens=usage.cache_read_input_tokens,
+                              cost_usd=cost(used, usage), error=f"not finished ({type(why).__name__})"[:2000])
+    except Exception:  # nothing received yet (no message_start): nothing was billed
+        pass
 
 
 def block_dict(b):
@@ -1045,16 +1071,8 @@ def start_summary(kind, user=""):
     rep = AiReport.objects.create(kind=kind, user=str(user or ""))
     if RUN_INLINE:
         return run_summary(rep.id)
-    threads.start(_summary_thread, rep.id)
+    threads.start(run_summary, rep.id)  # threads.start closes the thread's connection
     return rep
-
-
-def _summary_thread(report_id):
-    from django.db import connection
-    try:
-        run_summary(report_id)
-    finally:
-        connection.close()
 
 
 # --- drafting injects --------------------------------------------------------------------------
@@ -1278,16 +1296,8 @@ def start_draft(**kw):
     d = InjectDraft.objects.create(**kw)
     if RUN_INLINE:
         return run_draft(d.id)
-    threads.start(_draft_thread, d.id)
+    threads.start(run_draft, d.id)
     return d
-
-
-def _draft_thread(draft_id):
-    from django.db import connection
-    try:
-        run_draft(draft_id)
-    finally:
-        connection.close()
 
 
 INSTRUCTIONS = {

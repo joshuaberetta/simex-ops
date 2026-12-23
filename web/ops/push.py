@@ -14,6 +14,7 @@ import json
 import logging
 import queue
 import threading
+from urllib.parse import urlsplit
 from contextlib import contextmanager
 from contextvars import ContextVar
 
@@ -83,6 +84,25 @@ def _webpush(info, data):
         return r.status_code
     except WebPushException as e:
         return e.response.status_code if e.response is not None else 0
+
+
+# Push services the browsers use; the server only ever posts to these (no arbitrary URLs).
+PUSH_HOSTS = (".push.apple.com", "fcm.googleapis.com", ".push.services.mozilla.com", ".notify.windows.com")
+
+
+def endpoint_ok(endpoint):
+    """Whether endpoint is an https address of one of PUSH_HOSTS: the host as a browser (and the
+    push sender) reads it, with no user name and on the default port."""
+    try:
+        u = urlsplit(endpoint)
+        host, port = (u.hostname or "").lower(), u.port
+    except ValueError:
+        return False
+    if u.scheme != "https" or u.username is not None or u.password is not None or port not in (None, 443):
+        return False
+    if "\\" in endpoint or any(c.isspace() for c in endpoint):
+        return False
+    return any(host == h.lstrip(".") or host.endswith(h if h.startswith(".") else "." + h) for h in PUSH_HOSTS)
 
 
 def payload(mail):

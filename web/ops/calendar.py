@@ -27,6 +27,7 @@ mailboxes: teams never cross. Participant-facing only: nothing control-side is r
 
 import contextvars
 import copy
+import email.utils as email_utils
 import re
 import zlib
 from contextlib import contextmanager
@@ -281,9 +282,7 @@ def guest_entries(w, keys, lay):
     if bad:
         raise CalendarError("This calendar can't invite " + ", ".join(b.split(":", 1)[-1] for b in bad)
                             + ": only those its mailbox can write to.")
-    if w.leader_box or w.desk:
-        pass
-    elif not conf.flag("team_to_team") and any(e["kind"] == "team" and e["key"] != f"t:{w.team.id}" for e in entries):
+    if not (w.leader_box or w.desk) and not conf.flag("team_to_team") and any(e["kind"] == "team" and e["key"] != f"t:{w.team.id}" for e in entries):
         raise CalendarError("Other teams can't be invited (Settings: team-to-team messages are off).")
     out = []
     for e in entries:
@@ -719,7 +718,10 @@ def email_reply(r):
         ev = CalendarEvent.objects.filter(uid=ics.event_uid(rep["uid"])).first() if rep else None
         if not ev or ev.status != "confirmed":
             continue
+        sender = email_utils.parseaddr(r.from_addr or "")[1].lower()
         for email, answer in rep["answers"]:
+            if email != sender:
+                continue  # only the sender's own answer: nobody answers for another guest
             row, who = _row_for_email(ev, email)
             if row is None:
                 continue
@@ -779,6 +781,9 @@ def save(v, data, eid=None, request=None):
             ev, old = _own_event(v, eid)
             if ev.status != "confirmed":
                 raise CalendarError("It was cancelled: create a new event.")
+            for k in ("starts_at", "ends_at"):  # the form shows minutes: the same minute is no move
+                if shown(getattr(ev, k), clk) == shown(fields[k], clk):
+                    fields[k] = getattr(ev, k)
             timing = (ev.starts_at, ev.ends_at, ev.location, ev.all_day) != \
                 (fields["starts_at"], fields["ends_at"], fields["location"], fields["all_day"])
             changed = timing or any(getattr(ev, k) != val for k, val in fields.items())
@@ -975,7 +980,9 @@ def clear(team=None, owners=None):
 
 # --- reminders (scheduler main loop), what's next (poll, the side bar) ---------------------------
 
-LATE = timedelta(minutes=5)  # a reminder found later than this after it was due is dropped (no bursts)
+# A reminder found later than this after it was due is dropped (the scheduler was down: no bursts), unless
+# it could not have gone in time (_came_late) and the event hasn't started: then it still goes ("In 4 min").
+LATE = timedelta(minutes=5)
 HORIZON = timedelta(days=1)  # the longest lead a row may have
 
 
@@ -1052,10 +1059,18 @@ def _remind(row, now):
     push.notify_people(people, {"title": title, "body": body, "url": url, "tag": f"cal-{ev.id}-{ev.sequence}"})
 
 
+def _came_late(ev, due):
+    """Whether a reminder could not have gone when it was due: the event was made or moved after
+    that (a meeting at short notice), or the exercise day was closed then."""
+    from . import days
+    return ev.updated_at > due or days.closed(due)
+
+
 def tick(now=None):
     """The scheduler's main loop: one reminder per calendar row (not declined, event not
     cancelled) when its event is remind_minutes (Settings: cal_lead) away, pushed to the people of
-    that calendar; reminders found more than LATE after they were due are dropped. Then ExCon's
+    that calendar; reminders found more than LATE after they were due are dropped (but one for a
+    meeting made at short notice, or due while the day was closed: _came_late). Then ExCon's
     notice for a persona's meeting about to start with nobody on the desk having it. Returns the
     number of reminders sent. None outside the exercise day's hours (ops/days.py)."""
     now = now or timezone.now()
@@ -1077,7 +1092,7 @@ def tick(now=None):
         # Once per row, whoever ticks first.
         if not CalendarAttendee.objects.filter(pk=row.pk, reminded_at__isnull=True).update(reminded_at=now):
             continue
-        if now > due + LATE:
+        if now > due + LATE and (now >= row.event.starts_at or not _came_late(row.event, due)):
             continue  # the scheduler was down: no burst of stale reminders
         try:
             _remind(row, now)
@@ -1100,7 +1115,9 @@ def unstaffed(now, minutes):
     for row in rows:
         ev = row.event
         thread = desk_thread(ev)
-        c = desk.conversation(thread) if thread else None
+        if not thread:
+            continue  # no conversation with a team (a persona's own entry, one found in the mail): nothing to give
+        c = desk.conversation(thread)
         if c and c.owner_id:
             continue
         when = timezone.localtime(ev.starts_at).strftime("%H:%M")

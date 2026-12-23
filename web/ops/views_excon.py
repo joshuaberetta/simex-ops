@@ -5,8 +5,6 @@ import csv
 import io
 import json
 import re
-import secrets
-import unicodedata
 from datetime import datetime, timedelta
 from pathlib import PurePosixPath
 
@@ -26,9 +24,9 @@ from . import (activity, pacing, reqcache, addresses, ai, ai_docs, legacy_import
 from . import senders_import as senders_import_mod
 from .access import excon_required
 from .models import (CHANNELS, DELIVERY_MODES, ROLES, STATUSES, AiGrade, Attachment, AttachmentImport, Audit, Grade,
-                     ImportBatch, Inject, InjectDraft, InjectReview, Mail, MailAttachment, MailLabel, Message,
-                     MessageAttachment, Notice, Person, PushSubscription, ReplyAnalysis, Response,
-                     ResponseAttachment, RubricCriterion, Sender, Team, TeamRole, TestRun, TestRunItem, audit)
+                     ImportBatch, Inject, InjectDraft, InjectReview, Mail, MailAttachment, Message,
+                     MessageAttachment, Notice, Person, ReplyAnalysis, Response,
+                     ResponseAttachment, RubricCriterion, Sender, Team, TeamRole, TestRun, audit)
 
 from .views_inbox import LABEL_COLOURS, desk_from_choices, desk_leaders, desk_members  # noqa: E402
 
@@ -220,7 +218,7 @@ def _inject_save(request, inj):
     if inj.status == "sending":
         messages.warning(request, "This inject is being sent; edit it when sending has finished.")
         return redirect(f"/injects/{inj.id}/")
-    mel_id = (P.get("mel_id") or "").strip()
+    mel_id = (P.get("mel_id") or "").strip()[:40]
     if mel_id and mel_id != inj.mel_id:
         if Inject.objects.filter(mel_id=mel_id).exclude(pk=inj.pk).exists():
             messages.error(request, f"Inject id {mel_id} already exists.")
@@ -232,9 +230,10 @@ def _inject_save(request, inj):
         messages.error(request, "Send time not understood.")
         return redirect(f"/injects/{inj.id}/")
     local = re.sub(r"@.*$", "", (P.get("sender_local") or "").strip().lower())
-    inj.sender_local = local or None
+    inj.sender_local = local[:120] or None
+    limits = {"from_name": 200, "reply_to": 320, "scenario_dt": 20}  # the columns' lengths (Postgres refuses more)
     for f in ("from_name", "reply_to", "to_extra", "cc", "bcc", "subject", "scenario_dt"):
-        setattr(inj, f, (P.get(f) or "").strip() or None)
+        setattr(inj, f, (P.get(f) or "").strip()[:limits.get(f)] or None)
     inj.footer = P.get("footer") or None
     inj.body = (P.get("body") or "").replace("\r\n", "\n") or None
     if P.get("delivery") in DELIVERY_MODES:
@@ -273,6 +272,13 @@ def inject_status(request, iid):
         inj.status = "draft"
     elif action == "cancel" and inj.status in ("draft", "scheduled", "overdue"):
         inj.status = "cancelled"
+    elif action == "stop" and inj.status == "sending":  # held part-way by Pause or disarming
+        if delivery.stop(inj):
+            audit("inject_stop", inj.mel_id, _u(request))
+            messages.success(request, "Stopped: what had not gone will not be sent.")
+        else:
+            messages.error(request, "It is being sent right now. Pause or disarm live sending first, then stop it.")
+        return redirect(f"/injects/{iid}/")
     elif action == "reset" and inj.status in ("sent", "partial", "failed"):
         inj.status = "draft"
     inj.save()
@@ -544,8 +550,8 @@ def injects_clear(request):
     if (request.POST.get("confirm") or "").strip() != "DELETE":
         messages.error(request, "Type DELETE to confirm.")
         return redirect("/import/")
-    if Inject.objects.filter(status="sending").exists():
-        messages.error(request, "An inject is being sent; try again when it has finished.")
+    if Inject.objects.filter(status="sending").exists():  # held part-way too: its messages would outlive it
+        messages.error(request, "An inject is being sent; try again when it has finished (or stop it on its page).")
         return redirect("/import/")
     if any(j.active for j in AttachmentImport.objects.filter(status="running")):
         messages.error(request, "A zip of documents is being matched; try again when it has finished.")
@@ -596,7 +602,7 @@ def senders_page(request):
             return redirect("/senders/")
         x = get_object_or_404(Sender, pk=_int(sid)) if sid else Sender()
         old = x.local_part
-        x.local_part, x.display_name, x.reply_to = local, (P.get("display_name") or "").strip(), reply_to
+        x.local_part, x.display_name, x.reply_to = local, (P.get("display_name") or "").strip()[:200], reply_to
         x.inapp_local, x.domain = inapp_local, domain
         if "category" in P:
             x.category, x.notes = (P.get("category") or "").strip()[:60], (P.get("notes") or "").strip()
@@ -723,46 +729,8 @@ def sender_delete(request, sid):
 
 # --- people, teams, accounts -----------------------------------------------------------------------
 
-def _password():
-    words = ["cyclone", "balanjar", "plaida", "osocc", "sally", "tarim", "lagash", "relief", "convoy", "beacon",
-             "harbour", "monsoon", "radio", "atlas", "summit", "compass"]
-    return f"{secrets.choice(words)}-{secrets.choice(words)}-{secrets.randbelow(900) + 100}"
-
-
-def _username_for(person):
-    # First and last name, easy to type: "Rodrigo de Morais Oliveira (Rod)" -> rodrigo.oliveira, José -> jose
-    ascii_name = unicodedata.normalize("NFKD", re.sub(r"\(.*?\)", " ", person.name)).encode("ascii", "ignore").decode()
-    words = re.sub(r"[^a-z0-9-]+", " ", ascii_name.lower()).replace(" -", " ").replace("- ", " ").split()
-    base = ".".join(words[:1] + words[1:][-1:])[:24] or "participant"
-    if person.team:
-        base = f"{person.team.code}.{base}"
-    name, n = base, 1
-    while User.objects.filter(username=name).exists():
-        n += 1
-        name = f"{base}{n}"
-    return name
-
-
-def ensure_account(person, reset=False):
-    """Create (or reset) the login of a participant. Returns the new password, or None. A new
-    password is not shared yet (People & logins: email it, or mark it given by hand)."""
-    if person.user and not reset:
-        return None
-    pw = _password()
-    person.login_shared_at, person.login_shared_via = None, ""
-    if person.pk:
-        Person.objects.filter(pk=person.pk).update(login_shared_at=None, login_shared_via="")
-    if person.user:
-        person.user.set_password(pw)
-        person.user.is_active = True
-        person.user.save()
-    else:
-        u = User(username=_username_for(person), email=person.email, first_name=person.name[:150])
-        u.set_password(pw)
-        u.save()
-        person.user = u
-        person.save(update_fields=["user"])
-    return pw
+from .people import (_leader_problem, _password, _team_role, _username_for, ensure_account)  # noqa: E402,F401
+from . import people as people_mod  # noqa: E402
 
 
 @excon_required
@@ -820,7 +788,8 @@ def team_save(request):
     P = request.POST
     tid = P.get("id")
     code = re.sub(r"[^a-z0-9-]", "", (P.get("code") or "").strip().lower())
-    name, email = (P.get("name") or "").strip(), (P.get("email") or "").strip()
+    code = code[:40]
+    name, email = (P.get("name") or "").strip()[:120], (P.get("email") or "").strip()[:320]
     if not code or not name:
         messages.error(request, "A team needs a code (used in addresses) and a name.")
         return redirect("/people/")
@@ -885,27 +854,8 @@ def team_role_delete(request, rid):
     return redirect("/people/#team-roles")
 
 
-def _team_role(name):
-    """The TeamRole called name (any case), created if new; None for an empty name."""
-    name = " ".join((name or "").split())[:80]
-    if not name:
-        return None
-    return TeamRole.objects.filter(name__iexact=name).first() or TeamRole.objects.create(
-        name=name, sort=TeamRole.objects.count())
-
-
 def _store_creds(request, rows):
     request.session["new_credentials"] = rows
-
-
-def _leader_problem(p):
-    """Why p can't be a team leader (one active leader per team, who needs a team), or None."""
-    if p.role != "tl" or not p.active:
-        return None
-    if not p.team_id:
-        return f"{p.name}: a team leader needs a team."
-    other = Person.objects.filter(team_id=p.team_id, role="tl", active=True).exclude(pk=p.pk).first()
-    return f"{p.team.name} already has a team leader ({other.name}): one per team." if other else None
 
 
 @excon_required
@@ -913,13 +863,13 @@ def _leader_problem(p):
 def person_save(request):
     P = request.POST
     pid = P.get("id")
-    name, email = (P.get("name") or "").strip(), (P.get("email") or "").strip()
-    personal = (P.get("personal_email") or "").strip()
+    name, email = " ".join((P.get("name") or "").split())[:200], (P.get("email") or "").strip()[:320]
+    personal = (P.get("personal_email") or "").strip()[:320]
     if not name or any(a and not rnd.EMAIL.match(a) for a in (email, personal)):
         messages.error(request, "A person needs a name (and, if given, valid emails).")
         return redirect("/people/")
     p = get_object_or_404(Person, pk=_int(pid)) if pid else Person()
-    old_role = p.role if pid else None
+    before = people_mod.snapshot(p)
     p.name, p.email = name, email
     if "personal_email" in P:
         p.personal_email = personal
@@ -934,10 +884,12 @@ def person_save(request):
         messages.error(request, problem)
         return redirect("/people/")
     p.save()
-    if old_role and old_role != p.role:  # a different mailbox from now on: its devices subscribe again
-        PushSubscription.objects.filter(person=p).delete()
+    note = people_mod.moved(p, before)  # a new team or role: out of the old one's chats, devices subscribe again
+    if note:
+        messages.warning(request, note)
     if p.user:
-        p.user.is_active = p.active
+        if not p.active:  # an inactive person can't sign in; a login ExCon deactivated stays off (Activate turns it on)
+            p.user.is_active = False
         p.user.email, p.user.first_name = p.email, p.name[:150]
         p.user.save()
     if not pid and P.get("account") == "1":
@@ -952,6 +904,11 @@ def person_save(request):
 @require_POST
 def person_delete(request, pid):
     p = Person.objects.filter(pk=pid).first()
+    kept = people_mod.records(p) if p else []
+    if kept:  # deleting would take their mailbox, activity and chats with it (reports, debrief)
+        messages.error(request, f"{p.name} has {', '.join(kept)} in this exercise: make them inactive instead of "
+                                "deleting them (Edit, untick active), or clear the exercise's activity first.")
+        return redirect("/people/")
     if p:
         audit("person_delete", p.name, _u(request))
         if p.user and not p.user.is_staff:
@@ -988,7 +945,7 @@ def people_bulk(request):
     Deputy Team Leader, created if new). Creates logins for new people; the passwords are
     shown once (and on a printable sheet)."""
     text = request.POST.get("csv") or ""
-    added, errors, creds = 0, [], []
+    added, errors, creds, notes, seen = 0, [], [], [], {}
     if request.POST.get("replace_placeholders") == "1":
         _remove_placeholders()
     teams = {t.code: t for t in Team.objects.all()}
@@ -996,26 +953,27 @@ def people_bulk(request):
         row = [c.strip() for c in row]
         if not row or not any(row) or row[0].lower() == "name":
             continue
-        name, email = row[0], row[1] if len(row) > 1 else ""
-        code = re.sub(r"[^a-z0-9-]", "", row[2].lower()) if len(row) > 2 else ""
+        name, email = row[0][:200], (row[1] if len(row) > 1 else "")[:320]
+        code = re.sub(r"[^a-z0-9-]", "", row[2].lower())[:40] if len(row) > 2 else ""
         role_cell = row[3] if len(row) > 3 else ""
-        personal = row[4].lower() if len(row) > 4 else ""
-        role = ("tl" if role_cell.lower() in ("tl", "team leader", "leader")
-                else "desk" if role_cell.lower() in ("desk", "persona desk")
-                else "rp" if role_cell.lower() in ("rp", "role player")
-                else "trainer" if role_cell.lower() in ("trainer", "team trainer") else "member")
-        team_role = role_cell if role == "member" and role_cell.lower() not in ("member", "team member") else ""
+        personal = row[4].lower()[:320] if len(row) > 4 else ""
+        role, team_role = people_mod.role_of(role_cell)
         bad = next((a for a in (email, personal) if a and not rnd.EMAIL.match(a)), None)
         if bad:
             errors.append(f"line {n}: bad email '{bad}'")
             continue
+        if email and email.lower() in seen:  # two people, one address: the second would overwrite the first
+            errors.append(f"line {n}: {name} has the same email as line {seen[email.lower()]} ({email}); not added")
+            continue
+        if email:
+            seen[email.lower()] = n
         if code and code not in teams:
             teams[code] = Team.objects.create(code=code, name=f"Team {code.upper()}",
                                               sort=len(teams), is_test=code == "test")
         existing = Person.objects.filter(email__iexact=email).first() if email else \
             Person.objects.filter(name=name, team=teams.get(code)).first()
         p = existing or Person()
-        old_role = p.role if p.pk else None
+        before = people_mod.snapshot(p)
         p.name, p.email, p.role, p.active = name, email, role, True
         if personal:
             p.personal_email = personal
@@ -1026,8 +984,9 @@ def people_bulk(request):
             continue
         p.team_role = _team_role(team_role)
         p.save()
-        if old_role and old_role != p.role:
-            PushSubscription.objects.filter(person=p).delete()
+        note = people_mod.moved(p, before)
+        if note:
+            notes.append(note)
         if request.POST.get("accounts") == "1":
             pw = ensure_account(p)
             if pw:
@@ -1037,6 +996,8 @@ def people_bulk(request):
     messages.success(request, f"{added} people added or updated, {len(creds)} new login(s).")
     if errors:
         messages.error(request, "; ".join(errors[:10]))
+    for note in notes[:10]:
+        messages.warning(request, note)
     if creds:
         _store_creds(request, creds)
     return redirect("/people/")
@@ -1044,6 +1005,8 @@ def people_bulk(request):
 
 def _remove_placeholders():
     for p in Person.objects.filter(email__endswith="placeholder.invalid"):
+        if people_mod.records(p):  # used in a test or practice: their mailbox and activity stay
+            continue
         if p.user and not p.user.is_staff:
             p.user.delete()
         p.delete()
@@ -1074,12 +1037,14 @@ def credentials_sheet(request):
 def signin_slips(request):
     """Printable sign-in slips (QR code and username, no password) for everyone with a login,
     a team (?team=) or one person (?person=). The passwords stay as they are."""
-    people = Person.objects.filter(active=True, user__is_active=True, team__isnull=False).select_related("team", "user")
+    people = (Person.objects.filter(active=True, user__is_active=True)
+              .filter(Q(team__isnull=False) | Q(role__in=("desk", "rp"))).select_related("team", "user"))
     if request.GET.get("team"):
         people = people.filter(team_id=_int(request.GET["team"]))
     if request.GET.get("person"):
         people = people.filter(pk=_int(request.GET["person"]))
-    rows = [[p.name, p.team.name + (" · team leader" if p.role == "tl" else ""), p.user.username, ""] for p in people]
+    rows = [[p.name, (p.team.name + (" · team leader" if p.role == "tl" else "")) if p.team else ROLES.get(p.role, ""),
+             p.user.username, ""] for p in people]
     audit("signin_slips", f"{len(rows)} slip(s)", _u(request))
     return _slips(request, rows)
 
@@ -1229,6 +1194,7 @@ def inboxes(request):
 def compose(request):
     """A message from a persona to teams, team members or team leaders, now, as on the persona desk (desk.send:
     a Message of kind desk, no inject), without opening SimexOS Mail."""
+    from . import calendar, npc
     teams = list(Team.objects.filter(active=True))
     members = desk_members(teams) + desk_leaders(teams)
     if request.method == "POST":
@@ -1271,8 +1237,7 @@ def compose(request):
     recent = Message.objects.filter(kind__in=["desk", desk.PERSONA_KIND]).select_related("author").order_by("-id")[:30]
     return render(request, "ops/compose.html", {
         "tab": "compose", "personas": desk_from_choices(), "by_team": by_team, "form": form, "recent": recent,
-        "copy_personas": desk.copy_entries(), "pp_turns": __import__("ops.npc", fromlist=["PP_AI_TURNS"]).PP_AI_TURNS,
-        "modes": __import__("ops.calendar", fromlist=["MODES"]).MODES,
+        "copy_personas": desk.copy_entries(), "pp_turns": npc.PP_AI_TURNS, "modes": calendar.MODES,
         "max_mb": delivery.EMAIL_FILES_MAX // (1024 * 1024)})
 
 
@@ -1351,8 +1316,8 @@ def inbox_clear(request):
     scope = P.get("scope") if P.get("scope") in reset.SCOPES else "all"
     teams = (list(Team.objects.all()) if P.get("team") == "all"
              else [get_object_or_404(Team, pk=int(P.get("team") or 0))])
-    if Inject.objects.filter(status="sending").exists():
-        messages.error(request, "An inject is being sent; try again when it has finished.")
+    if Inject.objects.filter(status="sending").exists():  # held part-way too: arming again would send the rest
+        messages.error(request, "An inject is being sent; try again when it has finished (or stop it on its page).")
         return redirect("/inboxes/")
     deliveries = P.get("deliveries") == "1"
     done = []
@@ -1380,7 +1345,7 @@ def settings_afresh(request):
     if (request.POST.get("confirm") or "").strip().upper() != "START AFRESH":
         messages.error(request, "Type START AFRESH to clear the exercise's activity.")
         return redirect("/settings/#afresh")
-    if Inject.objects.filter(status="sending").exists():
+    if delivery.in_flight():
         messages.error(request, "An inject is being sent; try again when it has finished.")
         return redirect("/settings/#afresh")
     n = reset.start_afresh(reschedule=request.POST.get("reschedule") == "1")
@@ -1399,7 +1364,7 @@ def settings_new_exercise(request):
     if (request.POST.get("confirm") or "").strip().upper() != "NEW EXERCISE":
         messages.error(request, "Type NEW EXERCISE to clear the app for the next exercise.")
         return redirect("/settings/#new-exercise")
-    if Inject.objects.filter(status="sending").exists():
+    if delivery.in_flight():
         messages.error(request, "An inject is being sent; try again when it has finished.")
         return redirect("/settings/#new-exercise")
     n = reset.new_exercise(keep_settings=request.POST.get("reset_settings") != "1", user=_u(request))
@@ -1546,6 +1511,7 @@ def reply_grid(kind):
         if r.status != "ignored":
             by_cell.setdefault((r.inject_id, r.team_id), []).append(r)
     sent = inbound.first_sent(kinds)
+    from . import report  # (report imports this module's reply_grid when it compiles)
     maxes = dict(RubricCriterion.objects.values_list("inject_id").annotate(s=Sum("max_points"))
                  .values_list("inject_id", "s"))
     grades = {(g.inject_id, g.team_id): g for g in Grade.objects.all()}
@@ -1561,7 +1527,9 @@ def reply_grid(kind):
         cells = []
         for t in teams:
             reps = by_cell.get((inj.id, t.id), [])
-            sent_at = sent.get((inj.id, t.id)) or sent.get((inj.id, None))
+            sent_at = sent.get((inj.id, t.id))
+            if not sent_at and (kind != "live" or report.reaches(inj, t)):  # one email to all: only the teams it is for
+                sent_at = sent.get((inj.id, None))
             first = reps[0] if reps else None
             minutes = int((first.received_at - sent_at).total_seconds() // 60) if first and sent_at else None
             g = grades.get((inj.id, t.id))
@@ -1607,7 +1575,6 @@ def replies_page(request):
     kind = request.GET.get("kind", "live")
     team_f, inject_f = _int(request.GET.get("team")) or 0, _int(request.GET.get("inject")) or 0
     status_f, matched_f = request.GET.get("status", ""), request.GET.get("matched", "")
-    kinds = ["live", "reply", "followup", "leader", "desk"] if kind == "live" else ["test", "oneoff"]
     teams, all_in, matrix, team_sum = reply_grid(kind)
     # Read / opens & clicks: per inject x team, from the delivering Messages.
     eng_msgs = list(Message.objects.filter(kind__in=["live"] if kind == "live" else ["test", "oneoff"],
@@ -1768,6 +1735,9 @@ def reply_answer(request, rid):
                                        response__in=Response.objects.filter(team=r.team, inject=r.inject)).first()
     m = delivery.answer(r, body, user=_u(request), files=files, attachments=docs, ai_draft=draft)
     if m.status == "sent":
+        sender = rnd.sender_by_local(r.persona)[0]
+        if sender is not None:  # ExCon answered as the persona: its AI persona's own queued answer goes (as on the desk)
+            desk.skip_ai(r, sender, _u(request), where="on the Replies page")
         messages.success(request, "Reply delivered." if r.channel == "inapp" else "Reply sent.")
     else:
         messages.error(request, f"Reply failed: {m.error}")
@@ -2002,10 +1972,29 @@ EDITABLE = ["footer", "subject_prefix", "default_reply_to", "excon_bcc", "test_a
             "grace_minutes", "max_upload_mb", "desk_wait_minutes", "cal_lead", "chat_edit_minutes", "offline_prefetch"]
 
 
+# The main form's switches, by their Setting key (its "was" snapshot: what the page showed).
+SWITCHES = ["team_to_team", "personal_mailboxes", "team_inbox", "offline_mail", "drive_enabled", "subject_inject_code",
+            "desk_injects", "chat_enabled", "chat_direct", "chat_groups", "chat_personas", "chat_push_preview"]
+
+
 @excon_required
 def settings_page(request):
     if request.method == "POST":
         P = request.POST
+        # Only what this form changed is written: `was` is the page's values when it was loaded
+        # (settings.html, name="was"), so a tab left open doesn't undo a colleague's change.
+        try:
+            was = json.loads(P.get("was") or "null")
+        except ValueError:
+            was = None
+        was, changed = was if isinstance(was, dict) else None, []
+
+        def put(k, v):
+            if was is not None and k in was and str(was[k]) == v:
+                return  # as loaded: not this form's change
+            if conf.get(k) != v:
+                changed.append(k)
+            conf.put(k, v)
         for k in EDITABLE:
             v = (P.get(k) or "").replace("\r\n", "\n")
             if k in ("default_reply_to", "test_address") and v.strip() and not rnd.EMAIL.match(v.strip()):
@@ -2022,21 +2011,23 @@ def settings_page(request):
                     v = str(max(0, min(200, int(float(v or (10))))) if k == "offline_prefetch" else max(0, int(float(v or (10)))))
                 except ValueError:
                     v = "10"
-            conf.put(k, v if k == "footer" else v.strip())
-        conf.put("team_to_team", "1" if P.get("team_to_team") == "1" else "0")
-        conf.put("personal_mailboxes", "1" if P.get("personal_mailboxes") == "1" else "0")
-        conf.put("team_inbox", "0" if P.get("single_mailbox") == "1" else "1")
-        conf.put("offline_mail", "1" if P.get("offline_mail") == "1" else "0")
-        conf.put("drive_enabled", "1" if P.get("drive_enabled") == "1" else "0")
-        conf.put("subject_inject_code", "1" if P.get("subject_inject_code") == "1" else "0")
-        conf.put("desk_injects", "1" if P.get("desk_injects") == "1" else "0")
+            put(k, v if k == "footer" else v.strip())
+        put("team_to_team", "1" if P.get("team_to_team") == "1" else "0")
+        put("personal_mailboxes", "1" if P.get("personal_mailboxes") == "1" else "0")
+        put("team_inbox", "0" if P.get("single_mailbox") == "1" else "1")
+        put("offline_mail", "1" if P.get("offline_mail") == "1" else "0")
+        put("drive_enabled", "1" if P.get("drive_enabled") == "1" else "0")
+        put("subject_inject_code", "1" if P.get("subject_inject_code") == "1" else "0")
+        put("desk_injects", "1" if P.get("desk_injects") == "1" else "0")
         for k in ("chat_enabled", "chat_direct", "chat_groups", "chat_personas", "chat_push_preview"):  # SimexOS Messenger
-            conf.put(k, "1" if P.get(k) == "1" else "0")
-        audit("settings_save", None, _u(request))
+            put(k, "1" if P.get(k) == "1" else "0")
+        audit("settings_save", ", ".join(changed) or None, _u(request))
         messages.success(request, "Settings saved.")
         return redirect("/settings/")
     from .views_ai import ai_settings_context
+    was = {k: conf.get(k) or "" for k in EDITABLE + SWITCHES}
     return render(request, "ops/settings.html", {"tab": "settings", "resend_configured": bool(settings.RESEND_API_KEY),
+                                                 "settings_was": json.dumps(was),
                                                  "mailer_name": mailer.get().name, "MAIL_DOMAIN": settings.MAIL_DOMAIN,
                                                  **_sim_settings(), **ai_settings_context(), **_dump_context()})
 

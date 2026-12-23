@@ -17,6 +17,7 @@ LOCAL = re.compile(r"^[a-z0-9][a-z0-9._+-]*$")
 # Addresses that must never get a live email (seeded placeholders, documentation domains).
 PLACEHOLDER_DOMAIN = re.compile(r"(\.invalid|@example\.(com|org|net)|\.example)$", re.I)
 URL = re.compile(r"(https?://[^\s<>\"']+)")
+EMAIL_FILES_MAX = 28 * 1024 * 1024  # Resend: 40 MB per email after base64 (+33%)
 PERSONAL = " · personal email"  # ends the target of an in-app inject's email copy (also by email)
 
 
@@ -202,21 +203,18 @@ def _targets(inj, warnings, personal=False):
             if not to:
                 warnings.append(f"{t.name} has no members or team email.")
                 continue
-            out.append((t.name, {"team": t.code, "team_name": t.name, "name": t.name, "first_name": t.name}, to,
-                        t.id, None))
+            out.append((t.name, team_ctx(t), to, t.id, None))
         return out + _leader_targets(inj, teams, addr, personal)
     if mode == "each_person":
         out = []
         for t in teams:
             for p in members(t):
-                first = p.name.split()[0] if p.name.split() else p.name
                 out.append((f"{p.name} ({t.name})",
-                            {"team": t.code, "team_name": t.name, "name": p.name, "first_name": first}, [addr(p)],
+                            {"team": t.code, "team_name": t.name, "name": p.name, "first_name": p.first_name}, [addr(p)],
                             t.id, p.id))
         if not inj.team_ids and not personal:  # people not in a team are included when sending to everyone
             for p in Person.objects.participants().filter(active=True, team=None).exclude(email="").order_by("name"):
-                first = p.name.split()[0] if p.name.split() else p.name
-                out.append((p.name, {"team": "", "team_name": "", "name": p.name, "first_name": first}, [p.email],
+                out.append((p.name, {"team": "", "team_name": "", "name": p.name, "first_name": p.first_name}, [p.email],
                             None, p.id))
         if not out:
             warnings.append("No active participants to send to.")
@@ -305,8 +303,7 @@ def build_inapp(inj, cfg):
                 targets.append((f"{p.name} ({t.name})", {"team": t.code, "team_name": t.name, "name": p.name,
                                                           "first_name": p.first_name}, t, p, f"{t.name} ({p.name})"))
         elif inj.delivery == "each_team":
-            targets.append((t.name, {"team": t.code, "team_name": t.name, "name": t.name, "first_name": t.name},
-                            t, None, t.name))
+            targets.append((t.name, team_ctx(t), t, None, t.name))
         else:  # all_bcc / custom: the same message in every team's inbox
             targets.append((t.name, {"team": "", "team_name": "", "name": "", "first_name": ""}, t, None,
                             "All teams"))
@@ -340,11 +337,7 @@ def build_email(inj, cfg, personal=False):
     """All emails for an inject, or [] with warnings explaining why not. personal: the copies of
     an in-app inject to people's personal emails (without the inject's extra To, Cc and Bcc)."""
     warnings = []
-    sender = sender_for(inj)
-    if not inj.sender_local:
-        warnings.append("No sender set.")
-    elif not sender:
-        warnings.append(f"Sender '{inj.sender_local}' is not in the Senders list (the address is still used).")
+    sender = _sender_checks(inj, warnings)
     reply_to = inj.reply_to or (sender.reply_to if sender else None) or cfg.get("default_reply_to") or None
     footer = footer_for(inj, cfg)
     to_extra, cc, bcc = split_addresses(inj.to_extra), split_addresses(inj.cc), split_addresses(inj.bcc)
@@ -371,7 +364,7 @@ def build_email(inj, cfg, personal=False):
                   attachment_ids=[a.id for a in atts], team_id=team_id, person_id=person_id,
                   reply_local=local, from_name=name)
         total = sum(a.size for a in atts)
-        if total > 28 * 1024 * 1024:  # Resend: 40 MB per email after base64 (+33%)
+        if total > EMAIL_FILES_MAX:
             d.warnings.append(f"Attachments total {total / 1e6:.0f} MB: over Resend's 40 MB per email once encoded.")
         if not LOCAL.match(local):
             d.warnings.append(f"Sender username '{local}' is not a valid email username.")

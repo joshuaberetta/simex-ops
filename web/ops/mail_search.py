@@ -19,7 +19,7 @@ Query.narrow() narrows a mailbox's Mail queryset (always one from v.mails(): a s
 it, so teams never cross and a member's search finds only their own mailbox's files), and
 Query.keep() is the row-level part (answered:), applied to views_inbox.conversations' rows.
 Nothing is stored: the search is the URL's q, carried by paging, row links, the thread view's
-neighbours and its back link (views_inbox.search_qs).
+neighbours and its back link (views_inbox.search_of).
 """
 import re
 from dataclasses import dataclass, field
@@ -211,7 +211,7 @@ def parse_date(s):
     if not m:
         m = re.fullmatch(r"(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})", s)
         parts = (int(m.group(3)), int(m.group(2)), int(m.group(1))) if m else None
-    if not parts:
+    if not parts or not 1900 <= parts[0] <= 2200:  # a year no exercise is in (and the database can't compare)
         return None
     try:
         return date(*parts)

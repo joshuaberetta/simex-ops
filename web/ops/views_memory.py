@@ -27,7 +27,7 @@ def page(request):
             memory.rebuild(mem)
             messages.success(request, "SimexOS AI will read the whole conversation again on its next pass (a minute or so).")
         elif P.get("act") == "forget":
-            mem.delete()
+            memory.forget(mem)
             messages.success(request, "Forgotten. A new memory starts with the next message.")
             back = "/memories/"
         audit(f"memory_{P.get('act')}", f"{mem.persona} / {mem.team.name}", request.user.username)

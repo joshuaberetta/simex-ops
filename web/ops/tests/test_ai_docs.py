@@ -7,7 +7,7 @@ import zipfile
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
 
-from ops import ai, ai_docs, conf, docscan, reset
+from ops import ai, conf, docscan, reset
 from ops.models import AiCall, DocumentAnalysis, Mail, MailAttachment, Notice, ReplyAnalysis, Response
 from ops.tests.test_ai import FakeClient, answers
 from ops.tests.test_ops import SAMPLE, arm, deliver_now, do_import, participant

@@ -132,7 +132,7 @@ def test_two_claims_at_once_get_two_sandboxes(demo):
 def test_the_worker_ticks_each_active_sandbox(demo, settings):
     from datetime import timedelta
     from django.utils import timezone
-    from ops.demo import registry, use, worker
+    from ops.demo import use, worker
     from ops.models import Inject
     sid = claimed()
     with use(sid):  # the first scheduled inject falls due
@@ -145,7 +145,7 @@ def test_the_worker_ticks_each_active_sandbox(demo, settings):
 
 
 def test_housekeeping_expires_fills_and_drops_the_outdated(demo, settings):
-    from ops.demo import registry, sandbox, worker
+    from ops.demo import registry, worker
     settings.DEMO_POOL, settings.DEMO_MAX_SANDBOXES = 2, 10
     old = claimed()
     with connection.cursor() as c:  # unused for longer than DEMO_IDLE_MINUTES

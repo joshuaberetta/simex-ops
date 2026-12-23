@@ -53,11 +53,14 @@ STYLES = (f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles {W}
           + '</w:tblBorders><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/>'
             '</w:tblCellMar></w:tblPr></w:style></w:styles>')
 
-INLINE = re.compile(r"(\*\*[^*]+\*\*|__[^_]+__|\*[^*\s][^*]*\*|_[^_\s][^_]*_|`[^`]+`|\[[^\]]+\]\([^)\s]+\))")
+# _emphasis_ only between words' edges: needs_assessment_v2.xlsx and an address keep their underscores.
+INLINE = re.compile(r"(\*\*[^*]+\*\*|(?<!\w)__[^_]+__(?!\w)|\*[^*\s][^*]*\*|(?<!\w)_[^_\s][^_]*_(?!\w)|`[^`]+`"
+                    r"|\[[^\]]+\]\([^)\s]+\))")
+CONTROL = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")  # not allowed in XML: Word refuses the file
 
 
 def _t(text):
-    return f'<w:t xml:space="preserve">{escape(text)}</w:t>'
+    return f'<w:t xml:space="preserve">{escape(CONTROL.sub(" ", text))}</w:t>'
 
 
 def runs(text, bold=False):
@@ -178,7 +181,7 @@ def build(md, title=""):
     """The .docx file's bytes."""
     core = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties '
             'xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" '
-            'xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>' + escape(title or "") + '</dc:title>'
+            'xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>' + escape(CONTROL.sub(" ", title or "")) + '</dc:title>'
             '<dc:creator>SimexOS Assistant</dc:creator></cp:coreProperties>')
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:

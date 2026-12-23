@@ -52,7 +52,7 @@
   </form>
   <form method="post" action="/people/{{ p.id }}/account/" class="inline">{% csrf_token %}
     {% if p.user %}<code class="small">{{ p.user.username }}</code>{% if not p.user.is_active %} <span class="warn small">disabled</span>{% endif %}
-      {% if p.user.is_active and p.team_id %}<a class="small" href="/people/slips/?person={{ p.id }}" target="_blank">slip</a>{% endif %}
+      {% if p.user.is_active and p.active %}{% if p.team_id or p.role == "desk" or p.role == "rp" %}<a class="small" href="/people/slips/?person={{ p.id }}" target="_blank">slip</a>{% endif %}{% endif %}
       <button class="link" name="action" value="reset" data-confirm="Issue a new password for {{ p.name }}?">reset password</button>
       {% if p.login_shared_at %}<span class="pill safe small" title="{{ p.login_shared_via }}">shared {{ p.login_shared_at|date:"j M H:i" }}{% if p.login_shared_via == "by hand" %} by hand{% else %} by email{% endif %}</span>{% if p.login_email and p.login_email.delivery and p.login_email.delivery != "delivered" %} <span class="warn small">{{ p.login_email.delivery }}</span>{% endif %}
       {% else %}<span class="pill warn small">not shared</span>{% if p.login_email and p.login_email.status == "failed" %} <a class="warn small" href="/log/{{ p.login_email.id }}/" title="{{ p.login_email.error }}">email failed</a>{% endif %}{% endif %}

@@ -5,11 +5,10 @@ import json
 from datetime import datetime, timedelta
 
 import pytest
-from django.contrib.auth import get_user_model
 from django.utils import timezone
 
 from ops import calendar, conf, push, simclock
-from ops.models import CalendarAttendee, CalendarEvent, DeskConversation, DeskNotice, Mail, Notice, PushSubscription, Sender
+from ops.models import CalendarAttendee, CalendarEvent, DeskConversation, DeskNotice, Notice, PushSubscription
 from ops.tests.test_calendar_invites import invite, setup
 from ops.tests.test_desk import desk_client
 from ops.tests.test_leaders import leader

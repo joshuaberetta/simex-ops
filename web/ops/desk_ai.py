@@ -101,6 +101,9 @@ def pending():
         inbox = Mail.objects.filter(team=None, owner=None, folder="inbox", trashed_at__isnull=True)
         if not conf.flag("ai_tests"):
             inbox = inbox.exclude(is_test=True)
+        # Persona mail never waits (desk.states leaves it out of last_in, which ai_upto follows):
+        # counted here, a thread whose newest Inbox copy is one would be read again on every pass.
+        inbox = inbox.exclude(message__kind=desk.PERSONA_KIND)
         latest = {}
         for t, mid in inbox.order_by("id").values_list("thread", "id"):
             latest[t] = mid

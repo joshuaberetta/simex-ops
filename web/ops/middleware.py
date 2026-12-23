@@ -183,3 +183,35 @@ class LastSeen:
         from . import activity
         activity.seen(request)
         return resp
+
+
+
+class UploadCap:
+    """A POST too large to be anything the app takes is answered 413 before its body is read:
+    an upload is kept in the container's memory while it arrives, so a video dropped on the
+    Drive by mistake could otherwise take the web container down. The views check each file
+    against their own limits (conf.upload_limit()); this is the ceiling over all of them: ten
+    files of the participants' limit, the Assistant's six files, a role player's or trainer's
+    recording. ExCon's own uploads (imports, a restore, the Library) are not capped here."""
+
+    FLOOR = 130 * 1024 * 1024
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if request.method == "POST":
+            try:
+                size = int(request.META.get("CONTENT_LENGTH") or 0)
+            except ValueError:
+                size = 0
+            if size > self.FLOOR:
+                from . import conf
+                from .access import is_excon
+                if size > max(self.FLOOR, 10 * conf.upload_limit()) and not is_excon(request.user):
+                    from django.http import HttpResponse
+                    msg = "That upload is too large."
+                    if request.headers.get("x-requested-with"):
+                        return JsonResponse({"error": msg}, status=413)
+                    return HttpResponse(msg, status=413, content_type="text/plain; charset=utf-8")
+        return self.get_response(request)

@@ -87,14 +87,39 @@ def _member_addresses(pats):
     return out
 
 
+def _team_table():
+    """({address: Team}, {code: Team}) of every team, once per web request (ops/reqcache.py: a page
+    asks for each sender of a mailbox)."""
+    def build():
+        pats, teams = patterns(), list(Team.objects.all())
+        return {team_address(t, pats): t for t in reversed(teams)}, {t.code: t for t in teams}
+    return reqcache.memo("team_addresses", build)
+
+
 def team_by_address(addr):
     addr = (addr or "").lower()
-    pats = patterns()
-    for t in Team.objects.all():
-        if team_address(t, pats) == addr:
-            return t
+    by_addr, by_code = _team_table()
+    if addr in by_addr:
+        return by_addr[addr]
     local, _, domain = addr.partition("@")  # the first default, on older mail
-    return Team.objects.filter(code=local).first() if domain == f"teams.{settings.MAIL_DOMAIN}".lower() else None
+    return by_code.get(local) if domain == f"teams.{settings.MAIL_DOMAIN}".lower() else None
+
+
+def key_of(addr):
+    """The address-book key of a team's ("t:<id>") or a member's own ("m:<id>") address, or None
+    (a persona's, or nobody's); once per address in a web request."""
+    addr = (addr or "").lower()
+
+    def find():
+        t = team_by_address(addr)
+        if t:
+            return f"t:{t.id}"
+        pid = next((pid for pid, a in member_addresses().items() if a == addr), None)
+        if pid is None:
+            p = member_by_address(addr)
+            pid = p.id if p else None
+        return f"m:{pid}" if pid else None
+    return reqcache.memo(("address_key", addr), find)
 
 
 def member_by_address(addr):

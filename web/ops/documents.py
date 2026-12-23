@@ -40,8 +40,11 @@ def missing_docs(inj, filenames):
 def put_attachment(inj, filename, data):
     a = inj.attachments.filter(filename=filename).first()
     if a:
+        a.keep_delivered()  # mail already delivered keeps the document it was sent with
         a.data, a.size = data, len(data)
         a.save()
+        from .models import FileText
+        FileText.objects.filter(attachment_id=a.id).delete()  # search's text of the old file (ops/file_text.py): read again
         return a
     return Attachment.objects.create(inject=inj, filename=filename, data=data, size=len(data),
                                      content_type=mimetypes.guess_type(filename)[0] or "application/octet-stream")

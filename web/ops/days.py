@@ -226,7 +226,8 @@ def team_figures(team, s, e):
     injects = (Message.objects.filter(kind="live", status="sent", sent_at__gte=s, sent_at__lt=e)
                .filter(Q(team=team) | Q(inbox_team=team)).select_related("inject"))
     mels = sorted({m.inject.mel_id for m in injects if m.inject_id})
-    responses = Response.objects.filter(team=team, kind="live", received_at__gte=s, received_at__lt=e)
+    responses = Response.objects.filter(team=team, kind="live", fetched=True, received_at__gte=s,
+                                        received_at__lt=e).exclude(status="ignored")
     answers = Message.objects.filter(kind__in=["reply", "desk", "followup"], status="sent", sent_at__gte=s, sent_at__lt=e) \
         .filter(Q(team=team) | Q(inbox_team=team))
     waits = []
@@ -241,7 +242,7 @@ def team_figures(team, s, e):
         status="cancelled").distinct()
     drive = DriveVersion.objects.filter(file__team=team, created_at__gte=s, created_at__lt=e)
     signed_in = LoginEvent.objects.filter(person__in=people.filter(role="member"), kind="signin", at__gte=s, at__lt=e) \
-        .values("person").distinct().count()
+        .exclude(method="switch").values("person").distinct().count()
     actions = MailAction.objects.filter(team=team, at__gte=s, at__lt=e).count()
     from .models import Post
     posts = Post.objects.filter(author__in=people, created_at__gte=s, created_at__lt=e, deleted_at__isnull=True).count()
@@ -303,12 +304,18 @@ def _clip(text, n):
 
 def traffic(team, s, e):
     """What a team received from the injects and wrote to the personas in [s, e), as text."""
-    out = []
+    out, seen = [], set()
     for m in (Message.objects.filter(kind="live", status="sent", sent_at__gte=s, sent_at__lt=e)
-              .filter(Q(team=team) | Q(inbox_team=team)).select_related("inject").order_by("sent_at")):
+              .filter(Q(team=team) | Q(inbox_team=team)).exclude(person__role="tl").select_related("inject")
+              .order_by("sent_at")):
+        if m.inject_id:  # an inject sent to each member: once
+            if m.inject_id in seen:
+                continue
+            seen.add(m.inject_id)
         tag = f"[{m.inject.mel_id}]" if m.inject_id else ""
         out.append(f"{timezone.localtime(m.sent_at):%H:%M} INJECT {tag} from {m.persona}: {m.subject}")
-    for r in Response.objects.filter(team=team, kind="live", received_at__gte=s, received_at__lt=e).order_by("received_at"):
+    for r in (Response.objects.filter(team=team, kind="live", fetched=True, received_at__gte=s, received_at__lt=e)
+              .exclude(status="ignored").order_by("received_at")):
         tag = f" [{r.inject.mel_id}]" if r.inject_id else ""
         out.append(f"{timezone.localtime(r.received_at):%H:%M} TEAM to {r.persona or '?'}{tag}: {r.subject}\n  "
                    + _clip(r.text, BODY_CHARS))
@@ -339,16 +346,8 @@ def start(day, user=""):
     if RUN_INLINE:
         write(rep.id)
     else:
-        threads.start(_thread, rep.id)
+        threads.start(write, rep.id)
     return rep
-
-
-def _thread(rid):
-    from django.db import connection
-    try:
-        write(rid)
-    finally:
-        connection.close()
 
 
 def write(rid):
@@ -388,14 +387,3 @@ def summary_rows():
         out.append({"day": d, "n": number(d), "label": label(d), "start": s, "end": e, "now": s <= now < e, "past": e <= now,
                     "report": latest.get(d.id)})
     return out
-
-
-def counts_by_day(qs, field):
-    """{day id: count} of a queryset's rows by which day's hours their field falls in."""
-    out = {}
-    for d in all_days():
-        s, e = window(d)
-        out[d.id] = qs.filter(**{f"{field}__gte": s, f"{field}__lt": e}).count()
-    return out
-
-

@@ -4,7 +4,7 @@ thread view's neighbours and back link; always within the viewer's own mailbox."
 
 import io
 import zipfile
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 
 from django.utils import timezone
 
@@ -14,7 +14,6 @@ from ops.models import FileText, MailAction, Mail, MailAttachment, MailLabel, Th
 from ops.tests.test_desk import desk_client
 from ops.tests.test_leaders import leader, setup_exercise
 from ops.tests.test_ops import deliver_now, participant
-from ops.tests.test_personal import send
 
 
 # --- the parser -------------------------------------------------------------------------------

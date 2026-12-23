@@ -75,6 +75,11 @@ def save(data, filename, content_type, *, team, person=None, author="", slot=Non
         slot=slot, event=event, kind=kind if kind in KINDS else "call", title=(title or "").strip()[:200],
         seconds=max(0, min(int(seconds or 0), 6 * 3600)), started_at=started_at or timezone.now(), consent=True,
         status="queued" if transcribe.available() else "none")
+    if rec.status == "queued" and transcribe.too_large(len(data)):  # kept, but not sent to be refused
+        rec.status = "failed"
+        rec.error = (f"The recording is {len(data) // (1024 * 1024)} MB; the transcription service takes up to "
+                     f"{transcribe.MAX_BYTES // (1024 * 1024)} MB. Type or paste the transcript instead.")
+        rec.save(update_fields=["status", "error"])
     return rec
 
 
@@ -90,7 +95,8 @@ def transcribe_one(rec):
     try:
         out = transcribe.transcribe(rec.content() or b"", rec.filename, rec.content_type)
     except transcribe.TranscribeError as e:
-        rec.status, rec.error = ("queued" if rec.attempts < 3 else "failed"), str(e)[:500]
+        again = rec.attempts < 3 and not isinstance(e, transcribe.TooLarge)
+        rec.status, rec.error = ("queued" if again else "failed"), str(e)[:500]
         rec.save(update_fields=["status", "error"])
         if rec.status == "failed":
             notices.add(f"rec-failed:{rec.id}", "recording", f"A recording couldn't be transcribed: {label(rec)}",
@@ -124,10 +130,20 @@ def transcribe_tick(limit=2):
     return n
 
 
+def requeue_interrupted():
+    """This is the only thread that transcribes: a recording still "transcribing" when it starts
+    was cut off by a restart of the scheduler."""
+    return Recording.objects.filter(status="transcribing").update(status="queued")
+
+
 def loop(stop, idle=20):
     """The scheduler's thread (run_scheduler): transcripts, one after the other."""
     import time
     from django.db import close_old_connections, connection
+    try:
+        requeue_interrupted()
+    except Exception:
+        log.exception("requeueing interrupted transcriptions failed")
     while not stop["now"]:
         close_old_connections()
         busy = 0

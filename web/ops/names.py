@@ -135,8 +135,8 @@ def block(r, items=None):
     lines.append(
         "Call people only by these names (the one they sign with or are known as first). A message signed by "
         "someone other than its login was written by the person who signed it. Never use the name of someone "
-        f"in another team, nor a name you can't find here or in the conversation: when unsure who wrote, greet "
-        f"without a name (e.g. “Dear colleagues”). Teams don't know each other's people.")
+        "in another team, nor a name you can't find here or in the conversation: when unsure who wrote, greet "
+        "without a name (e.g. “Dear colleagues”). Teams don't know each other's people.")
     return "\n".join(lines)
 
 

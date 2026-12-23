@@ -155,6 +155,9 @@ def prune(team=None):
         return 0
     kept = (set(MailAttachment.objects.filter(sha256__in=shas).values_list("sha256", flat=True))
             | set(ResponseAttachment.objects.filter(sha256__in=shas).values_list("sha256", flat=True)))
+    from .models import DriveVersion  # a Drive file's reading stays while the Drive has the file
+    drive = DriveVersion.objects.filter(sha256__in=shas)
+    kept |= set((drive.filter(file__team=team) if team else drive).values_list("sha256", flat=True))
     return qs.exclude(sha256__in=kept).delete()[0]
 
 
@@ -267,7 +270,7 @@ def _content(d, doc, data, r, inj):
         block = "document" if doc.kind == "pdf" else "image"
         content.append({"type": block, "source": {"type": "base64", "media_type": doc.media_type,
                                                   "data": base64.b64encode(data).decode()}})
-    return content, lines
+    return content
 
 
 def analyse(d):
@@ -291,7 +294,7 @@ def analyse(d):
         d.status, d.error = "skipped", doc.note
         d.save()
         return d
-    content, _ = _content(d, doc, data, r, inj)
+    content = _content(d, doc, data, r, inj)
     kind = "deep" if conf.flag("ai_documents_deep") else "fast"
     try:
         out, used = ai.call("document", f"d{d.id}", kind, ai.system("document"), content, DOC_SCHEMA, "medium", 6000)

@@ -251,6 +251,7 @@
     const w = make();
     w.c.load(d);
     if (d.files) { w.c.files = d.files; w.c.renderFiles(); w.c.dirty = true; }
+    if (d.inline && d.inline.length) { w.c.rte.adopt(d.inline); w.c.dirty = true; }  // its pictures, which only the Outbox had
     title(w);
     set(w, "open");
     setTimeout(() => $('[data-chip-input="to"]', w.el).focus(), 30);
@@ -280,6 +281,8 @@
       from: one(item, "from"), in_reply_to: one(item, "in_reply_to"), forward_of: one(item, "forward_of"),
       to: one(item, "to").split(",").filter(Boolean), cc: one(item, "cc").split(",").filter(Boolean),
       bcc: one(item, "bcc").split(",").filter(Boolean), files: many("files").map((b) => (b instanceof File ? b : new File([b], "file"))),
+      // the pictures in its text not uploaded yet: without them the message would go out with holes
+      inline: many("inline").map((b, i) => ({ cid: many("inline_cid")[i], file: b instanceof File ? b : new File([b], "image", { type: b.type || "" }) })).filter((x) => x.cid),
     });
   }
   if (IN) {
@@ -297,7 +300,9 @@
   // Signing out: what was being written is saved as drafts, and nothing stays on this device.
   document.addEventListener("submit", (e) => {
     const out = e.target;
-    if (!out.matches || !out.matches('form[action="/logout/"]') || e.defaultPrevented) return;
+    // Held back by another handler (mail_offline.js asking about the Outbox): not yet. mail.js's own
+    // (alerts off first, then out.submit(), which fires no event) marks the form done: that is the one.
+    if (!out.matches || !out.matches('form[action="/logout/"]') || (e.defaultPrevented && !out.dataset.done) || wiping) return;
     for (const c of composers()) beacon(c);
     wiping = true;
     Object.keys(sessionStorage).filter((k) => k.startsWith(PREFIX)).forEach((k) => sessionStorage.removeItem(k));

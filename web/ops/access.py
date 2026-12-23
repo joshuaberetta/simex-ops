@@ -80,9 +80,10 @@ def trainer_required(view):
 
 
 def role_player_of(user):
-    """Who opens the role-play pages: a role player, or a team leader with role plays to play."""
-    person = rp_of(user) or leader_of(user)
-    if person and person.role == "tl":
+    """Who opens the role-play pages: a role player, or a team leader or persona desk member with
+    role plays to play."""
+    person = rp_of(user) or leader_of(user) or desk_of(user)
+    if person and person.role in ("tl", "desk"):
         from .roleplay import has_role_plays
         return person if has_role_plays(person) else None
     return person

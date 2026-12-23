@@ -152,6 +152,7 @@ MIDDLEWARE = [
     "ops.middleware.MailHost",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "ops.middleware.UploadCap",  # a POST far too large is refused before its body is read
     "ops.middleware.LastSeen",
     "ops.accounts.Middleware",  # the logins remembered in this browser (ops/accounts.py)
     "django.contrib.messages.middleware.MessageMiddleware",

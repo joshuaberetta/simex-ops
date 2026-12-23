@@ -29,7 +29,6 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model, login, logout
 from django.contrib.auth.views import LoginView, LogoutView
-from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Prefetch, Q
@@ -63,12 +62,18 @@ LABEL_COLOURS = {"#fb4c2f": "#fff", "#ffad47": "#462a00", "#fad165": "#4a3b00", 
 # --- auth & misc -----------------------------------------------------------------------------------
 
 class ThrottledLogin(LoginView):
-    """Login with simple limits per 10 minutes: 10 failures for one username from one address,
-    200 from one address in all (a whole venue is often one address behind its NAT, so a few
-    mistyped passwords must not lock every team, or ExCon, out). On the mail host it looks
-    like the webmail sign-in page."""
+    """Sign-in with limits on wrong passwords (ops/throttle.py; counted for every worker): a
+    username is locked for 10 minutes after PER_USER wrong passwords from one address, or
+    PER_USER_ALL from anywhere (so someone guessing at ExCon's name from their own network can't
+    keep ExCon out, and guessing from many addresses still ends), and one address gets PER_IP in
+    10 minutes in all (a whole venue is often one address behind its NAT, so a few mistyped passwords must not
+    lock every team, or ExCon, out). A browser that login already signed in on (ops/accounts.py's
+    remembered logins) isn't held by the username's lock, so guessing at someone's name doesn't
+    keep them out of their own device; the QR code and "Continue as" never come through here.
+    Django admin's sign-in comes here too (simex/urls.py). On the mail host it looks like the
+    webmail sign-in page."""
     redirect_authenticated_user = True
-    PER_USER, PER_IP = 10, 200
+    PER_USER, PER_USER_ALL, PER_IP = 10, 100, 200
 
     def get_template_names(self):
         return ["ops/mail/login.html" if getattr(self.request, "mail_host", False) else "ops/login.html"]
@@ -83,24 +88,42 @@ class ThrottledLogin(LoginView):
         return {**super().get_context_data(**kwargs), "remembered": accounts.others(self.request),
                 "adding": self.request.GET.get("add") == "1"}
 
-    def _keys(self):
-        ip = (self.request.META.get("HTTP_X_FORWARDED_FOR") or self.request.META.get("REMOTE_ADDR") or "").split(",")[0]
-        user = (self.request.POST.get("username") or "").strip().lower()[:150]
-        return f"login-fail:{ip.strip()}:{user}", f"login-fail:{ip.strip()}"
+    def _username(self):
+        return (self.request.POST.get("username") or "").strip().lower()[:150]
+
+    def _known_here(self, username):
+        """This browser has signed in as that login before (and still remembers it)."""
+        from django.contrib.auth import get_user_model
+        from . import accounts
+        pks = {e[1] for e in accounts._read(self.request)}
+        return bool(pks) and get_user_model().objects.filter(username__iexact=username, pk__in=pks).exists()
 
     def post(self, request, *args, **kwargs):
-        per_user, per_ip = self._keys()
-        if cache.get(per_user, 0) >= self.PER_USER or cache.get(per_ip, 0) >= self.PER_IP:
-            messages.error(request, "Too many attempts. Try again in a few minutes.")
+        from . import throttle
+        username, ip = self._username(), throttle.client_ip(request)
+        if throttle.blocked("login-ip", ip, self.PER_IP):
+            messages.error(request, "Too many attempts from this network. Try again in a few minutes.")
+            return redirect("/login/")
+        if username and not self._known_here(username) and (
+                throttle.blocked("login-user-ip", f"{username}|{ip}", self.PER_USER)
+                or throttle.blocked("login-user", username, self.PER_USER_ALL)):
+            messages.error(request, "Too many attempts for this username: it is locked for 10 minutes. Wait, scan the "
+                                    "QR code on your login slip, or ask ExCon for a new password.")
             return redirect("/login/")
         return super().post(request, *args, **kwargs)
 
     def form_invalid(self, form):
-        for key in self._keys():
-            cache.set(key, cache.get(key, 0) + 1, 600)
+        from . import throttle
+        if self._username():
+            throttle.hit("login-user", self._username())
+            throttle.hit("login-user-ip", f"{self._username()}|{throttle.client_ip(self.request)}")
+        throttle.hit("login-ip", throttle.client_ip(self.request))
         return super().form_invalid(form)
 
     def form_valid(self, form):
+        from . import throttle
+        throttle.clear("login-user", self._username())
+        throttle.clear("login-user-ip", f"{self._username()}|{throttle.client_ip(self.request)}")
         resp = super().form_valid(form)
         resp.delete_cookie(SIGNED_OUT, domain=settings.SESSION_COOKIE_DOMAIN)
         return resp
@@ -118,6 +141,14 @@ class SignOut(LogoutView):
 
     def post(self, request, *args, **kwargs):
         from . import accounts
+        # This device's push subscriptions (static/ops/accounts.js posts every app's endpoint with
+        # the form): dropped here, so a device signed out of alerts for nobody, whichever app the
+        # sign-out was in and even if the page's own unsubscribing didn't get through.
+        # Only the signed-in person's own: an endpoint posted by anyone else removes nothing.
+        endpoints = [e for e in request.POST.getlist("endpoint") if e][:4]
+        person = accounts._person_id(request.user) if request.user.is_authenticated else None
+        if endpoints and person:
+            PushSubscription.objects.filter(endpoint__in=endpoints, person_id=person).delete()
         if request.POST.get("all") == "1":
             accounts.sign_out_all(request)
         elif request.user.is_authenticated:
@@ -313,9 +344,10 @@ def mailbox_view(view):
                 return redirect("/inboxes/")  # ExCon: choose a team to view as
         if box == "me" and not conf.flag("personal_mailboxes") and participant_of(request.user):
             return redirect("/inbox/")
-        if (as_team is None and not box and request.method == "GET" and view.__name__ in SINGLE_MOVES
+        if (as_team is None and not box and view.__name__ in SINGLE_MOVES
                 and answered.single_mailbox() and participant_of(request.user) and not leader_of(request.user)):
             # Single mailbox (Settings): a member's mail is their own mailbox; old links to the team inbox go there.
+            # Whatever the method: these pages show the team inbox on a POST as on a GET.
             return redirect("/inbox/me" + request.get_full_path()[len("/inbox"):])
         v = Viewer(request, as_team, box, pid)
         # The persona desk's Inbox in sections (default) or, like any email, newest first: each
@@ -344,7 +376,7 @@ def address_book(v):
     team = v.team
     mates = []
     if conf.flag("personal_mailboxes"):
-        locs = member_locals(team)
+        locs = member_locals()
         mates = [{"key": f"m:{p.id}", "name": addresses.member_name(p, team), "addr": member_address(p, locs), "kind": "member"}
                  for p in team_members(team).filter(active=True) if p not in (v.owner, v.person)]
     if v.leader_box:
@@ -434,7 +466,7 @@ def contacts(v, book=None):
         me = v.owner if v.member_box else v.person
         boxes |= Q(team=v.team, owner=me)
     last, memo = {}, {}
-    rows = (Mail.objects.filter(boxes).exclude(folder="draft").order_by("-id")
+    rows = (Mail.objects.filter(boxes).exclude(folder="drafts").order_by("-id")
             .values("folder", "from_addr", "persona", "recipients", "created_at")[:CONTACT_SCAN])
     for m in rows:
         keys = []
@@ -453,7 +485,7 @@ def team_address(t):
     return addresses.team_address(t)
 
 
-def member_locals(team=None):
+def member_locals():
     """{person id: their own address} (addresses.member_addresses: the Senders tab's pattern)."""
     return addresses.member_addresses()
 
@@ -461,9 +493,6 @@ def member_locals(team=None):
 def member_address(p, locs=None):
     """A member's own address, e.g. jane.doe@a.teams.<MAIL_DOMAIN> (Senders tab)."""
     return (locs or member_locals()).get(p.id) or f"member.{p.id}@{settings.MAIL_DOMAIN}"
-
-
-member_by_address = addresses.member_by_address
 
 
 # What participants do in their mailbox, kept with its time for the end-of-exercise reports
@@ -556,17 +585,17 @@ def auto_label(mail, kind):
 
 def label_of(v, folder):
     """The mailbox's MailLabel behind a folder key "l<id>", or None."""
-    if folder and folder[0] == "l" and folder[1:].isdigit():
-        return v.labels().filter(pk=int(folder[1:])).first()
+    if folder and folder[0] == "l" and _id(folder[1:]):
+        return v.labels().filter(pk=_id(folder[1:])).first()
     return None
 
 
 def desk_filter(v, folder):
     """On the persona desk, a sidebar filter "a<sender id>" (one persona's conversations) or
     "t<team id>" (one team's): (kind, Sender or Team), or None."""
-    if not (v.desk and folder and folder[0] in "at" and folder[1:].isdigit()):
+    if not (v.desk and folder and folder[0] in "at" and _id(folder[1:])):
         return None
-    obj = (Sender if folder[0] == "a" else Team).objects.filter(pk=int(folder[1:])).first()
+    obj = (Sender if folder[0] == "a" else Team).objects.filter(pk=_id(folder[1:])).first()
     return (folder[0], obj) if obj else None
 
 
@@ -576,11 +605,18 @@ DESK_FOLDERS = {"mine": "Assigned to me", "watching": "Following"}
 
 
 def desk_assigned(v, folder):
-    """On the persona desk, a folder of conversations by who has them: (name, threads, a
-    queryset of thread ids) or None."""
-    from .models import DeskConversation, DeskWatch
+    """On the persona desk, a folder of conversations by who has them: (name, a queryset of
+    thread ids, or None for those nobody has) or None. Worked out once per viewer and folder."""
     if not (v.desk and folder):
         return None
+    memo = v.__dict__.setdefault("_assigned", {})
+    if folder not in memo:
+        memo[folder] = _desk_assigned(v, folder)
+    return memo[folder]
+
+
+def _desk_assigned(v, folder):
+    from .models import DeskConversation, DeskWatch
     if folder == "scheduled":  # an AI persona's answer not sent yet (npc.OPEN), like webmail's Scheduled
         return "Scheduled", desk.scheduled_threads()
     owned = DeskConversation.objects.filter(owner__isnull=False)
@@ -589,10 +625,10 @@ def desk_assigned(v, folder):
     if folder == "watching":
         return DESK_FOLDERS[folder], (DeskWatch.objects.filter(user=v.user, off=False)
                                       .exclude(thread__in=owned.filter(owner=v.user).values("thread")).values("thread"))
-    if folder[0] == "o" and folder[1:].isdigit():
-        uid = int(folder[1:])
-        if uid == 0:
-            return "Not assigned", None
+    if folder == "o0":
+        return "Not assigned", None
+    if folder[0] == "o" and _id(folder[1:]):
+        uid = _id(folder[1:])
         u = get_user_model().objects.filter(pk=uid).first()
         if u:
             return f"Assigned to {desk.user_name(u)}", owned.filter(owner_id=uid).values("thread")
@@ -672,6 +708,25 @@ FILES = Prefetch("files", MailAttachment.objects.defer("data"))
 
 
 MAX_MAILS = 2000  # a list reads at most this many of its newest mails
+TEXTS = ("body", "html", "footer", "banner")  # what a list row doesn't need of its mails (but the snippet)
+
+
+def page_texts(rows):
+    """The body of each row's latest mail (its snippet), for the rows shown: one query."""
+    bodies = dict(Mail.objects.filter(pk__in=[r["latest"].pk for r in rows]).values_list("pk", "body"))
+    for r in rows:
+        r["latest"].body = bodies.get(r["latest"].pk, "")
+    return rows
+
+
+def neighbour_threads(v, folder, q, sq, flt):
+    """The thread ids of a list in its order, for the thread view's previous / next, read without
+    building the rows; None where the order or the filters need them (the desk's sections, a
+    leader's Replies, drafts, a row filter)."""
+    if v.desk or folder in ("replies", "drafts") or flt.active or sq.answered is not None:
+        return None
+    qs = _folder_qs(v, folder, sq if q else "", flt)
+    return list(dict.fromkeys(qs.order_by("-created_at", "-id").values_list("thread", flat=True)[:MAX_MAILS]))
 
 
 def desk_attention(v):
@@ -684,7 +739,8 @@ def desk_attention(v):
 def conversations(v, folder, q="", filters=None):
     """Gmail-style conversation rows: one per thread, newest first (filters: a
     mail_filters.Filters narrowing the conversations; its row filters are applied by the caller)."""
-    qs = _folder_qs(v, folder, q, filters)
+    # Without the texts: a list reads up to MAX_MAILS mails and shows a page of them (page_texts).
+    qs = _folder_qs(v, folder, q, filters).defer(*TEXTS)
     mails = list(qs.prefetch_related(FILES).order_by("-created_at", "-id")[:MAX_MAILS])
     if v.desk and len(mails) == MAX_MAILS and folder not in ("drafts", "trash"):
         # A long desk list never loses a conversation that needs attention to the cap.
@@ -1117,6 +1173,13 @@ def box_theme(v=None, kind="", title="", sub=""):
 
 
 
+def stub_js(base, team="", leader=False, vapid=""):
+    """mail.js's settings (simex_js) on a SimexOS Mail page that is no mailbox (a leader's and the
+    desk's other tabs): nothing to write, no address book, no labels."""
+    return {"base": base, "readonly": True, "book": [], "team": team, "leader": leader, "folder": "", "unread": 0,
+            "vapid": vapid, "pushBase": base, "labels": []}
+
+
 def sees_sim_only(v):
     """A team member: SimexOS Mail shows them the simulation time only (ops/simclock.py)."""
     return bool(v.person) and not v.leader and not v.desk and not v.desk_person
@@ -1130,8 +1193,9 @@ def light_mode(request):
 
 def _ctx(v, **extra):
     choices = from_choices(v)
+    my_name, my_address = my_identity(v)
     c = {"v": v, "team": DESK if v.desk else v.team, "base": v.base, "readonly": v.readonly, "folders": v.folders,
-         "me": v.person, "my_address": my_identity(v)[1], "my_name": my_identity(v)[0], **_counts(v),
+         "me": v.person, "my_address": my_address, "my_name": my_name, **_counts(v),
          "from_choices": choices,
          # The desk picks the persona every time: a default persona sent mail as the wrong one.
          "from_default": "" if v.desk else "me" if v.member_box else "team"}
@@ -1149,8 +1213,10 @@ def _ctx(v, **extra):
         flt = desk_filter(v, folder)
         if flt:
             c["folder_name"] = (flt[1].display_name or flt[1].local_part) if flt[0] == "a" else flt[1].name
-        elif desk_assigned(v, folder):
-            c["folder_name"] = desk_assigned(v, folder)[0]
+        else:
+            own = desk_assigned(v, folder)
+            if own:
+                c["folder_name"] = own[0]
         c["desk_assignees"] = desk.assignees(v.user)
     if v.desk_person:
         c["desk_tabs"] = desk_tabs(v.desk_person, "desk" if v.desk else "teams", v.user)
@@ -1243,7 +1309,7 @@ def inbox(request, v):
         counts = Counter(r["state"]["section"] for r in rows)
         sections = {key: {"name": name, "n": counts.get(key, 0)} for key, name in desk.SECTIONS}
     return render(request, "ops/mail/list.html", _ctx(
-        v, folder=folder, q=q, rows=rows[start:start + PAGE], sections=sections, filters=bar, fq=flt.qs + sqs, fq_filters=flt.qs, fparams=flt.params(),
+        v, folder=folder, q=q, rows=page_texts(rows[start:start + PAGE]), sections=sections, filters=bar, fq=flt.qs + sqs, fq_filters=flt.qs, fparams=flt.params(),
         msearch=sq, search_team=answered.applies(v), search_sim=search_sim_dates(v), hl=sq.highlights(),
         desk_order=("newest" if v.desk_newest else "sections") if not q and desk_orderable(v, folder) else "", desk_ai=desk_ai.enabled(), total=total, first=start + 1 if total else 0,
         last=min(start + PAGE, total), page=page, has_prev=page > 1, has_next=start + PAGE < total, today=timezone.localdate()))
@@ -1326,9 +1392,12 @@ def thread_view(request, v, thread):
     # Neighbours in the folder list (as filtered, mail_filters, and searched, mail_search), for j/k and the arrows.
     flt = mail_filters.Filters(v, request.GET, folder)
     q, sq, sqs = search_of(request)
-    rows = flt.apply(sq.apply(conversations(v, search_folder(q, folder), sq if q else "", filters=flt), keep_thread=thread),
-                     keep_thread=thread)
-    keys = [r["thread"] for r in rows]
+    keys = neighbour_threads(v, search_folder(q, folder), q, sq, flt)
+    rows = []
+    if keys is None:
+        rows = flt.apply(sq.apply(conversations(v, search_folder(q, folder), sq if q else "", filters=flt), keep_thread=thread),
+                         keep_thread=thread)
+        keys = [r["thread"] for r in rows]
     i = keys.index(thread) if thread in keys else -1
     prev_t = keys[i - 1] if i > 0 else None
     next_t = keys[i + 1] if 0 <= i < len(keys) - 1 else None
@@ -1493,9 +1562,7 @@ def _key_for_sender(mail, memo=None):
     memo: a dict kept over one page's messages."""
     memo = {} if memo is None else memo
     if mail.from_addr not in memo:
-        t = addresses.team_by_address(mail.from_addr)
-        p = None if t else member_by_address(mail.from_addr)
-        memo[mail.from_addr] = f"t:{t.id}" if t else f"m:{p.id}" if p else None
+        memo[mail.from_addr] = addresses.key_of(mail.from_addr)
     if memo[mail.from_addr]:
         return memo[mail.from_addr]
     return f"p:{mail.persona or mail.from_addr.split('@')[0]}"
@@ -1568,6 +1635,7 @@ def action(request, v):
     threads = request.POST.getlist("threads")
     act = request.POST.get("action")
     qs = v.mails().filter(thread__in=threads)
+    kept = qs.exclude(folder="drafts")  # a reply being written stays a draft, whatever happens to its conversation
     now = timezone.now()
     if act == "star":
         # Star the latest message of each conversation (as Gmail does).
@@ -1576,9 +1644,9 @@ def action(request, v):
             if m:
                 Mail.objects.filter(pk=m.pk).update(starred=True)
     elif act == "unstar":
-        qs.update(starred=False)
+        kept.update(starred=False)
     elif act == "read":
-        qs.filter(read_at__isnull=True).update(read_at=now)
+        kept.filter(read_at__isnull=True).update(read_at=now)
     elif act == "unread":
         qs.filter(folder="inbox").update(read_at=None)
     elif act == "archive":
@@ -1586,20 +1654,23 @@ def action(request, v):
     elif act == "unarchive":
         qs.filter(folder="inbox").update(archived=False, trashed_at=None)
     elif act == "trash":
-        qs.update(trashed_at=now)
+        kept.update(trashed_at=now)
     elif act == "restore":
-        qs.update(trashed_at=None)
+        qs.update(trashed_at=None)  # drafts too: any trashed before they were left alone
     elif act in ("label_add", "label_remove", "move"):
-        _relabel(v, threads, act, [int(x) for x in request.POST.getlist("label") if x.isdigit()],
+        _relabel(v, threads, act, _ids(request.POST.getlist("label")),
                  request.POST.get("to", ""), request.POST.get("from", ""))
     elif act == "discard":
-        ids = [int(x) for x in request.POST.getlist("draft_ids") if x.isdigit()]
+        ids = _ids(request.POST.getlist("draft_ids"))
         keys = [k for k in request.POST.getlist("draft_key") if _draft_key({"draft_key": k})]
         drafts = v.mails().filter(folder="drafts")
-        (drafts.filter(Q(id__in=ids) | Q(draft_key__in=keys)) if ids or keys else drafts.filter(thread__in=threads)).delete()
+        # By its id or compose key; by conversation (a form posted without script) only the viewer's
+        # own: a shared inbox holds the teammates' drafts of the same conversation too.
+        (drafts.filter(Q(id__in=ids) | Q(draft_key__in=keys)) if ids or keys
+         else drafts.filter(thread__in=threads, author=v.person)).delete()
     if act in ("label_add", "label_remove", "move"):
-        names = list(v.labels().filter(pk__in=[int(x) for x in request.POST.getlist("label") + [request.POST.get("to", "")]
-                                               if str(x).isdigit()]).values_list("name", flat=True))
+        names = list(v.labels().filter(pk__in=_ids(request.POST.getlist("label") + [request.POST.get("to", "")]))
+                     .values_list("name", flat=True))
         track(v, act, threads, labels=names, to="Inbox" if request.POST.get("to") == "inbox" else "")
     else:
         track(v, act, threads)
@@ -1614,7 +1685,7 @@ def _relabel(v, threads, act, ids=(), to="", from_=""):
     threads = list(v.mails().filter(thread__in=threads).order_by().values_list("thread", flat=True).distinct())
     if act == "move":
         to = str(to)
-        if to != "inbox" and not (to.isdigit() and v.labels().filter(pk=int(to)).exists()):
+        if to != "inbox" and not (_id(to) and v.labels().filter(pk=_id(to)).exists()):
             return
         current = label_of(v, from_)
         if current and str(current.id) != to:
@@ -1623,7 +1694,7 @@ def _relabel(v, threads, act, ids=(), to="", from_=""):
         if to == "inbox":
             qs.update(archived=False, trashed_at=None)
             return
-        ids = [int(to)]
+        ids = [_id(to)]
         qs.update(archived=True)
     for label in v.labels().filter(pk__in=ids):
         if act == "label_remove":
@@ -1794,16 +1865,47 @@ def _composed(request, v, draft=None, fwd=None):
 
 
 def _id(v):
-    """A posted id, or 0 for none / not a number."""
+    """A posted id, or 0 for none / not a number (str.isdigit alone lets "²" through to int())."""
     try:
-        return int(v or 0)
+        n = int(v or 0)
     except (TypeError, ValueError):
         return 0
+    return n if 0 < n < 2 ** 62 else 0
+
+
+def _ids(values):
+    """The posted ids among values (see _id), in order."""
+    return [n for n in (_id(x) for x in values) if n]
+
+
+SEND_LOCK = 120  # seconds a send holds its compose key (a web request lasts no longer)
 
 
 @mailbox_view
 @require_POST
 def send(request, v):
+    """Send what the composer posted, once: while a send of the same compose session (its draft
+    key) is still going, a second one (the composer's or the Outbox's retry, a double click) is
+    told to come back (503: the Outbox tries again later and then hears it was sent)."""
+    from django.core.cache import caches
+    key = _draft_key(request.POST)
+    lock = f"sending:{'desk' if v.desk else v.team.id}:{key}" if key else ""
+    if lock and not caches["shared"].add(lock, 1, SEND_LOCK):
+        if _already_sent(v, request.POST) is None:
+            msg = "This message is being sent: give it a moment."
+            if request.headers.get("x-requested-with") == "fetch":
+                return JsonResponse({"error": msg, "sending": True}, status=503)
+            messages.info(request, msg)
+            return redirect(f"{v.base}/")
+        lock = ""  # sent meanwhile: answered as sent already, below; the lock is the other request's
+    try:
+        return _send_posted(request, v)
+    finally:
+        if lock:
+            caches["shared"].delete(lock)
+
+
+def _send_posted(request, v):
     P = request.POST
     book = address_book(v)
     to = _resolve(_keys(P.get("to")), book, v)
@@ -1814,7 +1916,7 @@ def send(request, v):
     fwd = v.mails().filter(pk=_id(P.get("forward_of"))).first()
     draft = v.mails().filter(pk=_id(P.get("draft_id")), folder="drafts").first()
     body, html, inline = _composed(request, v, draft, fwd)
-    limit = int(conf.get("max_upload_mb") or 10) * 1024 * 1024
+    limit = conf.upload_limit()
     ajax = request.headers.get("x-requested-with") == "fetch"
 
     def fail(msg):
@@ -1984,14 +2086,14 @@ def _send(request, v, P, to, cc, bcc, subject, body, files, parent, fwd, rich=("
     lp = rnd.leader_persona(v.team) if personas else None
     lead = v.team.leader() if lp and lp["local"] in personas else None
     if lead:
-        copy = delivery.copy_mail(sent, owner=lead, folder="inbox", persona="")
-        auto_label(copy, "member" if v.member_box else "team")
-        push.notify_mail(copy)
+        landed = delivery.copy_mail(sent, owner=lead, folder="inbox", persona="")
+        auto_label(landed, "member" if v.member_box else "team")
+        push.notify_mail(landed)
     own_team = f"t:{v.team.id}" in {e["key"] for e in everyone}
     if own_team and v.member_box:  # to the team: its inbox and every other member's own
-        copy = delivery.copy_mail(sent, owner=None, folder="inbox", persona="", to_team_id=v.team.id)
-        push.notify_mail(copy)
-        delivery.to_members(copy, exclude=v.owner.id)
+        landed = delivery.copy_mail(sent, owner=None, folder="inbox", persona="", to_team_id=v.team.id)
+        push.notify_mail(landed)
+        delivery.to_members(landed, exclude=v.owner.id)
     mates = {int(e["key"][2:]) for e in everyone if e["kind"] == "member"}
     for p in team_members(v.team).filter(pk__in=mates, active=True).exclude(pk=v.person.id if v.person else None):
         if not (own_team and v.member_box):  # else it has a copy already
@@ -2001,10 +2103,10 @@ def _send(request, v, P, to, cc, bcc, subject, body, files, parent, fwd, rich=("
             t = Team.objects.filter(pk=int(e["key"][2:]), active=True).first()
             if not t or not conf.flag("team_to_team"):
                 continue
-            copy = delivery.copy_mail(sent, team_id=t.id, owner=None, folder="inbox", persona="", to_team_id=t.id,
-                                      thread=_peer_thread(t, v.team, parent), recipients={})
-            push.notify_mail(copy)
-            delivery.to_members(copy)
+            landed = delivery.copy_mail(sent, team_id=t.id, owner=None, folder="inbox", persona="", to_team_id=t.id,
+                                        thread=_peer_thread(t, v.team, parent), recipients={})
+            push.notify_mail(landed)
+            delivery.to_members(landed)
             audit("team_to_team", f"{v.team.name} -> {t.name}: {subject[:80]}", request.user.get_username())
     return sent
 
@@ -2106,8 +2208,7 @@ def desk_teams(request):
         "team": DESK, "me": person, "base": "/inbox/desk", "readonly": True, "desk_tabs": tabs, "teams": tabs["teams"],
         "box": box_theme(kind="desk", title="Persona desk", sub="Teams & team leaders · read-only"),
         "personal": personal, "v": None, "back_url": "/inbox/desk/teams/",
-        "simex_js": {"base": "/inbox/desk", "readonly": True, "book": [], "team": DESK["name"], "leader": False,
-                     "folder": "", "unread": 0, "vapid": "", "pushBase": "/inbox/desk", "labels": []}})
+        "simex_js": stub_js("/inbox/desk", DESK["name"])})
 
 
 @_desk_page
@@ -2122,8 +2223,7 @@ def desk_dashboard(request):
         "team": DESK, "me": person, "base": "/inbox/desk", "readonly": True, "desk_tabs": desk_tabs(person, "dashboard", request.user),
         "box": box_theme(kind="desk", title="Persona desk", sub="Dashboard"), "v": None, "back_url": "/inbox/desk/",
         "d": desk_stats.compute(kind), "kind": kind, "have": have, "desk_ai": desk_ai.enabled(),
-        "simex_js": {"base": "/inbox/desk", "readonly": True, "book": [], "team": DESK["name"], "leader": False,
-                     "folder": "", "unread": 0, "vapid": "", "pushBase": "/inbox/desk", "labels": []}})
+        "simex_js": stub_js("/inbox/desk", DESK["name"])})
 
 
 @_desk_page
@@ -2179,7 +2279,7 @@ def desk_notices_mark(request):
     P = request.POST
     qs = desk.notices_of(request.user)
     if not P.get("all"):
-        qs = qs.filter(id__in=[int(x) for x in P.getlist("ids") if x.isdigit()])
+        qs = qs.filter(id__in=_ids(P.getlist("ids")))
     now = timezone.now()
     qs.filter(read_at__isnull=True).update(read_at=now)
     if P.get("act") == "dismiss":
@@ -2240,7 +2340,7 @@ def poll(request, as_team=None, box="", pid=None):
                      "url": f"/inbox/me/t/{m.thread}/", "other": True}
                     for m in fresh if (m.thread, m.created_at) not in copies]
             new.sort(key=lambda x: -x["id"])
-    out = {"unread": qs.filter(archived=False, read_at__isnull=True).values("thread").distinct().count(),
+    out = {"unread": _unread(v.team, v.owner),
            "latest": latest_id, "new": new,
            "subject": latest.subject if latest else "", "from": latest.from_name if latest else ""}
     if v.leader:  # the tab bar's badges
@@ -2272,8 +2372,7 @@ def poll(request, as_team=None, box="", pid=None):
 
 # --- push notifications & the home-screen app ------------------------------------------------------
 
-# Push services the browsers use; the server only ever posts to these (no arbitrary URLs).
-PUSH_HOSTS = (".push.apple.com", "fcm.googleapis.com", ".push.services.mozilla.com", ".notify.windows.com")
+PUSH_HOSTS = push.PUSH_HOSTS  # the push services' hosts (push.endpoint_ok)
 
 
 @mailbox_view
@@ -2284,8 +2383,7 @@ def push_subscribe(request, v):
     if not v.person:  # ExCon staff on the persona desk: no person to alert
         return JsonResponse({"error": "Alerts are for team and desk accounts."}, status=400)
     endpoint = (P.get("endpoint") or "").strip()
-    host = endpoint.split("://", 1)[-1].split("/")[0].lower()
-    if not endpoint.startswith("https://") or not any(host == h.lstrip(".") or host.endswith(h) for h in PUSH_HOSTS):
+    if not push.endpoint_ok(endpoint):
         return JsonResponse({"error": "Unknown push service."}, status=400)
     if P.get("off"):
         PushSubscription.objects.filter(endpoint=endpoint, person=v.person).delete()
@@ -2341,6 +2439,9 @@ def mail_file(request, fid, as_team=None, box="", pid=None):
     person, leader = participant_of(request.user), leader_of(request.user)
     mine = (person and mail.team_id == person.team_id and mail.owner_id in (None, person.id)) or \
         (leader and mail.team_id == leader.team_id and mail.owner_id == leader.id)
+    if (mine and person and not leader and mail.owner_id is None and mail.to_person_id not in (None, person.id)
+            and answered.single_mailbox()):
+        mine = False  # single mailbox: the team inbox's mail to one teammate by name isn't this member's
     # Read-only: a leader's view of their team's inbox, or of one of their members' own mailboxes.
     team_view = leader and mail.team_id == leader.team_id and (mail.owner_id is None or not mail.owner.is_leader)
     peer = leader and mail.owner_id and peer_teams(leader).filter(pk=mail.team_id).first()

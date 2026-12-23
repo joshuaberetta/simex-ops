@@ -4,7 +4,6 @@ an empty database through the app's own code, with no model call."""
 from datetime import timedelta
 
 import pytest
-from django.test import override_settings
 
 from ops import ai
 from ops.demo import seed
@@ -144,7 +143,6 @@ def test_the_role_logins_stay_as_the_seed_made_them(built):
 # --- SimexOS AI's frozen readings (ops/demo/frozen.py) ------------------------------------------
 
 def test_frozen_readings_come_back_on_another_build(built, tmp_path):
-    from datetime import datetime
     from ops import conf
     from ops.demo import frozen
     from ops.models import DeskConversation, Mail, ReplyAnalysis, Response, ThreadReview
@@ -296,7 +294,6 @@ def test_landing_pictures_keep_the_size_landing_html_gives_them():
 # --- the demo's AI teammates in Messenger (ops/demo/teammates.py) and its fast personas ------------
 
 def test_a_teammate_answers_in_a_chat_with_no_persona(built, django_capture_on_commit_callbacks):
-    from django.contrib.auth import get_user_model
     from ops import messenger as mx
     from ops.demo import teammates
     from ops.models import AiCall, Person, Post, Room

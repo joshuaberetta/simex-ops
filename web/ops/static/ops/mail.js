@@ -133,7 +133,14 @@
       $("[data-discard]", form).onclick = () => this.discard();
       if (form.elements.from) { form.elements.from.addEventListener("change", () => { this.paintFrom(); this.putSig(); }); this.paintFrom(); }
       this.key = newKey();
-      this.timer = setInterval(() => { if (this.dirty && !this.saving) this.save(); }, 4000);
+      this.timer = setInterval(() => this.autosave(), 4000);
+    }
+    // The autosave: every 4 s while something changed; after saves that didn't get through (a
+    // slow or lost connection), less and less often, up to a minute, instead of sending it all again at once.
+    autosave() {
+      if (!this.dirty || this.saving) return;
+      if (this.fails && Date.now() - (this.failedAt || 0) < Math.min(60000, 4000 * 2 ** this.fails)) return;
+      this.save();
     }
     touch() { this.dirty = true; $("[data-draft-state]", this.form).textContent = ""; }
     bindChips(field) {
@@ -239,7 +246,7 @@
       if (this.opts.onFiles) this.opts.onFiles(this);
     }
     load(d) {
-      this.tried = false;
+      this.tried = false; this.fails = 0;
       this.key = d.key || newKey();  // a new compose session: a save still on its way for the last one is ignored
       this.form.elements.draft_id.value = d.id || "";
       this.form.elements.in_reply_to.value = d.in_reply_to || "";
@@ -318,7 +325,7 @@
       await OFF.queueSend(`${BASE}/send/`, this.data(true), this.meta());
       this.sending = false;
       this.load({});
-      this.timer = setInterval(() => { if (this.dirty && !this.saving) this.save(); }, 4000);
+      this.timer = setInterval(() => this.autosave(), 4000);
       if (this.opts.onClose) this.opts.onClose(true);
       snack("You're offline: the message is in your Outbox and will be sent as soon as you're back online.", null, true);
     }
@@ -334,13 +341,18 @@
       this.tried = true;
       const key = this.key;
       this.saving = (async () => {
-        const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000);  // a stalled request: retried
+        // A stalled request is given up and tried again; pictures not uploaded yet get the time a
+        // slow connection needs for them (20 s more per 100 KB), or the save would never get through.
+        const fd = this.data(false);
+        const bytes = this.rte.pending().reduce((n, x) => n + (x.file.size || 0), 0);
+        const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000 + Math.min(280000, bytes / 5));
         try {
-          const r = await post(`${BASE}/draft/`, this.data(false), ctl.signal);
+          const r = await post(`${BASE}/draft/`, fd, ctl.signal);
           if (this.key !== key) return;  // the window was cleared or opened on another message meanwhile
           if (r.status === 410) { if (this.opts.onGone) this.opts.onGone(this); return; }  // sent or discarded meanwhile: no new draft
-          if (!r.ok) { this.dirty = true; return; }  // signed out or offline: saved on a later try
+          if (!r.ok) { this.dirty = true; this.fails = (this.fails || 0) + 1; this.failedAt = Date.now(); return; }  // signed out or offline: saved on a later try
           const j = await r.json();
+          this.fails = 0;
           if (OFF.on) OFF.dropDraft(key);  // a copy kept on this device while offline: the server has it now
           if (this.form.elements.draft_id.value !== String(j.id)) this.rte.saved([]);
           this.form.elements.draft_id.value = j.id;
@@ -349,6 +361,7 @@
         } catch (e) {
           if (this.key !== key) return;
           this.dirty = true;
+          this.fails = (this.fails || 0) + 1; this.failedAt = Date.now();
           if (OFF.on) {  // offline (or stalled): kept on this device meanwhile (the Outbox's drafts)
             await OFF.queueDraft(`${BASE}/draft/`, this.data(false), this.meta());
             $("[data-draft-state]", this.form).textContent = "Saved on this device";
@@ -385,7 +398,21 @@
       } finally {
         btn.disabled = false;
       }
-      if (!r && OFF.on) { await this.queue(); return; }
+      // The server says it is still sending this very message (an earlier try that never answered):
+      // asked again in a moment, never sent twice, never dropped.
+      for (let i = 0; r && (r.status === 409 || r.status === 503) && i < 5; i++) {
+        btn.disabled = true;
+        await new Promise((done) => setTimeout(done, 3000));
+        r = await post(`${BASE}/send/`, this.data(true)).catch(() => null);
+        btn.disabled = false;
+      }
+      if (!r && OFF.on) {
+        try { await this.queue(); } catch (e) {  // this device can't keep it (storage full or switched off)
+          this.sending = false;
+          snack("It couldn't be sent, and this device couldn't keep it in the Outbox. Stay on this page and send again once you're online.", null, true);
+        }
+        return;
+      }
       if (signedOut(r)) { this.sending = false; signInAgain(); return; }
       const j = r ? await r.json().catch(() => ({})) : {};
       if (!r || !r.ok || !j.ok) { this.sending = false; snack(j.error || "Sending failed. Check your connection and try again."); return; }
@@ -427,6 +454,25 @@
   window.SimexMail = { Composer, CFG, BASE, OFF, snack, csrf };
   const dock = () => window.simexDock;
 
+  // The toolbars' buttons (archive, delete, read, star... of the selected conversations or the open
+  // one) are plain forms: with no connection, or on a copy from the device, they go through post()
+  // instead, which keeps them in the Outbox, rather than ending on the browser's error page.
+  function offlineAct(form, name, value, url) {
+    if (!OFF.on || (navigator.onLine && !OFF.isCopy) || !OFF.queueable(url)) return false;
+    const fd = new FormData(form);
+    fd.set(name, value);
+    post(url, new URLSearchParams(fd)).then(() => {
+      const back = form.matches("[data-thread-actions]") && $("[data-back]");
+      if (back) location.href = back.href; else location.reload();
+    }).catch(() => snack("Not done: try again."));
+    return true;
+  }
+  document.addEventListener("submit", (e) => {
+    const f = e.target, b = e.submitter;
+    if (!f.matches || !f.matches("[data-bulk], [data-thread-actions]") || !b || !b.name || e.defaultPrevented) return;
+    if (offlineAct(f, b.name, b.value, b.getAttribute("formaction") || f.getAttribute("action"))) e.preventDefault();
+  });
+
   // --- list page ------------------------------------------------------------------------------------
   const bulk = $("[data-bulk]");
   if (bulk) {
@@ -446,9 +492,18 @@
       all.checked = n > 0 && n === boxes().length;
     };
     $("[data-select-all]", bulk).onchange = (e) => { boxes().forEach((b) => b.checked = e.target.checked); sync(); };
+    // Discard drafts: the ticked drafts by their ids (a conversation's thread can hold a teammate's draft too).
+    bulk.addEventListener("submit", (e) => {
+      if (!e.submitter || e.submitter.value !== "discard") return;
+      $$('input[name="draft_ids"]', bulk).forEach((i) => i.remove());
+      rows.filter((r) => r.dataset.draft && $('input[name="threads"]', r).checked).forEach((r) => {
+        const i = document.createElement("input"); i.type = "hidden"; i.name = "draft_ids"; i.value = r.dataset.draft; bulk.appendChild(i);
+      });
+    }, true);
     boxes().forEach((b) => b.onchange = sync);
     $$("[data-select-and]", bulk).forEach((b) => b.onclick = () => {
       boxes().forEach((x) => x.checked = true);
+      if (offlineAct(bulk, "action", b.dataset.selectAnd, bulk.getAttribute("action"))) return;
       const i = document.createElement("input"); i.type = "hidden"; i.name = "action"; i.value = b.dataset.selectAnd; bulk.appendChild(i); bulk.submit();
     });
     // Phones (no tick boxes): tap the avatar to select, as in the Gmail app; while anything is
@@ -682,7 +737,20 @@
       inline = new Composer($("form", box), { inline: true, onClose: () => { box.hidden = true; box.classList.remove("popped"); document.body.classList.remove("reply-popped"); $("[data-reply-actions]").hidden = false; } });
       const re = (s) => /^re:/i.test(s) ? s : `Re: ${s}`;
       const fw = (s) => /^fwd?:/i.test(s) ? s : `Fwd: ${s}`;
-      const openInline = (mode, id) => {
+      // Something was typed, attached or already saved (an opened reply always has a To and a subject,
+      // so empty() can't tell).
+      const written = (c) => !!(c.dirty || c.form.elements.draft_id.value || c.files.length);
+      const openInline = async (mode, id) => {
+        // A reply being written is never thrown away by asking for another: the same one again
+        // just goes back to it; another one is asked about, and the first kept in Drafts.
+        if (!box.hidden && !inline.sending && written(inline)) {
+          const was = $(".gm-inline-form", box).dataset.mode || "reply";
+          const same = mode === "forward" ? was === "forward" && inline.form.elements.forward_of.value === String(id)
+            : was !== "forward" && inline.form.elements.in_reply_to.value === String(id) && (mode === "all") === (was === "all");
+          if (same) { box.classList.remove("min"); inline.rte.focus(); return; }
+          if (!confirm("You are already writing a reply here. Keep it in Drafts and start another?")) { inline.rte.focus(); return; }
+          await inline.save();
+        }
         const m = tdata.msgs[id] || tdata.msgs[tdata.last];
         let d;
         if (mode === "forward") {
@@ -744,8 +812,14 @@
       $$("[data-forward]").forEach((b) => b.onclick = (e) => { e.stopPropagation(); openInline("forward", b.dataset.forward); });
       window.simexReply = (mode) => openInline(mode, String(tdata.last));
       // Suggest a reply (suggest.js): answer that message with the suggested text.
-      window.simexReplyWith = (id, body) => {
-        openInline("reply", tdata.msgs[id] ? id : String(tdata.last));
+      window.simexReplyWith = async (id, body) => {
+        const to = tdata.msgs[id] ? id : String(tdata.last);
+        if (!box.hidden && !inline.sending && written(inline)) {  // a reply being written: asked before it is written over
+          if (!confirm("Put this text in place of the reply you are writing? Yours is kept in Drafts.")) return;
+          await inline.save();
+          inline.load({});
+        }
+        await openInline("reply", to);
         inline.rte.setText(body);
         inline.rte.focus(true);
       };
@@ -804,7 +878,14 @@
       } catch (e) { /* offline: next time */ }
     };
     setInterval(tick, 20000);
-    if (rbox) rbox.addEventListener("input", () => { if (!was) tick(); });
+    // The first thing typed says so at once: one request, not one per key while it is on its way
+    // (or failing: the next try is a few seconds later, else the timer's).
+    let telling = false;
+    if (rbox) rbox.addEventListener("input", () => {
+      if (was || telling) return;
+      telling = true;
+      tick().finally(() => setTimeout(() => { telling = false; }, 5000));
+    });
   }
 
   // Light mode (PRODUCT-486): pictures in a message load when asked for; the side bar's toggle.
@@ -836,7 +917,7 @@
     }
     if (t.matches && t.matches("input, textarea, select, [contenteditable]")) return;
     const k = e.key;
-    if (k === "c" && window.simexCompose) { e.preventDefault(); window.simexCompose(); }
+    if (k === "c" && window.simexCompose && !$("[data-cal]")) { e.preventDefault(); window.simexCompose(); }  // the Calendar's own C: a new event
     else if ((k === "v" || k === "l") && !CFG.readonly) {  // Move to / Labels, for the open or selected conversations
       const b = $(k === "v" ? "[data-key-move]" : "[data-key-label]");
       if (b && b.offsetParent) { e.preventDefault(); b.click(); }
@@ -984,7 +1065,13 @@
     localStorage.removeItem(PUSH);
     const reg = await swReady;
     const sub = reg && await reg.pushManager.getSubscription();
-    if (sub) { await post(`${PUSH_BASE}/push/`, { endpoint: sub.endpoint, off: "1" }); await sub.unsubscribe(); }
+    if (!sub) return;
+    // Off on this device first (nothing more is shown here), then said to the server in a request
+    // that outlives the page: signing out on a slow connection used to do neither in time.
+    const body = new URLSearchParams({ endpoint: sub.endpoint, off: "1" });
+    await sub.unsubscribe().catch(() => {});
+    await fetch(`${PUSH_BASE}/push/`, { method: "POST", body, keepalive: true, credentials: "same-origin",
+                                        headers: { "X-CSRFToken": csrf(), "X-Requested-With": "fetch" } }).catch(() => {});
   }
   const pushing = () => pushable && localStorage.getItem(PUSH) === "1" && N.permission() === "granted";
   if (pushable) {
