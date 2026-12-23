@@ -173,11 +173,11 @@ def team_figures(team, kind, grid=None):
 
     # Who they wrote to, and who wrote to them.
     wrote = set()  # an inject sent to each member is one message to the team, not one per member
-    for mid, p, iid, k in (_to_team(Message.objects.filter(
+    for msg_id, p, iid, k in (_to_team(Message.objects.filter(
             kind__in=DELIVERY_KINDS[kind] + (["followup", "reply"] if kind == "live" else []), status="sent"), team)
             .exclude(person__role="tl").values_list("id", "persona", "inject_id", "kind")):
         if p:
-            wrote.add((p, f"i{iid}") if iid and k in DELIVERY_KINDS[kind] else (p, mid))
+            wrote.add((p, f"i{iid}") if iid and k in DELIVERY_KINDS[kind] else (p, msg_id))
     received = Counter(p for p, _ in wrote)
     sent_to = Counter(r.persona for r in mine if r.persona)
     personas = [{"persona": persona_name(p), "wrote_to_team": received.get(p, 0), "team_wrote": sent_to.get(p, 0)}

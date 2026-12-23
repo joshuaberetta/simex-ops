@@ -10,8 +10,9 @@ from django.test import Client
 from django.urls import URLPattern, URLResolver, get_resolver
 from django.utils import timezone
 
-from ops import conf, desk, push
+from ops import ai, conf, desk, push
 from ops.models import Event, Mail, Message, NpcProfile, NpcReply, Person, PushSubscription, Response, Sender, Team
+from ops.tests.test_ai import FakeClient
 from ops.tests.test_leaders import leader
 from ops.tests.test_ops import SAMPLE, arm, deliver_now, do_import, participant
 
@@ -205,6 +206,8 @@ def test_desk_reads_every_team_read_only(excon):
 def test_desk_answer_skips_the_ai_persona(excon):
     setup(excon)
     conf.put("npc_enabled", "1")
+    conf.put("ai_enabled", "1")  # an AI persona is only queued while SimexOS AI is on
+    ai.set_client(FakeClient(lambda kw: ({}, "end_turn")))
     conf.put("npc_scope", "all")
     NpcProfile.objects.create(sender=Sender.objects.get(local_part="donotreply"), enabled=True, timing="custom",
                               min_minutes=30, max_minutes=30)

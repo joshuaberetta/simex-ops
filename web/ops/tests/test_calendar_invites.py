@@ -8,8 +8,9 @@ from datetime import datetime, timedelta
 
 from django.utils import timezone
 
-from ops import conf, delivery, desk, network, simclock
+from ops import ai, conf, delivery, desk, network, simclock
 from ops.models import CalendarAttendee, CalendarEvent, Mail, MailAction, Message, NpcReply, Response, Sender, Team
+from ops.tests.test_ai import FakeClient
 from ops.tests.test_desk import desk_client
 from ops.tests.test_leaders import leader, setup_exercise
 from ops.tests.test_npc import make_npc
@@ -187,6 +188,8 @@ def test_changes_removals_and_cancelling(excon):
 def test_ai_personas_never_answer_invitations(excon):
     setup(excon)
     conf.put("npc_enabled", "1")
+    conf.put("ai_enabled", "1")  # an AI persona is only queued while SimexOS AI is on
+    ai.set_client(FakeClient(lambda kw: ({}, "end_turn")))
     conf.put("npc_scope", "all")
     Sender.objects.filter(local_part="gov-plaida").delete()
     make_npc()  # gov-plaida, an AI persona

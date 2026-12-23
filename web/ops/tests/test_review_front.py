@@ -57,7 +57,7 @@ def test_mail_worker_never_serves_a_file_as_a_page(db):
 def test_sign_out_forms_get_the_push_endpoints(db):
     """accounts.js (which adds the endpoints to the sign-out form) is on Mail, Messenger and the Assistant."""
     from ops import conf
-    conf.set("chat_enabled", True)
+    conf.put("chat_enabled", "1")
     c = _signin(_person("Jane Doe"))
     for path in ("/inbox/", "/chat/"):
         page = c.get(path, follow=True).content.decode()

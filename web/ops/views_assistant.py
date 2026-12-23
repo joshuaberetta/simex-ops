@@ -91,7 +91,7 @@ def app_chat(request, person, cid):
 def service_worker(request):
     """The Assistant's service worker (scope /assistant/): its files, and the page and chats kept per login."""
     from django.templatetags.static import static
-    assets = [static(f) for f in ("ops/assistant.css", "ops/assistant.js", "ops/assistant-192.png", "ops/apps.css",
+    assets = [static(f) for f in ("ops/assistant.css", "ops/assistant.js", "ops/accounts.js", "ops/assistant-192.png", "ops/apps.css",
                                   "ops/whatsnew.css", "ops/whatsnew.js", "ops/apps.js", "ops/icons.svg")]
     import hashlib
     version = hashlib.sha1("|".join(assets).encode()).hexdigest()[:12]

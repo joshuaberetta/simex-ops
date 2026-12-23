@@ -16,7 +16,7 @@ from django.utils import timezone
 
 from ops import ai, assistant, conf, docx_out, drive, file_index, messenger, simclock
 from ops.models import (AssistantChat, AssistantFile, AssistantTurn, DriveFile, DriveFolder, DriveVersion, Mail, NpcReply,
-                        Post, PostAttachment, Response, Room, Team)
+                        PostAttachment, Response, Room, Team)
 from ops.tests.test_assistant import Fake, on, world  # noqa: F401 (fixture)
 from ops.tests.test_desk import desk_client
 from ops.tests.test_leaders import leader

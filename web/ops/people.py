@@ -4,21 +4,20 @@ means, the one-leader-per-team rule, what stops a person being deleted, and what
 team or role leaves behind."""
 
 import re
-import secrets
 import unicodedata
 
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 
+from . import passwords
 from .models import Person, TeamRole
 
 User = get_user_model()
 
 
 def _password():
-    words = ["cyclone", "balanjar", "plaida", "osocc", "sally", "tarim", "lagash", "relief", "convoy", "beacon",
-             "harbour", "monsoon", "radio", "atlas", "summit", "compass"]
-    return f"{secrets.choice(words)}-{secrets.choice(words)}-{secrets.randbelow(900) + 100}"
+    """A new login's password (ops/passwords.py: easy to read aloud, about 40 bits)."""
+    return passwords.generate()
 
 
 def _username_for(person):

@@ -17,6 +17,14 @@ EVERYONE = {PARTICIPANT, LEADER, DESK, RP, EXCON}
 SHOWN = 8  # notes listed in the drawer (the newest)
 
 ENTRIES = [
+    {"key": "2026-12-review", "date": date(2026, 12, 23), "who": {EXCON},
+     "title": "A round of fixes before the next exercise",
+     "body": "New logins get longer passwords (three words and four digits), and a username is locked for 10 minutes "
+             "after 10 wrong passwords: the QR code on the slip still works. A person with mail or other records "
+             "can't be deleted (make them inactive). A document removed from or replaced on an inject stays as it "
+             "was in mail already delivered. An AI persona's answer that is overdue (SimexOS AI off or over its "
+             "budget) now shows in the desk's **Needs attention**. Start afresh no longer risks a rehearsed email "
+             "inject being skipped the next day, and a backup taken mid-exercise restores. The manual has the rest."},
     {"key": "2026-12-desk-memory", "date": date(2026, 12, 10), "who": {DESK},
      "title": "What the persona remembers, beside the conversation",
      "body": "At the top of each conversation, **What … remembers of Team A** (click it to open) gives the persona's "

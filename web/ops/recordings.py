@@ -130,12 +130,18 @@ def transcribe_tick(limit=2):
     return n
 
 
+def requeue_interrupted():
+    """This is the only thread that transcribes: a recording still "transcribing" when it starts
+    was cut off by a restart of the scheduler."""
+    return Recording.objects.filter(status="transcribing").update(status="queued")
+
+
 def loop(stop, idle=20):
     """The scheduler's thread (run_scheduler): transcripts, one after the other."""
     import time
     from django.db import close_old_connections, connection
-    try:  # the only thread that transcribes: one left "transcribing" was cut off by a restart
-        Recording.objects.filter(status="transcribing").update(status="queued")
+    try:
+        requeue_interrupted()
     except Exception:
         log.exception("requeueing interrupted transcriptions failed")
     while not stop["now"]:

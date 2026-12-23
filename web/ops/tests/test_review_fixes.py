@@ -34,3 +34,16 @@ def test_replacing_a_document_leaves_delivered_copies_as_sent():
     documents.put_attachment(inj, "map.pdf", b"corrected")
     assert MailAttachment.objects.get(pk=link.pk).content() == b"first version"
     assert Attachment.objects.get(pk=a.pk).content() == b"corrected"
+
+
+def test_site_css_escapes_become_their_characters_and_cannot_spell_an_import():
+    from ops import website
+    assert website.clean_css(r'i{content:"\f105"} q{content:"\201C"}') == 'i{content:"\uf105"} q{content:"\u201c"}'
+    out = website.clean_css(r'@\69mport "https://evil.example/a.css"; b{background:u\72l(https://evil.example/x)}')
+    assert "evil" not in out and "import" not in out.lower()
+    assert "</style" not in website.clean_css(r'a{content:"\3c /style>"}')
+
+
+def test_new_logins_get_the_stronger_passwords():
+    from ops import passwords, people
+    assert passwords.bits() >= 40 and len(people._password().split("-")) >= 4

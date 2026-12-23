@@ -446,7 +446,7 @@ class Mail(models.Model):
     personas (Inbox) and of what the personas send (Sent), desk_team being the team on the other side."""
     team = models.ForeignKey(Team, null=True, blank=True, on_delete=models.CASCADE, related_name="mails")
     owner = models.ForeignKey(Person, null=True, blank=True, on_delete=models.CASCADE, related_name="+")
-    folder = models.CharField(max_length=10, default="inbox")  # inbox | sent
+    folder = models.CharField(max_length=10, default="inbox")  # inbox | sent | drafts
     thread = models.CharField(max_length=40, default="")
     from_name = models.CharField(max_length=200, default="")
     from_addr = models.CharField(max_length=320, default="")
@@ -493,7 +493,8 @@ class Mail(models.Model):
 
     class Meta:
         ordering = ["-created_at", "-id"]
-        indexes = [models.Index(fields=["team", "folder", "thread"])]
+        indexes = [models.Index(fields=["team", "folder", "thread"]),
+                   models.Index(fields=["thread"], name="ops_mail_thread_idx")]  # the desk's copies have no team
 
     @property
     def attached(self):
@@ -836,6 +837,7 @@ class Response(models.Model):
 
     class Meta:
         ordering = ["received_at", "id"]
+        indexes = [models.Index(fields=["kind", "status"], name="ops_response_kind_status_idx")]  # counted on every ExCon page
 
 
 class ResponseAttachment(FileContent):

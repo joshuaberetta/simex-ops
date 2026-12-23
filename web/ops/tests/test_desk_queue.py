@@ -119,6 +119,8 @@ def test_no_reply_needed_from_the_toolbars(excon):
 def test_ai_persona_about_to_answer_is_later(excon):
     setup(excon)
     conf.put("npc_enabled", "1")
+    conf.put("ai_enabled", "1")  # an AI persona is only queued while SimexOS AI is on
+    ai.set_client(FakeClient(lambda kw: ({}, "end_turn")))
     conf.put("npc_scope", "all")
     NpcProfile.objects.create(sender=Sender.objects.get(local_part="donotreply"), enabled=True, timing="custom",
                               min_minutes=30, max_minutes=30)
@@ -144,6 +146,8 @@ def test_ai_persona_about_to_answer_is_no_news_for_the_desk(excon, django_captur
     bell says nobody needs to answer."""
     setup(excon)
     conf.put("npc_enabled", "1")
+    conf.put("ai_enabled", "1")  # an AI persona is only queued while SimexOS AI is on
+    ai.set_client(FakeClient(lambda kw: ({}, "end_turn")))
     conf.put("npc_scope", "all")
     NpcProfile.objects.create(sender=Sender.objects.get(local_part="donotreply"), enabled=True, timing="custom",
                               min_minutes=30, max_minutes=30)

@@ -20,7 +20,6 @@ from . import messenger_desk
 from .access import desk_of, excon_required, is_excon, leader_of, leader_required, login_required_any, participant_of, rp_of
 from .models import Post, PostAttachment, PushSubscription, Room, Team
 from .views_files import file_response
-from .views_inbox import PUSH_HOSTS
 
 
 def _fetch(request):
@@ -329,8 +328,7 @@ def post_action(request, v, pid, act):
 def push_subscribe(request, v):
     P = request.POST
     endpoint = (P.get("endpoint") or "").strip()
-    host = endpoint.split("://", 1)[-1].split("/")[0].lower()
-    if not endpoint.startswith("https://") or not any(host == h.lstrip(".") or host.endswith(h) for h in PUSH_HOSTS):
+    if not push.endpoint_ok(endpoint):
         return _err("Unknown push service.")
     if P.get("off"):
         PushSubscription.objects.filter(endpoint=endpoint, person=v.person).delete()
@@ -347,7 +345,7 @@ def service_worker(request):
     """Messenger's service worker (scope /chat/): pushes, and the app's own files kept on the
     device (cache first: they are versioned by name), so it opens at once."""
     from django.templatetags.static import static
-    assets = [static(f) for f in ("ops/messenger.css", "ops/messenger.js", "ops/chat-192.png", "ops/apps.css",
+    assets = [static(f) for f in ("ops/messenger.css", "ops/messenger.js", "ops/accounts.js", "ops/chat-192.png", "ops/apps.css",
                                   "ops/whatsnew.css", "ops/whatsnew.js", "ops/apps.js", "ops/icons.svg")]
     import hashlib
     version = hashlib.sha1("|".join(assets).encode()).hexdigest()[:12]  # hashed names: a new release, a new cache

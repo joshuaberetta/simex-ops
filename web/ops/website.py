@@ -285,13 +285,22 @@ def _words(text, n):
     return " ".join(words[:n]) + (" …" if len(words) > n else "")
 
 
+def _css_escape(m):
+    c = int(m.group(1), 16)
+    if c < 0x20 or c > 0x10FFFF or 0xD800 <= c <= 0xDFFF or chr(c) in "\"'<>\\":
+        return ""  # nothing that could end a string or the style element
+    return chr(c)
+
+
 def clean_css(css):
     """A bundle's stylesheet without anything that reaches outside the site: no @import, no
     url() but its own files (written url(/files/...)), none of the other ways CSS names an
     address (image-set(), image(), src()), no old IE expressions; never closes the style
-    element. No backslashes at all: an escape spells any of those past a check ("u\72l(",
-    "@\69mport"); a bundle that needs an odd character writes the character."""
+    element. No backslashes are left: an escape spells any of those past a check ("u\72l(",
+    "@\69mport"), so a hex escape becomes the character it stands for (an icon font's
+    content:"\f105" keeps working) before the checks, and any other backslash goes."""
     css = re.sub(r"/\*.*?\*/", "", css or "", flags=re.S)[:200_000]
+    css = re.sub(r"\\([0-9a-fA-F]{1,6})[ \t\n]?", _css_escape, css)  # "\201C" is its character from here on
     css = css.replace("\\", "").replace("\x00", "")
     strip = re.compile(r"(?i)@import[^;]*;?|expression\s*\(|behavior\s*:|-moz-binding|javascript:")
     while True:  # until nothing is left to take out: "@imp@import x;ort" is an @import once stripped

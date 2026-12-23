@@ -180,16 +180,7 @@ def test_a_transcription_cut_off_by_a_restart_is_queued_again(db):
     try:
         rec = recordings.save(AUDIO, "a.webm", "audio/webm", team=team, consent=True)
         Recording.objects.filter(pk=rec.pk).update(status="transcribing")
-        stop = {"now": False}
-
-        def once(*a, **k):
-            stop["now"] = True
-            return 1
-        real, recordings.transcribe_tick = recordings.transcribe_tick, once
-        try:
-            recordings.loop(stop, idle=0)
-        finally:
-            recordings.transcribe_tick = real
+        assert recordings.requeue_interrupted() == 1  # what the scheduler's thread does when it starts
         rec.refresh_from_db()
         assert rec.status == "queued"
     finally:

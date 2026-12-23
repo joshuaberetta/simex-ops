@@ -375,8 +375,8 @@ def start(leader, thread, mail, prompt=""):
 
 
 def expire():
-    """A suggestion whose tool loop died: no AiCall for it since IDLE (as suggest.expire, written
-    again here: this module never reads suggest.py)."""
+    """A suggestion whose tool loop died: no AiCall for it since IDLE (the same rule as the
+    desk's Suggest a reply, written again here: this module never reads that one)."""
     from django.db.models import Max
     from .models import AiCall
     now, dead = timezone.now(), []
