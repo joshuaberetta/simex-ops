@@ -13,8 +13,7 @@ from .views_inbox import DESK, _desk_page, box_theme, desk_tabs
 
 
 def _name(request):
-    person = desk_of(request.user)
-    return person.name if person else (request.user.get_full_name() or request.user.get_username())
+    return desk.user_name(request.user)
 
 
 def _int(x):

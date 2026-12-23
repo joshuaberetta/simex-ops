@@ -51,8 +51,15 @@
     start.hidden = true; stop.hidden = false; status.hidden = true;
     timer = setInterval(() => { time.textContent = fmt((Date.now() - began) / 1000); }, 500);
     meter(stream);
-    try { if (navigator.wakeLock) lock = await navigator.wakeLock.request("screen"); } catch (e) { lock = null; }
+    awake();
   });
+  // The screen kept on while recording. The browser drops the lock whenever the page is hidden (a
+  // call coming in, another app for a moment): asked for again when it is back.
+  async function awake() {
+    try { if (navigator.wakeLock && rec && rec.state === "recording") lock = await navigator.wakeLock.request("screen"); } catch (e) { lock = null; }
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") awake(); });
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   stop.addEventListener("click", () => { if (rec && rec.state !== "inactive") rec.stop(); });
 
@@ -90,7 +97,7 @@
     fd.append("started_at", at.toISOString());
     const x = new XMLHttpRequest();
     x.open("POST", location.pathname + location.search);
-    say(`Sending ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)… <progress max="100" value="0"></progress>`);
+    say(`Sending ${esc(file.name)} (${Math.max(1, Math.round(file.size / 1024))} KB)… <progress max="100" value="0"></progress>`);
     x.upload.onprogress = (e) => { const p = status.querySelector("progress"); if (p && e.lengthComputable) p.value = Math.round(100 * e.loaded / e.total); };
     x.onload = () => {
       let j = {}; try { j = JSON.parse(x.responseText); } catch (e) { /* not JSON */ }
@@ -98,15 +105,16 @@
         say(`Sent to Exercise Control${seconds ? ` (${fmt(seconds)})` : ""}.${j.status === "queued" ? " It will be transcribed in a few minutes." : ""}`, "ok");
         consent.checked = false; start.disabled = true;  // the next conversation: tell the team again
       } else if (x.status >= 500 && tries < 2) setTimeout(() => send(file, seconds, at, tries + 1), 3000);
-      else failed(file, j.error || `The server said ${x.status}.`);
+      else failed(file, j.error || `The server said ${x.status}.`, seconds, at);
     };
-    x.onerror = () => { if (tries < 2) setTimeout(() => send(file, seconds, at, tries + 1), 4000); else failed(file, "No connection."); };
+    x.onerror = () => { if (tries < 2) setTimeout(() => send(file, seconds, at, tries + 1), 4000); else failed(file, "No connection.", seconds, at); };
     x.send(fd);
   }
 
-  function failed(file, why) {
+  function failed(file, why, seconds, at) {
     const url = URL.createObjectURL(file);
-    say(`It couldn't be sent: ${why} <button type="button" class="rp-btn" data-again>Try again</button> <a class="rp-link" href="${url}" download="${file.name}">Save it on this phone</a> and give it to Exercise Control.`, "err");
-    status.querySelector("[data-again]").onclick = () => send(file, 0, new Date());
+    say(`It couldn't be sent: ${esc(why)} <button type="button" class="rp-btn" data-again>Try again</button> <a class="rp-link" href="${url}" download="${esc(file.name)}">Save it on this phone</a> and give it to Exercise Control.`, "err");
+    // the same recording again, with its own length and start (not "now, 0 seconds")
+    status.querySelector("[data-again]").onclick = () => { URL.revokeObjectURL(url); send(file, seconds, at); };
   }
 })();

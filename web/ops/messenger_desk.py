@@ -25,7 +25,7 @@ from django.utils import timezone
 
 from . import conf, desk, notices
 from . import messenger as mx
-from .models import DeskConversation, Message, NpcReply, Post, PostAttachment, Response, Room, RoomMember
+from .models import DeskConversation, Message, NpcReply, Post, PostAttachment, Response, Room, RoomMember, Team
 
 log = logging.getLogger(__name__)
 
@@ -88,7 +88,7 @@ def _address(p, room, personas):
             return k[2:]
     if p.reply_to_id and p.reply_to and p.reply_to.persona in personas:
         return p.reply_to.persona
-    if len(personas) == 1 and (room.kind == "direct" or len(set(personas)) == 1):
+    if len(personas) == 1:
         return personas[0]
     return ""
 
@@ -127,6 +127,9 @@ def on_team_post(p):
         Post.objects.filter(pk=p.pk).update(response=r)
         if "persona" in fields:
             _queue_npc(r)
+        else:  # the turn grew: an AI persona's answer drafted for the shorter turn is written again
+            from . import npc
+            npc.response_grew(r)
         return r
     close_turns(room)
     v = _quiet_viewer()
@@ -150,6 +153,34 @@ def on_team_post(p):
     if job is None:
         desk.notify(desk.audience(t), f"chat-in:{r.id}", "reply", f"{who} wrote in Messenger",
                     (p.body or "")[:160], t, f"/chat/desk/r/{room.id}/", test=room.is_test)
+    return r
+
+
+def _post_text(p):
+    return p.body or "(sent " + ", ".join(f.filename for f in p.files.all()) + ")"
+
+
+def on_post_changed(p):
+    """A team's post was edited or deleted (messenger.edit / delete): its turn's Response says
+    what the posts say now, so a persona never answers words that were taken back. With every
+    post of the turn deleted the Response is ignored and an AI persona's answer to it, not yet
+    sent, is dropped."""
+    if not p.response_id:
+        return None
+    r = Response.objects.filter(pk=p.response_id, channel="chat").first()
+    if r is None:
+        return None
+    left = list(Post.objects.filter(response=r, deleted_at__isnull=True).order_by("id").prefetch_related("files"))
+    if left:
+        r.text = "\n".join(_post_text(x) for x in left)[:20000]
+        r.save(update_fields=["text"])
+        # An AI persona's draft was written for the earlier words: have it written again.
+        NpcReply.objects.filter(response=r, status__in=["queued", "writing"]).update(draft_for=None)
+        return r
+    r.text, r.status, r.fetched = "(deleted)", "ignored", True
+    r.save(update_fields=["text", "status", "fetched"])
+    NpcReply.objects.filter(response=r, status__in=["queued", "writing", "held"]).update(
+        status="skipped", note="The team deleted the message.", updated_at=timezone.now())
     return r
 
 
@@ -229,7 +260,6 @@ def post_as(room, persona, body, files=(), reply_to=None, client_key="", user=No
             PostAttachment.objects.create(post=p, filename=(name or "file")[:300],
                                           content_type=(ctype or "application/octet-stream")[:120], size=len(data), data=data)
         Room.objects.filter(pk=room.pk).update(last_post_id=p.id, last_post_at=p.created_at)
-        mx.change(room, "post", post_id=p.id)
         close_turns(room)
         if s and not npc and turn:
             desk.skip_ai(turn, s, desk.user_name(user) if user else "ExCon")
@@ -242,6 +272,7 @@ def post_as(room, persona, body, files=(), reply_to=None, client_key="", user=No
         finally:
             desk.ACTOR.reset(token)
         mx.notify(room, p, title=names.persona(persona, room.team)["name"])
+        mx.change(room, "post", post_id=p.id)  # last: its lock is held to the commit
     if user is not None:
         desk.watch(thread(room), user, "answered")
     return p
@@ -255,6 +286,17 @@ def open_room(v, persona, key, user=None):
     names = mx.Names(v)
     kind, _, val = key.partition(":")
     if kind not in ("t", "m", "l") or not val.isdigit():
+        raise PersonaPostError("Choose a team, a member or a team leader.")
+    from . import render
+    s, _ctx = render.sender_by_local(persona) if persona else (None, {})
+    if s is None or s.team_leader or not s.active:
+        raise PersonaPostError("Choose a persona.")
+    if kind == "t":
+        there = Team.objects.filter(pk=int(val), active=True).exists()
+    else:
+        who = names._person(int(val))
+        there = bool(who and who.team_id and who.role == ("tl" if kind == "l" else "member"))
+    if not there:
         raise PersonaPostError("Choose a team, a member or a team leader.")
     pair = "|".join(sorted([f"p:{persona}", key]))
     room = Room.objects.filter(kind="direct", direct_key=pair).first()

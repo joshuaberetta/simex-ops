@@ -18,7 +18,6 @@ import uuid
 
 from django.db import transaction
 from django.db.models import Q
-from django.utils import timezone
 
 from . import conf, render
 from .models import Mail, Message, Person, Response, Sender, Team, audit

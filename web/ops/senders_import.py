@@ -77,11 +77,15 @@ def read(name, data):
             return _clean(row[j]) if j is not None and j < len(row) else ""
         if not cell("address") and not cell("username"):
             continue
-        out.append({"line": i, "username": re.sub(r"@.*$", "", cell("username").lower()).replace(" ", ""),
-                    "address": cell("address").lower().replace(" ", ""), "display_name": cell("display_name"),
-                    "organisation": cell("organisation"), "notes": cell("notes"), "category": cell("category"), "active": cell("active").lower(),
+        out.append({"line": i, "username": re.sub(r"@.*$", "", cell("username").lower()).replace(" ", "")[:120],
+                    "address": cell("address").lower().replace(" ", ""), "display_name": cell("display_name")[:200],
+                    "organisation": cell("organisation")[:200], "notes": cell("notes"), "category": cell("category")[:60], "active": cell("active").lower(),
                     "explicit": "username" in cols})
     return out
+
+
+# The columns' lengths (Postgres refuses a longer value; notes is a text column).
+LIMITS = {"display_name": 200, "organisation": 200, "category": 60}
 
 
 def _active(value):
@@ -179,7 +183,7 @@ def apply(items, lines, deactivate_missing=()):
                                              x.local_part)
         for f in ("display_name", "organisation", "notes", "category"):
             if row[f]:
-                setattr(x, f, row[f])
+                setattr(x, f, row[f][:LIMITS.get(f)])
         if _active(row["active"]) is not None:
             x.active = _active(row["active"])
         new = not x.pk

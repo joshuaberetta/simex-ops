@@ -11,14 +11,10 @@ from zoneinfo import ZoneInfo
 import openpyxl
 import pytest
 from django.contrib.auth import get_user_model
-from django.test import Client
-from django.urls import URLPattern, URLResolver, get_resolver
 from django.utils import timezone
 
 from ops import conf, push, roleplay
-from ops.models import Notice, Person, PushSubscription, RolePlay, RolePlaySlot, Team
-from ops.tests.test_leaders import leader
-from ops.tests.test_ops import participant
+from ops.models import Notice, Person, PushSubscription, RolePlay, Team
 
 TZ = ZoneInfo("Africa/Nairobi")
 

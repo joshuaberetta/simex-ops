@@ -19,7 +19,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from . import addresses, ai, calendar, notices, render as rnd, simclock, threads
-from .models import (CalendarAttendee, CalendarEvent, CalendarSeed, CalendarSeedItem, Mail, Person, Sender, Team)
+from .models import (CalendarAttendee, CalendarEvent, CalendarSeed, CalendarSeedItem, Mail, Person, Team)
 
 log = logging.getLogger(__name__)
 
@@ -378,21 +378,16 @@ def _item(seed, labels, mails, raw):
 def start(user, team_ids=(), since=None, until=None, include_seeded=False):
     if not available():
         raise ai.AiError("SimexOS AI is off (AI_PROVIDER, Settings → AI analysis).")
+    why = ai.refused("cal_seed")
+    if why:
+        raise ai.AiError(why)
     seed = CalendarSeed.objects.create(user=str(user or "")[:150], teams=[int(t) for t in team_ids], since=since,
                                        until=until, include_seeded=include_seeded)
     inline = ai.RUN_INLINE if RUN_INLINE is None else RUN_INLINE
     if inline:
         return run(seed.id)
-    threads.start(_thread, seed.id)
+    threads.start(run, seed.id)
     return seed
-
-
-def _thread(seed_id):
-    from django.db import connection
-    try:
-        run(seed_id)
-    finally:
-        connection.close()
 
 
 def run(seed_id):
@@ -405,6 +400,9 @@ def run(seed_id):
         scanned = []
         for i, (text, labels) in enumerate(parts):
             content = [{"type": "text", "text": keys_block(labels, names) + "\n\n" + text}]
+            why = ai.refused("cal_seed")  # a long run: stopped at the cap, what was found so far kept
+            if why:
+                raise ai.AiError(why)
             out, used = ai.call("cal_seed", f"cs{seed.id}-{i}", "deep", system(), content, SCHEMA, "medium", 8000)
             seed.model = used
             mails = {m.id: m for _, _, ms in labels.values() for m in ms}

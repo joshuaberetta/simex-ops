@@ -19,7 +19,6 @@ model call is an AiCall (purpose "suggest_tl") under the daily cap. Settings →
 """
 
 import logging
-import re
 from datetime import timedelta
 
 from django.db.models import Q
@@ -35,7 +34,8 @@ RUN_INLINE = False  # tests: no background thread
 MAX_ROUNDS = 8
 MAX_TOKENS = 8000
 RESULT_CHARS = 12000
-STALE = timedelta(seconds=(ai.RETRIES + 1) * ai.TIMEOUT * 2)
+STALE = timedelta(seconds=(ai.RETRIES + 1) * ai.TIMEOUT * 2)  # no loop runs longer, whatever it logged
+IDLE = timedelta(seconds=(ai.RETRIES + 1) * ai.TIMEOUT + 60)  # no round takes longer: silent this long, it died
 
 RULES = """You help the team leader of one team in an UNDAC simulation exercise. The team leader \
 leads the team and writes to it as the team leader persona. A member of the team (or the team, from \
@@ -375,8 +375,18 @@ def start(leader, thread, mail, prompt=""):
 
 
 def expire():
-    LeaderSuggestion.objects.filter(status="running", created_at__lt=timezone.now() - STALE).update(
-        status="failed", error="Interrupted (the app restarted). Ask again.")
+    """A suggestion whose tool loop died: no AiCall for it since IDLE (as suggest.expire, written
+    again here: this module never reads suggest.py)."""
+    from django.db.models import Max
+    from .models import AiCall
+    now, dead = timezone.now(), []
+    running = LeaderSuggestion.objects.filter(status="running")
+    for pk, created in running.filter(created_at__lt=now - IDLE).values_list("id", "created_at")[:200]:
+        last = AiCall.objects.filter(purpose="suggest_tl", ref=f"l{pk}").aggregate(t=Max("at"))["t"]
+        if created < now - STALE or max(created, last or created) < now - IDLE:
+            dead.append(pk)
+    return LeaderSuggestion.objects.filter(id__in=dead, status="running").update(
+        status="failed", error="Interrupted (the app restarted). Ask again.") if dead else 0
 
 
 def latest(leader, thread):

@@ -4,7 +4,7 @@
 <h1>Settings</h1>
 <div class="cols">
 <section class="col-main">
-<form method="post" action="/settings/" class="card form">{% csrf_token %}
+<form method="post" action="/settings/" class="card form">{% csrf_token %}<input type="hidden" name="was" value="{{ settings_was }}">
   <h3>Messages</h3>
   <label>Default footer <span class="hint">Added to every inject unless it sets its own or none.</span>
     <textarea name="footer" rows="3">{{ cfg.footer }}</textarea></label>
@@ -182,7 +182,7 @@
   <h3>Start afresh before going live</h3>
   <p class="small">Clears everything the testing left behind, for every team: every mailbox (team inboxes, leaders', members' own, the persona desk), the replies with their AI analysis,
   persona answers, grades, the exercise summary and reports, test runs, notifications, and every delivery in the Log with its read and download figures, so the Dashboard starts from zero.
-  Injects, documents, rubrics, personas, people, logins, settings and the audit trail stay; login emails stay in the Log. Live sending stays as it is. Download a backup first: this can't be undone.</p>
+  Injects, documents, rubrics, personas, people, logins, settings and the audit trail stay; login emails stay in the Log. Live sending stays as it is. The simulation clock stays where the testing left it (test injects may have moved it forward): set it again under Simulation clock. Download a backup first: this can't be undone.</p>
   <form method="post" action="/settings/afresh/" class="form">{% csrf_token %}
     <label class="check"><input type="checkbox" name="reschedule" value="1" checked> Put injects already sent (or failed, or overdue) back on the schedule, so they go out live at their send time (those whose time has passed go overdue; send them from the inject page or change their time)</label>
     <label>Type <b>START AFRESH</b> <input name="confirm" autocomplete="off"></label>

@@ -8,7 +8,7 @@ import pytest
 from django.utils import timezone
 
 from ops import ai, conf, render
-from ops.models import AiCall, AiGrade, AiReport, Grade, Inject, Notice, ReplyAnalysis, Response, RubricCriterion, Team
+from ops.models import AiCall, AiGrade, AiReport, Grade, Inject, Notice, ReplyAnalysis, Response, RubricCriterion
 from ops.tests.test_ops import SAMPLE, _rubric, arm, deliver_now, do_import, participant
 
 REPLY_OUT = {"summary": "Team A commits to a plan by 15:00.", "sentiment": 5, "tone": "calm", "clarity": 4,

@@ -287,11 +287,18 @@ def _words(text, n):
 
 def clean_css(css):
     """A bundle's stylesheet without anything that reaches outside the site: no @import, no
-    url() but its own files (written url(/files/...)), no old IE expressions; never closes the
-    style element."""
+    url() but its own files (written url(/files/...)), none of the other ways CSS names an
+    address (image-set(), image(), src()), no old IE expressions; never closes the style
+    element. No backslashes at all: an escape spells any of those past a check ("u\72l(",
+    "@\69mport"); a bundle that needs an odd character writes the character."""
     css = re.sub(r"/\*.*?\*/", "", css or "", flags=re.S)[:200_000]
-    css = re.sub(r"@import[^;]*;?", "", css, flags=re.I)
-    css = re.sub(r"(?i)expression\s*\(|behavior\s*:|-moz-binding|javascript:", "", css)
+    css = css.replace("\\", "").replace("\x00", "")
+    strip = re.compile(r"(?i)@import[^;]*;?|expression\s*\(|behavior\s*:|-moz-binding|javascript:")
+    while True:  # until nothing is left to take out: "@imp@import x;ort" is an @import once stripped
+        out = strip.sub("", css)
+        if out == css:
+            break
+        css = out
 
     def url(m):
         target = m.group(2).strip()
@@ -299,7 +306,49 @@ def clean_css(css):
         return f'url("{SITE}files/{p}")' if p else "none"
 
     css = re.sub(r"""url\(\s*(['"]?)([^'")]*)\1\s*\)""", url, css, flags=re.I)
+    css = re.sub(rf'(?i)url\s*\((?!"{re.escape(SITE)}files/)', "x-none(", css)  # any url( the line above didn't rewrite
+    css = re.sub(r"(?i)\b(?:-webkit-)?image-set\s*\(|\bimage\s*\(|\bsrc\s*\(", "x-none(", css)
     return css.replace("<", "\\3c ")
+
+
+def _file_marks(path):
+    """How a page's stored HTML names a file of its own site: as written and percent-encoded."""
+    from urllib.parse import quote
+    esc = htmlmod.escape(path, quote=True)
+    return {f"{SITE}files/{esc}", f"{SITE}files/{quote(path)}"}
+
+
+def file_released(site, f):
+    """Whether a visitor may have a file of the site: one that a page on the site now uses (its
+    picture, an attachment, a link or picture in its text), or that no page uses at all (the
+    site's icon, its stylesheet's pictures, a logo). A file only pages not on the site yet use
+    (a draft, one waiting for its time or its inject) waits with them: its address is easy to
+    guess from its neighbours'. Cached a few seconds per file."""
+    key = f"web-file-ok:{site.id}:{hashlib.sha1(f.path.encode()).hexdigest()}"
+    ok = cache.get(key)
+    if ok is None:
+        ok = _file_released(site, f)
+        cache.set(key, ok, 20)
+    return ok
+
+
+def _file_released(site, f):
+    if f.path == site.icon or f'{SITE}files/{f.path}"' in (site.css or ""):
+        return True
+
+    def uses(qs):
+        text = Q()
+        for mark in _file_marks(f.path):
+            text |= Q(html__contains=mark)
+        if qs.filter(Q(featured_id=f.id) | text).exists():
+            return True
+        return any(isinstance(x, dict) and x.get("file") == f.path
+                   for meta in qs.exclude(meta={}).values_list("meta", flat=True).iterator()
+                   for x in ((meta or {}).get("files") or [] if isinstance(meta, dict) else []))
+
+    if uses(visible(site)):
+        return True
+    return not uses(WebPage.objects.filter(site=site))
 
 
 # ---------------------------------------------------------------------------- rendering

@@ -283,10 +283,10 @@ def compute(kind="live", now=None):
     requests = readings(mails, pairs, teams, now)
     assigned = by_assignee(states, by_thread, teams, now, memo)
 
-    npc = Counter(NpcReply.objects.filter(status__in=["queued", "writing", "held", "failed"],
-                                          team__is_test=(kind == "test")).values_list("status", flat=True)
+    from .npc import OPEN
+    npc = Counter(NpcReply.objects.filter(status__in=OPEN, team__is_test=(kind == "test")).values_list("status", flat=True)
                   if kind == "test" else
-                  NpcReply.objects.filter(status__in=["queued", "writing", "held", "failed"])
+                  NpcReply.objects.filter(status__in=OPEN)
                   .exclude(team__is_test=True).values_list("status", flat=True))
     within = [m for m in timed if target and m <= target]
     received = sum(1 for m in mails if m["folder"] == "inbox")

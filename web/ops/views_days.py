@@ -67,6 +67,15 @@ def day_act(request, did):
         if request.POST.get("instructions") is not None:
             day.report_instructions = request.POST.get("instructions", "").replace("\r\n", "\n").strip()
             day.save(update_fields=["report_instructions"])
+        days.expire()
+        why = ai.refused("day_report") if ai.enabled() else ""
+        if why:
+            messages.error(request, why)
+            return redirect(f"/days/{day.id}/")
+        busy = DayReport.objects.filter(day=day, status__in=["queued", "running"]).first()
+        if busy:
+            messages.error(request, "This day's report is being written already.")
+            return redirect(f"/days/{day.id}/?r={busy.id}")
         rep = days.start(day, _u(request))
         audit("day_report", f"{day} #{rep.id}", _u(request))
         return redirect(f"/days/{day.id}/?r={rep.id}")

@@ -10,10 +10,9 @@ from django.core.paginator import Paginator
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-from django.views.decorators.http import require_POST
 
 from . import ai, conf, push, recordings, roleplay, transcribe
-from .access import excon_required, rp_required, trainer_of, trainer_required
+from .access import excon_required, rp_required, trainer_required
 from .models import CalendarEvent, Recording, RolePlaySlot, Team, audit
 
 
@@ -25,6 +24,19 @@ def _started(value):
     return dt if timezone.is_aware(dt) else timezone.make_aware(dt)
 
 
+def _too_large(size):
+    return (f"The recording is too large ({size // (1024 * 1024)} MB, at most "
+            f"{recordings.MAX_BYTES // (1024 * 1024)} MB).")
+
+
+def _pk(value):
+    """An id from the address or the form, or a 404."""
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        raise Http404
+
+
 def _upload(request, team, person, slot=None, event=None, kind="call"):
     """The recorder's POST (recorder.js, by XHR): the audio and the form; JSON back."""
     if not recordings.enabled():
@@ -32,6 +44,8 @@ def _upload(request, team, person, slot=None, event=None, kind="call"):
     f = request.FILES.get("audio")
     if f is None:
         return JsonResponse({"error": "No recording came with it."}, status=400)
+    if f.size > recordings.MAX_BYTES:  # before it is read into memory
+        return JsonResponse({"error": _too_large(f.size)}, status=400)
     try:
         rec = recordings.save(f.read(), f.name, f.content_type, team=team, person=person, slot=slot, event=event,
                               kind=request.POST.get("kind") or kind, title=request.POST.get("title", ""),
@@ -76,13 +90,15 @@ def rp_record(request, sid):
 
 @trainer_required
 def trainer_record(request):
-    tr = trainer_of(request.user)
+    tr = request.trainer
     team = tr.team
     event = slot = None
     if request.GET.get("event") or request.POST.get("event"):
-        event = get_object_or_404(CalendarEvent, pk=request.GET.get("event") or request.POST.get("event"))
+        # their own team's meetings only (as views_trainer.attend)
+        event = get_object_or_404(CalendarEvent.objects.filter(attendees__team=team).distinct(),
+                                  pk=_pk(request.GET.get("event") or request.POST.get("event")))
     elif request.GET.get("slot") or request.POST.get("slot"):
-        slot = get_object_or_404(RolePlaySlot, pk=request.GET.get("slot") or request.POST.get("slot"))
+        slot = get_object_or_404(RolePlaySlot, pk=_pk(request.GET.get("slot") or request.POST.get("slot")))
         if slot.teams.exists() and not slot.teams.filter(pk=team.pk).exists():
             raise Http404
     kind = "meeting" if event else "f2f"
@@ -116,6 +132,9 @@ def page(request):
         kind = P.get("kind") if P.get("kind") in recordings.KINDS else "call"
         when = _started(P.get("started_at")) or timezone.now()
         f = request.FILES.get("audio")
+        if f is not None and f.size > recordings.MAX_BYTES:  # before it is read into memory
+            messages.error(request, _too_large(f.size))
+            return redirect("/recordings/")
         if f is not None:
             try:
                 rec = recordings.save(f.read(), f.name, f.content_type, team=team, author=request.user.username,

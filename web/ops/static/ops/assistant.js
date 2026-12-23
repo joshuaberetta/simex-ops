@@ -279,11 +279,27 @@
       if (w) w.postMessage({ type: "hello", uid: cfg.uid, offline: !!cfg.offline });
     }).catch(() => null);
   }
+  // Messages still to go in Mail's Outbox or Messenger's on this device (written offline).
+  const waitingIn = (name) => new Promise((resolve) => {
+    if (!window.indexedDB || !indexedDB.databases) { resolve(0); return; }
+    indexedDB.databases().then((list) => {
+      if (!list.some((d) => d.name === name)) { resolve(0); return; }
+      const r = indexedDB.open(name);
+      r.onsuccess = () => { const d = r.result; if (!d.objectStoreNames.contains("outbox")) { d.close(); resolve(0); return; }
+        const q = d.transaction("outbox").objectStore("outbox").getAll();
+        q.onsuccess = () => { d.close(); resolve(q.result.filter((i) => !i.kind || i.kind === "send" || i.kind === "draft").length); };
+        q.onerror = () => { d.close(); resolve(0); }; };
+      r.onerror = () => resolve(0);
+    }).catch(() => resolve(0));
+  });
   // Signing out (or switching login) wipes this device's copies of every app: the Assistant's, Mail's, Messenger's.
   document.addEventListener("submit", async (e) => {
     const out = e.target;
     if (!out.matches || !out.matches('form[action="/logout/"], form[data-switch]') || out.dataset.offlineDone) return;
     e.preventDefault(); e.stopImmediatePropagation();
+    // Asked first, as Mail and Messenger do, if messages written offline there still wait to be sent.
+    const waiting = await waitingIn("simex-mail-offline") + await waitingIn("simex-chat-offline");
+    if (waiting && !confirm(`${waiting} message${waiting === 1 ? "" : "s"} on this device (Mail's Outbox, Messenger) ${waiting === 1 ? "hasn't" : "haven't"} been sent yet. ${out.dataset.switch !== undefined ? "Switch login" : "Sign out"} anyway? ${waiting === 1 ? "It" : "They"} will be deleted from this device.`)) return;
     await Promise.race([(async () => {
       const reg = "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration("/assistant/") : null;
       if (reg && reg.active) reg.active.postMessage({ type: "clear" });

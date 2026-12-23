@@ -7,7 +7,7 @@ import openpyxl
 from django.utils import timezone
 
 from ops import network, report
-from ops.models import CalendarEvent, DeskConversation, RolePlay, RolePlaySlot, Team
+from ops.models import CalendarEvent, DeskConversation, RolePlay, Team
 from ops.tests.test_calendar_invites import invite, listed, setup
 from ops.tests.test_desk import desk_client
 from ops.tests.test_leaders import leader

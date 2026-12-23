@@ -41,7 +41,19 @@ FILE_MODELS = {m.Recording, m.Attachment, m.MessageAttachment, m.MailAttachment,
 
 
 def export_stream(files=True):
-    """The backup as chunks of JSON text, the same file as export() gives."""
+    """The backup as chunks of JSON text, the same file as export() gives. On Postgres it is read
+    in one REPEATABLE READ transaction, so it is the database as it was at one moment: read table
+    after table while the exercise goes on, a row could point at one made after its table was
+    read (a Mail at a Message, say), and such a file cannot be restored."""
+    nested = connection.in_atomic_block  # already in a transaction (a test's): its level can't change now
+    with transaction.atomic():  # held open while the response streams; closing the stream ends it
+        if connection.vendor == "postgresql" and not nested:
+            with connection.cursor() as c:  # must be the transaction's first statement
+                c.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+        yield from _export_rows(files)
+
+
+def _export_rows(files):
     from . import blobstore
     yield json.dumps({"format": FORMAT, "exported_at": timezone.now().isoformat()})[:-1] + ', "objects": ['
     first = True

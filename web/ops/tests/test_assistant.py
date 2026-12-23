@@ -325,7 +325,7 @@ def test_reports_files_and_activity(excon, on):
     # the Files lists: ExCon only
     listing = excon.get("/files/?src=assistant").content.decode()
     fid = AssistantFile.objects.get().id
-    assert "plan.txt" in listing and f"/assistants/c/" in listing
+    assert "plan.txt" in listing and "/assistants/c/" in listing
     assert excon.get(f"/files/get/a/{fid}/").content == b"Our plan."
     assert b"plan.txt" not in leader("a").get("/inbox/files/").content
     # People & logins → activity

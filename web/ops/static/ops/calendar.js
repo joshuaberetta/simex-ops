@@ -596,7 +596,15 @@
     }
   }
   bodyEl.addEventListener("pointerup", endDrag);
-  bodyEl.addEventListener("pointercancel", () => { if (dragging && dragging.ghost) dragging.ghost.remove(); dragging = null; render(); });
+  // The browser took the gesture over (a finger scrolling the day): nothing is dragged, and the grid
+  // is drawn again only if a drag had changed it, as drawing it again would stop the scroll.
+  bodyEl.addEventListener("pointercancel", () => {
+    const d = dragging;
+    dragging = null;
+    if (!d) return;
+    if (d.ghost) d.ghost.remove();
+    if (d.kind === "click" && d.moved) render();
+  });
   bodyEl.addEventListener("keydown", (e) => {
     const evEl = e.target.closest("[data-id]");
     if (evEl && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openPop(evEl.dataset.id, evEl); }

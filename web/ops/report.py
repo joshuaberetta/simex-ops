@@ -68,15 +68,27 @@ def teams_of(kind):
     return list(Team.objects.filter(active=True, is_test=(kind != "live")).order_by("sort", "name"))
 
 
+def reaches(inj, team):
+    """Whether a delivery of inj that names no team (one email to all, Bcc) includes this team:
+    never "only the addresses below", and only the teams the inject is for."""
+    return inj.delivery != "custom" and (not inj.team_ids or team.id in inj.team_ids)
+
+
 def _to_team(qs, team):
-    """Deliveries that reached the team: addressed to it, put in its inbox, or one email to all teams."""
-    return qs.filter(Q(team=team) | Q(inbox_team=team) | Q(team=None, inbox_team=None))
+    """Deliveries that reached the team: addressed to it, put in its inbox, or one email to all
+    (Bcc) of an inject that is for this team. Never a team-less email to one person or to chosen
+    addresses, nor an inject sent to other teams only."""
+    mine = Q(team=team) | Q(inbox_team=team)
+    if team.is_test:  # test sends: one email, counted under the Test team
+        return qs.filter(mine | Q(team=None, inbox_team=None))
+    ok = [i.id for i in Inject.objects.only("id", "delivery", "team_ids") if reaches(i, team)]
+    return qs.filter(mine | Q(team=None, inbox_team=None, person=None, inject_id__in=ok))
 
 
 def _answers(reps):
     """Response id -> when ExCon answered it in character."""
     out = {}
-    for rid, at in (Message.objects.filter(kind="reply", response__in=reps).exclude(status="failed")
+    for rid, at in (Message.objects.filter(kind="reply", response__in=reps, status="sent")
                     .values_list("response_id", "created_at")):
         out[rid] = min(at, out.get(rid, at))
     return out
@@ -160,9 +172,13 @@ def team_figures(team, kind, grid=None):
                                         "criterion": c.label})
 
     # Who they wrote to, and who wrote to them.
-    received = Counter(m for m in _to_team(Message.objects.filter(
-        kind__in=DELIVERY_KINDS[kind] + (["followup", "reply"] if kind == "live" else []), status="sent"), team)
-        .exclude(person__role="tl").values_list("persona", flat=True) if m)
+    wrote = set()  # an inject sent to each member is one message to the team, not one per member
+    for mid, p, iid, k in (_to_team(Message.objects.filter(
+            kind__in=DELIVERY_KINDS[kind] + (["followup", "reply"] if kind == "live" else []), status="sent"), team)
+            .exclude(person__role="tl").values_list("id", "persona", "inject_id", "kind")):
+        if p:
+            wrote.add((p, f"i{iid}") if iid and k in DELIVERY_KINDS[kind] else (p, mid))
+    received = Counter(p for p, _ in wrote)
     sent_to = Counter(r.persona for r in mine if r.persona)
     personas = [{"persona": persona_name(p), "wrote_to_team": received.get(p, 0), "team_wrote": sent_to.get(p, 0)}
                 for p in sorted(set(received) | set(sent_to), key=lambda p: -(received.get(p, 0) + sent_to.get(p, 0)))]
@@ -215,7 +231,7 @@ def team_figures(team, kind, grid=None):
             excon_ai["injects"] += 1
             excon_ai["injects_edited"] += drafted[iid]
     for k, edited in (_to_team(Message.objects.filter(kind__in=["followup", "reply"]).exclude(ai_draft=None)
-                               .exclude(status="failed"), team).values_list("kind", "ai_edited")):
+                               .filter(status="sent"), team).values_list("kind", "ai_edited")):
         name = "follow-ups" if k == "followup" else "answers"
         excon_ai[name] += 1
         excon_ai[f"{name}_edited"] += bool(edited)
@@ -476,7 +492,7 @@ def exercise_figures(kind, team_figs, grid=None):
                 disagree.append({"inject": inj.mel_id, "team": c["team"].name, "grade": c["score"], "ai_suggested": c["ai"],
                                  "max": c["max"]})
 
-    answers = list(Message.objects.filter(kind="reply", response__in=reps, npc=False).exclude(status="failed")
+    answers = list(Message.objects.filter(kind="reply", response__in=reps, npc=False, status="sent")
                    .select_related("response"))
     by_persona = {}
     for m in answers:
@@ -547,10 +563,10 @@ def team_traffic(team, kind, include_ai_written=False):
     analyses = {r.id: r.analysis for r in Response.objects.filter(pk__in=[r.id for r in reps], analysis__status="done")
                 .select_related("analysis")}
     answers = {}
-    for m in Message.objects.filter(kind="reply", response__in=reps).exclude(status="failed").order_by("created_at"):
+    for m in Message.objects.filter(kind="reply", response__in=reps, status="sent").order_by("created_at"):
         answers.setdefault(m.response_id, []).append(m)
     follow = {}
-    for m in (_to_team(Message.objects.filter(kind="followup").exclude(status="failed"), team).order_by("created_at")):
+    for m in (_to_team(Message.objects.filter(kind="followup", status="sent"), team).order_by("created_at")):
         follow.setdefault(m.inject_id, []).append(m)
     delivered = (_to_team(Message.objects.filter(kind__in=DELIVERY_KINDS[kind], status="sent").exclude(inject=None), team)
                  .exclude(person__role="tl").values_list("inject_id", flat=True))
@@ -836,7 +852,7 @@ def start(kind, include_ai_written=False, user=""):
     if ai.RUN_INLINE:
         _write_all(ex.id)
     else:
-        threads.start(_thread, _write_all, ex.id)
+        threads.start(_write_all, ex.id)
     return ex
 
 
@@ -846,15 +862,7 @@ def rewrite(rep):
     rep.save(update_fields=["status", "error", "updated_at"])
     if ai.RUN_INLINE:
         return write(rep.id)
-    threads.start(_thread, write, rep.id)
-
-
-def _thread(fn, arg):
-    from django.db import connection
-    try:
-        fn(arg)
-    finally:
-        connection.close()
+    threads.start(write, rep.id)
 
 
 def _write_all(ex_id):
@@ -864,7 +872,8 @@ def _write_all(ex_id):
             write(rid)
     else:
         with ThreadPoolExecutor(max_workers=4) as pool:
-            list(pool.map(lambda rid: _thread(write, rid), team_ids))
+            # bound: each pool thread in the sandbox that started the compile, its connection closed after
+            list(pool.map(threads.bound(write, close_db=True), team_ids))
     for rid in Report.objects.filter(exercise_id=ex_id, team=None).values_list("id", flat=True):
         write(rid)
     notices.reports_done(ExerciseReport.objects.get(pk=ex_id))

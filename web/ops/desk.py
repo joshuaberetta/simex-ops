@@ -246,7 +246,8 @@ def _on_response(r, personas_):
 def ai_answering(r):
     """The AI persona's answer queued (or being written) for a team's message r (npc.on_response,
     called first), or None: a person on the desk needn't answer it."""
-    return (NpcReply.objects.filter(response=r, status__in=["queued", "writing"])
+    from . import npc as npc_
+    return (NpcReply.objects.filter(response=r, status__in=npc_.WAITING)
             .select_related("npc__sender").order_by("-id").first())
 
 
@@ -277,14 +278,15 @@ def answering(parent, team):
     return last.desk_response if last else None
 
 
-def skip_ai(response, sender, who):
-    """A person answered this conversation as an AI persona: its own queued (or held) answer
-    to it goes."""
+def skip_ai(response, sender, who, where="on the persona desk"):
+    """A person answered this conversation as an AI persona: its own answer to it not sent yet
+    (queued, being written, held or failed: npc.OPEN) goes."""
+    from . import npc as npc_
     if not response.team_id:
         return 0
     return (NpcReply.objects.filter(team_id=response.team_id, thread_key=inbound.thread_key(response)[:300],
-                                    npc__sender=sender, status__in=["queued", "held", "failed"])
-            .update(status="skipped", note=f"Answered by {who} on the persona desk.", updated_at=timezone.now()))
+                                    npc__sender=sender, status__in=npc_.OPEN)
+            .update(status="skipped", note=f"Answered by {who} {where}."[:300], updated_at=timezone.now()))
 
 
 PERSONA_KIND = "persona"  # a Message from one persona to others, on the desk (persona mail)
@@ -363,7 +365,7 @@ def _send(s, targets, subject, body, files, docs, parent, person, user, who, ide
             response = None  # another member's message (or a leader's, never a team's): written to them afresh
         channel = response.channel if response is not None else (
             "email" if conf.get("channel_mode") == "email" else "inapp")
-        listed = _copy_list(copied or {"to": [], "cc": []}, ctx, channel)
+        listed = _copy_list(copied, ctx, channel)
         by_email = {"to": [x[2] for x in listed["to"]], "cc": [x[2] for x in listed["cc"]]}
         if response is not None and (response.persona or "") == local and (response.channel == "email" or response.team_id):
             from . import calendar
@@ -438,7 +440,7 @@ def _persona_mail(s, copied, thread, subject, body, body_html, files, docs, pers
     inbox = Mail.objects.create(folder="inbox", persona=(to or cc)[0].local_part, **common)
     _files(inbox, m=m)
     if not npc:  # someone answered as s here: its own queued AI answer in this conversation goes
-        NpcReply.objects.filter(npc__sender=s, thread_key=f"pp:{thread}"[:300], status__in=["queued", "held", "failed"]).update(
+        NpcReply.objects.filter(npc__sender=s, thread_key=f"pp:{thread}"[:300], status__in=npc_.OPEN).update(
             status="skipped", note=f"Answered by {person.name if person else user} on the persona desk.",
             updated_at=timezone.now())
     auto_assign(thread, quiet=True)  # by the default of the persona written to, else the writer's
@@ -508,16 +510,23 @@ def _new(s, local, ctx, team, subject, body, files, docs, parent, response, pers
 # --- who else is on a conversation ------------------------------------------------------------------
 
 PRESENCE_SECONDS = 40
+PRESENCE_INDEX = "desk-presence-index"
 
 
 def presence(thread, user_id, name, replying=False):
     """Note that user_id (name) has the desk conversation thread open (replying: writing in it);
     returns the others there now: [{"name", "replying"}]."""
+    from django.core.cache import caches
     key = f"desk-presence:{thread[:60]}"
     now = time.time()
-    seen = {k: x for k, x in (cache.get(key) or {}).items() if now - x["at"] < PRESENCE_SECONDS}
+    shared = caches["shared"]  # the file cache: every gunicorn worker sees it (the default one is per process)
+    seen = {k: x for k, x in (shared.get(key) or {}).items() if now - x["at"] < PRESENCE_SECONDS}
     seen[str(user_id)] = {"name": name, "at": now, "replying": bool(replying)}
-    cache.set(key, seen, PRESENCE_SECONDS * 2)
+    shared.set(key, seen, PRESENCE_SECONDS * 2)
+    # The conversations anyone has open now, in one entry: a list of rows reads it, not a file per row.
+    idx = {t: at for t, at in (shared.get(PRESENCE_INDEX) or {}).items() if now - at < PRESENCE_SECONDS}
+    idx[thread[:60]] = now
+    shared.set(PRESENCE_INDEX, idx, PRESENCE_SECONDS * 2)
     return [{"name": x["name"], "replying": x["replying"]} for k, x in seen.items() if k != str(user_id)]
 
 
@@ -526,7 +535,9 @@ def on_now(threads, user_id=None):
     (the Inbox rows)."""
     keys = {f"desk-presence:{t[:60]}": t for t in threads}
     now, out = time.time(), {}
-    for key, seen in cache.get_many(list(keys)).items():
+    from django.core.cache import caches
+    open_now = caches["shared"].get(PRESENCE_INDEX) or {}
+    for key, seen in caches["shared"].get_many([k for k, t in keys.items() if t[:60] in open_now]).items():
         others = [{"name": x["name"], "replying": x["replying"]} for k, x in (seen or {}).items()
                   if k != str(user_id) and now - x["at"] < PRESENCE_SECONDS]
         if others:
@@ -544,6 +555,7 @@ def on_now(threads, user_id=None):
 # and conversations an AI persona is about to answer (LATER), then the rest.
 
 ATTENTION, QUIET, LATER, REST = "attention", "quiet", "later", "rest"
+INJECT_KINDS = ("live", "test", "oneoff", "followup")  # deliveries of the schedule: never an answer to a team
 SECTIONS = [(ATTENTION, "Needs attention"), (QUIET, "Probably no reply needed (SimexOS AI)"),
             (LATER, "Later"), (REST, "Answered or nothing to answer")]
 URGENCY = {"high": 0, "normal": 1, "low": 2}
@@ -560,8 +572,10 @@ def states(threads, user=None, now=None):
     """{thread: state} of desk conversations: section (above), waiting (a team waits for an
     answer) since (its first unanswered message's time), last_in (the latest Mail id of a
     team's in it), follow ({at, note, by, due}) if a follow-up is on, owner (who took it; mine:
-    the user did), npc (an AI persona's answer to the waiting message: {status, due_at, who}; queued
-    or writing puts it in LATER, as nobody needs to answer; held, failed or skipped need a person), triage
+    the user did), npc (an AI persona's answer to the waiting message: {status, due_at, who, overdue};
+    queued or writing puts it in LATER, as nobody needs to answer, until it is npc.OVERDUE past its
+    time (SimexOS AI off, over its limit or the worker stopped); held, failed, skipped or overdue
+    need a person), triage
     (Claude's reading of the waiting message, if current), done_by (marked as needing no reply)."""
     from .models import DeskConversation
     threads = list(dict.fromkeys(threads))
@@ -575,12 +589,12 @@ def states(threads, user=None, now=None):
             .values_list("thread", "id", "folder", "desk_team_id", "created_at", "desk_response_id", "message__kind")):
         if folder == "inbox" and kind == PERSONA_KIND:
             continue  # persona mail: no team waits on it (an AI persona answers its own; anyone may)
-        mails.setdefault(t, []).append((mid, folder, team_id, at, rid))
+        mails.setdefault(t, []).append((mid, folder, team_id, at, rid, kind))
     convs = {c.thread: c for c in DeskConversation.objects.filter(thread__in=threads)}
     rids = [m[4] for ms in mails.values() for m in ms if m[4]]
     from . import npc as npc_
     npc, pp = {}, {}
-    for job in (NpcReply.objects.filter(response_id__in=rids, status__in=["queued", "writing", "held", "failed", "skipped"])
+    for job in (NpcReply.objects.filter(response_id__in=rids, status__in=[*npc_.OPEN, "skipped"])
                 .select_related("npc__sender").order_by("id")):
         npc[job.response_id] = job
     # Persona mail: an AI persona's answer to another persona (no team waits on it, but it is scheduled).
@@ -592,10 +606,10 @@ def states(threads, user=None, now=None):
         ms, c = mails.get(t, []), convs.get(t)
         done_upto = c.done_upto if c else 0
         last_out, first_open, last_in, last_rid, open_id = {}, None, 0, None, 0
-        for mid, folder, team_id, at, rid in ms:
-            if folder == "sent":
+        for mid, folder, team_id, at, rid, kind in ms:
+            if folder == "sent" and kind not in INJECT_KINDS:  # an inject or its follow-up answers nobody
                 last_out[team_id] = mid
-        for mid, folder, team_id, at, rid in ms:
+        for mid, folder, team_id, at, rid, kind in ms:
             if folder == "inbox":
                 last_in = max(last_in, mid)
                 if mid > max(last_out.get(team_id, 0), done_upto):
@@ -622,8 +636,13 @@ def states(threads, user=None, now=None):
             job = pp.get(t) or job
         if job:  # skipped: its timing drew no answer this time, so a person answers it
             st["npc"] = npc_state(job)
-        if job and job.status in ("queued", "writing") and (waiting or job.mail_id):
+        late = bool(job and job.status in npc_.WAITING and job.due_at and job.due_at < now - npc_.OVERDUE)
+        if job:
+            st["npc"]["overdue"] = late
+        if job and job.status in npc_.WAITING and (waiting or job.mail_id) and not late:
             st["section"] = LATER  # the AI persona answers it
+        elif job and job.mail_id and late:
+            st["section"] = ATTENTION  # persona mail its AI persona should have answered by now
         elif job and job.mail_id and job.status in ("held", "failed"):
             st["section"] = ATTENTION  # persona mail its AI persona's answer waits on a person for
         elif waiting and st["triage"] and st["triage"]["need"] == "none" and not (st["follow"] and st["follow"]["due"]):
@@ -685,7 +704,6 @@ def mark(threads, act, user, name, minutes=None, note="", assignee=None):
     or stop; triage (ask Claude now); watch or unwatch (hear of what happens in it, or not).
     Whoever is given a conversation, or has it taken from them, is told (notify). Returns how
     many were changed."""
-    from .models import DeskConversation
     if act not in ACTIONS:
         raise DeskError("Unknown action.")
     to = None
@@ -882,7 +900,7 @@ def auto_assign(thread, quiet=False):
         return None
 
 
-def unassigned_open(kind=None):
+def unassigned_open():
     """The desk conversations nobody has that still need something (not in the rest), with the
     owner the defaults would give them: [(thread, user)]."""
     from .models import DeskConversation

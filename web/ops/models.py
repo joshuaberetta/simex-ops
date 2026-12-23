@@ -11,6 +11,8 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.db import models
+from django.db.models.signals import pre_delete
+from django.dispatch import receiver
 from django.utils import timezone
 
 STATUSES = ["draft", "scheduled", "sending", "sent", "partial", "failed", "overdue", "cancelled"]
@@ -292,6 +294,9 @@ class FileContent(models.Model):
 
 
 class Attachment(FileContent):
+    """An inject's document. Delivered mail and chat posts link to it without a copy
+    (MailAttachment / PostAttachment.attachment), so before it is deleted or its bytes are
+    replaced those links take the file as it was: see keep_delivered()."""
     inject = models.ForeignKey(Inject, on_delete=models.CASCADE, related_name="attachments")
     filename = models.CharField(max_length=300)
     content_type = models.CharField(max_length=120, default="application/octet-stream")
@@ -301,6 +306,18 @@ class Attachment(FileContent):
 
     class Meta:
         ordering = ["filename"]
+
+    def keep_delivered(self):
+        """Give every delivered link to this document the file itself (a blob reference, or the
+        bytes where files are kept in the database), so what was delivered stays as delivered."""
+        own = {"blob": self.blob, "data": self.data}
+        if own["blob"] is None and own["data"] is None:
+            return
+        for model in (MailAttachment, PostAttachment):
+            linked = model.objects.filter(attachment=self, blob__isnull=True, data__isnull=True)
+            # sha256 stays empty: it marks a team's own file for ai_docs, which this isn't
+            linked.update(**own)
+
 
 
 class Setting(models.Model):
@@ -1453,6 +1470,7 @@ class AssistantTurn(models.Model):
     created_at = models.DateTimeField(default=timezone.now)
     sim_at = models.DateTimeField(null=True, blank=True)  # the simulation clock's time (ops/simclock.py)
     finished_at = models.DateTimeField(null=True, blank=True)
+    beat_at = models.DateTimeField(null=True, blank=True)  # last sign of life of its thread (assistant.expire)
 
     class Meta:
         ordering = ["id"]
@@ -2207,3 +2225,7 @@ class Recording(FileContent):
     class Meta:
         ordering = ["-started_at", "-id"]
 
+
+@receiver(pre_delete, sender=Attachment)
+def _attachment_going(sender, instance, **kwargs):
+    instance.keep_delivered()  # also when the inject is deleted (cascade)

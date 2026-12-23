@@ -17,6 +17,7 @@ messages show it changed. The team leader persona has none (the leaders play it 
 clears them all."""
 
 import logging
+from datetime import timedelta
 
 from django.db.models import F, Max
 from django.utils import timezone
@@ -89,9 +90,15 @@ def _responses(team, persona):
             .exclude(kind="practice"))
 
 
+def _said(qs):
+    """A persona's Messages to a team that the team itself got: never a leader's copy of an inject
+    or a desk message to the team leader's own mailbox (the team hasn't been told that)."""
+    return (qs.filter(kind__in=SAID_KINDS).exclude(status__in=("failed", "withdrawn"))
+            .exclude(inbox_owner__role="tl").exclude(person__role="tl"))
+
+
 def _messages(team, persona):
-    return (Message.objects.filter(team=team, persona__iexact=persona, kind__in=SAID_KINDS)
-            .exclude(status__in=("failed", "withdrawn")))
+    return _said(Message.objects.filter(team=team, persona__iexact=persona))
 
 
 def items(mem, since=True):
@@ -105,10 +112,18 @@ def items(mem, since=True):
     for r in rs.order_by("-id")[:ITEMS_MAX]:
         who = (r.person.name if r.person else "") or r.from_name or r.from_addr or "someone in the team"
         out.append((r.received_at, "team", who, r.subject or "", ai.new_text(r), "r", r.id))
-    for m in ms.order_by("-id")[:ITEMS_MAX]:
+    said, n = set(), 0
+    for m in ms.order_by("-id")[:ITEMS_MAX * 10]:
         text = (m.body or m.text or "").strip()
+        key = (m.inject_id, m.subject or "", text)
+        if key in said:  # one inject sent to each member is one thing the persona said, not one per member
+            continue
+        said.add(key)
         what = {"live": "inject", "chat": "chat"}.get(m.kind, "message")
         out.append((m.sent_at or m.created_at, "persona", what, m.subject or "", text, "m", m.id))
+        n += 1
+        if n >= ITEMS_MAX:
+            break
     out.sort(key=lambda x: x[0])
     return out[-ITEMS_MAX:]
 
@@ -154,14 +169,14 @@ def update(mem):
     try:
         out, model = ai.call("memory", f"mem{mem.id}", "fast", ai.system("memory"), content, SCHEMA, "low", 3000)
     except ai.AiError as e:
+        # Nothing was read: upto_* stay, so the same messages are read at the next try (discover backs off).
         mem.status, mem.error, mem.attempts = "failed", str(e)[:500], mem.attempts + 1
-        mem.upto_response, mem.upto_message = max(mem.upto_response, last_r), max(mem.upto_message, last_m)
         mem.save()
         return mem
     fill(mem, out)
     mem.upto_response, mem.upto_message = max(mem.upto_response, last_r), max(mem.upto_message, last_m)
     mem.seen += len(new)
-    mem.status, mem.error, mem.model, mem.read_at = "done", "", model, timezone.now()
+    mem.status, mem.error, mem.model, mem.read_at, mem.attempts = "done", "", model, timezone.now(), 0
     mem.save()
     return mem
 
@@ -192,7 +207,7 @@ def discover():
                        .exclude(persona__isnull=True).exclude(persona="").values_list("team_id", "persona")
                        .annotate(mx=Max("id")).values_list("team_id", "persona", "mx")):
         latest.setdefault((tid, (p or "").lower()), [0, 0])[0] = mx
-    for tid, p, mx in (Message.objects.filter(team_id__in=teams, kind__in=SAID_KINDS).exclude(status__in=("failed", "withdrawn"))
+    for tid, p, mx in (_said(Message.objects.filter(team_id__in=teams))
                        .exclude(persona="").values_list("team_id", "persona").annotate(mx=Max("id"))
                        .values_list("team_id", "persona", "mx")):
         latest.setdefault((tid, (p or "").lower()), [0, 0])[1] = mx
@@ -208,9 +223,16 @@ def discover():
             mem = PersonaMemory(team=teams[tid], persona=p)
         elif r <= mem.upto_response and m <= mem.upto_message:
             continue
+        elif mem.status == "failed" and mem.updated_at and timezone.now() < mem.updated_at + retry_after(mem.attempts):
+            continue  # a failed update: again later, a little longer each time
         out.append((max(r, m), mem))
     out.sort(key=lambda x: x[0])
     return [mem for _k, mem in out]
+
+
+def retry_after(attempts):
+    """How long a failed update waits: 2 minutes, doubling, an hour at most."""
+    return min(ai.RETRY_AFTER * 2 ** max(0, min(attempts, 10) - 1), timedelta(hours=1))
 
 
 def tick(limit):
@@ -228,7 +250,7 @@ def tick(limit):
         except Exception as e:  # one bad memory never holds up the rest
             log.exception("memory update failed")
             PersonaMemory.objects.filter(pk=mem.pk).update(status="failed", error=f"{type(e).__name__}: {e}"[:500],
-                                                           attempts=F("attempts") + 1)
+                                                           attempts=F("attempts") + 1, updated_at=timezone.now())
         n += 1
     return n
 
@@ -237,7 +259,17 @@ def rebuild(mem):
     """Read everything again from the start (ExCon's Rebuild): its edits go."""
     mem.upto_response = mem.upto_message = mem.seen = 0
     mem.summary, mem.people, mem.told, mem.promised, mem.asked, mem.tone = "", [], [], [], [], ""
-    mem.edited_by, mem.edited_at, mem.status = "", None, "queued"
+    mem.edited_by, mem.edited_at, mem.status, mem.attempts, mem.error = "", None, "queued", 0, ""
+    mem.save()
+
+
+def forget(mem):
+    """ExCon's Forget: the memory emptied, its edits too, and marked read up to now, so it starts
+    again from the next message (deleting the row would have the whole history read again)."""
+    rebuild(mem)
+    mem.upto_response = _responses(mem.team, mem.persona).aggregate(x=Max("id"))["x"] or 0
+    mem.upto_message = _messages(mem.team, mem.persona).aggregate(x=Max("id"))["x"] or 0
+    mem.status = "done"
     mem.save()
 
 

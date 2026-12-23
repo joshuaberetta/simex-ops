@@ -12,7 +12,6 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from . import desk, npc
-from .access import desk_of
 from .models import NpcReply
 from .views_excon import from_local_input
 from .views_inbox import _desk_page
@@ -22,8 +21,7 @@ MINUTES = (5, 15, 30, 60, 120, 240)
 
 
 def _who(request):
-    person = desk_of(request.user)
-    return person.name if person else (request.user.get_full_name() or request.user.get_username())
+    return desk.user_name(request.user)
 
 
 @_desk_page

@@ -46,16 +46,19 @@ def import_backup(data):
         team_map[row["id"]] = team
     counts["teams"] = len(team_map)
     people = t.get("people", [])
-    if any(not p["email"].endswith("placeholder.invalid") for p in people):
+    if any(not (p.get("email") or "").endswith("placeholder.invalid") for p in people):
         # A real roster replaces this app's placeholders (only those without a login).
         m.Person.objects.filter(email__endswith="placeholder.invalid", user__isnull=True).delete()
+    taken = set()  # two people of the backup sharing an email stay two people
     for row in people:
         team = team_map.get(row.get("team_id"))
-        existing = m.Person.objects.filter(email__iexact=row["email"]).first() if row.get("email") else None
-        p = existing or m.Person(email=row["email"])
+        existing = (m.Person.objects.filter(email__iexact=row["email"]).exclude(pk__in=taken).first()
+                    if row.get("email") else None)
+        p = existing or m.Person(email=row.get("email") or "")
         # The first app's "tl" was a participant leading their team: here a team member.
         p.name, p.team, p.role, p.active = row["name"], team, "member", row.get("active", True)
         p.save()
+        taken.add(p.pk)
     counts["people"] = len(people)
     inj_map = {}
     for row in t.get("injects", []):

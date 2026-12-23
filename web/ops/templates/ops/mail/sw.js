@@ -58,13 +58,20 @@ async function store(uid, url, resp, ver) {
   for (const k of keys.slice(0, Math.max(0, keys.length - MAX_PAGES))) await c.delete(k);  // oldest first
 }
 
-async function saved(uid, url) {
+// Only ever a page: a file or picture kept at that address is never shown as one (asCopy makes HTML of it).
+const isPage = (r) => !!r && (r.headers.get("Content-Type") || "").includes("text/html");
+async function saved(uid, url, home) {
   const c = await pagesOf(uid);
   const u = new URL(url);
-  return (await c.match(url)) ||
+  const start = u.pathname === "/inbox/" || u.pathname.startsWith("/inbox/go/");
+  const hit = (await c.match(url)) ||
     // a conversation saved from another folder's list, or the home-screen app's sign-in link
     (u.pathname.includes("/t/") ? await c.match(url, { ignoreSearch: true }) : null) ||
-    (u.pathname.startsWith("/inbox/go/") ? await c.match(new URL("/inbox/", u).href) : null);
+    (u.pathname.startsWith("/inbox/go/") ? await c.match(new URL("/inbox/", u).href) : null) ||
+    // /inbox/ only redirects for some logins (a member's own mailbox in single-mailbox mode, the
+    // desk): their mailbox's first page, as the page said (hello's home)
+    (start && home ? await c.match(new URL(home, u).href) : null);
+  return isPage(hit) ? hit : null;
 }
 
 // The copy on the device, as a page: marked so the page says it is a saved copy and how old.
@@ -95,7 +102,7 @@ async function page(e) {
     return r;
   });
   if (!st.uid || !st.offline) return net;  // nothing kept for this browser: the network as ever
-  const copy = () => saved(st.uid, req.url);
+  const copy = () => saved(st.uid, req.url, st.home);
   let timer;
   const slow = new Promise((resolve) => { timer = setTimeout(resolve, NAV_WAIT); });
   try {
@@ -139,10 +146,14 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET" || url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/static/")) { e.respondWith(staticFile(req)); return; }
   if (!url.pathname.startsWith("/inbox/")) return;
-  // A file's preview (ops/preview.py, ?preview=) in its window or a new tab is a file, not a page.
-  if (req.mode === "navigate" && !url.searchParams.has("preview")) { e.respondWith(page(e)); return; }
-  if (req.headers.get("X-Simex-Prefetch")) return;
-  if (FILE.test(url.pathname) || DRAFT.test(url.pathname)) e.respondWith(data(e));
+  // A file (an attachment, a picture in the text, its preview, ops/preview.py) or a draft is never a
+  // page, however it is asked for (opened in a new tab, say): it goes out as it was kept, with its
+  // own headers (download only, nosniff, its sandbox), never as HTML.
+  if (FILE.test(url.pathname) || DRAFT.test(url.pathname)) {
+    if (!req.headers.get("X-Simex-Prefetch")) e.respondWith(data(e));
+    return;
+  }
+  if (req.mode === "navigate" && !url.searchParams.has("preview")) e.respondWith(page(e));
 });
 
 // --- saving ahead: the newest conversations of a list, and their pictures and files -------------
@@ -185,7 +196,9 @@ self.addEventListener("message", (e) => {
     e.waitUntil((async () => {
       const st = await getState();
       if (String(st.uid || "") !== String(d.uid || "")) { queue.length = 0; await wipe(); }  // another login: nothing of the last one
-      await setState({ uid: d.uid || null, offline: !!d.offline });
+      const same = String(st.uid || "") === String(d.uid || "");
+      const home = typeof d.home === "string" && /^\/inbox\/[\w/-]*$/.test(d.home) ? d.home : "";
+      await setState({ uid: d.uid || null, offline: !!d.offline, home: home || (same ? st.home || "" : "") });
     })());
   } else if (d.type === "prefetch") {
     for (const it of d.items || []) if (it && it.url) queue.push({ url: it.url, ver: it.ver || "", file: !!it.file, files: it.thread ? !!d.files : undefined });

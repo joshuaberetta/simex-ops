@@ -12,6 +12,21 @@ from django.conf import settings as config
 API = "https://api.resend.com"
 
 
+RETRY_AFTER_MAX = 10  # seconds: the scheduler's one delivery thread never sleeps longer on a 429
+
+
+def _retry_after(value, default):
+    """Seconds to wait before trying again: the Retry-After header when it is a number of
+    seconds (an HTTP date or anything else: default), never more than RETRY_AFTER_MAX."""
+    try:
+        seconds = float(value)
+    except (TypeError, ValueError):
+        seconds = float(default)
+    if not 0 <= seconds < float("inf"):  # negative, nan, inf
+        seconds = float(default)
+    return min(seconds, RETRY_AFTER_MAX)
+
+
 class SendError(Exception):
     def __init__(self, message, retryable=False):
         super().__init__(message)
@@ -51,7 +66,7 @@ class ResendMailer:
             if r.status_code == 429 or r.status_code >= 500:
                 if attempt == 3:
                     raise SendError(f"Resend {r.status_code}: {r.text[:300]}", retryable=True)
-                time.sleep(float(r.headers.get("retry-after") or 2 ** attempt))
+                time.sleep(_retry_after(r.headers.get("retry-after"), 2 ** attempt))
                 continue
             if r.status_code >= 400:
                 try:

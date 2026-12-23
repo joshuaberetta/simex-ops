@@ -81,7 +81,7 @@ def ask(request, cid):
     if err:
         return JsonResponse({"error": err}, status=400)
     desk_chat.expire()
-    if desk_chat.running(request.user):
+    if desk_chat.supersede(request.user):  # one asked a moment ago; an older one never blocks the next
         return JsonResponse({"error": "SimexOS AI is still answering your last question."}, status=409)
     sc = _scope(request.POST)
     c.team_id, c.persona, c.thread = sc.get("team"), sc.get("persona", ""), sc.get("thread", "")

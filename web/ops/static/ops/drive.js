@@ -30,15 +30,23 @@
 
   // Uploads: the file picker, or files dropped anywhere on the list.
   const form = $("[data-dr-upload-form]"), input = $("[data-dr-files]");
+  // Too large a file is said here, before it is sent (the server refuses it too).
+  const maxMb = (() => { try { return JSON.parse(document.getElementById("simex-config").textContent).maxMb || 0; } catch (e) { return 0; } })();
+  const fits = (files) => {
+    const big = maxMb ? Array.from(files).find((f) => f.size > maxMb * 1024 * 1024) : null;
+    if (big) window.alert(`“${big.name}” is over ${maxMb} MB: too large for the Drive.`);
+    return !big;
+  };
   const send = (files) => {
-    if (!form || !files || !files.length) return;
+    if (!form || !files || !files.length || !fits(files)) return;
     const dt = new DataTransfer();
     for (const f of files) dt.items.add(f);
     input.files = dt.files;
     form.submit();
   };
   $$("[data-dr-upload]").forEach((b) => b.onclick = (e) => { e.stopPropagation(); closeMenus(); if (input) input.click(); });
-  if (input) input.onchange = () => { if (input.files.length) form.submit(); };
+  if (input) input.onchange = () => { if (input.files.length && fits(input.files)) form.submit(); else input.value = ""; };
+  $$("[data-dr-version]").forEach((i) => i.addEventListener("change", () => { if (i.files.length && !fits(i.files)) i.value = ""; }));
   const drop = $("[data-dr-drop]"), zone = $("[data-dr-dropzone]");
   if (drop && zone) {
     let depth = 0;

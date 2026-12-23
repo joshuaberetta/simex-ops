@@ -7,7 +7,7 @@ big for a page smaller (Pillow, if installed: else it stays as it is and the app
 import ipaddress
 import socket
 import struct
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urljoin, urlsplit, urlunsplit
 
 import io
 
@@ -25,14 +25,43 @@ class FetchError(Exception):
 
 
 def _public(host):
+    """The addresses the name resolves to, every one of them public; raises FetchError."""
     try:
         infos = socket.getaddrinfo(host, None)
     except (socket.gaierror, UnicodeError):
         raise FetchError(f"{host} doesn't resolve")
+    ips = []
     for info in infos:
         ip = ipaddress.ip_address(info[4][0].split("%")[0])
         if not ip.is_global or ip.is_multicast:
             raise FetchError(f"{host} is not a public address")
+        if str(ip) not in ips:
+            ips.append(str(ip))
+    if not ips:
+        raise FetchError(f"{host} doesn't resolve")
+    return ips
+
+
+def _pinned(url):
+    """(address to connect to, headers, extensions) for a public web address: the request goes
+    to the very IP address that was checked, under the name's Host header and TLS name (so the
+    certificate is still checked against the name), not to whatever the name resolves to a
+    moment later (a name that answers "public" to the check and "internal" to the connection)."""
+    parts = urlsplit(url)
+    if parts.scheme not in ("http", "https") or not parts.hostname:
+        raise FetchError("only http(s) addresses")
+    try:
+        port = parts.port
+    except ValueError:
+        raise FetchError("only the usual ports")
+    if port not in (None, 80, 443):
+        raise FetchError("only the usual ports")
+    ips = _public(parts.hostname)
+    ip = next((i for i in ips if ":" not in i), ips[0])  # IPv4 first: not every container has an IPv6 route
+    at = (f"[{ip}]" if ":" in ip else ip) + (f":{port}" if port else "")
+    name = parts.hostname + (f":{port}" if port else "")
+    target = urlunsplit((parts.scheme, at, parts.path or "/", parts.query, ""))
+    return target, {"Host": name, "User-Agent": "simex-websites/1"}, {"sni_hostname": parts.hostname}
 
 
 def fetch(url):
@@ -41,15 +70,10 @@ def fetch(url):
     if settings.DEMO_MODE:  # the public demo fetches nothing from the web (ops/demo/guard.py)
         raise FetchError("not in the demo")
     for _ in range(MAX_REDIRECTS + 1):
-        parts = urlsplit(url)
-        if parts.scheme not in ("http", "https") or not parts.hostname:
-            raise FetchError("only http(s) addresses")
-        if parts.port not in (None, 80, 443):
-            raise FetchError("only the usual ports")
-        _public(parts.hostname)
+        target, headers, extensions = _pinned(url)
         try:
-            with httpx.stream("GET", url, timeout=TIMEOUT, follow_redirects=False,
-                              headers={"User-Agent": "simex-websites/1"}) as r:
+            with httpx.Client(timeout=TIMEOUT, follow_redirects=False) as client, \
+                    client.stream("GET", target, headers=headers, extensions=extensions) as r:
                 if r.status_code in (301, 302, 303, 307, 308) and r.headers.get("location"):
                     url = urljoin(url, r.headers["location"])
                     continue
@@ -65,6 +89,8 @@ def fetch(url):
                 return bytes(data), r.headers.get("content-type", "").split(";")[0].strip()
         except httpx.HTTPError as e:
             raise FetchError(f"couldn't fetch it ({e.__class__.__name__})")
+        except ValueError:
+            raise FetchError("not a usable address")
     raise FetchError("too many redirects")
 
 

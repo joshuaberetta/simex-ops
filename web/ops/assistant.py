@@ -36,7 +36,7 @@ import re
 from datetime import timedelta
 
 from django.conf import settings
-from django.db.models import Q, Sum
+from django.db.models import Max, Q, Sum
 from django.utils import timezone
 
 from . import ai, answered, conf, file_text, kb, simclock, website, threads
@@ -59,8 +59,12 @@ MAX_FILES = 6  # per question
 MAX_FILE_BYTES = 20 * 1024 * 1024
 MAX_DOCS = 4  # documents one answer may write
 HISTORY = 8  # earlier questions and answers sent with a new one
-SAVE_EVERY = 0.7  # seconds between saves of a streaming answer
-STALE = timedelta(seconds=(ai.RETRIES + 1) * ai.TIMEOUT * 2)
+SAVE_EVERY = 1.0  # seconds between saves of a streaming answer
+# A running answer beats (AssistantTurn.beat_at) with every save and after every step; one silent
+# for longer than a single model call may take was lost with its thread (the app restarted).
+STALE = timedelta(seconds=ai.TIMEOUT + 60)
+MAX_RUNNING = 8  # answers being written at once, by everyone: each holds a thread and a database connection
+BUSY = "SimexOS AI is busy answering others right now. Try again in a moment."
 FILE_TYPES = ".pdf,.docx,.pptx,.xlsx,.odt,.ods,.odp,.txt,.md,.csv,.json,.html,.htm,.png,.jpg,.jpeg,.gif,.webp"
 TOOL_NAMES = {"search_web": "Searched the web", "search_files": "Searched files", "search_mail": "Searched mail",
               "read": "Read", "write_document": "Wrote a document"}
@@ -130,12 +134,7 @@ TOOL_SETTING = {"search_web": "assistant_web", "search_files": "assistant_drive"
 
 # --- who may use it ---------------------------------------------------------------------------------------
 
-def setting(key):
-    return conf.get(key)
-
-
-def flag(key):
-    return setting(key) == "1"
+setting, flag = conf.get, conf.flag
 
 
 def teams_on():
@@ -200,8 +199,9 @@ def why_not(person):
     """Why this person can't ask now ("" if they can)."""
     if not enabled():
         return "The Assistant is off."
-    if over_cap():
-        return over_cap()
+    capped = over_cap()
+    if capped:
+        return capped
     n = daily_limit()
     if n and asked_today(person) >= n:
         return f"You've asked your {n} questions for today. Try again tomorrow."
@@ -287,14 +287,15 @@ class Scope:
 
     def when(self, real, sim=None):
         if sim and simclock.enabled():
-            return f"{sim:%a %d %b %H:%M}" if self.sim_only else f"{_hm(real)} (scenario {sim:%a %d %b %H:%M})"
-        return _hm(real)
+            return _hm(sim) if self.sim_only else f"{_hm(real)} (scenario {_hm(sim)})"
+        return "" if self.sim_only and simclock.enabled() else _hm(real)  # never a real date to a member
 
     # files
     def drive_files(self):
         if not flag("assistant_drive"):
             return DriveFile.objects.none()
-        return DriveFile.objects.filter(team=self.team, deleted_at__isnull=True)
+        from . import drive
+        return drive.live_files(self.team)  # nothing from the Trash, or from a folder in it
 
     def uploads(self):
         if self.chat is None:
@@ -385,12 +386,13 @@ def tool_search_files(sc, query, where="all"):
                 ps = kb.passages(f.text, words, width=500, limit=1) if words else []
                 out.append(f"upload:{f.id} | attached to this chat | {f.filename}" + (f"\n{ps[0][2]}" if ps else ""))
     if where in ("all", "drive"):
-        files = list(sc.drive_files().order_by("-updated_at")[:300])
+        files = list(sc.drive_files().annotate(sim_at=Max("versions__sim_at")).order_by("-updated_at")[:300])
         n = 0
         for f in files:
             if words and not any(w in f.name.lower() for w in words):
                 continue
-            out.append(f"drive:{f.id} | the team's Drive | {f.name} | changed {sc.when(f.updated_at)}")
+            changed = sc.when(f.updated_at, f.sim_at)
+            out.append(f"drive:{f.id} | the team's Drive | {f.name}" + (f" | changed {changed}" if changed else ""))
             n += 1
             if n >= (10 if words else 30):
                 break
@@ -681,8 +683,7 @@ class _Stream:
     """The answer's text as it streams, saved every SAVE_EVERY seconds (and checked for Stop)."""
 
     def __init__(self, turn):
-        self.turn, self.last, self.stopped = turn, 0.0, False
-        self.base = ""
+        self.turn, self.last = turn, 0.0
 
     def __call__(self, text):
         import time
@@ -693,9 +694,8 @@ class _Stream:
             self.flush()
 
     def flush(self):
-        AssistantTurn.objects.filter(pk=self.turn.pk).update(answer=self.turn.answer)
+        AssistantTurn.objects.filter(pk=self.turn.pk).update(answer=self.turn.answer, beat_at=timezone.now())
         if AssistantTurn.objects.filter(pk=self.turn.pk, status="stopped").exists():
-            self.stopped = True
             raise _Stopped()
 
     def gap(self):
@@ -718,8 +718,9 @@ def ask(turn):
     stream = _Stream(turn)
     tokens_in = tokens_out = 0
     for n in range(1, MAX_ROUNDS + 1):
-        if n > 1 and over_cap():
-            raise ai.AiError(over_cap())
+        capped = over_cap() if n > 1 else ""
+        if capped:
+            raise ai.AiError(capped)
         ai.uncache(messages)
         last = messages[-1]["content"][-1]
         if isinstance(last, dict) and last.get("type") in ("text", "tool_result"):
@@ -801,7 +802,8 @@ def add_files(chat, uploads):
 
 
 def start(chat, question, files=()):
-    turn = AssistantTurn.objects.create(chat=chat, question=question[:QUESTION_CHARS], sim_at=simclock.now())
+    turn = AssistantTurn.objects.create(chat=chat, question=question[:QUESTION_CHARS], sim_at=simclock.now(),
+                                        beat_at=timezone.now())
     for f in files:
         f.turn = turn
         f.save(update_fields=["turn"])
@@ -823,13 +825,26 @@ def _thread(tid):
         connection.close()
 
 
+def stale(turn, now=None):
+    return turn.status == "running" and (turn.beat_at or turn.created_at) < (now or timezone.now()) - STALE
+
+
 def expire():
-    AssistantTurn.objects.filter(status="running", created_at__lt=timezone.now() - STALE).update(
-        status="failed", error="Interrupted (the app restarted). Ask again.")
+    """Running answers whose thread is gone (no beat for STALE: the app restarted) are failed, so
+    their person can ask again."""
+    cut = timezone.now() - STALE
+    AssistantTurn.objects.filter(status="running").filter(
+        Q(beat_at__lt=cut) | Q(beat_at__isnull=True, created_at__lt=cut)).update(
+        status="failed", error="Interrupted (the app restarted). Ask again.", finished_at=timezone.now())
 
 
 def running(person):
     return AssistantTurn.objects.filter(chat__person=person, status="running").first()
+
+
+def busy():
+    """Whether as many answers as the app writes at once (MAX_RUNNING) are being written."""
+    return AssistantTurn.objects.filter(status="running").count() >= MAX_RUNNING
 
 
 def stop(turn):
@@ -846,6 +861,9 @@ def render_md(text):
     from .docs import _gfm_lists
     src = (text or "").replace("&", "&amp;").replace("<", "&lt;")
     html = markdown.markdown(_gfm_lists(src), extensions=["tables", "fenced_code", "sane_lists"])
+    # Markdown escapes again what is in code: there, back to once.
+    html = re.sub(r"<code[^>]*>.*?</code>", lambda m: m.group(0).replace("&amp;lt;", "&lt;").replace("&amp;amp;", "&amp;"),
+                  html, flags=re.S)
     return richtext.clean(html, image=lambda cid: None)
 
 
@@ -870,7 +888,9 @@ def turn_json(t, viewer=None):
 
 
 def chat_json(c, viewer=None, turns=True):
-    out = {"id": c.id, "title": c.title or "New chat", "at": when(viewer, c.updated_at, None)}
+    """c.last_sim (the views annotate it): its latest question's simulation time, a member's date for it."""
+    sim = c.last_sim if hasattr(c, "last_sim") else c.turns.aggregate(m=Max("sim_at"))["m"]
+    out = {"id": c.id, "title": c.title or "New chat", "at": when(viewer, c.updated_at, sim)}
     if turns:
         out["turns"] = [turn_json(t, viewer) for t in c.turns.prefetch_related("files")]
     return out

@@ -31,16 +31,15 @@ Runs on request in a thread of the web process (like InjectDraft), a short tool 
 deep model; each model call is an AiCall (purpose "suggest") under the daily cap.
 """
 
-import json
 import logging
 import re
 from datetime import timedelta
 
-from django.db.models import Q
+from django.db.models import Max, Q
 from django.utils import timezone
 
 from . import ai, inbound, kb, memory, names, roleplay, simclock, threads
-from .models import Inject, KbDocument, Mail, NpcProfile, ReplySuggestion, RolePlay, RolePlaySlot
+from .models import AiCall, Inject, KbDocument, Mail, NpcProfile, ReplySuggestion, RolePlay, RolePlaySlot
 from .render import fill, sender_by_local, team_ctx
 
 log = logging.getLogger("simex.ai")
@@ -49,7 +48,8 @@ RUN_INLINE = False  # tests: no background thread
 MAX_ROUNDS = 10
 MAX_TOKENS = 12000
 RESULT_CHARS = 14000  # per tool result
-STALE = timedelta(seconds=(ai.RETRIES + 1) * ai.TIMEOUT * 2)
+STALE = timedelta(seconds=(ai.RETRIES + 1) * ai.TIMEOUT * 2)  # no loop runs longer, whatever it logged
+IDLE = timedelta(seconds=(ai.RETRIES + 1) * ai.TIMEOUT + 60)  # no round takes longer: silent this long, it died
 
 RULES = """You help the persona desk of an UNDAC simulation exercise: the ExCon role players who answer, \
 in character, the messages the teams send to the personas (government officials, UN agencies, NGOs, \
@@ -238,9 +238,11 @@ class Timeline:
 
     def mail(self, key):
         """(state, label) of a desk Mail: this team's exchange it has; another team's never passed on."""
-        m = desk_mails().filter(pk=int(key) if str(key).isdigit() else 0).select_related("desk_team").first()
+        m = desk_mails().filter(pk=int(key) if str(key).isdigit() else 0).select_related("desk_team", "message__inbox_owner").first()
         if not m:
             return "not_given", "unknown mail"
+        if to_leader(m):
+            return "not_given", "written to a team leader (ExCon) only, in their own mailbox: the team does not have it"
         if m.desk_team_id == self.team.id:
             return "known", "this team's exchange with the personas"
         other = m.desk_team.name if m.desk_team else "another team"
@@ -338,8 +340,17 @@ def _persona_name(local, memo):
     return memo[local]
 
 
+def to_leader(m):
+    """A desk Sent copy of a message to one team leader (desk.send, l:<person id>): it went to the
+    leader's own mailbox (Message.inbox_owner), never the team's, so the team doesn't have what it says."""
+    own = m.message.inbox_owner if m.folder == "sent" and m.message_id is not None else None
+    return own is not None and own.role == "tl"
+
+
 def _mail_entry(m, memo, full=True):
     team = m.desk_team.name if m.desk_team else "a team"
+    if to_leader(m):
+        team += "'s team leader ONLY (ExCon; the team does NOT have this)"
     who = (f"{team} ({m.from_name or m.from_addr}) -> {_persona_name(m.persona, memo)}" if m.folder == "inbox"
            else f"{_persona_name(m.persona, memo)} -> {team}")
     when = _hm(m.created_at) + (f", scenario {timezone.localtime(m.sim_at):%a %d %b %H:%M}" if m.sim_at else "")
@@ -368,7 +379,8 @@ def mail_block(r, thread=""):
     consistency, never passed on). Never a team's internal mail."""
     team, local = r.team, (r.persona or "").lower()
     skip = _threads_of(r, thread)
-    qs = desk_mails().exclude(thread__in=skip).select_related("desk_team", "message", "message__inject").order_by("-id")
+    qs = (desk_mails().exclude(thread__in=skip)
+          .select_related("desk_team", "message", "message__inject", "message__inbox_owner").order_by("-id"))
     memo, parts = {}, []
     mine = [m for m in qs.filter(desk_team=team)[:200] if (m.persona or "").lower() == local]
     parts.append(f"This persona's other conversations with {team.name} (newest last):\n"
@@ -680,9 +692,38 @@ def _thread(sid):
         connection.close()
 
 
-def expire():
-    ReplySuggestion.objects.filter(status="running", created_at__lt=timezone.now() - STALE).update(
+def expire_running(running, purpose, prefix, now=None):
+    """Fail the rows of running (a queryset of status running, with created_at) whose tool loop
+    died (the web process restarted): each round logs an AiCall (ref <prefix><id>), so one with
+    none for IDLE since it started or since its last round is gone. Shared with desk_chat and
+    suggest_leader. Returns how many."""
+    now = now or timezone.now()
+    dead = []
+    for pk, created in running.filter(created_at__lt=now - IDLE).values_list("id", "created_at")[:200]:
+        last = AiCall.objects.filter(purpose=purpose, ref=f"{prefix}{pk}").aggregate(t=Max("at"))["t"]
+        if created < now - STALE or max(created, last or created) < now - IDLE:
+            dead.append(pk)
+    if not dead:
+        return 0
+    return running.model.objects.filter(id__in=dead, status="running").update(
         status="failed", error="Interrupted (the app restarted). Ask again.")
+
+
+def expire():
+    return expire_running(ReplySuggestion.objects.filter(status="running"), "suggest", "s")
+
+
+def supersede(response, user):
+    """user asks again for response: their own suggestion still running for it is given up (the new
+    one takes its place); another person's stays, and is the one shown. Returns that one, or None."""
+    other = None
+    for s in ReplySuggestion.objects.filter(response=response, status="running").order_by("id"):
+        if s.user == str(user or "")[:150]:
+            ReplySuggestion.objects.filter(pk=s.pk, status="running").update(
+                status="failed", error="Stopped: you asked again.")
+        else:
+            other = s
+    return other
 
 
 def team_message(thread):

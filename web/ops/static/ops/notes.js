@@ -58,16 +58,29 @@
       const f = $("[data-nt-form]", g);
       if (f && !f.hidden) typing[g.dataset.ntFor] = f.elements.body.value;
     });
+    const editing = {};  // and a note being changed
+    $$("[data-nt-note]", side).forEach((n) => { const ta = $("[data-nt-body] textarea", n); if (ta) editing[n.dataset.ntNote] = ta.value; });
     side.innerHTML = html;
     Object.entries(typing).forEach(([id, text]) => {
       const g = $(`.nt-group[data-nt-for="${id}"]`, side);
       if (g) openForm(g, text, false);
+    });
+    Object.entries(editing).forEach(([id, text]) => {
+      const n = $(`[data-nt-note="${id}"]`, side);
+      if (n && $("[data-nt-raw]", n)) editNote(n, text);
     });
     const inner = $("[data-nt-inner]", side);
     badge(inner ? Number(inner.dataset.n || 0) : 0);
     markButtons();
     relayout();
     poll();
+  }
+  function editNote(n, text) {
+    $("[data-nt-body]", n).innerHTML = `<textarea rows="4" maxlength="4000"></textarea><div class="nt-add-acts">` +
+      `<button type="button" class="nt-btn" data-nt-unedit>Cancel</button><button type="button" class="nt-btn primary" data-nt-save>Save</button></div>`;
+    const ta = $("textarea", n);
+    ta.value = text;
+    return ta;
   }
   async function send(data) {
     const body = new FormData();
@@ -162,11 +175,7 @@
       if (confirm("Delete this note?")) send({ act: "delete", note: n.dataset.ntNote });
     } else if (t.matches("[data-nt-edit]")) {
       const n = t.closest("[data-nt-note]");
-      const raw = $("[data-nt-raw]", n).value;
-      $("[data-nt-body]", n).innerHTML = `<textarea rows="4" maxlength="4000"></textarea><div class="nt-add-acts">` +
-        `<button type="button" class="nt-btn" data-nt-unedit>Cancel</button><button type="button" class="nt-btn primary" data-nt-save>Save</button></div>`;
-      const ta = $("textarea", n);
-      ta.value = raw; ta.focus();
+      editNote(n, $("[data-nt-raw]", n).value).focus();
       relayout();
     } else if (t.matches("[data-nt-save]")) {
       const n = t.closest("[data-nt-note]");

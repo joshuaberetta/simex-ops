@@ -29,7 +29,7 @@ def test_unread_and_other_quick_filters_in_a_team_inbox(excon):
     # Read it: out of Unread; the filter is kept on the row links and the thread's back link.
     t = pa.get(f"/inbox/t/{got.thread}/?folder=inbox&f=unread")
     assert t.status_code == 200 and t.context["fq"] == "&f=unread"
-    assert f'/inbox/?folder=inbox&amp;f=unread" title="Back'.encode() in t.content
+    assert '/inbox/?folder=inbox&amp;f=unread" title="Back'.encode() in t.content
     page = pa.get("/inbox/?folder=inbox&f=unread")
     assert threads(page) == [] and b"No conversations match these filters" in page.content
     # Answered: out of Not replied. Unknown filter values are ignored.

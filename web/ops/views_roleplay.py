@@ -5,9 +5,7 @@ and FAQ, and printable run sheets. Control-side material: ExCon only (every view
 @excon_required)."""
 
 import datetime
-import json
 import re
-from collections import defaultdict
 from zoneinfo import ZoneInfo
 
 from django.conf import settings
@@ -101,7 +99,7 @@ def board(request):
     untimed = _decorate(list(_slots().filter(start=None)), now) if day != "all" else []
     nxt = next((s for s in slots if s.start and s.start > now and s.status == "pending"), None)
     all_slots = list(_slots())
-    checks = roleplay.grouped_checks(all_slots)
+    checks = roleplay.grouped_checks(all_slots, RolePlay.objects.filter(slots__isnull=True))
     counts = {k: sum(1 for s in slots if s.status == k) for k in RP_STATUSES}
     return render(request, "ops/roleplay/board.html", {
         "tab": "roleplay", "slots": slots, "untimed": untimed, "days": days, "day": day, "now": now, "next": nxt,
@@ -199,7 +197,7 @@ def play_page(request, pid):
         "recordings": Recording.objects.filter(slot__play=play).select_related("team").defer("data", "transcript", "segments"),
         "linked": linked, "by_name": by_name,
         "persona_choices": Sender.objects.filter(team_leader=False).order_by("local_part"),
-        "checks": [{**c, "label": roleplay.CHECKS[c["kind"]]} for c in roleplay.checks(list(_slots().filter(play=play)))
+        "checks": [{**c, "label": roleplay.CHECKS[c["kind"]]} for c in roleplay.checks(list(_slots().filter(play=play)), [play])
                    if c["play"].id == play.id],
     })
 
@@ -249,7 +247,11 @@ def slots_save(request, pid):
         if P.get(f"delete-{s.id}"):
             s.delete()
             continue
+        if f"start-{s.id}" not in P:
+            continue  # added since the page was opened: not on this form, left as it is
         start = _local_dt(P.get(f"start-{s.id}"))
+        if start and s.start and start == s.start.replace(second=0, microsecond=0):
+            start = s.start  # the field shows minutes: the same minute is no move
         new_teams = [teams[i] for i in map(_int, P.getlist(f"teams-{s.id}")) if i in teams]
         minutes = _int(P.get(f"minutes-{s.id}"))
         moved = start != s.start

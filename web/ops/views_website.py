@@ -11,7 +11,6 @@ from functools import wraps
 
 from django.conf import settings
 from django.contrib import messages
-from django.core.cache import cache
 from django.core.paginator import Paginator
 from django.db.models import Count
 from django.http import Http404, HttpResponse
@@ -59,21 +58,31 @@ def _openable(request):
     return [s for s in Site.objects.filter(active=True) if _allowed(request, s)]
 
 
-def _ip(request):
-    return (request.META.get("HTTP_X_FORWARDED_FOR") or request.META.get("REMOTE_ADDR") or "").split(",")[0].strip()
-
-
 def _try(request, scope, password):
-    """(sites opened, error) for a password entered, wrong ones throttled per address."""
-    key = f"web-fail:{scope}:{_ip(request)}"
-    if cache.get(key, 0) >= TRIES:
+    """(sites opened, error) for a password entered, wrong ones throttled per address
+    (ops/throttle.py: the address the platform's proxy saw, counted for every worker)."""
+    from . import throttle
+    ip = throttle.client_ip(request)
+    if throttle.blocked(f"web-fail:{scope}", ip, TRIES):
         return [], "Too many attempts. Try again in a few minutes."
     sites = _open_with(request, password) if password else []
     if sites:
-        cache.delete(key)
+        throttle.clear(f"web-fail:{scope}", ip)
         return sites, ""
-    cache.set(key, cache.get(key, 0) + 1, 600)
+    throttle.hit(f"web-fail:{scope}", ip)
     return [], "That password isn't right."
+
+
+# Site pages carry a bundle's HTML and CSS (cleaned, website.clean / clean_css): nothing but the
+# app's own scripts runs on them, and nothing loads from elsewhere but pictures.
+PAGE_CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:; "
+            "font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'")
+
+
+def _page(request, template, ctx, status=200):
+    r = render(request, template, ctx, status=status)
+    r["Content-Security-Policy"] = PAGE_CSP
+    return r
 
 
 def site_view(view):
@@ -273,7 +282,7 @@ def page(request, site, base, path=""):
         results = website.search(site, q, excon) if q else []
         if q:
             web_reads.record(request, "web_search", site, q=q, results=len(results))
-        return render(request, "ops/website/search.html", _ctx(request, site, base, results=results,
+        return _page(request, "ops/website/search.html", _ctx(request, site, base, results=results,
                                                                title=f"Search results for “{q}”"))
     path = path or site.front
     p = website.visible(site, excon).select_related("featured").filter(path=path).first() if path else None
@@ -281,11 +290,11 @@ def page(request, site, base, path=""):
         return redirect(f"{base}{path}/")
     if p is None:
         if not path:
-            return render(request, "ops/website/page.html", _ctx(request, site, base, page=None, title=""))
+            return _page(request, "ops/website/page.html", _ctx(request, site, base, page=None, title=""))
         moved = website.guess(site, path, excon)
         if moved:
             return redirect(website.page_url(moved, base, site))
-        return render(request, "ops/website/404.html", _ctx(request, site, base, title="Page not found"), status=404)
+        return _page(request, "ops/website/404.html", _ctx(request, site, base, title="Page not found"), status=404)
     if p.path == site.front and request.path != base:
         return redirect(base)
     meta = p.meta or {}
@@ -310,7 +319,7 @@ def page(request, site, base, path=""):
     if not excon:  # who read what, for the debrief (ops/web_reads.py)
         web_reads.record(request, "web_page", site, path=p.path, title=p.title, kind=p.kind,
                          page=items.number if items is not None and items.number > 1 else None)
-    return render(request, "ops/website/page.html", _ctx(
+    return _page(request, "ops/website/page.html", _ctx(
         request, site, base, page=p, title=p.title, html=website.display(p.html, base, website.root_of(request)),
         listing=lst, items=items, **(_around(site, p, excon) if site.theme in SKINS else {}),
         attached=attached, tags=tags, details=details, hidden=website.why_hidden(p) if excon else "",
@@ -364,6 +373,8 @@ def _facet_links(lst):
 @site_view
 def file(request, site, base, path):
     f = WebFile.objects.filter(site=site, path=path).select_related("blob").first()
+    if f and not is_excon(request.user) and not website.file_released(site, f):
+        raise Http404  # a file of pages not on the site yet: as hidden as they are
     data = f.content() if f else None
     if data is None:
         raise Http404

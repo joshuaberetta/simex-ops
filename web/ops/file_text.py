@@ -5,8 +5,10 @@ A FileText per file content: by sha256 for a file a Mail holds itself, by the in
 id for an inject document a Mail only links to. Read in code, never by a model: ops/docscan.py
 (Word, PowerPoint, Excel, OpenDocument, text) and, for PDFs, the Library's reader (ops/kb.py,
 pypdf). Files are untrusted: every read is capped and a file that can't be read is kept as
-status "none" or "failed", never raised. Filled a few at a time by tick() in the scheduler's main
-loop (never in a request), files sent before it existed included.
+status "none" or "failed", never raised. Filled a few at a time by tick() in the scheduler's files
+thread (run_scheduler.files_loop: never in a request, and never in the loop that delivers the
+injects, as one slow file would hold them up), files sent before it existed included. A file's row
+is written before it is read, so one that kills the worker is not read again at every start.
 
 The text is never shown, only matched (ops/mail_search.py), and always through the viewer's own
 mails: a FileText says nothing about where its file is.
@@ -24,6 +26,7 @@ log = logging.getLogger(__name__)
 MAX_CHARS = 200_000  # text kept of one file
 MAX_BYTES = 30 * 1024 * 1024  # a larger file isn't read
 PER_TICK = 8
+UNFINISHED = "Reading it never finished."
 
 
 def extract(filename, content_type, data):
@@ -84,18 +87,18 @@ def tick(limit=PER_TICK, force=False):
         return 0
     n = 0
     for sha, aid, f in todo:
+        a = Attachment.objects.filter(pk=aid).first() if aid is not None else f
+        if a is None:
+            continue
+        # The row first: a file that takes the worker down while being read is then left alone.
+        row = FileText.objects.create(sha256=sha, attachment_id=aid, status="failed", note=UNFINISHED)
         try:
-            if aid is not None:
-                a = Attachment.objects.filter(pk=aid).first()
-                if a is None:
-                    continue
-                status, text, note = extract(a.filename, a.content_type, a.content())
-            else:
-                status, text, note = extract(f.filename, f.content_type, f.content())
+            status, text, note = extract(a.filename, a.content_type, a.content())
         except Exception as ex:  # the store unreachable, or a reader's bug: kept, so it isn't read forever
             log.exception("file text failed")
             status, text, note = "failed", "", type(ex).__name__
-        FileText.objects.create(sha256=sha, attachment_id=aid, status=status, text=text, note=note)
+        row.status, row.text, row.note = status, text, note
+        row.save()
         n += 1
     return n
 

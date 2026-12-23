@@ -8,6 +8,7 @@ never sees another team's inbox (only, read-only, the other team leaders' mailbo
 from collections import Counter
 from datetime import timedelta
 
+from django.db.models import Count
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -16,7 +17,7 @@ from . import ai, conf, npc, push, suggest_leader
 from .access import leader_required, leader_of
 from .models import Event, LeaderSuggestion, Mail, NpcProfile, PushSubscription, Response
 from .views_ai import dashboard_data
-from .views_inbox import ai_band, box_theme, leader_tabs, member_address, member_locals, peer_teams, team_members
+from .views_inbox import ai_band, box_theme, leader_tabs, member_address, member_locals, peer_teams, stub_js, team_members
 
 
 @leader_required
@@ -41,7 +42,7 @@ def dashboard(request):
         counts = Counter(int((r.received_at - start).total_seconds() // 3600) for r in reps)
         top = max(counts.values())
         hours = [{"at": start + timedelta(hours=i), "n": counts.get(i, 0), "pct": round(100 * counts.get(i, 0) / top)}
-                 for i in range(min(n, 72))]
+                 for i in range(min(n, 24 * 21))]  # the whole exercise (three weeks at most)
     analysed = [r for r in reps if r.ai]
     likely = sum(1 for r in analysed if (r.ai.ai_written or 0) >= 70)
     possibly = sum(1 for r in analysed if 40 <= (r.ai.ai_written or 0) < 70)
@@ -57,8 +58,7 @@ def dashboard(request):
         "docs": sorted(data["documents"], key=lambda d: -(d.ai_written or 0))[:30],
         "flagged": data["flagged"], "commitments": data["commitments"], "asks": data["asks"],
         "t0": data["t0"], "t1": data["t1"], "ai_enabled": ai.enabled(), "now": timezone.now(),
-        "simex_js": {"base": "/inbox", "readonly": True, "book": [], "team": team.name, "leader": True,
-                     "folder": "", "unread": 0, "vapid": push.public_key(), "pushBase": "/inbox", "labels": []}})
+        "simex_js": stub_js("/inbox", team.name, leader=True, vapid=push.public_key())})
 
 
 @leader_required
@@ -68,23 +68,28 @@ def members(request):
     lead = leader_of(request.user)
     team = lead.team
     kind = "test" if team.is_test else "live"
-    locs = member_locals(team)
+    locs = member_locals()
     people = list(team_members(team).select_related("user"))
+
+    def per_person(qs, field, what):  # {person id: count}, one query for the whole team
+        return dict(qs.filter(**{f"{field}__in": people}).order_by().values_list(field).annotate(n=what))
+
+    wrote = per_person(Response.objects.filter(kind=kind).exclude(status="ignored"), "person", Count("id"))
+    to_team = per_person(Mail.objects.filter(team=team, folder="sent", persona=""), "owner", Count("id"))
+    read = per_person(Event.objects.filter(type="read"), "person", Count("message_id", distinct=True))
+    unread = per_person(Mail.objects.filter(team=team, folder="inbox", archived=False, read_at__isnull=True,
+                                            trashed_at__isnull=True), "owner", Count("thread", distinct=True))
+    alerts = set(PushSubscription.objects.filter(person__in=people).values_list("person_id", flat=True))
     for p in people:
         p.address = member_address(p, locs)
-        p.wrote = Response.objects.filter(person=p, kind=kind).exclude(status="ignored").count()
-        p.to_team = Mail.objects.filter(team=team, owner=p, folder="sent", persona="").count()
-        p.read = Event.objects.filter(person=p, type="read").values("message_id").distinct().count()
-        p.alerts = PushSubscription.objects.filter(person=p).exists()
-        p.unread = Mail.objects.filter(team=team, owner=p, folder="inbox", archived=False, read_at__isnull=True,
-                                       trashed_at__isnull=True).values("thread").distinct().count()
+        p.wrote, p.to_team, p.read = wrote.get(p.id, 0), to_team.get(p.id, 0), read.get(p.id, 0)
+        p.alerts, p.unread = p.id in alerts, unread.get(p.id, 0)
     people.sort(key=lambda p: (not p.active, p.team_role.sort if p.team_role else 1_000_000, p.name))
     return render(request, "ops/mail/members.html", {
         "team": team, "me": lead, "base": "/inbox", "readonly": True, "leader_tabs": leader_tabs(lead, "members"),
         "box": box_theme(kind="leader", title="Team leader", sub=f"{lead.name} · {team.name} · Team members"),
         "people": people, "personal": conf.flag("personal_mailboxes"),
-        "simex_js": {"base": "/inbox", "readonly": True, "book": [], "team": team.name, "leader": True,
-                     "folder": "", "unread": 0, "vapid": push.public_key(), "pushBase": "/inbox", "labels": []}})
+        "simex_js": stub_js("/inbox", team.name, leader=True, vapid=push.public_key())})
 
 
 @leader_required
@@ -108,8 +113,7 @@ def npcs(request):
         "team": team, "me": lead, "base": "/inbox", "readonly": True, "leader_tabs": leader_tabs(lead, "npcs"),
         "box": box_theme(kind="leader", title="Team leader", sub=f"{lead.name} · {team.name} · AI personas · read-only"),
         "personas": personas, "convs": npc.team_conversations(team), "now": timezone.now(),
-        "simex_js": {"base": "/inbox", "readonly": True, "book": [], "team": team.name, "leader": True,
-                     "folder": "", "unread": 0, "vapid": push.public_key(), "pushBase": "/inbox", "labels": []}})
+        "simex_js": stub_js("/inbox", team.name, leader=True, vapid=push.public_key())})
 
 
 @leader_required

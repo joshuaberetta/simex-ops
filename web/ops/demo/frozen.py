@@ -21,7 +21,7 @@ same fingerprint, so a changed story never gets readings of another one's mail. 
 import hashlib
 import json
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from django.apps import apps
 from django.core import serializers

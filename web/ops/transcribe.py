@@ -23,6 +23,10 @@ class TranscribeError(Exception):
     pass
 
 
+class TooLarge(TranscribeError):
+    """The file is over what the service takes: trying again won't help."""
+
+
 def set_client(fn):
     global _client
     _client = fn
@@ -47,6 +51,11 @@ def service():
     return url.split("://", 1)[-1].split("/")[0] if url else ""
 
 
+def too_large(size):
+    """Whether the service refuses a file of size bytes (a test client takes any)."""
+    return _client is None and size > MAX_BYTES
+
+
 def transcribe(data, filename, content_type, language=""):
     """{"text", "segments": [{"start", "end", "text"}], "language", "model"}; raises TranscribeError."""
     if _client is not None:
@@ -55,7 +64,8 @@ def transcribe(data, filename, content_type, language=""):
     if not url:
         raise TranscribeError("No transcription service is set (TRANSCRIBE_URL / TRANSCRIBE_KEY).")
     if len(data) > MAX_BYTES:
-        raise TranscribeError(f"The recording is {len(data) // (1024 * 1024)} MB; the service takes up to 25 MB.")
+        raise TooLarge(f"The recording is {len(data) // (1024 * 1024)} MB; the transcription service takes up to "
+                       f"{MAX_BYTES // (1024 * 1024)} MB. Type or paste the transcript instead.")
     import httpx
     fields = {"model": model, "response_format": "verbose_json"}
     if language or lang:

@@ -17,8 +17,8 @@ DEFAULTS = {
     # within pace_window minutes for one team is a burst, flagged on the Injects list.
     "pace_window": "60",
     "pace_max": "3",
-    "desk_wait_minutes": "20",
-    "cal_lead": "10",  # SimexOS Calendar: remind the people of a calendar this many minutes before an event (0: never)  # a Notice when a team waits this long for a persona's answer on the desk (0: never)
+    "desk_wait_minutes": "20",  # a Notice when a team waits this long for a persona's answer on the desk (0: never)
+    "cal_lead": "10",  # SimexOS Calendar: remind the people of a calendar this many minutes before an event (0: never)
     "live_armed": "0",
     "paused": "0",
     "team_to_team": "0",  # participants may write to other teams' inboxes
@@ -61,11 +61,11 @@ DEFAULTS = {
     "tl_suggest": "1",  # team leaders' Suggest a reply in their own mailbox (ops/suggest_leader.py)
     "desk_injects": "1",  # the persona desk's Injects tab, read-only (ops/views_desk_injects.py)
     "desk_chat": "1",  # AI chat: the persona desk's chat with SimexOS AI (ops/desk_chat.py)
-    "ai_memory": "1",
+    "ai_memory": "1",  # each persona's memory of each team (ops/memory.py), for AI personas, Suggest a reply and AI chat
     # Recordings of calls, VTCs and meetings (ops/recordings.py): off until ExCon turns them on;
     # recording_notice is what the recorder reads out to the team (empty: recordings.NOTICE).
     "recordings_enabled": "0",
-    "recording_notice": "",  # each persona's memory of each team (ops/memory.py), for AI personas, Suggest a reply and AI chat
+    "recording_notice": "",
     "mail_review": "1",  # SimexOS AI's summary of each conversation and assessment of each email the team wrote (ops/mail_notes.py)
     "desk_triage": "1",  # read the persona desk's waiting conversations: needs an answer? (ops/desk_ai.py)
     "ai_daily_usd": "5",  # spend cap per day (Nairobi), estimated
@@ -110,8 +110,8 @@ DEFAULTS = {
     "assistant_daily": "0",  # questions per person per day (0: no limit)
     "assistant_daily_usd": "20",  # its own daily spending cap, within SimexOS AI's (ai_daily_usd)
     "assistant_prompt": "",  # ExCon's instructions, after the built-in ones
-    "assistant_sites": "",
-    "assistant_ideas": "",  # the starter prompts on a new chat, one per line ("label | prompt"): "" the built-in ones  # site keys it searches: "" every site participants can open
+    "assistant_sites": "",  # site keys it searches: "" every site participants can open
+    "assistant_ideas": "",  # the starter prompts on a new chat, one per line ("label | prompt"): "" the built-in ones
     "reset_at": "",  # Settings → Start afresh (ops/reset.py): received email from before it is not synced back
 }
 CHANNEL_MODES = {"email": "Email (Resend)", "inapp": "SimexOS Mail (in-app inboxes)", "per_inject": "Per inject"}
@@ -169,6 +169,14 @@ def put(key, value):
 
 def flag(key):
     return get(key) == "1"
+
+
+def upload_limit():
+    """Bytes a participant's attachment may be (Settings max_upload_mb)."""
+    try:
+        return max(1, int(float(get("max_upload_mb") or 10))) * 1024 * 1024
+    except ValueError:
+        return 10 * 1024 * 1024
 
 
 def channel_for(inj):

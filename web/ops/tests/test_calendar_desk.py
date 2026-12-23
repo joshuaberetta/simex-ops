@@ -9,8 +9,8 @@ import json
 import openpyxl
 from django.utils import timezone
 
-from ops import desk, desk_board, senders_import
-from ops.models import CalendarEvent, DeskConversation, DeskNotice, Mail, Message, NpcProfile, NpcReply, Response, Sender, Team
+from ops import desk_board, senders_import
+from ops.models import CalendarEvent, DeskConversation, DeskNotice, Mail, Message, NpcReply, Response, Sender, Team
 from ops.tests.test_calendar_invites import invite, listed, setup
 from ops.tests.test_desk import desk_client
 from ops.tests.test_leaders import leader

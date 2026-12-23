@@ -10,8 +10,9 @@ import unicodedata
 
 import openpyxl
 
+from . import people as people_mod
 from . import render
-from .models import ROLES, Person, PushSubscription, Team
+from .models import ROLES, Person, Team
 
 HEADERS = {
     "name": ("name", "full name", "participant", "person"),
@@ -66,8 +67,8 @@ def read(name, data):
             return _clean(row[j]) if j is not None and j < len(row) else ""
         if not cell("name"):
             continue
-        out.append({"line": i, "name": cell("name"), "email": cell("email").strip().lower(),
-                    "team": team_code(cell("team")), "role": cell("role").lower(),
+        out.append({"line": i, "name": cell("name")[:200], "email": cell("email").strip().lower()[:320],
+                    "team": team_code(cell("team"))[:40], "role": cell("role").lower(),
                     "known_as": cell("known_as")[:200]})
     return out
 
@@ -95,7 +96,7 @@ def _match(row, people, taken):
 def plan(rows):
     """What importing rows would do: (items, warnings). An item: the row, its Person (or None
     when it adds one), how it was matched and the changes ([(field, old, new)])."""
-    people = list(Person.objects.exclude(role="desk").select_related("team"))
+    people = list(Person.objects.select_related("team", "team_role"))
     teams = {t.code: t for t in Team.objects.all()}
     items, warnings, taken, seen = [], [], set(), set()
     for row in rows:
@@ -111,14 +112,20 @@ def plan(rows):
         changes = []
         if row["email"] and (not p or p.personal_email.lower() != row["email"]):
             changes.append(("personal email", p.personal_email if p else "", row["email"]))
-        if row["team"] and (not p or not p.team or p.team.code != row["team"]):
+        role, team_role = people_mod.role_of(row["role"])  # as the pasted list reads it (people.role_of)
+        no_team = role in ("desk", "rp") or (p and role == "member" and p.role in ("desk", "rp"))
+        if row["team"] and not no_team and (not p or not p.team or p.team.code != row["team"]):
             changes.append(("team", p.team.name if p and p.team else "",
                             teams[row["team"]].name if row["team"] in teams else f"Team {row['team'].upper()} (new)"))
         if row.get("known_as") and (not p or p.known_as != row["known_as"]):
             changes.append(("known as", p.known_as if p else "", row["known_as"]))
-        if row["role"] in ("tl", "team leader", "leader") and (not p or p.role != "tl"):
-            changes.append(("role", ROLES.get(p.role, p.role) if p else "", ROLES["tl"]))
-        if not p and not row["team"]:
+        if role != "member" and (not p or p.role != role):
+            changes.append(("role", ROLES.get(p.role, p.role) if p else "", ROLES[role]))
+        elif team_role and (not p or p.role != "member" or not p.team_role or p.team_role.name.lower() != team_role.lower()):
+            changes.append(("team role", p.team_role.name if p and p.team_role else "", team_role))
+        if role == "member" and p and p.role != "member" and row["role"] not in ("", "member", "team member", "participant"):
+            problems.append(f"is a {ROLES.get(p.role, p.role)} here: change the role on People & logins")
+        if not p and not row["team"] and role not in ("desk", "rp"):
             problems.append("no team")
         items.append({"row": row, "person": p, "how": how, "changes": changes, "problems": problems,
                       "action": "skip" if problems else "add" if not p else "update" if changes else "same"})
@@ -131,7 +138,6 @@ def plan(rows):
 def apply(items, make_logins, ensure_account):
     """Carry out a plan (from plan(), as rows: re-planned here so nothing stale is written).
     Returns (added, updated, new logins [[name, team, username, password]], errors)."""
-    from .views_excon import _leader_problem
     teams = {t.code: t for t in Team.objects.all()}
     added = updated = 0
     creds, errors = [], []
@@ -141,26 +147,33 @@ def apply(items, make_logins, ensure_account):
         row = it["row"]
         p = it["person"] or Person(name=row["name"], role="member")
         if it["action"] in ("add", "update"):
-            if row["team"] and row["team"] not in teams:
+            role, team_role = people_mod.role_of(row["role"])
+            no_team = role in ("desk", "rp") or (role == "member" and p.role in ("desk", "rp") and bool(p.pk))
+            if row["team"] and not no_team and row["team"] not in teams:
                 teams[row["team"]] = Team.objects.create(code=row["team"], name=f"Team {row['team'].upper()}",
                                                          sort=len(teams))
             if row["email"]:
                 p.personal_email = row["email"]
-            if row["team"]:
+            before = people_mod.snapshot(p)
+            if row["team"] and not no_team:
                 p.team = teams[row["team"]]
             if row.get("known_as"):
                 p.known_as = row["known_as"]
-            old_role = p.role if p.pk else None
-            if row["role"] in ("tl", "team leader", "leader"):
-                p.role, p.team_role = "tl", None
-            problem = _leader_problem(p)
+            if role != "member":
+                p.role, p.team_role = role, None
+                if role in ("desk", "rp"):  # the persona desk and role players have no team
+                    p.team = None
+            elif team_role:
+                p.team_role = people_mod._team_role(team_role)
+            problem = people_mod._leader_problem(p)
             if problem:
                 errors.append(f"line {row['line']}: {problem}")
                 continue
             new = not p.pk
             p.save()
-            if old_role and old_role != p.role:  # a different mailbox from now on: its devices subscribe again
-                PushSubscription.objects.filter(person=p).delete()
+            note = people_mod.moved(p, before)  # out of the old team's chats; devices subscribe again
+            if note:
+                errors.append(note)
             added, updated = added + new, updated + (not new)
         if make_logins and not p.user:
             pw = ensure_account(p)

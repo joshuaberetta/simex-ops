@@ -281,21 +281,32 @@ def migrate(batch=50, limit=None, log=print):
 
 
 def sweep(grace_days=7, dry_run=False):
-    """Blobs no row holds, older than grace_days: deleted, row and bytes."""
+    """Blobs no row holds, older than grace_days: deleted, row and bytes. One at a time, the row
+    first: a row that took the blob since the list was made (the same file uploaded again) keeps
+    it (PROTECT refuses the delete), and its bytes are only removed once the row is gone."""
     from datetime import timedelta
 
+    from django.db import transaction
+    from django.db.models import ProtectedError
     from django.utils import timezone
 
     from .models import Blob
     held = referenced()
     old = Blob.objects.filter(created_at__lt=timezone.now() - timedelta(days=grace_days)).exclude(id__in=held)
     gone = list(old.values_list("id", "sha256"))
-    if not dry_run:
-        for _, sha in gone:
-            if enabled():
-                store().delete(key_of(sha))
-        Blob.objects.filter(id__in=[i for i, _ in gone]).delete()
-    return len(gone)
+    if dry_run:
+        return len(gone)
+    n = 0
+    for pk, sha in gone:
+        try:
+            with transaction.atomic():
+                Blob.objects.filter(pk=pk).delete()
+        except ProtectedError:
+            continue  # in use again
+        if enabled() and not Blob.objects.filter(sha256=sha).exists():  # not put again meanwhile
+            store().delete(key_of(sha))
+        n += 1
+    return n
 
 
 def verify(log=print):

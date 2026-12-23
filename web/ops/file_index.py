@@ -428,6 +428,8 @@ def visible(who, team, src, fid):
             return None
         if who == "leader" and a.mail.team_id != team.id:
             return None
+        if who != "excon" and a.mail.folder == "drafts":
+            return None  # as the lists: never a draft's
         return a
     if src == "r":
         a = ResponseAttachment.objects.select_related("response").filter(pk=fid).first()
@@ -438,12 +440,17 @@ def visible(who, team, src, fid):
         a = MessageAttachment.objects.select_related("message").filter(pk=fid).first()
         if not a or (who == "leader" and a.message.team_id != team.id):
             return None
+        if who != "excon" and (a.cid or a.message.channel != "email" or not a.message.team_id
+                               or a.message.status in ("withdrawn", "failed")):
+            return None  # as the lists: only what was sent to a team by email
         return a
     if src == "c":
         from .models import PostAttachment
         a = PostAttachment.objects.select_related("post__room").filter(pk=fid).first()
         if not a or (who == "leader" and team.id not in (a.post.room.teams or [])):
             return None
+        if who != "excon" and a.post.deleted_at:
+            return None  # deleted for everyone: ExCon keeps it
         return a
     if src == "a":  # attached to a question to the Assistant (ops/assistant.py): ExCon only, as its chats
         from .models import AssistantFile

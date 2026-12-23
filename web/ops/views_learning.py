@@ -223,7 +223,11 @@ def import_sheets(request):
     if not sheets:
         messages.error(request, "No sheet named Areas, Objectives or Activities in it. Download the spreadsheet for the layout.")
         return redirect("/learning/setup/")
-    n, warn = learning.apply_sheets(sheets)
+    try:
+        n, warn = learning.apply_sheets(sheets)
+    except Exception as e:  # all or nothing (apply_sheets is one transaction)
+        messages.error(request, f"Nothing imported: the spreadsheet couldn't be applied ({type(e).__name__}: {str(e)[:200]}).")
+        return redirect("/learning/setup/")
     for w in warn[:30]:
         messages.warning(request, w)
     audit("learning_import", f"{n}", _u(request))

@@ -17,7 +17,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.db import IntegrityError, connection, transaction
-from django.db.models import F
+from django.db.models import F, Q
 from django.utils import timezone
 
 from . import addresses, conf, mailer, reqcache, notices, push, render, richtext, simclock
@@ -27,7 +27,15 @@ from .models import (Attachment, Inject, Mail, MailAttachment, Message, MessageA
 log = logging.getLogger("simex.delivery")
 BCC_CHUNK = 45  # stay under Resend's 50-recipients-per-email limit
 STALE_SENDING = timedelta(minutes=2)
-EMAIL_FILES_MAX = 28 * 1024 * 1024  # Resend's 40 MB per email, once base64-encoded
+EMAIL_FILES_MAX = render.EMAIL_FILES_MAX  # Resend's 40 MB per email, once base64-encoded
+RECIPIENTS_MAX = 50  # Resend: To + Cc + Bcc of one email
+# Kinds a live arming covers message by message: disarming stops an inject part-way (deliver).
+ARMED_KINDS = ("live", "followup")
+# Kinds delivered by deliver() from a request (not login or rp emails, which send themselves, nor
+# live and test ones, which their inject or test item resumes): one left pending is picked up by
+# the tick, while it is recent.
+RESUMED_KINDS = ("reply", "desk", "leader", "oneoff", "practice", "followup")
+RESUME_AFTER, RESUME_WINDOW = timedelta(minutes=1), timedelta(hours=6)
 
 
 def test_team():
@@ -39,14 +47,22 @@ def test_team():
 
 
 def chunk(drafts):
-    """Split email drafts whose recipient count is over the Resend limit (Bcc lists)."""
+    """Split email drafts whose recipient count is over the Resend limit (Bcc lists): the same
+    To and Cc on each, the Bcc in parts that fit beside them. One that can't be split (the To and
+    Cc alone are over the limit, or there is no Bcc to split) is kept whole with a warning, so
+    the send fails in the open rather than the delivery vanishing."""
     out = []
     for d in drafts:
-        if d.channel != "email" or len(d.to) + len(d.cc) + len(d.bcc) <= 50:
+        if d.channel != "email" or len(d.to) + len(d.cc) + len(d.bcc) <= RECIPIENTS_MAX:
             out.append(d)
             continue
-        for i in range(0, len(d.bcc), BCC_CHUNK):
-            out.append(render.Draft(**{**d.__dict__, "bcc": d.bcc[i:i + BCC_CHUNK]}))
+        room = min(BCC_CHUNK, RECIPIENTS_MAX - len(d.to) - len(d.cc))
+        if not d.bcc or room < 1:
+            d.warnings.append(f"{len(d.to) + len(d.cc)} To and Cc addresses: over Resend's {RECIPIENTS_MAX} recipients per email.")
+            out.append(d)
+            continue
+        for i in range(0, len(d.bcc), room):
+            out.append(render.Draft(**{**d.__dict__, "bcc": d.bcc[i:i + room]}))
     return out
 
 
@@ -114,7 +130,7 @@ def to_members(mail, exclude=None):
     never exclude (who sent it). No push: the team inbox's already reached their devices."""
     if not conf.flag("personal_mailboxes") or mail.owner_id or mail.folder != "inbox":
         return []
-    people = Person.objects.participants().filter(team_id=mail.team_id, active=True)
+    people = people_of(mail.team_id)
     if mail.to_person_id:
         people = people.filter(pk=mail.to_person_id)
     return [copy_mail(mail, owner=p, folder="inbox", in_reply_to=None) for p in people.exclude(pk=exclude)]
@@ -168,6 +184,8 @@ def deliver(msgs, dry_run=False, respect_pause=True):
             continue
         if respect_pause and conf.flag("paused"):
             break
+        if m.kind in ARMED_KINDS and not conf.flag("live_armed"):
+            continue  # disarmed part-way: the rest stay pending, and go on when live is armed again
         if m.channel == "inapp":
             try:
                 with transaction.atomic():
@@ -599,9 +617,15 @@ def tick():
         followups = list(Message.objects.filter(kind="followup", channel="email", status="pending").order_by("id"))
         if followups:
             _guarded(deliver, followups)
-    # ExCon (or persona desk) answers a crashed or slow web request left behind (put back to pending above).
-    stale = list(Message.objects.filter(kind__in=["reply", "desk"], status="pending", claimed_at__isnull=False)
-                 .order_by("id"))
+    # What a request left behind: ExCon's or the persona desk's answers a crashed or slow web
+    # request was sending (put back to pending above), and any message of a kind a request
+    # delivers itself that never got claimed (Pause set between its check and the send, the
+    # process restarted). Only ones Resend never took (no resend_id), and through deliver(): the
+    # same claim and the same idempotency key, so nothing can go twice. Old ones stay in the Log.
+    stale = list(Message.objects.filter(
+        Q(kind__in=["reply", "desk"], claimed_at__isnull=False)
+        | Q(kind__in=RESUMED_KINDS, created_at__lt=now - RESUME_AFTER, created_at__gte=now - RESUME_WINDOW),
+        status="pending", resend_id__isnull=True).order_by("id"))
     if stale:
         _guarded(deliver, stale)
     with transaction.atomic():
@@ -634,6 +658,7 @@ def _guarded(fn, arg):
 
 
 def people_of(team):
+    """The active participants of a team (a Team or its id)."""
     return Person.objects.participants().filter(team=team, active=True)
 
 

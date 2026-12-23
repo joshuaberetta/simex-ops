@@ -28,4 +28,4 @@ EXPOSE 8080
 # requests at once, as many database connections; a busy worker takes no more connections), but
 # its timeout means a hung worker, not a long response: downloading a large backup or database
 # dump (Settings, streamed as it is made) isn't killed partway.
-CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py seed_simex && exec gunicorn simex.wsgi --bind 0.0.0.0:8080 --workers 3 --worker-class gthread --threads 1 --worker-connections 1 --keep-alive 0 --timeout 120 --access-logfile -"]
+CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py seed_simex && exec gunicorn simex.wsgi --bind 0.0.0.0:8080 --logger-class simex.gunicorn_log.Logger --workers 3 --worker-class gthread --threads 1 --worker-connections 1 --keep-alive 0 --timeout 120 --access-logfile -"]

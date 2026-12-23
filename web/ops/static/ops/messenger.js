@@ -509,12 +509,12 @@
     if (postsEl.scrollHeight - postsEl.scrollTop - postsEl.clientHeight < 40) markRead();
     paintDown();
   });
-  let readSent = 0;
+  const readSent = {};  // per room: post ids run across all the rooms, so one mark for all left older rooms unread
   function markRead() {
     if (CFG.readonly || CFG.desk || !open || document.hidden) return;
     const top = Math.max(0, ...posts.keys());
-    if (top <= readSent && readSent) return;
-    readSent = top;
+    if (!top || top <= (readSent[open] || 0)) return;
+    readSent[open] = top;
     post(`${BASE}/r/${open}/read/`, { upto: top }).catch(() => {});
     const r = rooms.find((x) => x.id === open);
     if (r && r.unread) { r.unread = 0; paintRooms(); badge(); }
@@ -596,7 +596,22 @@
     if (tmp) tmp.replaceWith(node); else postsEl.appendChild(node);
     return node;
   }
-  const fatal = (e) => (e.status && e.status < 500) || /not in this chat|frozen|Write something|MB in all/.test(e.message);
+  // Refused for good (an edit too late, a chat left...). Not: signed out (401: the message waits for
+  // the sign-in), or asked to wait (408, 409, 429): those stay in the outbox.
+  const WAIT = [401, 408, 409, 429];
+  const fatal = (e) => !WAIT.includes(e.status) && ((e.status && e.status < 500) || /not in this chat|frozen|Write something|MB in all/.test(e.message));
+  let saidSignedOut = false;
+  function signedOut(e) {  // kept, and said once; the poll doesn't leave for the sign-in page under it
+    if (e.status !== 401) return false;
+    if (!saidSignedOut) { saidSignedOut = true; alertSignedOut(); }
+    return true;
+  }
+  function alertSignedOut() {
+    const s = $("[data-snack]");
+    s.textContent = "You are signed out. Your messages are kept on this device: ";
+    const a = el("a", "", "sign in again"); a.href = "/login/?next=" + encodeURIComponent(location.pathname);
+    s.appendChild(a); s.hidden = false; clearTimeout(snack.t);
+  }
   let flushing = false;
   async function flushOutbox() {
     if (flushing) return;
@@ -609,6 +624,7 @@
           if (tmp) tmp.remove();
           if (item.room === open && p) { addPost(p); if (!item.kind) scrollEnd(false); saveRoom(); }
         } catch (e) {
+          if (signedOut(e)) break;
           if (fatal(e)) {  // refused (an edit too late, a chat left...): out of the outbox, said
             await dropItem(item.key);
             if (!item.kind) { const tmp = document.querySelector(`.mx-post[data-key="${item.key}"]`); if (tmp) showPending(item, e.message); }
@@ -657,6 +673,7 @@
         tmp.remove(); addPost(p); scrollEnd(true); saveRoom();
         if (CFG.desk && openRoom) { openRoom.section = "rest"; paintDesk(openRoom); refreshRooms(); }
       } catch (err) {
+        if (signedOut(err)) return;
         if (fatal(err)) { await dropItem(item.key); showPending(item, err.message); snack(err.message); return; }
         if (!OFF && item.files.length) { showPending(item, err.message); snack(err.message); return; }
         snack(OFF || !item.files.length ? "You're offline: it goes as soon as the connection is back." : err.message);
@@ -927,7 +944,10 @@
       if (out.dataset.done) return;
       e.preventDefault(); out.dataset.done = "1";
       const off = (async () => { const reg = await swReady; const sub = reg && await reg.pushManager.getSubscription();
-        if (sub) { await post(`/chat/push/`, { endpoint: sub.endpoint, off: "1" }).catch(() => {}); await sub.unsubscribe(); } })();
+        if (!sub) return;  // off on this device first, then said to the server in a request that outlives the page
+        const body = new URLSearchParams({ endpoint: sub.endpoint, off: "1" });
+        await sub.unsubscribe().catch(() => {});
+        await fetch(`/chat/push/`, { method: "POST", body, keepalive: true, credentials: "same-origin", headers: { ...H, "X-CSRFToken": csrf() } }).catch(() => {}); })();
       Promise.race([off.catch(() => {}), new Promise((r) => setTimeout(r, 2000))]).then(() => out.submit());
     });
   }

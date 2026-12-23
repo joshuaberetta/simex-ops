@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from django.utils import timezone
 
-from ops import conf, delivery, inbound, mailer
+from ops import conf, inbound, mailer
 from ops.models import (AiReport, Event, Grade, Inject, Mail, MailAction, Message, Notice, Response, Team, TestRun)
 from ops.tests.test_ops import SAMPLE, arm, deliver_now, do_import, participant
 
@@ -57,7 +57,8 @@ def test_start_afresh(excon):
         assert not model.objects.exists(), model
     assert not Message.objects.exclude(kind="login").exists()
     inj.refresh_from_db()
-    assert inj.status in ("scheduled", "overdue") and inj.attempt == 0 and inj.sent_at is None
+    assert inj.status in ("scheduled", "overdue") and inj.sent_at is None
+    assert inj.attempt >= 1  # kept: the next send must not reuse the rehearsal's idempotency keys
     assert conf.get("reset_at")
     # it goes out live again
     deliver_now("1-15")
@@ -99,7 +100,7 @@ def test_new_exercise_keeps_only_excons_logins(excon):
     from django.contrib.auth import get_user_model
     from django.core.management import call_command
 
-    from ops.models import Audit, Blob, Person, Sender, Setting, WhatsNewSeen
+    from ops.models import Audit, Person, Sender, Setting, WhatsNewSeen
     _activity(excon)
     conf.put("channel_mode", "inapp")
     excon_user = get_user_model().objects.get(username="undac")

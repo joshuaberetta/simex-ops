@@ -19,8 +19,9 @@ Teams link a Drive product to an activity's output when they mark it (drive.set_
 can link any Drive file from the activity's page.
 """
 import io
-from datetime import datetime
+from datetime import date, datetime
 
+from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
@@ -356,16 +357,17 @@ def _area(ref, areas):
     return areas.get(ref) if ref else None
 
 
+@transaction.atomic
 def apply_sheets(sheets):
     """Create or update areas, objectives and activities by code (nothing is deleted; an empty
-    cell leaves a value as it is). Returns (counts, warnings)."""
+    cell leaves a value as it is), all or nothing. Returns (counts, warnings)."""
     from django.contrib.auth import get_user_model
     from .models import ExerciseDay
     User = get_user_model()
     n = {"areas": 0, "objectives": 0, "activities": 0}
     warn = []
     for r in sheets.get("Areas", []):
-        code, name = str(r.get("code") or "").strip(), str(r.get("name") or "").strip()
+        code, name = str(r.get("code") or "").strip()[:40], str(r.get("name") or "").strip()[:200]
         if not (code or name):
             continue
         a = ThematicArea.objects.filter(Q(code__iexact=code) if code else Q(name__iexact=name)).first() or ThematicArea(code=code)
@@ -392,7 +394,7 @@ def apply_sheets(sheets):
         if a.code:
             areas[a.code.lower()] = a
     for r in sheets.get("Objectives", []):
-        code = str(r.get("code") or "").strip()
+        code = str(r.get("code") or "").strip()[:40]
         if not code:
             continue
         o = LearningObjective.objects.filter(code__iexact=code).first() or LearningObjective(code=code, sort=n["objectives"])
@@ -408,15 +410,14 @@ def apply_sheets(sheets):
         o.save()
         n["objectives"] += 1
     for i, r in enumerate(sheets.get("Activities", [])):
-        code = str(r.get("code") or "").strip()
+        code = str(r.get("code") or "").strip()[:40]
         if not code:
             continue
         a = LearningActivity.objects.filter(code__iexact=code).first() or LearningActivity(code=code, sort=i)
         for f in ("title", "description"):
             if str(r.get(f) or "").strip():
                 setattr(a, f, str(r[f]).strip())
-        if not a.title:
-            a.title = code
+        a.title = (a.title or code)[:300]
         if str(r.get("area") or "").strip():
             a.area = _area(r.get("area"), areas)
             if not a.area:
@@ -431,7 +432,10 @@ def apply_sheets(sheets):
             d = r["day"]
             d = d.date() if isinstance(d, datetime) else d
             try:
-                d = d if not isinstance(d, str) else datetime.strptime(d.strip()[:10], "%Y-%m-%d").date()
+                if isinstance(d, str):
+                    d = datetime.strptime(d.strip()[:10], "%Y-%m-%d").date()
+                elif not isinstance(d, date):
+                    raise ValueError("not a date")  # a number: the cell isn't formatted as a date
                 a.day = ExerciseDay.objects.filter(date=d).first()
                 if not a.day:
                     warn.append(f"Activity {code}: {d} is not an exercise day (Dashboard → Exercise days)")
@@ -440,7 +444,7 @@ def apply_sheets(sheets):
         if r.get("due"):
             v = r["due"]
             try:
-                dt = v if isinstance(v, datetime) else datetime.strptime(str(v).strip()[:16], "%Y-%m-%d %H:%M")
+                dt = v if isinstance(v, datetime) else datetime.strptime(str(v).strip()[:16].replace("T", " "), "%Y-%m-%d %H:%M")
                 a.due_at = timezone.make_aware(dt, timezone.get_current_timezone()) if timezone.is_naive(dt) else dt
             except ValueError:
                 warn.append(f"Activity {code}: due {v} is not like 2027-01-12 15:00")

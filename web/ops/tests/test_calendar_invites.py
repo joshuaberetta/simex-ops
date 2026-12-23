@@ -13,7 +13,7 @@ from ops.models import CalendarAttendee, CalendarEvent, Mail, MailAction, Messag
 from ops.tests.test_desk import desk_client
 from ops.tests.test_leaders import leader, setup_exercise
 from ops.tests.test_npc import make_npc
-from ops.tests.test_ops import arm, participant
+from ops.tests.test_ops import participant
 
 
 def soon(hours=3, length=1):

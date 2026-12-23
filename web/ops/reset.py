@@ -13,7 +13,9 @@ from .models import (AiGrade, DeskChat, LeaderSuggestion, AiReport, DeskConversa
 SCOPES = {"all": "Every mailbox: the team inbox, the leader's and each member's own",
           "members": "Members' own mailboxes only"}
 # Injects that went out (or tried to) during testing; Start afresh puts them back on the schedule.
-SENT_STATUSES = ("sent", "partial", "failed", "overdue")
+# "sending" too: one caught mid-send (paused or disarmed part-way) would otherwise find its
+# Messages gone and go out again, to everyone, at the next armed tick.
+SENT_STATUSES = ("sent", "partial", "failed", "overdue", "sending")
 
 
 def _members(team):
@@ -151,8 +153,12 @@ def start_afresh(reschedule=True):
         if reschedule:
             sent = Inject.objects.filter(status__in=SENT_STATUSES)
             n["injects"] = sent.count()
-            sent.filter(send_at__isnull=False).update(status="scheduled", attempt=0, sent_at=None, last_error=None)
-            sent.filter(send_at__isnull=True).update(status="draft", attempt=0, sent_at=None, last_error=None)
+            # attempt is kept: it is part of each delivery's idempotency key (live-<id>-a<attempt>-<n>),
+            # and Resend remembers a key for 24 hours. Starting again from 0 would give the first
+            # live email of the exercise the key of yesterday's rehearsal: Resend then answers
+            # with the rehearsal's email without sending (same content), or refuses it (changed).
+            sent.filter(send_at__isnull=False).update(status="scheduled", sent_at=None, last_error=None)
+            sent.filter(send_at__isnull=True).update(status="draft", sent_at=None, last_error=None)
         # Received email from before now must not come back with the next Sync (inbound.sync).
         conf.put("reset_at", now.isoformat())
     return n
