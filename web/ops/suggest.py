@@ -220,8 +220,53 @@ class Timeline:
     def doc(self, d):
         return kb.doc_status(d, self.kb)
 
+    REF = re.compile(r"\b(doc|inject|rp|mail)\s*[:#]\s*#?([\w.\-]+)", re.I)
+    WORST = ("other_team", "not_given", "upcoming", "known")
+    OWN = ("conversation", "persona", "profile", "memory", "roster", "team's message", "this message", "thread")
+
+    def refs(self, ref):
+        """The refs a cited source holds, as "kind:key": the model writes "inject:D1-29, mail:215",
+        "inject D1-29 (the tasking)" or a bare serial as often as the one clean ref asked for."""
+        ref = str(ref or "").strip()
+        found = [f"{k.lower()}:{v.rstrip('.')}" for k, v in self.REF.findall(ref)]
+        if not found:
+            found = [f"inject:{w}" for w in re.findall(r"[\w.\-]+", ref) if w in self.injects]
+        return found
+
+    def title(self, ref):
+        """A cited source in words, for the people reading the suggestion ("" if it has none)."""
+        out = []
+        for one in self.refs(ref):
+            kind, _, key = one.partition(":")
+            if kind == "inject" and key in self.injects:
+                out.append(f"Inject {key}: {self.injects[key].subject or ''}".rstrip(": "))
+            elif kind == "rp":
+                p = self.plays.get(key) or next((p for p in self.plays.values() if p.serial == key), None)
+                out.append(f"Role play {key}" + (f": {p.title}" if p and getattr(p, "title", "") else ""))
+            elif kind == "doc":
+                d = KbDocument.objects.filter(key=key).first()
+                out.append(f"Document: {d.title}" if d and d.title else f"Document {key}")
+            elif kind == "mail":
+                m = desk_mails().filter(pk=int(key) if key.isdigit() else 0).first()
+                out.append(f"Mail: {m.subject}" if m and m.subject else "A mail on the desk")
+        if out:
+            return "; ".join(out)
+        low = str(ref or "").strip().lower()
+        if low == "new":
+            return "Made up for this answer"
+        return "The conversation" if low == "conversation" else ""
+
     def ref(self, ref):
-        """(state, label) of a cited ref."""
+        """(state, label) of a cited source: of its worst ref when it holds several."""
+        found = self.refs(ref)
+        if len(found) > 1 or (found and found[0] != str(ref or "").strip()):
+            return min((self._ref(one) for one in found), key=lambda sl: self.WORST.index(sl[0]) if sl[0] in self.WORST else 1)
+        low = str(ref or "").strip().lower()
+        if not found and low != "new" and any(w in low for w in self.OWN):
+            return "known", "conversation"
+        return self._ref(ref)
+
+    def _ref(self, ref):
         kind, _, key = (ref or "").strip().partition(":")
         if kind == "doc":
             d = KbDocument.objects.filter(key=key).first()
@@ -639,16 +684,17 @@ def check(out, tl):
     for f in out.get("facts") or []:
         src = str(f.get("source") or "").strip()
         state, label = tl.ref(src)
-        facts.append({"fact": str(f.get("fact") or ""), "source": src, "state": state, "label": label})
+        title = tl.title(src)
+        facts.append({"fact": str(f.get("fact") or ""), "source": src, "title": title, "state": state, "label": label})
         if state == "other_team":
-            warnings.append(f"“{f.get('fact')}” comes from another team's exchange ({src}: {label}).")
+            warnings.append(f"“{f.get('fact')}” comes from another team's exchange ({title or src}: {label}).")
         elif state != "known":
-            warnings.append(f"“{f.get('fact')}” rests on {src}: {label}.")
+            warnings.append(f"“{f.get('fact')}” rests on {title or src}: {label}.")
         elif src == "new":
             warnings.append(f"“{f.get('fact')}” is made up: check it fits the scenario.")
     for h in out.get("hold_back") or []:
         state, label = tl.ref(str(h.get("source") or ""))
-        h["label"] = label
+        h["label"], h["title"] = label, tl.title(str(h.get("source") or ""))
     return facts, warnings
 
 

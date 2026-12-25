@@ -343,3 +343,29 @@ def test_personas_answer_within_seconds_in_the_demo(built, settings):
     assert all(p.max_minutes <= 0.3 for p in NpcProfile.objects.all())
     settings.DEMO_MODE = False
     assert npc.chat_minutes() == npc.CHAT_MINUTES
+
+
+def test_the_frozen_texts_dates_become_the_storys(db):
+    """SimexOS AI's frozen readings named the real day of the freeze ("Tue 24 Nov 10:59"): at load
+    those become the story's time, which is what every other date in the demo shows."""
+    from datetime import datetime, timedelta
+    from django.utils import timezone
+    from ops import conf, simclock
+    from ops.demo import frozen
+    tz = timezone.get_current_timezone()
+    t0 = datetime(2026, 11, 24, 10, 40, tzinfo=tz)  # the freeze
+    built = t0 + timedelta(days=31, hours=2)        # this build
+    conf.put("sim_enabled", "1")
+    simclock.set_clock(datetime(2031, 10, 14, 15, 30, tzinfo=tz), at=built) if "at" in simclock.set_clock.__code__.co_varnames \
+        else simclock.set_clock(datetime(2031, 10, 14, 15, 30, tzinfo=tz))
+    shift = simclock.at(built) - datetime(2031, 10, 14, 15, 30, tzinfo=tz)  # the clock was set "now", not at built
+    data = {"rows": [{"fields": {"body": {"label": "delivered Tue 24 Nov 10:40", "n": 3},
+                                 "told": ["visit tomorrow (Wed 25 Nov)", "on Tuesday 24 November", "at 16:00 today"]}}],
+            "desk": [{"ai_reason": "asked on 24 Nov 06:40"}], "filled": {}}
+    frozen._story_dates(data, t0, built - t0)
+    f = data["rows"][0]["fields"]
+    want = timezone.localtime(datetime(2031, 10, 14, 15, 30, tzinfo=tz) + shift)
+    assert f["body"] == {"label": f"delivered {want:%a %d %b %H:%M}", "n": 3}
+    assert "Nov" not in str(data) and f["told"][2] == "at 16:00 today"
+    day2 = want + timedelta(days=1)
+    assert f"({day2:%a} {day2.day:02d} {day2:%b})" in f["told"][0] and f"{want:%A} {want.day:02d} {want:%B}" in f["told"][1]

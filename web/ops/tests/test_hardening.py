@@ -154,3 +154,23 @@ def test_demo_visitors_open_the_scenario_sites_without_the_password(db, settings
     settings.DEMO_MODE = True
     assert pa.get("/web/testweb/taxis/").status_code == 200
     assert Client().get("/web/testweb/taxis/").status_code != 200  # signed in to nothing: still closed
+
+
+# --- Suggest a reply: sources as the model writes them ---------------------------------------------
+
+def test_a_suggestions_sources_are_read_however_they_are_written(db):
+    from ops import suggest
+    from ops.models import Inject, Team
+    team = Team.objects.get_or_create(code="a", defaults={"name": "Team A"})[0]
+    Inject.objects.create(mel_id="D1-29", subject="Fuel for the hospital", status="scheduled")
+    tl = suggest.Timeline(team)
+    for src in ("inject:D1-29", "inject:D1-29 (the tasking)", "Inject: D1-29", "D1-29", "conversation; inject:D1-29"):
+        state, label = tl.ref(src)
+        assert "unknown" not in label, src
+        assert tl.title(src) == "Inject D1-29: Fuel for the hospital"
+    assert tl.ref("the persona's profile")[0] == "known" and tl.ref("conversation")[0] == "known"
+    assert tl.ref("inject:NOPE") == ("not_given", "unknown inject")
+    assert tl.ref("somewhere else") == ("not_given", "unknown source")
+    out = {"facts": [{"fact": "Fuel is short", "source": "inject D1-29"}], "hold_back": []}
+    facts, warnings = suggest.check(out, tl)
+    assert facts[0]["title"].startswith("Inject D1-29") and all("unknown" not in w and "inject D1-29:" not in w for w in warnings)

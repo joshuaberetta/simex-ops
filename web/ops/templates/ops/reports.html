@@ -27,7 +27,7 @@
   <thead><tr><th>When</th><th>By</th><th>Reports</th><th></th></tr></thead>
   <tbody>{% for ex in compiles %}<tr>
     <td class="nowrap"><a href="/reports/{{ ex.id }}/">{{ ex.created_at|date:"D d M H:i" }}</a></td>
-    <td>{{ ex.user }}</td>
+    <td>{% if demo_mode and ex.user == 'seed' %}ExCon{% else %}{{ ex.user }}{% endif %}</td>
     <td class="small">{% for r in ex.reports.all %}<a href="/reports/part/{{ r.id }}/">{{ r.team.name|default:"ExCon" }}</a> <span class="status {{ r.status|status_class }}">{{ r.status }}</span>{% if not forloop.last %} · {% endif %}{% endfor %}</td>
     <td class="nowrap small"><a href="/reports/{{ ex.id }}/print/" target="_blank">Print all</a></td>
   </tr>{% endfor %}</tbody>

@@ -10,7 +10,7 @@
   </span>
 </div>
 <p class="small muted">{% if rep.team %}Written for {{ rep.team.name }}, to read at the debrief.{% else %}For ExCon and the exercise director, not for participants.{% endif %}
-Figures as of {{ ex.created_at|date:"D d M H:i" }}{% if rep.model %}; written by {{ rep.model }}{% endif %}. Edit any section: the print uses your text. <b>Reset</b> puts SimexOS AI's back.</p>
+Figures as of {{ ex.created_at|date:"D d M H:i" }}{% if rep.model %}; written by {% if demo_mode %}SimexOS AI{% else %}{{ rep.model }}{% endif %}{% endif %}. Edit any section: the print uses your text. <b>Reset</b> puts SimexOS AI's back.</p>
 {% if rep.error %}<p class="err">{{ rep.error }}</p>{% endif %}
 
 <div class="cols">

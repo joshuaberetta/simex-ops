@@ -21,7 +21,7 @@ same fingerprint, so a changed story never gets readings of another one's mail. 
 import hashlib
 import json
 import logging
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from django.apps import apps
 from django.core import serializers
@@ -152,6 +152,57 @@ def _shift(model, fields, delta):
             fields[f.name] = (v + delta).isoformat()
 
 
+def _story_dates(data, t0, delta):
+    """The frozen texts name the real day they were written on ("Tue 24 Nov 10:59", from the labels
+    SimexOS AI was given): in a sandbox, weeks later, those read as dates from nowhere. Each is
+    rewritten as the story's time of that moment (the simulation clock's), which never moves."""
+    import re
+    from django.utils import timezone
+    from .. import simclock
+    tz = timezone.get_current_timezone()
+    months = {(t0 + timedelta(days=d)).strftime("%b") for d in (-3, 0, 3)}
+    full = {(t0 + timedelta(days=d)).strftime("%B") for d in (-3, 0, 3)}
+    rx = re.compile(r"(?P<wd>(?:Mon|Tues?|Wed(?:nes)?|Thu(?:rs)?|Fri|Sat(?:ur)?|Sun)(?:day)?,? )?(?P<d>\d{1,2}) "
+                    r"(?P<m>" + "|".join(sorted(full | months, key=len, reverse=True)) + r")\b"
+                    r"(?P<y>,? " + str(t0.year) + r")?(?P<sep>,? (?:at )?)?(?P<t>(?<= )\d{1,2}:\d{2})?")
+
+    def one(m):
+        month = next(i for i in range(1, 13) if datetime(2000, i, 1).strftime("%B").startswith(m["m"][:3]))
+        hh, mm = (int(x) for x in m["t"].split(":")) if m["t"] else (12, 0)
+        try:
+            real = datetime(t0.year, month, int(m["d"]), hh, mm, tzinfo=tz) + delta
+        except ValueError:
+            return m[0]
+        sim = simclock.at(real)
+        if not sim:
+            return m[0]
+        sim = timezone.localtime(sim)
+        long = len(m["m"]) > 3
+        out = (sim.strftime("%A " if m["wd"] and "day" in m["wd"] else "%a ") if m["wd"] else "") \
+            + f"{sim.day:02d} " + sim.strftime("%B" if long else "%b")
+        if m["y"]:
+            out += f" {sim.year}"
+        if m["t"]:
+            out += (m["sep"] or " ") + sim.strftime("%H:%M")
+        elif m["sep"]:
+            out += m["sep"]
+        return out
+
+    def walk(v):
+        if isinstance(v, str):
+            return rx.sub(one, v) if any(k in v for k in months) else v
+        if isinstance(v, list):
+            return [walk(x) for x in v]
+        if isinstance(v, dict):
+            return {k: walk(x) for k, x in v.items()}
+        return v
+
+    for r in data["rows"]:
+        r["fields"] = walk(r["fields"])
+    data["desk"] = walk(data["desk"])
+    data["filled"] = walk(data.get("filled", {}))
+
+
 def matches(path=PATH):
     """Whether ai.json was made from a build like this one ("" if so, else why not)."""
     from .. import conf
@@ -177,6 +228,7 @@ def load(path=PATH):
     delta = datetime.fromisoformat(conf.get(T0_KEY)) - datetime.fromisoformat(data["t0"])
     by_label = {m._meta.label_lower: m for m in ai_models()}
     n = 0
+    _story_dates(data, datetime.fromisoformat(data["t0"]), delta)
     for r in data["rows"]:
         model = by_label[r["model"]]
         field = THREADED.get(r["model"])

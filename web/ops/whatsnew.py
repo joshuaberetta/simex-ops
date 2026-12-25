@@ -353,6 +353,9 @@ def for_user(user, entries=None):
         return None
     from .models import WhatsNewSeen
     seen = set(WhatsNewSeen.objects.filter(user=user, key__in=[e["key"] for e in items]).values_list("key", flat=True))
+    from django.conf import settings
+    if settings.DEMO_MODE:  # a demo visitor is new to all of it: nothing is "new since last time"
+        seen = {e["key"] for e in items}
     items = [{**e, "new": e["key"] not in seen} for e in items]
     return {"notes": items, "new": sum(1 for e in items if e["new"])}
 
