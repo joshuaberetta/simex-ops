@@ -26,13 +26,20 @@ NOT_REAL = {"sim_anchor", "sim_enabled", "sim_rate", "sim_follow", "sim_pause_cl
             "assistant_daily", "assistant_daily_usd", "ai_daily_usd"}
 
 
+# DateTimeFields that hold scenario time (the simulation clock's), not real time: they stay, as
+# the docstring says, or every mail of the seed would read a day later for each day since the
+# template was built.
+SCENARIO_FIELDS = {"sim_at"}
+
+
 def date_models():
     """(model, [DateTimeField names], [DateField names that are real days]) for every model."""
     out = []
     for model in apps.get_models():
         if model._meta.proxy or not model._meta.managed:
             continue
-        dts = [f.name for f in model._meta.concrete_fields if isinstance(f, models.DateTimeField)]
+        dts = [f.name for f in model._meta.concrete_fields
+               if isinstance(f, models.DateTimeField) and f.name not in SCENARIO_FIELDS]
         days = [f.name for f in model._meta.concrete_fields
                 if isinstance(f, models.DateField) and not isinstance(f, models.DateTimeField)]
         if dts or days:

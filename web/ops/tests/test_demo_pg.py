@@ -202,6 +202,45 @@ def test_a_visitor_starts_plays_hands_off_and_ends(demo):
     assert c.get("/inbox/")["Location"].endswith("/demo/")
 
 
+def test_start_over_gives_a_new_sandbox_and_drops_the_old(demo):
+    """Signed in as a role, then Start over: the old sandbox goes, a new one opens, no error."""
+    from django.core import signing
+    from django.test import Client
+    from ops.demo import middleware, registry, sandbox
+
+    def sid_of(resp):
+        return signing.Signer(salt=middleware.SALT).unsign(resp.cookies[dj_settings.DEMO_COOKIE].value).split(".")[0]
+
+    sandbox.build()
+    sandbox.build()
+    c = Client()
+    first = sid_of(c.post("/demo/", {"action": "start"}))
+    assert c.post("/demo/as/excon/").status_code == 302
+    r = c.post("/demo/", {"action": "start"})
+    assert r.status_code == 302 and r["Location"] == "/demo/roles/"
+    second = sid_of(r)
+    assert second != first and registry.get(first) is None and registry.get(second)["state"] == "live"
+    assert c.post("/demo/as/member/")["Location"].endswith("/inbox/")
+    assert c.get("/inbox/").status_code == 200
+
+
+def test_the_seeds_scenario_times_stay_where_the_story_is(demo):
+    """Claimed a day after the template was built, the mail is still dated by the story's clock."""
+    from datetime import timedelta
+    from django.utils import timezone
+    from ops import demo as d, simclock
+    from ops.demo import rebase
+    from ops.models import Mail
+    sid = claimed("later")
+    with d.use(sid):  # the claim has moved the copy to now: the story's times didn't move with it
+        latest = Mail.objects.order_by("-sim_at").values_list("sim_at", flat=True).first()
+        assert abs(simclock.now() - latest) < timedelta(hours=1)
+        assert not Mail.objects.filter(sim_at__gt=simclock.now() + timedelta(minutes=5)).exists()
+        rebase.shift(timedelta(days=2, hours=1))  # and a later move leaves them too
+        assert Mail.objects.order_by("-sim_at").values_list("sim_at", flat=True).first() == latest
+        assert Mail.objects.order_by("-created_at").first().created_at > timezone.now() + timedelta(days=1)
+
+
 def test_a_visitor_whose_sandbox_ended_gets_the_start_page(demo):
     from django.contrib.auth import get_user_model
     from django.test import Client

@@ -4,6 +4,7 @@ import pytest
 from ops import backup, dbdump
 
 from .conftest import *  # noqa: F401,F403
+from .conftest import sqlite_only
 
 
 def test_a_backup_is_never_started_by_a_link(excon):
@@ -140,3 +141,16 @@ def test_demo_refuses_an_oversized_upload_even_from_excon(excon, settings):
     settings.DEMO_MODE, settings.DEMO_MAX_UPLOAD_MB = True, 2
     r = excon.post("/settings/", data=b"x", content_type="application/octet-stream", CONTENT_LENGTH=str(30 * 1024 * 1024))
     assert r.status_code == 413
+
+
+@sqlite_only  # on Postgres a visitor without a sandbox is sent to /demo/ first
+def test_demo_visitors_open_the_scenario_sites_without_the_password(db, settings):
+    from django.test import Client
+    from ops.tests.test_ops import participant
+    from ops.tests.test_website import load
+    load()
+    pa = participant("a", "Ann")
+    assert pa.get("/web/testweb/taxis/").status_code != 200  # asked for the password
+    settings.DEMO_MODE = True
+    assert pa.get("/web/testweb/taxis/").status_code == 200
+    assert Client().get("/web/testweb/taxis/").status_code != 200  # signed in to nothing: still closed

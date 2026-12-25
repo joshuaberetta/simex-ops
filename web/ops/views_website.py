@@ -39,6 +39,8 @@ def _allowed(request, site):
     if is_excon(request.user):
         return True
     t = _token(site)
+    if settings.DEMO_MODE and t and site.active and request.user.is_authenticated:
+        return True  # the public demo: nobody hands the visitor the scenario sites' password
     return bool(t) and site.active and constant_time_compare(request.session.get(f"web:{site.key}", ""), t)
 
 

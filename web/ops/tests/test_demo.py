@@ -213,7 +213,7 @@ def test_rebase_moves_every_real_time():
     rebase.shift(timedelta(days=1, hours=2), days=1)
     inj.refresh_from_db(); mail.refresh_from_db()
     assert inj.send_at == mail.created_at == t + timedelta(days=1, hours=2)
-    assert mail.sim_at == t + timedelta(days=1, hours=2)  # every DateTimeField: Mail.sim_at moves with its real anchor
+    assert mail.sim_at == t  # scenario time stays: the clock goes on from where the seed left it
     assert inj.scenario_dt == "2031-10-14T15:00"  # scenario text stays
     assert sorted(ExerciseDay.objects.values_list("date", flat=True)) == [dt.date(2030, 1, 2), dt.date(2030, 1, 3)]
     assert conf.get("sim_anchor_real") == (t + timedelta(days=1, hours=2)).isoformat()
@@ -292,6 +292,53 @@ def test_no_model_call_past_the_limits_whoever_calls():
     with pytest.raises(ai.AiError, match="used up"):
         ai.tool_create({"model": "m"}, "assistant", "x")
     ai.set_client(None)
+
+
+@override_settings(DEMO_MODE=True, DEMO_AI_CALLS=20)
+@sqlite_only
+def test_what_the_ai_reads_by_itself_is_not_out_of_the_visitors_answers():
+    """Each reply, grade and inject SimexOS AI reads in the background has a budget of its own:
+    the bar's "AI answers left" goes down only for what the visitor asks for."""
+    from ops import ai
+    from ops.demo import limits
+    _calls(30, "reply")
+    _calls(15, "inject")
+    assert limits.left() == 20 and ai.under_cap("assistant") and ai.under_cap("npc") and ai.under_cap("reply")
+    _calls(limits.BACKGROUND_CALLS, "grade")
+    assert ai.refused("reply") == limits.USED and ai.under_cap("assistant") and limits.left() == 20
+
+
+@override_settings(DEMO_MODE=True, DEMO_AI_CALLS=60)
+@sqlite_only
+def test_the_assistant_answers_several_questions():
+    """A question that looks things up is several model calls (DEMO_TOOL_TURNS): the cap leaves
+    room for at least five of them."""
+    from django.conf import settings as st
+    from ops import ai
+    from ops.demo import limits
+    for group in ("assistant", "chat", "suggest"):
+        assert limits.CAPS[group] >= 5 * st.DEMO_TOOL_TURNS
+    _calls(4 * st.DEMO_TOOL_TURNS, "assistant")
+    assert ai.under_cap("assistant")
+
+
+@override_settings(DEMO_MODE=True)
+@sqlite_only
+def test_a_hand_sent_demo_inject_is_dated_by_the_clock():
+    from datetime import timedelta
+    from ops import simclock
+    from ops.models import Inject, Mail, Message, Team
+    conf.put("sim_enabled", "1"), conf.put("sim_follow", "0")
+    simclock.set_clock(simclock.parse("2031-10-14T15:38"))
+    team = Team.objects.get_or_create(code="a", defaults={"name": "Team A"})[0]
+    inj = Inject.objects.create(mel_id="D1-30", subject="s", scenario_dt="2031-10-14T16:07", status="sent")
+    msg = Message.objects.create(inject=inj, team=team, kind="live", status="sent", from_addr="x@y", text="t", idem_key="k1")
+    m = Mail.objects.create(team=team, inject=inj, message=msg, subject="s")
+    assert abs(m.sim_at - simclock.now()) < timedelta(minutes=1)
+    inj.scenario_dt = "2031-10-14T15:00"  # sent late: its own time, as ever
+    inj.save()
+    late = Mail.objects.create(team=team, inject=inj, message=msg, subject="s")
+    assert late.sim_at == simclock.parse("2031-10-14T15:00")
 
 
 def test_outside_the_demo_only_the_spending_cap_counts():

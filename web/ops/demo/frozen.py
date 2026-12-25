@@ -127,9 +127,26 @@ def freeze(path=PATH):
 
 # --- load ---------------------------------------------------------------------------------------
 
+from .rebase import SCENARIO_FIELDS  # noqa: E402
+
+
+def _current_reviews():
+    """The frozen reviews of the unsent injects are this build's: marked as read from the inject
+    as it is now, so a visitor's sandbox doesn't spend its first model calls reading them again
+    (the hash also covers the instructions and the model, which move on between freezes)."""
+    from .. import ai, checks
+    from ..models import InjectReview, Sender
+    files, senders = checks.files_by_inject(), {s.local_part: s for s in Sender.objects.all()}
+    prompt = ai.system("inject")
+    for rv in InjectReview.objects.filter(status="done").select_related("inject"):
+        h = ai.review_hash(rv.inject, files.get(rv.inject_id, []), senders, prompt)
+        if h != rv.input_hash:
+            InjectReview.objects.filter(pk=rv.pk).update(input_hash=h)
+
+
 def _shift(model, fields, delta):
     for f in model._meta.concrete_fields:
-        if isinstance(f, models.DateTimeField) and fields.get(f.name):
+        if isinstance(f, models.DateTimeField) and fields.get(f.name) and f.name not in SCENARIO_FIELDS:
             v = fields[f.name]
             v = datetime.fromisoformat(v) if isinstance(v, str) else v
             fields[f.name] = (v + delta).isoformat()
@@ -180,6 +197,7 @@ def load(path=PATH):
         for r in rows:
             n += model._base_manager.filter(pk=r.pop("id")).update(**r)
     _reset_sequences()
+    _current_reviews()
     return n
 
 

@@ -23,6 +23,7 @@ credentials: AWS_BEARER_TOKEN_BEDROCK, or a profile / SSO session locally). Ever
 logged as an AiCall with its estimated cost; Settings → AI analysis sets a daily cap.
 """
 
+import functools
 import hashlib
 import json
 import logging
@@ -185,8 +186,8 @@ _flight = {}  # sandbox id -> calls in flight
 _held = threading.local()
 
 
-def _demo_guarded(fn):
-    import functools
+def _demo_guarded(fn, at=0):
+    """at: where purpose is among fn's arguments."""
 
     @functools.wraps(fn)
     def inner(*a, **kw):
@@ -195,11 +196,13 @@ def _demo_guarded(fn):
         from . import demo
         from .demo import limits
         sid = demo.current.get() or "-"
+        purpose = kw.get("purpose", a[at] if len(a) > at else "")
         with _flight_lock:
             mine, everyone = _flight.get(sid, 0), sum(_flight.values())
-            if everyone >= DEMO_AT_ONCE or limits.used() + mine >= settings.DEMO_AI_CALLS:
-                raise AiError("SimexOS AI is busy right now. Try again in a moment." if everyone >= DEMO_AT_ONCE
-                              else limits.USED)
+            if everyone >= DEMO_AT_ONCE:
+                raise AiError("SimexOS AI is busy right now. Try again in a moment.")
+            if mine and limits.check(purpose, extra=mine):
+                raise AiError(limits.USED)
             _flight[sid] = mine + 1
         _held.on = True
         try:
@@ -270,7 +273,7 @@ def call(purpose, ref, kind, system, content, schema, effort, max_tokens):
         raise AiError("The model's answer was not valid JSON.") from e
 
 
-@_demo_guarded
+@functools.partial(_demo_guarded, at=1)
 def tool_create(params, purpose, ref):
     """One request of a tool loop (Suggest a reply), logged as an AiCall. Returns (response,
     model used); raises AiError."""
@@ -307,7 +310,7 @@ def tool_create(params, purpose, ref):
     return r, used
 
 
-@_demo_guarded
+@functools.partial(_demo_guarded, at=1)
 def tool_stream(params, purpose, ref, on_text=None):
     """tool_create, with the answer's text handed to on_text(delta) as it is written (the
     Assistant). A client without streaming (the tests' fakes) gets one create(). Returns

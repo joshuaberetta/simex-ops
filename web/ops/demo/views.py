@@ -8,6 +8,7 @@ straight to the role picker of the one exercise."""
 
 import base64
 import hashlib
+import logging
 import secrets
 from datetime import timedelta
 from functools import wraps
@@ -52,6 +53,8 @@ GROUPS = [("In Team A", ("member", "leader", "trainer")), ("Behind the scenes", 
 BY_KEY = {r[0]: r for r in ROLES}
 JOIN_SALT = "simex-demo-join"
 JOIN_MINUTES = 10
+
+log = logging.getLogger(__name__)
 
 
 def demo_only(view):
@@ -132,9 +135,12 @@ def _start(request, row):
         sid = sandbox.claim(secret, ip, settings.DEMO_MAX_HOURS)
         if sid is None:
             return redirect("/demo/?m=full")
+    logout(request)  # first: it reads the old sandbox's session, which is gone once the sandbox is
     if row:  # Start over: the old one goes at once
-        sandbox.drop(row["id"])
-    logout(request)
+        try:
+            sandbox.drop(row["id"])
+        except Exception:  # the worker's housekeeping takes it later; the visitor has their new one
+            log.exception("demo sandbox %s: drop at start over failed", row["id"])
     return _set_cookie(redirect("/demo/roles/"), sid, secret, settings.DEMO_MAX_HOURS)
 
 
