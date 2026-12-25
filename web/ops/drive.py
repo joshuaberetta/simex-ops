@@ -236,7 +236,7 @@ def comment(v, f, body, team_sees=False):
 
 def comments(v, f):
     qs = f.comments.select_related("version")
-    return list(qs if v.readonly else qs.filter(team_sees=True))
+    return list(qs if can_comment(v) else qs.filter(team_sees=True))  # "ExCon only" ones: never the desk or a trainer
 
 
 def clear(team=None):

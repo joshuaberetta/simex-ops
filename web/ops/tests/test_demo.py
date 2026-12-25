@@ -99,7 +99,7 @@ def test_refused_views_are_404_in_the_demo(excon):
             assert excon.get(url).status_code == 404, url
             assert excon.post(url).status_code == 404, url
     # outside the demo they are there (a GET may be refused for its method, but not a 404)
-    assert excon.get("/settings/backup/").status_code != 404
+    assert excon.post("/settings/backup/").status_code != 404
 
 
 @sqlite_only

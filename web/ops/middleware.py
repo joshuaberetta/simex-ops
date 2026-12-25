@@ -186,6 +186,22 @@ class LastSeen:
 
 
 
+class PrivatePages:
+    """Whatever a signed-in person is sent and says nothing itself about caching is theirs alone
+    and checked again each time: not kept by a proxy, nor shown from a shared laptop's cache after
+    sign-out. (The service workers keep their copies through the Cache API, untouched by this.)"""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        resp = self.get_response(request)
+        user = getattr(request, "user", None)
+        if user is not None and user.is_authenticated and not resp.has_header("Cache-Control"):
+            resp["Cache-Control"] = "private, no-cache"
+        return resp
+
+
 class UploadCap:
     """A POST too large to be anything the app takes is answered 413 before its body is read:
     an upload is kept in the container's memory while it arrives, so a video dropped on the

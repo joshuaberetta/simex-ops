@@ -785,7 +785,7 @@ class LoginEvent(models.Model):
 
 class PushSubscription(models.Model):
     """A participant's (or leader's) device that gets a push notification for new mail (Web Push: a phone's
-    home-screen app or a browser). Not in backups: devices subscribe again on their next visit."""
+    home-screen app or a browser). In backups (backup.MODELS), so a restore keeps the devices' alerts."""
     person = models.ForeignKey(Person, on_delete=models.CASCADE, related_name="push_subscriptions")
     endpoint = models.URLField(max_length=1000, unique=True)
     p256dh = models.CharField(max_length=200)

@@ -12,3 +12,5 @@ pywebpush
 segno
 pypdf
 pillow
+boto3  # ops/blobstore.py (DO Spaces)
+cryptography  # ops/push.py (VAPID keys)

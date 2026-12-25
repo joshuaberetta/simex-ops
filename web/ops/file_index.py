@@ -441,7 +441,7 @@ def visible(who, team, src, fid):
         if not a or (who == "leader" and a.message.team_id != team.id):
             return None
         if who != "excon" and (a.cid or a.message.channel != "email" or not a.message.team_id
-                               or a.message.status in ("withdrawn", "failed")):
+                               or a.message.status != "sent"):
             return None  # as the lists: only what was sent to a team by email
         return a
     if src == "c":

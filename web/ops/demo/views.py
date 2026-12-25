@@ -262,7 +262,13 @@ def _operator(request):
 @demo_only
 def admin(request):
     """The registry, never a sandbox's content: live, in the pool, today's AI, the template."""
+    from .. import throttle
+    ip = throttle.client_ip(request)
+    if throttle.blocked("demo-admin", ip, 10):
+        return HttpResponse("Too many attempts. Try again in a few minutes.", status=429)
     if not _operator(request):
+        if request.META.get("HTTP_AUTHORIZATION"):
+            throttle.hit("demo-admin", ip)
         resp = HttpResponse("The demo's operator only.", status=401)
         resp["WWW-Authenticate"] = 'Basic realm="SimexOS demo"'
         return resp

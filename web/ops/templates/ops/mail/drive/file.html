@@ -68,7 +68,7 @@
 
   {% if drive.comments or drive_comment %}<section class="dr-card">
     <h2>Comments{% if not drive_comment %} from ExCon{% endif %}</h2>
-    {% for c in drive.comments %}<div class="dr-comment"><div class="dr-comment-head"><b>{{ c.author_name }}</b> · {{ c.created_at|date:"D j M, H:i" }}{% if drive_comment %} · {% if c.team_sees %}<span class="dr-badge">the team sees it</span>{% else %}<span class="dr-badge">ExCon only</span>{% endif %}{% endif %}</div><div class="dr-comment-body">{{ c.body|linebreaksbr }}</div></div>
+    {% for c in drive.comments %}<div class="dr-comment"><div class="dr-comment-head"><b>{{ c.author_name }}</b>{% if not drive.sim_only %} · {{ c.created_at|date:"D j M, H:i" }}{% endif %}{% if drive_comment %} · {% if c.team_sees %}<span class="dr-badge">the team sees it</span>{% else %}<span class="dr-badge">ExCon only</span>{% endif %}{% endif %}</div><div class="dr-comment-body">{{ c.body|linebreaksbr }}</div></div>
     {% empty %}<p class="dr-hint">No comments yet.</p>{% endfor %}
     {% if drive_comment %}<form method="post" action="/drive/comment/{{ f.id }}/" class="dr-commentform">{% csrf_token %}
       <textarea name="body" rows="3" required placeholder="A comment on this file (the current version)"></textarea>

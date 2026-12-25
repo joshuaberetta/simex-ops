@@ -88,6 +88,11 @@ def restore(data):
     from . import blobstore
     objs = data.get("objects") or []
     counts = {}
+    # Only the models a backup holds: never a session, a permission or anything else a file names.
+    allowed = {x._meta.label_lower for x in MODELS}
+    bad = {str(o.get("model")).lower() for o in objs if isinstance(o, dict) and "model" in o} - allowed
+    if bad:
+        raise ValueError(f"Not a backup of this app: it holds {', '.join(sorted(bad))[:200]}.")
     # The files' bytes first, into the store (content-addressed: writing one already there is nothing).
     for i, o in enumerate(objs):
         if isinstance(o, dict) and "blob" in o and "model" not in o:

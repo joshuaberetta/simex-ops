@@ -276,6 +276,7 @@ class Viewer:
                 raise Http404
         elif self.person and not box:
             self.team, self.readonly, self.base = self.person.team, False, "/inbox"
+            self.member_team = True  # a member on the team inbox (see mails())
         elif self.person and box == "me":
             self.team, self.owner, self.readonly, self.base = self.person.team, self.person, False, "/inbox/me"
         elif self.person:
@@ -290,8 +291,16 @@ class Viewer:
         self.folders = TEAM_FOLDERS if self.leader_mode else PEER_FOLDERS if self.peer or box == "member" and self.leader \
             else FOLDERS
 
+    member_team = False
+
     def mails(self):
-        return Mail.objects.filter(**self.box)
+        qs = Mail.objects.filter(**self.box)
+        if self.member_team and answered.single_mailbox():
+            # One mailbox per member: the team inbox's pages are closed to them, and what its other
+            # routes (poll, send, actions, files) reach is only what their own mailbox has a copy
+            # of: never mail to one teammate alone.
+            qs = qs.filter(Q(to_person__isnull=True) | Q(to_person=self.person))
+        return qs
 
     def labels(self):
         return MailLabel.objects.filter(**self.box)
@@ -1232,7 +1241,7 @@ def _ctx(v, **extra):
     c["drive_on"] = drive.enabled() and drive.team_of(v) is not None  # the Drive tab
     from . import practice
     c["practice"] = practice.bar(v)  # practice mode: the bar at the top (ops/practice.py)
-    c["simex_js"] = {"base": v.base, "readonly": v.readonly, "book": desk_groups(v) + contacts(v), "team": c["team"]["name"]
+    c["simex_js"] = {"base": v.base, "readonly": v.readonly, "book": [] if v.peer else desk_groups(v) + contacts(v), "team": c["team"]["name"]
                      if v.desk else v.team.name, "desk": v.desk,
                      "maxMb": int(conf.get("max_upload_mb") or 10), "folder": c.get("folder", ""),
                      "unread": c["inbox_unread"], "leader": bool(v.leader), "fromDefault": c["from_default"],

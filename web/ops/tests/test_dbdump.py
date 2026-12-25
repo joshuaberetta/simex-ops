@@ -131,7 +131,7 @@ def test_backup_and_restore_commands(excon, tmp_path):
 
 def test_restore_failure_changes_nothing(excon):
     people = Person.objects.count()
-    data = json.loads(b"".join(excon.get("/settings/backup/").streaming_content))
+    data = json.loads(b"".join(excon.post("/settings/backup/").streaming_content))
     data["objects"].append({"model": "ops.person", "pk": 999999, "fields": {"team": 424242, "name": "Ghost"}})
     r = excon.post("/settings/restore/", {"confirm": "RESTORE", "file": SimpleUploadedFile("b.json", json.dumps(data).encode())},
                    follow=True)

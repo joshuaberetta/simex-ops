@@ -2144,9 +2144,11 @@ def settings_domain(request):
 
 
 @excon_required
+@require_POST  # never by a link or a picture's address: it reads the whole database
 def settings_backup(request):
     audit("backup_download", None, _u(request))
     resp = StreamingHttpResponse(backup.export_stream(), content_type="application/json")
+    resp["Cache-Control"] = "no-store"
     resp["Content-Disposition"] = f'attachment; filename="simex-inbox-backup-{timezone.localtime():%Y%m%d-%H%M}.json"'
     return resp
 
