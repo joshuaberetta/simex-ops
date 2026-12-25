@@ -17,7 +17,7 @@ each email its assessment first and people's notes under it. notes.js places eac
       {% else %}<p class="nt-muted">SimexOS AI reads a conversation once the team has written in it.</p>{% endif %}
       {% if np.on and not np.pending %}<button type="button" class="nt-link" data-nt-review title="Ask SimexOS AI to read the conversation again">Read again</button>{% endif %}
       <div class="nt-hint">A hint for reviewers, never shown to the teams.</div>
-    </section>{% endif %}
+    </section>{% elif demo_mode %}<p class="nt-muted">In this demo SimexOS AI has read only the conversations that were here at the start, so a new one gets no reading. You can still add notes of your own.</p>{% endif %}
   </div>
   {% for g in np.groups %}
   <section class="nt-group{% if not g.ai and not g.notes %} nt-empty{% endif %}" data-nt-for="{{ g.m.id }}">

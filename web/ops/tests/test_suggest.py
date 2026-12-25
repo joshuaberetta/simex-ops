@@ -141,7 +141,7 @@ def test_desk_asks_for_a_suggestion_with_the_timeline(excon, loop):
     assert body["body"].startswith("Hi team") and body["not_available"] == ["GPS coordinates"]
     # the cited flood report comes with 1-15, which hasn't reached Team A: the desk is warned
     assert [f["state"] for f in body["facts"]] == ["known", "upcoming"]
-    assert len(body["warnings"]) == 1 and "doc:d2" in body["warnings"][0]
+    assert len(body["warnings"]) == 1 and "Flood report" in body["warnings"][0]
     first = loop.calls[0]["messages"][0]["content"][0]["text"]
     assert "keep it short" in first and "rp:2-10 [NOT YET played with the team" in first
     assert "Where is Zorba?" in first

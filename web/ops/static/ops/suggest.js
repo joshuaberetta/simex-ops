@@ -68,13 +68,13 @@
     copy.onclick = async () => { try { await navigator.clipboard.writeText(b.body || ""); copy.textContent = "Copied"; } catch (e) { copy.textContent = "Copy failed"; } };
     acts.append(use, copy); ans.append(acts); out.append(ans);
     const hb = list("Don't get ahead of (still to come for this team)", b.hold_back, (li, h) => {
-      li.append(el("b", null, h.what)); li.append(document.createTextNode(` · ${h.when || ""} `)); li.append(el("small", "sg-src", `${h.source}${h.label ? `: ${h.label}` : ""}`));
+      li.append(el("b", null, h.what)); li.append(document.createTextNode(` · ${h.when || ""} `)); li.append(el("small", "sg-src", `${h.title || h.source}${h.label ? `: ${h.label}` : ""}`));
     });
     [list("Corrections", b.corrections), list("Not in the package", b.not_available), hb].forEach((x) => x && out.append(x));
     if (b.notes) { const n = el("div", "sg-sec"); n.append(el("h4", null, "Notes")); n.append(el("p", null, b.notes)); out.append(n); }
     const q = list("To decide", b.questions); if (q) out.append(q);
     const facts = list("What the answer rests on", b.facts, (li, f) => {
-      li.className = `sg-fact ${f.state}`; li.append(document.createTextNode(`${f.fact} `)); li.append(el("small", "sg-src", `${f.source}: ${f.label}`));
+      li.className = `sg-fact ${f.state}`; li.append(document.createTextNode(`${f.fact} `)); li.append(el("small", "sg-src", `${f.title || f.source}: ${f.label}`));
     });
     if (facts) { const d = el("details", "sg-sec"); d.append(el("summary", null, `What the answer rests on (${b.facts.length})`)); d.append(facts.querySelector("ul")); out.append(d); }
   };
@@ -99,6 +99,7 @@
     const r = await fetch(url, { method: "POST", body: fd, headers: { "x-requested-with": "fetch", "X-CSRFToken": csrf() }, credentials: "same-origin" });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { go.disabled = false; out.replaceChildren(el("p", "sg-err", j.error || "Could not ask for a suggestion.")); return; }
+    if (j.suggestion) unhide(j.suggestion.id);  // asked for just now: never behind "Show the last suggestion"
     render(j.suggestion);
   });
   load();
