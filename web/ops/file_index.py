@@ -16,6 +16,7 @@ from datetime import datetime, time, timedelta
 from django.db.models import Q
 from django.utils import timezone
 
+from . import sheets  # noqa: E402
 from . import ai_docs
 from .models import DocumentAnalysis, Mail, MailAttachment, MessageAttachment, ResponseAttachment, Team
 
@@ -472,10 +473,9 @@ def content(src, a):
 
 
 def export_csv(found, who):
-    import csv
     import io
     buf = io.StringIO()
-    w = csv.writer(buf)
+    w = sheets.writer(buf)
     head = ["Sent", "Scenario time", "Team", "File", "Type", "Size", "Direction", "Source", "From", "To", "Inject",
             "Conversation", "Mailboxes", "Sent again"]
     if who != "desk":

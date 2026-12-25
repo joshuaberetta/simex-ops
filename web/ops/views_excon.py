@@ -19,6 +19,7 @@ from django.utils import timezone
 from django.utils.http import content_disposition_header
 from django.views.decorators.http import require_POST
 
+from . import sheets  # noqa: E402
 from . import (activity, pacing, reqcache, addresses, ai, ai_docs, legacy_import, backup, checks, reset, conf, simclock, delivery, desk, documents, importer, inbound, logins, mailer,
                notices, render as rnd, roster, signin)
 from . import senders_import as senders_import_mod
@@ -1645,7 +1646,7 @@ def replies_sync(request):
 @excon_required
 def replies_export(request):
     out = io.StringIO()
-    w = csv.writer(out)
+    w = sheets.writer(out)
     w.writerow(["inject", "subject", "team", "criterion", "points", "max", "comment", "grader", "updated"])
     crit = {}
     for c in RubricCriterion.objects.all():

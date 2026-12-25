@@ -30,3 +30,70 @@ def test_a_signed_in_persons_pages_are_private(excon):
 
 def test_scenario_site_hosts_are_not_trusted_origins(settings):
     assert not set(settings.WEB_HOSTS) & {o.split("://")[-1] for o in settings.CSRF_TRUSTED_ORIGINS}
+
+
+# --- received email --------------------------------------------------------------------------------
+
+def _delivered(team, persona="ocha"):
+    from django.utils import timezone
+    from ops.models import Message, Sender
+    Sender.objects.get_or_create(local_part=persona, defaults={"display_name": "OCHA"})
+    return Message.objects.create(kind="live", team=team, channel="email", status="sent", subject="Roads",
+                                  text="x", from_addr=f"OCHA <{persona}@simex.example>", persona=persona,
+                                  idem_key=f"h-{team.id}", sent_at=timezone.now())
+
+
+def test_a_strangers_email_is_never_filed_under_a_team(db):
+    from django.utils import timezone
+    from ops import inbound
+    from ops.models import Person, Response, Team
+    team = Team.objects.filter(is_test=False).first()
+    _delivered(team)
+    r = Response(channel="email", from_addr="mallory@evil.example", persona="ocha", subject="Roads",
+                 received_at=timezone.now())
+    inbound.match_email(r)
+    assert r.team_id is None and r.message is None and r.match != "guess"
+    # someone on the roster, writing afresh: still matched to their team's delivery
+    p = Person.objects.create(name="Amina", email="amina@team.example", team=team, role="member")
+    r = Response(channel="email", from_addr=p.email, persona="ocha", subject="Roads", received_at=timezone.now())
+    inbound.match_email(r)
+    assert r.team_id == team.id and r.match == "guess"
+
+
+def test_bulk_mail_is_automatic():
+    from ops import inbound
+    assert inbound.is_auto_reply("Hello", {"Precedence": "bulk"})
+    assert not inbound.is_auto_reply("Hello", {"Precedence": "normal"})
+
+
+# --- files that unpack to far more than they are ---------------------------------------------------
+
+def test_a_zip_bomb_is_not_unpacked():
+    import io
+    import zipfile
+    from ops import docscan
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("[Content_Types].xml", "<Types/>")
+        z.writestr("xl/workbook.xml", "<workbook/>")
+        z.writestr("xl/sharedStrings.xml", b"<sst>" + b"<si><t>a</t></si>" * 5_000_000 + b"</sst>")
+    data = buf.getvalue()
+    assert len(data) < 1_000_000
+    doc = docscan.read("big.xlsx", "", data)
+    assert doc.kind == "none" and "unpacked" in doc.note
+
+
+# --- exports ---------------------------------------------------------------------------------------
+
+def test_exports_write_formulas_as_text():
+    import io
+    from ops import sheets
+    buf = io.StringIO()
+    sheets.writer(buf).writerow(['=HYPERLINK("https://x.example")', "+1", "-2", "@a", "plain", 5, -3])
+    assert buf.getvalue().strip() == '"\'=HYPERLINK(""https://x.example"")",\'+1,\'-2,\'@a,plain,5,-3'
+
+
+def test_markdown_links_never_run_script():
+    from ops.templatetags.ops import md
+    out = md("[x](javascript:alert(1)) [y](https://ok.example) [z](/help/)")
+    assert "javascript:" not in out and 'href="https://ok.example"' in out and 'href="/help/"' in out

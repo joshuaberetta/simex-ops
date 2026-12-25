@@ -393,7 +393,9 @@ def md(text):
 
     import markdown
     from django.utils.safestring import mark_safe
-    return mark_safe(markdown.markdown(html.escape(text or "", quote=False), extensions=["tables", "sane_lists"]))
+    out = markdown.markdown(html.escape(text or "", quote=False), extensions=["tables", "sane_lists"])
+    # links: web, the app's own, mail; never javascript: or data: (the text may come from an imported file)
+    return mark_safe(re.sub(r'(href|src)="(?!https?://|/|#|mailto:)[^"]*"', r'\1="#"', out))
 
 
 class _SqueezeNode(template.Node):

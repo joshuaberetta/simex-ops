@@ -38,7 +38,7 @@
     {% if o.fetched %}
       <pre class="mailtext">{{ o.new_part }}</pre>
       {% if o.quoted %}<details><summary class="muted small">quoted text</summary><pre class="mailtext muted">{{ o.quoted }}</pre></details>{% endif %}
-      {% if o.html and not o.text %}<iframe class="mail tall" sandbox srcdoc="{{ o.html }}"></iframe>{% endif %}
+      {% if o.html and not o.text %}<iframe class="mail tall" sandbox srcdoc="&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;default-src 'none'; img-src data: cid:; style-src 'unsafe-inline'&quot;&gt;{{ o.html }}"></iframe>{% endif %}
     {% else %}<p class="muted">Content not fetched yet.</p>{% endif %}
     {% include "ops/_conv_files.html" with files=o.file_list %}
   </div>

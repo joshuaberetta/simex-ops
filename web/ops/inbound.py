@@ -85,7 +85,11 @@ def clean_subject(subject):
 def guess(r: Response):
     """No exact link (a fresh message to a persona): the persona's latest delivery to that
     team, preferring the same subject. Marked "guess"."""
-    if not r.persona:
+    if not r.persona or not r.team_id:
+        # Never a team from a guess: mail from an address that is nobody's on the roster and carries
+        # no reply token stays unmatched (Replies, for ExCon to look at), so a stranger writing to
+        # a persona is never filed as a team's reply, shown to the desk or answered by an AI persona
+        # from that team's conversation.
         return
     qs = Message.objects.filter(Q(persona=r.persona) | Q(from_addr__icontains=f"<{r.persona}@"), status="sent",
                                 sent_at__lte=r.received_at,
@@ -286,7 +290,7 @@ def is_auto_reply(subject, headers=None):
         [(h.get("name"), h.get("value")) for h in headers if isinstance(h, dict)] if isinstance(headers, list) else [])
     h = {str(k or "").lower(): str(v or "").strip().lower() for k, v in items}
     return (h.get("auto-submitted", "no") not in ("", "no") or "x-autoreply" in h or "x-autorespond" in h
-            or h.get("precedence") == "auto_reply")
+            or h.get("precedence") in ("auto_reply", "bulk", "junk"))
 
 
 def _ignore_auto(r):
