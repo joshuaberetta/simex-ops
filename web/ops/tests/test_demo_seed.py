@@ -8,6 +8,10 @@ import pytest
 from ops import ai
 from ops.demo import seed
 
+from .conftest import sqlite_only
+
+pytestmark = sqlite_only  # on Postgres the seed runs only in a template schema: test_demo_pg.py builds one
+
 
 class NoModel:
     """A client that fails the test if anything calls the model."""

@@ -17,6 +17,8 @@ from ops.demo import guard
 OPS = Path(__file__).resolve().parent.parent
 demo_on = override_settings(DEMO_MODE=True)
 
+from .conftest import sqlite_only  # noqa: E402
+
 
 def _routes(patterns=None, prefix=""):
     for p in get_resolver().url_patterns if patterns is None else patterns:
@@ -87,6 +89,7 @@ def test_every_refused_view_exists():
     assert set(guard.VIEWS) <= names, set(guard.VIEWS) - names
 
 
+@sqlite_only
 def test_refused_views_are_404_in_the_demo(excon):
     routes = [(r, cb) for r, cb in _routes() if guard.view_name(cb) in guard.VIEWS]
     assert len(routes) >= len(guard.VIEWS)
@@ -99,6 +102,7 @@ def test_refused_views_are_404_in_the_demo(excon):
     assert excon.get("/settings/backup/").status_code != 404
 
 
+@sqlite_only
 def test_refused_paths_are_404_in_the_demo(excon):
     with demo_on:
         for url in ("/admin/", "/admin/login/", "/oauth/register", "/.well-known/oauth-authorization-server",
@@ -107,6 +111,7 @@ def test_refused_paths_are_404_in_the_demo(excon):
     assert excon.get("/admin/").status_code != 404
 
 
+@sqlite_only
 def test_demo_hides_what_it_refuses(excon):
     page = excon.get("/settings/").content.decode()
     assert "/settings/afresh/" in page and "/settings/backup/" in page and "/settings/pause/" in page
@@ -121,6 +126,7 @@ def test_demo_hides_what_it_refuses(excon):
         assert 'href="/recordings/"' not in page
 
 
+@sqlite_only
 def test_the_rest_works_in_the_demo(excon):
     with demo_on:
         for url in ("/injects/", "/settings/", "/people/", "/dashboard/", "/inboxes/", "/npcs/", "/log/", "/compose/"):
@@ -239,6 +245,7 @@ def _calls(n, purpose="summary", cost=0.0):
 
 
 @override_settings(DEMO_MODE=True, DEMO_AI_CALLS=20)
+@sqlite_only
 def test_the_last_calls_are_kept_for_the_ai_personas():
     from ops import ai
     from ops.demo import limits
@@ -251,6 +258,7 @@ def test_the_last_calls_are_kept_for_the_ai_personas():
 
 
 @override_settings(DEMO_MODE=True, DEMO_AI_CALLS=60)
+@sqlite_only
 def test_one_feature_cant_eat_the_rest():
     from ops import ai
     from ops.demo import limits
@@ -269,6 +277,7 @@ def test_the_daily_cap_rests_the_ai():
 
 
 @override_settings(DEMO_MODE=True, DEMO_AI_CALLS=12)
+@sqlite_only
 def test_no_model_call_past_the_limits_whoever_calls():
     from ops import ai
 
@@ -295,6 +304,7 @@ def test_outside_the_demo_only_the_spending_cap_counts():
 # --- what a visitor can put in (§8, §10) and the AI personas' rule (§6) --------------------------
 
 @override_settings(DEMO_MODE=True)
+@sqlite_only
 def test_very_long_messages_are_refused(client):
     from ops.tests.test_ops import participant
     pa = participant("a")

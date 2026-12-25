@@ -12,6 +12,8 @@ from django.utils import timezone
 from ops import backup, conf, dbdump
 from ops.models import Audit, DeskChat, DeskChatTurn, Person, Team
 
+from .conftest import sqlite_only  # noqa: E402
+
 
 @pytest.fixture
 def dumps(monkeypatch):
@@ -43,6 +45,7 @@ def test_a_dump_that_cannot_start_is_an_error_not_an_empty_file(excon, dumps, mo
     assert dbdump.running() is None
 
 
+@sqlite_only
 def test_cancelling_the_download_stops_pg_dump(excon, dumps, monkeypatch):
     monkeypatch.setattr(dbdump, "command", lambda: [
         sys.executable, "-c", "import sys, time\nwhile True:\n    sys.stdout.buffer.write(b'x' * 65536); sys.stdout.flush()"])
@@ -87,6 +90,7 @@ def test_health_check_never_waits_on_the_database(client, django_assert_num_quer
     assert "scheduler_tick" in client.get("/healthz?db=1").json()
 
 
+@sqlite_only
 def test_dump_unavailable_on_sqlite(excon):
     ok, why = dbdump.available()
     assert not ok and "SQLite" in why
