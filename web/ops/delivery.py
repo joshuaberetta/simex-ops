@@ -500,6 +500,9 @@ def answer(response, body, user="", files=(), attachments=(), ai_draft=None, ide
         m.response = response
         if response.message_id_header:
             m.extra_headers = {"In-Reply-To": response.message_id_header, "References": response.message_id_header}
+        if npc:  # written by SimexOS AI: says so to the mail systems, so an auto-responder doesn't answer it back
+            m.extra_headers = {**(m.extra_headers or {}), "Auto-Submitted": "auto-replied",
+                               "X-Auto-Response-Suppress": "All"}
     drafted(m, ai_draft, body)
     m.npc, m.author = npc, author
     with transaction.atomic():  # the files are in place before anything can deliver the Message

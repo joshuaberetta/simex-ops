@@ -17,7 +17,11 @@ from datetime import datetime, timezone as dt_tz
 from xml.etree import ElementTree as ET
 
 MAX_CHARS = 60_000  # text given to the model; the rest is cut
-MAX_MEMBER = 20 * 1024 * 1024  # bytes read of one zip member (a zip bomb stops here)
+MAX_MEMBER = 8 * 1024 * 1024  # bytes read of one zip member (a zip bomb stops here)
+MAX_UNPACKED = 60 * 1024 * 1024  # ... and of all of a file's members together, as the zip declares them
+MAX_ENTRIES = 3000
+MAX_SLIDES = 300
+MAX_STRINGS = 20 * 1024 * 1024  # a workbook's shared strings: openpyxl reads them whole
 MAX_PDF = 20 * 1024 * 1024
 MAX_PDF_PAGES = 100
 MAX_IMAGE = 5 * 1024 * 1024  # the API's limit per image
@@ -70,6 +74,11 @@ def read(filename, content_type, data):
             return Doc("none", note=f"An old {OLD[e]} file: not readable here.")
         if zipfile.is_zipfile(io.BytesIO(data)):
             with zipfile.ZipFile(io.BytesIO(data)) as zf:
+                infos = zf.infolist()
+                # A small file that unpacks to something huge (a zip bomb) is never unpacked: the
+                # sizes a zip declares are what zipfile will read at most.
+                if len(infos) > MAX_ENTRIES or sum(i.file_size for i in infos) > MAX_UNPACKED:
+                    return Doc("none", note="Too large to read once unpacked.")
                 names = set(zf.namelist())
                 if "word/document.xml" in names:
                     return _finish(*_docx(zf))
@@ -227,7 +236,7 @@ def _pptx(zf):
     slides = sorted((n for n in zf.namelist() if re.fullmatch(r"ppt/slides/slide\d+\.xml", n)),
                     key=lambda n: int(re.search(r"(\d+)", n.rsplit("/", 1)[1]).group(1)))
     parts = []
-    for i, name in enumerate(slides, 1):
+    for i, name in enumerate(slides[:MAX_SLIDES], 1):
         root = _xml(zf, name)
         paras = []
         for p in (root.iter("{%s}p" % NS["a"]) if root is not None else []):
@@ -241,6 +250,8 @@ def _pptx(zf):
 def _xlsx(data, zf):
     import openpyxl
     facts = _office_facts(zf)
+    if any(i.file_size > MAX_STRINGS for i in zf.infolist() if i.filename.lower() == "xl/sharedstrings.xml"):
+        return "", facts, None
     wb = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True)
     parts, cells = [], 0
     try:

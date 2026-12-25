@@ -15,7 +15,13 @@ from django.conf import settings
 
 # Purposes (AiCall.purpose) that share a cap, and the caps.
 GROUPS = {"assistant": ("assistant",), "chat": ("chat",), "suggest": ("suggest", "suggest_tl")}
-CAPS = {"assistant": 10, "chat": 10, "suggest": 10}
+# In model calls: an answer that looks things up is up to DEMO_TOOL_TURNS calls, so these are about
+# five questions each (ten calls ended the Assistant at its second or third question).
+CAPS = {"assistant": 20, "chat": 20, "suggest": 20}
+# What SimexOS AI reads by itself (each reply, grade, inject, document...): never out of the
+# visitor's "AI answers left", which is what they ask for; it has a budget of its own.
+BACKGROUND = ("reply", "grade", "inject", "document", "review", "memory", "desk", "recording")
+BACKGROUND_CALLS = 60
 NPC = {"npc"}  # the AI personas' answers
 NPC_RESERVE = 10
 
@@ -29,9 +35,11 @@ def group_of(purpose):
 
 
 def used(purposes=None):
+    """Model calls made in this sandbox: for purposes, else every one the visitor asked for
+    (BACKGROUND readings are counted apart)."""
     from ..models import AiCall
     qs = AiCall.objects.all()
-    return (qs.filter(purpose__in=purposes) if purposes else qs).count()
+    return (qs.filter(purpose__in=purposes) if purposes else qs.exclude(purpose__in=BACKGROUND)).count()
 
 
 def left():
@@ -39,9 +47,12 @@ def left():
     return max(0, settings.DEMO_AI_CALLS - used())
 
 
-def check(purpose):
-    """Why the demo refuses a model call for purpose now ("" if it doesn't)."""
-    n, total = used(), settings.DEMO_AI_CALLS
+def check(purpose, extra=0):
+    """Why the demo refuses a model call for purpose now ("" if it doesn't). extra: calls of this
+    sandbox on their way, not yet counted (ai._demo_guarded)."""
+    if purpose in BACKGROUND:
+        return USED if used(BACKGROUND) + extra >= BACKGROUND_CALLS else ""
+    n, total = used() + extra, settings.DEMO_AI_CALLS
     if n >= total or (purpose not in NPC and n >= total - NPC_RESERVE):
         return USED
     g = group_of(purpose)

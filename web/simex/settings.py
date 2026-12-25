@@ -20,7 +20,7 @@ PRODUCTION = PUBLIC_URL.startswith("https://")
 SECRET_KEY = env("SECRET_KEY") or ("" if PRODUCTION else "dev-only-secret")
 if not SECRET_KEY:
     raise SystemExit("SECRET_KEY must be set in production.")
-DEBUG = env("DEBUG", "0" if PRODUCTION else "1") == "1"
+DEBUG = not PRODUCTION and env("DEBUG", "1") == "1"  # never in production, whatever the environment says
 
 
 def _hostname(url):
@@ -32,7 +32,7 @@ def _hostname(url):
 MAIL_URL = (env("MAIL_URL") or "").rstrip("/")
 MAIL_HOST = _hostname(MAIL_URL) if MAIL_URL else ""
 _host = _hostname(PUBLIC_URL)
-ALLOWED_HOSTS = [h for h in env("ALLOWED_HOSTS", f"{_host},{MAIL_HOST},localhost,127.0.0.1,testserver").split(",") if h]
+ALLOWED_HOSTS = [h for h in env("ALLOWED_HOSTS", f"{_host},{MAIL_HOST}" + ("" if PRODUCTION else ",localhost,127.0.0.1,testserver")).split(",") if h]
 # The app's old addresses, each sent on to its new one (ops.middleware.HostRename), e.g.
 # "ops.simex.kobolabs.dev=ops.humex.org,mail.simex.kobolabs.dev=mail.humex.org": bookmarks, links
 # in old mail and QR codes on printed login slips keep working; email webhooks are still served.
@@ -44,7 +44,7 @@ CSRF_TRUSTED_ORIGINS = [u for u in (PUBLIC_URL.rstrip("/"), MAIL_URL) if u]
 # password sticks there too.
 WEB_HOSTS = [h.strip().lower() for h in (env("WEB_HOSTS") or "").split(",") if h.strip()]
 ALLOWED_HOSTS += [h for h in WEB_HOSTS if h not in ALLOWED_HOSTS]
-CSRF_TRUSTED_ORIGINS += [f"{'https' if PRODUCTION else 'http'}://{h}" for h in WEB_HOSTS]
+# (Never in CSRF_TRUSTED_ORIGINS: they serve uploaded pages. Their own forms post to themselves.)
 # The public landing page (ops/views_landing.py; middleware.Landing), e.g. "humex.org,www.humex.org":
 # the first is its address, the others are sent there. Nothing else of the app is served on them.
 LANDING_HOSTS = [h.strip().lower() for h in (env("LANDING_HOSTS") or "").split(",") if h.strip()]
@@ -109,7 +109,7 @@ DEMO_IDLE_MINUTES = int(env("DEMO_IDLE_MINUTES", "60"))
 DEMO_MAX_HOURS = float(env("DEMO_MAX_HOURS", "4"))
 DEMO_AI_CALLS = int(env("DEMO_AI_CALLS", "60"))  # model calls per sandbox
 DEMO_AI_DAILY_USD = float(env("DEMO_AI_DAILY_USD", "5"))  # the whole instance, per day
-DEMO_PER_IP_HOUR = int(env("DEMO_PER_IP_HOUR", "4"))  # new sandboxes per IP address per hour
+DEMO_PER_IP_HOUR = int(env("DEMO_PER_IP_HOUR", "12"))  # new sandboxes per IP address per hour (an office shares one)
 DEMO_MAX_UPLOAD_MB = int(env("DEMO_MAX_UPLOAD_MB", "2"))
 DEMO_SANDBOX_MB = int(env("DEMO_SANDBOX_MB", "25"))  # files per sandbox, in all
 DEMO_TOOL_TURNS = int(env("DEMO_TOOL_TURNS", "4"))  # model turns of a tool loop
@@ -153,6 +153,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "ops.middleware.UploadCap",  # a POST far too large is refused before its body is read
+    "ops.middleware.PrivatePages",  # a signed-in person's pages are never kept by a shared cache
     "ops.middleware.LastSeen",
     "ops.accounts.Middleware",  # the logins remembered in this browser (ops/accounts.py)
     "django.contrib.messages.middleware.MessageMiddleware",

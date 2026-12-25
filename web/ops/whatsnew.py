@@ -17,6 +17,13 @@ EVERYONE = {PARTICIPANT, LEADER, DESK, RP, EXCON}
 SHOWN = 8  # notes listed in the drawer (the newest)
 
 ENTRIES = [
+    {"key": "2026-12-hardening", "date": date(2026, 12, 25), "who": {EXCON},
+     "title": "Email from unknown addresses stays unmatched",
+     "body": "An email to a persona from an address that is nobody's on the roster, and that isn't an answer to one "
+             "of our emails, is no longer guessed onto a team: it is listed in **Replies** as unmatched, isn't shown "
+             "to the persona desk and gets no AI persona answer. Check People & logins has each participant's "
+             "address. Also: **Download backup** is now a button, and spreadsheet exports write anything that looks "
+             "like a formula as text."},
     {"key": "2026-12-review", "date": date(2026, 12, 23), "who": {EXCON},
      "title": "A round of fixes before the next exercise",
      "body": "New logins get longer passwords (three words and four digits), and a username is locked for 10 minutes "

@@ -107,7 +107,10 @@ def _env():
 
 def command():
     """The pg_dump call, writing to stdout (tests replace this)."""
-    return [PG_DUMP, "--format=custom", "--no-owner", "--no-acl", "--lock-wait-timeout=60000"]
+    # Never the sessions' rows: a session key is the cookie's value, so a dump on a debrief laptop
+    # would sign its holder in as anyone still signed in (the table itself is dumped, empty).
+    return [PG_DUMP, "--format=custom", "--no-owner", "--no-acl", "--lock-wait-timeout=60000",
+            "--exclude-table-data=django_session"]
 
 
 def throttled(src, rate_mb, on_progress=None):

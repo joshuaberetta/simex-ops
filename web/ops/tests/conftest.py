@@ -38,3 +38,10 @@ def _setup(db, settings, tmp_path):
 def excon(client):
     client.login(username="undac", password="nairobi2026")
     return client
+
+
+# Tests written for the SQLite mode of something that works differently on Postgres (the demo
+# without sandboxes, the database dump's "not on SQLite" answer): skipped when the suite is run
+# with DATABASE_URL=postgres://... (the Postgres side has its own tests, e.g. test_demo_pg.py).
+ON_POSTGRES = __import__("django.conf").conf.settings.DATABASES["default"]["ENGINE"].endswith("postgresql")
+sqlite_only = pytest.mark.skipif(ON_POSTGRES, reason="written for SQLite; Postgres has its own tests")

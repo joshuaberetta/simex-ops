@@ -3,7 +3,6 @@ notes written there, also in the read-only mailboxes, as a note changes no one's
 lists of notes: the persona desk's Notes tab, a team leader's, and ExCon's (from Team inboxes).
 Only the desk, team leaders and ExCon reach any of it (mail_notes.access)."""
 
-import csv
 
 from django.core.exceptions import PermissionDenied
 from django.http import Http404, HttpResponse, JsonResponse
@@ -11,6 +10,7 @@ from django.shortcuts import get_object_or_404, render
 from django.template.loader import render_to_string
 from django.utils import timezone
 
+from . import sheets  # noqa: E402
 from . import mail_notes
 from .access import desk_of, excon_required, leader_of, leader_required, login_required_any
 from .models import MailNote, Team
@@ -127,7 +127,7 @@ def _export(request, rows, name, title):
 def _csv(rows, name):
     resp = HttpResponse(content_type="text/csv; charset=utf-8")
     resp["Content-Disposition"] = f'attachment; filename="{name}"'
-    w = csv.writer(resp)
+    w = sheets.writer(resp)
     w.writerow(["When", "Kind", "By", "Team", "Mailbox", "Conversation", "Email from", "Email sent", "Verdict", "Issues",
                 "Text"])
     for e in rows:

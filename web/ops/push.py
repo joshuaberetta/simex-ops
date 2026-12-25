@@ -121,7 +121,12 @@ def notify_mail(mail):
     the persona desk's for the desk."""
     if not sending() or mail.folder != "inbox":
         return
-    transaction.on_commit(lambda: _start(mail.team_id, payload(mail), mail.author_id, mail.owner_id,
+    owner = mail.owner_id
+    if mail.team_id and not owner and mail.to_person_id:
+        from .answered import single_mailbox
+        if single_mailbox():  # one mailbox per member: mail to one of them alone is told to that one only
+            owner = mail.to_person_id
+    transaction.on_commit(lambda: _start(mail.team_id, payload(mail), mail.author_id, owner,
                                          "" if mail.team_id else mail.thread))
 
 

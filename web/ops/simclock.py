@@ -13,6 +13,7 @@ leaders, the persona desk and ExCon see both.
 
 from datetime import datetime, timedelta
 
+from django.conf import settings
 from django.utils import timezone
 
 from . import conf
@@ -158,6 +159,10 @@ def stamp(mail):
     if mail.inject_id and mail.message_id and mail.message.kind in INJECT_KINDS and mail.inject.scenario_dt:
         at = parse(mail.inject.scenario_dt)
         if at:
+            if settings.DEMO_MODE and not conf.flag("sim_follow"):
+                # The demo's clock doesn't follow the injects: one sent by hand ahead of its time
+                # would be dated later than the clock the visitor is looking at.
+                return min(at, now() or at)
             return at
     return now()
 

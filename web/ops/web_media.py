@@ -163,6 +163,8 @@ def fit(data, max_side=FIT_SIDE):
         from PIL import Image, ImageOps
     except ImportError:
         return data, ""
+    if info["width"] * info["height"] > MAX_PIXELS:  # Pillow itself only warns up to twice its limit
+        return data, ""
     Image.MAX_IMAGE_PIXELS = MAX_PIXELS
     try:
         im = Image.open(io.BytesIO(data))

@@ -13,7 +13,7 @@ from . import conf, drive
 from .access import excon_required
 from .models import DriveFile, DriveFolder, DriveVersion, Team
 from .views_files import file_response
-from .views_inbox import _ctx, mailbox_view, track
+from .views_inbox import _ctx, mailbox_view, sees_sim_only, track
 
 
 def _team(v):
@@ -74,6 +74,7 @@ def file_page(request, v, fid):
     from . import learning
     c = _page_ctx(v, drive={"team": team, "file": f, "path": drive.path(f.folder), "versions": versions,
                             "comments": drive.comments(v, f), "folders": moves,
+                            "sim_only": sees_sim_only(v),  # a member never sees a real date
                             # the learning activities it can be the team's product for (ops/learning.py)
                             "product_for": learning.choices_for(team),
                             "product_value": f"{f.activity_id}:{f.output}" if f.activity_id else ""})

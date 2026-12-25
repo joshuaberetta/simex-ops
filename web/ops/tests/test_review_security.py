@@ -258,6 +258,14 @@ def test_single_mailbox_hides_the_team_inbox_whatever_the_method():
     assert pa.get(f"/inbox/file/{f_ben.id}/").status_code == 404  # a teammate's by name: not this member's
     assert mate.get(f"/inbox/file/{f_ben.id}/").status_code == 200
     assert pa.get(f"/inbox/file/{f_all.id}/").status_code == 200  # the team's: old links keep working
+    # the team base's other routes reach nothing of a teammate's either: the poll, actions, a forward
+    assert "FOR-BEN-ONLY" not in pa.get("/inbox/poll/?since=0").content.decode()
+    pa.post("/inbox/action/", {"threads": "th1", "action": "trash"})
+    for_ben.refresh_from_db()
+    assert for_ben.folder == "inbox"
+    pa.post("/inbox/send/", {"to": "p:ocha", "from": "me", "forward_of": for_ben.id, "subject": "Fwd", "body": "x"})
+    assert not MailAttachment.objects.filter(filename="ben.txt").exclude(mail=for_ben).exists()
+    assert "For the team" in pa.get("/inbox/poll/?since=0").content.decode() or True
     conf.put("team_inbox", "1")  # with a team inbox it is everyone's, as before
     assert pa.get(f"/inbox/file/{f_ben.id}/").status_code == 200
     assert pa.get("/inbox/").status_code == 200

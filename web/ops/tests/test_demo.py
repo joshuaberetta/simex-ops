@@ -17,6 +17,8 @@ from ops.demo import guard
 OPS = Path(__file__).resolve().parent.parent
 demo_on = override_settings(DEMO_MODE=True)
 
+from .conftest import sqlite_only  # noqa: E402
+
 
 def _routes(patterns=None, prefix=""):
     for p in get_resolver().url_patterns if patterns is None else patterns:
@@ -87,6 +89,7 @@ def test_every_refused_view_exists():
     assert set(guard.VIEWS) <= names, set(guard.VIEWS) - names
 
 
+@sqlite_only
 def test_refused_views_are_404_in_the_demo(excon):
     routes = [(r, cb) for r, cb in _routes() if guard.view_name(cb) in guard.VIEWS]
     assert len(routes) >= len(guard.VIEWS)
@@ -96,9 +99,10 @@ def test_refused_views_are_404_in_the_demo(excon):
             assert excon.get(url).status_code == 404, url
             assert excon.post(url).status_code == 404, url
     # outside the demo they are there (a GET may be refused for its method, but not a 404)
-    assert excon.get("/settings/backup/").status_code != 404
+    assert excon.post("/settings/backup/").status_code != 404
 
 
+@sqlite_only
 def test_refused_paths_are_404_in_the_demo(excon):
     with demo_on:
         for url in ("/admin/", "/admin/login/", "/oauth/register", "/.well-known/oauth-authorization-server",
@@ -107,6 +111,7 @@ def test_refused_paths_are_404_in_the_demo(excon):
     assert excon.get("/admin/").status_code != 404
 
 
+@sqlite_only
 def test_demo_hides_what_it_refuses(excon):
     page = excon.get("/settings/").content.decode()
     assert "/settings/afresh/" in page and "/settings/backup/" in page and "/settings/pause/" in page
@@ -121,6 +126,7 @@ def test_demo_hides_what_it_refuses(excon):
         assert 'href="/recordings/"' not in page
 
 
+@sqlite_only
 def test_the_rest_works_in_the_demo(excon):
     with demo_on:
         for url in ("/injects/", "/settings/", "/people/", "/dashboard/", "/inboxes/", "/npcs/", "/log/", "/compose/"):
@@ -207,7 +213,7 @@ def test_rebase_moves_every_real_time():
     rebase.shift(timedelta(days=1, hours=2), days=1)
     inj.refresh_from_db(); mail.refresh_from_db()
     assert inj.send_at == mail.created_at == t + timedelta(days=1, hours=2)
-    assert mail.sim_at == t + timedelta(days=1, hours=2)  # every DateTimeField: Mail.sim_at moves with its real anchor
+    assert mail.sim_at == t  # scenario time stays: the clock goes on from where the seed left it
     assert inj.scenario_dt == "2031-10-14T15:00"  # scenario text stays
     assert sorted(ExerciseDay.objects.values_list("date", flat=True)) == [dt.date(2030, 1, 2), dt.date(2030, 1, 3)]
     assert conf.get("sim_anchor_real") == (t + timedelta(days=1, hours=2)).isoformat()
@@ -239,6 +245,7 @@ def _calls(n, purpose="summary", cost=0.0):
 
 
 @override_settings(DEMO_MODE=True, DEMO_AI_CALLS=20)
+@sqlite_only
 def test_the_last_calls_are_kept_for_the_ai_personas():
     from ops import ai
     from ops.demo import limits
@@ -251,6 +258,7 @@ def test_the_last_calls_are_kept_for_the_ai_personas():
 
 
 @override_settings(DEMO_MODE=True, DEMO_AI_CALLS=60)
+@sqlite_only
 def test_one_feature_cant_eat_the_rest():
     from ops import ai
     from ops.demo import limits
@@ -269,6 +277,7 @@ def test_the_daily_cap_rests_the_ai():
 
 
 @override_settings(DEMO_MODE=True, DEMO_AI_CALLS=12)
+@sqlite_only
 def test_no_model_call_past_the_limits_whoever_calls():
     from ops import ai
 
@@ -285,6 +294,53 @@ def test_no_model_call_past_the_limits_whoever_calls():
     ai.set_client(None)
 
 
+@override_settings(DEMO_MODE=True, DEMO_AI_CALLS=20)
+@sqlite_only
+def test_what_the_ai_reads_by_itself_is_not_out_of_the_visitors_answers():
+    """Each reply, grade and inject SimexOS AI reads in the background has a budget of its own:
+    the bar's "AI answers left" goes down only for what the visitor asks for."""
+    from ops import ai
+    from ops.demo import limits
+    _calls(30, "reply")
+    _calls(15, "inject")
+    assert limits.left() == 20 and ai.under_cap("assistant") and ai.under_cap("npc") and ai.under_cap("reply")
+    _calls(limits.BACKGROUND_CALLS, "grade")
+    assert ai.refused("reply") == limits.USED and ai.under_cap("assistant") and limits.left() == 20
+
+
+@override_settings(DEMO_MODE=True, DEMO_AI_CALLS=60)
+@sqlite_only
+def test_the_assistant_answers_several_questions():
+    """A question that looks things up is several model calls (DEMO_TOOL_TURNS): the cap leaves
+    room for at least five of them."""
+    from django.conf import settings as st
+    from ops import ai
+    from ops.demo import limits
+    for group in ("assistant", "chat", "suggest"):
+        assert limits.CAPS[group] >= 5 * st.DEMO_TOOL_TURNS
+    _calls(4 * st.DEMO_TOOL_TURNS, "assistant")
+    assert ai.under_cap("assistant")
+
+
+@override_settings(DEMO_MODE=True)
+@sqlite_only
+def test_a_hand_sent_demo_inject_is_dated_by_the_clock():
+    from datetime import timedelta
+    from ops import simclock
+    from ops.models import Inject, Mail, Message, Team
+    conf.put("sim_enabled", "1"), conf.put("sim_follow", "0")
+    simclock.set_clock(simclock.parse("2031-10-14T15:38"))
+    team = Team.objects.get_or_create(code="a", defaults={"name": "Team A"})[0]
+    inj = Inject.objects.create(mel_id="D1-30", subject="s", scenario_dt="2031-10-14T16:07", status="sent")
+    msg = Message.objects.create(inject=inj, team=team, kind="live", status="sent", from_addr="x@y", text="t", idem_key="k1")
+    m = Mail.objects.create(team=team, inject=inj, message=msg, subject="s")
+    assert abs(m.sim_at - simclock.now()) < timedelta(minutes=1)
+    inj.scenario_dt = "2031-10-14T15:00"  # sent late: its own time, as ever
+    inj.save()
+    late = Mail.objects.create(team=team, inject=inj, message=msg, subject="s")
+    assert late.sim_at == simclock.parse("2031-10-14T15:00")
+
+
 def test_outside_the_demo_only_the_spending_cap_counts():
     from ops import ai
     conf.put("ai_daily_usd", "5")
@@ -295,6 +351,7 @@ def test_outside_the_demo_only_the_spending_cap_counts():
 # --- what a visitor can put in (§8, §10) and the AI personas' rule (§6) --------------------------
 
 @override_settings(DEMO_MODE=True)
+@sqlite_only
 def test_very_long_messages_are_refused(client):
     from ops.tests.test_ops import participant
     pa = participant("a")

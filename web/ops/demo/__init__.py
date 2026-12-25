@@ -63,8 +63,8 @@ def apply(connection=None):
 def use(sid):
     """Run the block in sandbox sid (None: none), then put back what was current."""
     token = current.set(sid)
-    apply()
     try:
+        apply()
         yield
     finally:
         current.reset(token)

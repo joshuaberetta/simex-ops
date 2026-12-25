@@ -4,7 +4,6 @@ organisations, the time (real and scenario), who on the persona desk plays it, i
 and where it came from (an email, the mail by SimexOS AI). Filters, CSV and XLSX export, and a
 version the page polls to refresh itself. Computed from what is kept; nothing stored."""
 
-import csv
 import hashlib
 import io
 from datetime import datetime, timedelta
@@ -12,6 +11,7 @@ from datetime import datetime, timedelta
 from django.db.models import Count, Max, Q
 from django.utils import timezone
 
+from . import sheets  # noqa: E402
 from . import calendar, desk, roleplay, simclock
 from .models import CalendarAttendee, CalendarEvent, DeskConversation, Mail, Team
 
@@ -147,7 +147,7 @@ def table(f):
 
 def csv_bytes(f):
     buf = io.StringIO()
-    csv.writer(buf).writerows(table(f))
+    sheets.writer(buf).writerows(table(f))
     return buf.getvalue().encode("utf-8-sig")
 
 
@@ -157,7 +157,7 @@ def xlsx_bytes(f):
     ws = wb.active
     ws.title = "Meetings"
     for row in table(f):
-        ws.append(row)
+        ws.append(sheets.safe(row))
     for col, width in zip("ABCDEFGHIJKLM", (17, 17, 26, 36, 11, 10, 24, 28, 60, 16, 12, 18, 20)):
         ws.column_dimensions[col].width = width
     ws.freeze_panes = "A2"

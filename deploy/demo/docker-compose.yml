@@ -33,7 +33,7 @@ services:
     # run the rest of gunicorn's flags as a command of their own)
     command: >-
       sh -c "python manage.py demo_init &&
-      exec gunicorn simex.wsgi --bind 0.0.0.0:8080 --workers 3 --worker-class gthread --threads 1
+      exec gunicorn simex.wsgi --bind 0.0.0.0:8080 --logger-class simex.gunicorn_log.Logger --workers 3 --worker-class gthread --threads 1
       --worker-connections 1 --keep-alive 0 --timeout 120 --access-logfile -"
     expose: ["8080"]
 

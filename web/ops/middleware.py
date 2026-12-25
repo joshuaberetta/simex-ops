@@ -186,6 +186,22 @@ class LastSeen:
 
 
 
+class PrivatePages:
+    """Whatever a signed-in person is sent and says nothing itself about caching is theirs alone
+    and checked again each time: not kept by a proxy, nor shown from a shared laptop's cache after
+    sign-out. (The service workers keep their copies through the Cache API, untouched by this.)"""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        resp = self.get_response(request)
+        user = getattr(request, "user", None)
+        if user is not None and user.is_authenticated and not resp.has_header("Cache-Control"):
+            resp["Cache-Control"] = "private, no-cache"
+        return resp
+
+
 class UploadCap:
     """A POST too large to be anything the app takes is answered 413 before its body is read:
     an upload is kept in the container's memory while it arrives, so a video dropped on the
@@ -195,6 +211,7 @@ class UploadCap:
     recording. ExCon's own uploads (imports, a restore, the Library) are not capped here."""
 
     FLOOR = 130 * 1024 * 1024
+    DEMO_FLOOR = 1024 * 1024  # the public demo: every POST over a megabyte is looked at
 
     def __init__(self, get_response):
         self.get_response = get_response
@@ -205,10 +222,14 @@ class UploadCap:
                 size = int(request.META.get("CONTENT_LENGTH") or 0)
             except ValueError:
                 size = 0
-            if size > self.FLOOR:
+            from django.conf import settings as _s
+            if size > (self.DEMO_FLOOR if _s.DEMO_MODE else self.FLOOR):
                 from . import conf
                 from .access import is_excon
-                if size > max(self.FLOOR, 10 * conf.upload_limit()) and not is_excon(request.user):
+                from django.conf import settings
+                # In the public demo ExCon is any visitor: no upload there is beyond the demo's own limit.
+                demo = settings.DEMO_MODE and size > (10 * settings.DEMO_MAX_UPLOAD_MB + 1) * 1024 * 1024
+                if demo or (size > max(self.FLOOR, 10 * conf.upload_limit()) and not is_excon(request.user)):
                     from django.http import HttpResponse
                     msg = "That upload is too large."
                     if request.headers.get("x-requested-with"):

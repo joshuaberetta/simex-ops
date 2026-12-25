@@ -145,7 +145,7 @@
 <div class="card">
   <h3>Backup</h3>
   <p class="small">Everything, including attachments, inboxes and logins, as one JSON file. Download one before and after each exercise day.</p>
-  <a class="btn small" href="/settings/backup/">Download backup</a>
+  <form method="post" action="/settings/backup/" class="inline">{% csrf_token %}<button class="btn small">Download backup</button></form>
   <form method="post" action="/settings/restore/" enctype="multipart/form-data" class="form" style="margin-top:12px">{% csrf_token %}
     <label>Restore: a backup of this app replaces everything, including logins; a backup from the first email-only app is merged in (settings, senders, roster, injects, rubrics) <input type="file" name="file" accept=".json"></label>
     <label>Type <b>RESTORE</b> <input name="confirm" autocomplete="off"></label>

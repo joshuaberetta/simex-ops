@@ -97,10 +97,13 @@ def discover():
     return len(new)
 
 
+MAX_ATTEMPTS = 4  # a file still queued after this many starts never finished one: left alone
+
+
 def pending(now=None):
     now = now or timezone.now()
     base = DocumentAnalysis.objects.select_related("team", "person", "inject", "response")
-    queued = list(base.filter(status="queued").order_by("sent_at", "id"))
+    queued = list(base.filter(status="queued", attempts__lt=MAX_ATTEMPTS).order_by("sent_at", "id"))
     if not conf.flag("ai_auto"):
         return queued
     retry = ai._retryable(base.filter(kind__in=ai._kinds()), now).order_by("sent_at", "id")
@@ -276,6 +279,8 @@ def _content(d, doc, data, r, inj):
 def analyse(d):
     """Read one file; stores and returns its DocumentAnalysis."""
     d.attempts += 1
+    # Counted before the file is read: one that kills the worker isn't read again tick after tick.
+    DocumentAnalysis.objects.filter(pk=d.pk).update(attempts=d.attempts)
     f = d.file()
     data = f.content() if f is not None else None
     if data is None:
