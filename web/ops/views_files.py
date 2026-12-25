@@ -75,7 +75,11 @@ def excon_files(request):
     if fmt == "csv":
         return _csv(found, "excon", "files")
     if fmt == "zip":
-        resp = StreamingHttpResponse(fx.zip_stream(found), content_type="application/zip")
+        from django.conf import settings
+        if settings.DEMO_MODE:  # built at once: a stream would run after the visitor's sandbox is put away
+            resp = HttpResponse(b"".join(fx.zip_stream(found)), content_type="application/zip")
+        else:
+            resp = StreamingHttpResponse(fx.zip_stream(found), content_type="application/zip")
         resp["Content-Disposition"] = 'attachment; filename="files.zip"'
         return resp
     return render(request, "ops/files.html", {**ctx, "tab": "inboxes",

@@ -74,6 +74,9 @@ def on_post(post):
     if RUN_INLINE:
         transaction.on_commit(lambda: answer(post.pk, mate.pk))
         return
+    from django.core.cache import caches
+    if not caches["shared"].add(f"mate:{post.room_id}", 1, 12):
+        return  # one answer under way per room: a burst of posts doesn't start a thread each
     from .. import threads
     transaction.on_commit(lambda: threads.start(_later, post.pk, mate.pk, name=f"mate-{post.pk}"))
 

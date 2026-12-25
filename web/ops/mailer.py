@@ -173,6 +173,14 @@ _mailer = None
 _demo = None
 
 
+class _DemoMailer(LogMailer):
+    """The demo's: nothing is sent, and nothing kept either (every sandbox's "emails", attachments
+    included, would otherwise pile up in the process's memory for as long as it runs)."""
+
+    def send(self, payload, idem_key):
+        return f"log-{uuid.uuid4().hex[:12]}"
+
+
 def get():
     """The mailer. In the public demo (DEMO_MODE) always one that only records, whatever is
     configured or set: nothing leaves the box (ops/demo/guard.py)."""
@@ -180,7 +188,7 @@ def get():
     if config.DEMO_MODE:
         global _demo
         if _demo is None:
-            _demo = LogMailer()
+            _demo = _DemoMailer()
         return _demo
     if _mailer is None:
         _mailer = (ResendMailer(config.RESEND_API_KEY, config.RESEND_MIN_INTERVAL)

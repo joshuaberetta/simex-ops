@@ -256,7 +256,7 @@ def _operator(request):
         _, _, given = base64.b64decode(auth[6:]).decode().partition(":")
     except Exception:
         return False
-    return secrets.compare_digest(given, pw)
+    return secrets.compare_digest(given.encode(), pw.encode())
 
 
 @demo_only
@@ -283,6 +283,8 @@ def admin(request):
                 sandbox.drop(r["id"])
         elif act == "rebuild":
             from .. import threads
+            for r in registry.sandboxes("ready"):  # copies of the old build: their clock would be its, not the new one's
+                sandbox.drop(r["id"])
             registry.forget_template(sandbox.version())
             threads.start(sandbox.build_template, close_db=True)
         return redirect("/demo/admin/")

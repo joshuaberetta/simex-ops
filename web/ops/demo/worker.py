@@ -27,9 +27,9 @@ AI_IDLE_SECONDS = 3  # AI personas' answers fall due within seconds in the demo:
 
 
 def main_ticks():
-    from .. import calendar, delivery, desk, file_text, messenger_desk, roleplay
+    from .. import calendar, delivery, desk, messenger_desk, roleplay
     return (("delivery", delivery.tick), ("roleplay", roleplay.tick), ("desk", desk.tick),
-            ("messenger", messenger_desk.tick), ("calendar", calendar.tick), ("file text", file_text.tick))
+            ("messenger", messenger_desk.tick), ("calendar", calendar.tick))
 
 
 def active():
@@ -64,9 +64,12 @@ def ai_tick(start=0):
         return 0
     ids = ids[start % len(ids):] + ids[:start % len(ids)]
     busy = 0
-    for sid in ids:
+    from .. import file_text
+    for sid in ids:  # the personas' answers first, for everyone: a visitor is waiting for those
         busy += run_in(sid, "AI personas", npc.tick)
+    for sid in ids:
         busy += run_in(sid, "SimexOS AI", ai.tick)
+        run_in(sid, "file text", file_text.tick)  # here, not with delivery: one slow file holds nobody's injects
     return busy
 
 

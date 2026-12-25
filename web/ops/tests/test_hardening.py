@@ -97,3 +97,46 @@ def test_markdown_links_never_run_script():
     from ops.templatetags.ops import md
     out = md("[x](javascript:alert(1)) [y](https://ok.example) [z](/help/)")
     assert "javascript:" not in out and 'href="https://ok.example"' in out and 'href="/help/"' in out
+
+
+# --- the public demo -------------------------------------------------------------------------------
+
+def test_the_demo_mailer_keeps_nothing(settings):
+    from ops import mailer
+    settings.DEMO_MODE = True
+    mailer._demo = None
+    m = mailer.get()
+    m.send({"to": ["a@b.example"], "attachments": [{"content": "x" * 1000}]}, "k1")
+    assert m.sent == []
+    mailer._demo = None
+
+
+def test_demo_model_calls_in_flight_count_towards_the_cap(db, settings):
+    import threading
+    from ops import ai
+    settings.DEMO_MODE, settings.DEMO_AI_CALLS = True, 2
+    go, started, refused = threading.Event(), [], []
+
+    @ai._demo_guarded
+    def slow():
+        started.append(1)
+        go.wait(5)
+
+    ai._flight.clear()
+    ai._flight["-"] = 2  # two calls of this sandbox already on their way
+    try:
+        slow()
+    except ai.AiError as e:
+        refused.append(str(e))
+    assert refused and not started
+    ai._flight.clear()
+    go.set()
+    slow()
+    assert started and not ai._flight
+
+
+@sqlite_only  # on Postgres a visitor without a sandbox is sent to /demo/ first
+def test_demo_refuses_an_oversized_upload_even_from_excon(excon, settings):
+    settings.DEMO_MODE, settings.DEMO_MAX_UPLOAD_MB = True, 2
+    r = excon.post("/settings/", data=b"x", content_type="application/octet-stream", CONTENT_LENGTH=str(30 * 1024 * 1024))
+    assert r.status_code == 413

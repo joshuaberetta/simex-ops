@@ -176,6 +176,44 @@ def _demo_stop(purpose):
             raise AiError(why)
 
 
+# The demo: an AiCall row is written only when a call returns, so calls started together would
+# all pass the count. Those in flight are counted too (per sandbox), and the whole process makes
+# only a few at once: each holds a thread and a database connection of the demo's small server.
+DEMO_AT_ONCE = 6
+_flight_lock = threading.Lock()
+_flight = {}  # sandbox id -> calls in flight
+_held = threading.local()
+
+
+def _demo_guarded(fn):
+    import functools
+
+    @functools.wraps(fn)
+    def inner(*a, **kw):
+        if not settings.DEMO_MODE or getattr(_held, "on", False):
+            return fn(*a, **kw)
+        from . import demo
+        from .demo import limits
+        sid = demo.current.get() or "-"
+        with _flight_lock:
+            mine, everyone = _flight.get(sid, 0), sum(_flight.values())
+            if everyone >= DEMO_AT_ONCE or limits.used() + mine >= settings.DEMO_AI_CALLS:
+                raise AiError("SimexOS AI is busy right now. Try again in a moment." if everyone >= DEMO_AT_ONCE
+                              else limits.USED)
+            _flight[sid] = mine + 1
+        _held.on = True
+        try:
+            return fn(*a, **kw)
+        finally:
+            _held.on = False
+            with _flight_lock:
+                _flight[sid] = max(0, _flight.get(sid, 1) - 1)
+                if not _flight[sid]:
+                    _flight.pop(sid, None)
+    return inner
+
+
+@_demo_guarded
 def call(purpose, ref, kind, system, content, schema, effort, max_tokens):
     """One structured-output request. Returns the parsed JSON object; raises AiError."""
     global _no_fallbacks
@@ -232,6 +270,7 @@ def call(purpose, ref, kind, system, content, schema, effort, max_tokens):
         raise AiError("The model's answer was not valid JSON.") from e
 
 
+@_demo_guarded
 def tool_create(params, purpose, ref):
     """One request of a tool loop (Suggest a reply), logged as an AiCall. Returns (response,
     model used); raises AiError."""
@@ -268,6 +307,7 @@ def tool_create(params, purpose, ref):
     return r, used
 
 
+@_demo_guarded
 def tool_stream(params, purpose, ref, on_text=None):
     """tool_create, with the answer's text handed to on_text(delta) as it is written (the
     Assistant). A client without streaming (the tests' fakes) gets one create(). Returns

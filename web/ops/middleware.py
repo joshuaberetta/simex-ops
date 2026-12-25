@@ -211,6 +211,7 @@ class UploadCap:
     recording. ExCon's own uploads (imports, a restore, the Library) are not capped here."""
 
     FLOOR = 130 * 1024 * 1024
+    DEMO_FLOOR = 1024 * 1024  # the public demo: every POST over a megabyte is looked at
 
     def __init__(self, get_response):
         self.get_response = get_response
@@ -221,10 +222,14 @@ class UploadCap:
                 size = int(request.META.get("CONTENT_LENGTH") or 0)
             except ValueError:
                 size = 0
-            if size > self.FLOOR:
+            from django.conf import settings as _s
+            if size > (self.DEMO_FLOOR if _s.DEMO_MODE else self.FLOOR):
                 from . import conf
                 from .access import is_excon
-                if size > max(self.FLOOR, 10 * conf.upload_limit()) and not is_excon(request.user):
+                from django.conf import settings
+                # In the public demo ExCon is any visitor: no upload there is beyond the demo's own limit.
+                demo = settings.DEMO_MODE and size > (10 * settings.DEMO_MAX_UPLOAD_MB + 1) * 1024 * 1024
+                if demo or (size > max(self.FLOOR, 10 * conf.upload_limit()) and not is_excon(request.user)):
                     from django.http import HttpResponse
                     msg = "That upload is too large."
                     if request.headers.get("x-requested-with"):
