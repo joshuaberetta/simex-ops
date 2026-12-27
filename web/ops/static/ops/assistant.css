@@ -73,6 +73,7 @@ body.as { height: 100dvh; display: flex; flex-direction: column; overflow: hidde
 .as-acts { display: flex; gap: 4px; margin-top: 2px; }
 .as-acts button { border: 0; background: none; color: var(--muted); font: inherit; font-size: 12.5px; padding: 4px 8px; border-radius: 6px; cursor: pointer; }
 .as-acts button:hover { background: #f0f1f4; color: var(--ink); }
+.as-acts button[aria-pressed="true"] { background: #e8eefc; color: #0b57d0; font-weight: 600; }
 .as-err { color: #b3261e; font-size: 14px; }
 .as-sources { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }
 .as-chip { display: inline-flex; align-items: center; gap: 5px; max-width: 280px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px;

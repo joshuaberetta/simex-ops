@@ -41,7 +41,7 @@ from django.utils import timezone
 
 from . import ai, answered, conf, file_text, kb, simclock, website, threads
 from .access import leader_of, participant_of
-from .models import (AiCall, AssistantChat, AssistantFile, AssistantTurn, DriveFile, DriveVersion, KbDocument, Mail,
+from .models import (AiCall, AssistantChat, AssistantFile, AssistantTurn, DriveFile, DriveVersion, KbDocument, Mail, MailAction,
                      MailAttachment, Person, Site, Team, WebPage)
 
 log = logging.getLogger("simex.ai")
@@ -883,13 +883,24 @@ def when(person, real, sim):
     return out
 
 
-def turn_json(t, viewer=None):
+def turn_json(t, viewer=None, ratings=None):
     """viewer: the person looking (None: ExCon)."""
     return {"id": t.id, "question": t.question, "status": t.status, "answer": t.answer,
             "html": render_md(t.answer), "documents": [dict(d, html=render_md(d["body"])) for d in t.documents or []],
             "sources": t.sources or [], "trace": t.trace or [], "error": t.error or "", "saved": t.saved or [],
             "files": [{"id": f.id, "name": f.filename, "size": f.size, "kind": f.kind} for f in t.files.all()],
-            "at": when(viewer, t.created_at, t.sim_at), "chat": t.chat_id}
+            "at": when(viewer, t.created_at, t.sim_at), "chat": t.chat_id,
+            "rating": (ratings if ratings is not None else ratings_of(t.chat.person_id, [t.id])).get(t.id, 0)}
+
+
+def ratings_of(person_id, turn_ids=None):
+    """{turn id: 1 | -1}: how this person rated answers (their latest `asst_rate` MailAction each;
+    ops/assistant_use.py), of these turns or all."""
+    out = {}
+    for d in MailAction.objects.filter(action="asst_rate", person_id=person_id).order_by("id").values_list("detail", flat=True):
+        if turn_ids is None or d.get("turn") in turn_ids:
+            out[d.get("turn")] = d.get("value", 0)
+    return out
 
 
 def chat_json(c, viewer=None, turns=True):
@@ -897,7 +908,8 @@ def chat_json(c, viewer=None, turns=True):
     sim = c.last_sim if hasattr(c, "last_sim") else c.turns.aggregate(m=Max("sim_at"))["m"]
     out = {"id": c.id, "title": c.title or "New chat", "at": when(viewer, c.updated_at, sim)}
     if turns:
-        out["turns"] = [turn_json(t, viewer) for t in c.turns.prefetch_related("files")]
+        marks = ratings_of(c.person_id)
+        out["turns"] = [turn_json(t, viewer, marks) for t in c.turns.prefetch_related("files")]
     return out
 
 
@@ -991,8 +1003,9 @@ def report_figures(team, responses=()):
 
 
 def clear():
-    """Start afresh: every chat and its files."""
+    """Start afresh: every chat and its files, and what people did with the answers."""
     AssistantChat.objects.all().delete()
+    MailAction.objects.filter(action__startswith="asst_").delete()
 
 
 def _file_rows(ctx, flt):

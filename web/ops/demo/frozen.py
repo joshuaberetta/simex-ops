@@ -250,7 +250,34 @@ def load(path=PATH):
             n += model._base_manager.filter(pk=r.pop("id")).update(**r)
     _reset_sequences()
     _current_reviews()
+    _example_use()
     return n
+
+
+def _example_use():
+    """What the story's people did with the Assistant's answers (ops/assistant_use.py), so ExCon's
+    "How it is used" isn't empty: made here, after the fingerprint, from the frozen chats."""
+    from ..models import AssistantTurn, MailAction
+    if MailAction.objects.filter(action__startswith="asst_").exists():
+        return
+    turns = AssistantTurn.objects.filter(status="done").select_related("chat__person", "chat__team").order_by("id")
+    for i, t in enumerate(turns):
+        p, at = t.chat.person, (t.finished_at or t.created_at) + timedelta(minutes=1)
+        web = next((x for x in t.sources or [] if x.get("url")), None)
+        todo = []
+        if web and i % 2 == 0:
+            todo.append(("source", {"url": web["url"], "title": web.get("title", ""), "where": "chip"}))
+        if i % 3 != 1:
+            todo.append(("copy", {"what": "answer", "doc": ""}))
+        if t.documents and i % 2 == 0:
+            todo.append(("download", {"doc": t.documents[0]["id"], "format": "docx"}))
+        if i % 3 == 0:
+            todo.append(("rate", {"value": 1}))
+        elif i % 5 == 4:
+            todo.append(("rate", {"value": -1}))
+        for k, (kind, detail) in enumerate(todo):
+            MailAction.objects.create(team=t.chat.team, owner=p, person=p, action="asst_" + kind,
+                                      detail=dict(detail, turn=t.id), at=at + timedelta(seconds=20 * k))
 
 
 def _reset_sequences():

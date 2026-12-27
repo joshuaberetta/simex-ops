@@ -203,6 +203,7 @@ urlpatterns = [
     path("assistant/chat/<int:cid>/delete/", asv.delete),
     path("assistant/turn/<int:tid>/", asv.turn),
     path("assistant/turn/<int:tid>/stop/", asv.stop),
+    path("assistant/turn/<int:tid>/event/", asv.event),
     path("assistant/turn/<int:tid>/doc/<str:did>/", asv.document),
     path("assistant/turn/<int:tid>/doc/<str:did>/drive/", asv.to_drive),
     path("assistant/file/<int:fid>/", asv.file_get),

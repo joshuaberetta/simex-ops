@@ -90,12 +90,14 @@
     }
     if (t.sources.length) {
       h += `<div class="as-sources">${t.sources.map((s) => s.url
-        ? `<a class="as-chip" href="${esc(s.url)}" target="_blank" rel="noopener"><b>web</b>${esc(s.title)}</a>`
+        ? `<a class="as-chip" data-src href="${esc(s.url)}" target="_blank" rel="noopener"><b>web</b>${esc(s.title)}</a>`
         : `<span class="as-chip"><b>${esc({ upload: "file", drive: "drive", doc: "library", mail: "mail", mailfile: "file" }[s.kind] || "")}</b>${esc(s.title)}</span>`).join("")}</div>`;
     }
     if (t.status === "failed") h += `<p class="as-err">${esc(t.error || "Something went wrong.")} </p>`;
     if (t.status === "stopped") h += `<p class="as-muted as-err" style="color:#646b75">Stopped.</p>`;
-    if (t.status !== "running" && t.answer) h += `<div class="as-acts"><button type="button" data-copy>Copy</button></div>`;
+    if (t.status !== "running" && t.answer) h += `<div class="as-acts"><button type="button" data-copy>Copy</button>` +
+      `<button type="button" data-rate="1" aria-pressed="${t.rating > 0}" title="This answer helped">Helpful</button>` +
+      `<button type="button" data-rate="-1" aria-pressed="${t.rating < 0}" title="This answer was wrong or no use">Not helpful</button></div>`;
     return h;
   }
   function summary(trace) {  // "Searched the web twice, read 2 sources and wrote a document"
@@ -211,6 +213,23 @@
   $("[data-compose]").addEventListener("submit", (e) => { e.preventDefault(); ask(); });
   stopBtn.addEventListener("click", async () => { if (running) { try { await post(`/assistant/turn/${running}/stop/`); } catch (e) { snack(e.message); } } });
 
+  // What the person does with an answer (opens a source, copies, rates), for ExCon's figures: told to
+  // the server without waiting, and never in the way of the click.
+  function tell(tid, kind, data) {
+    if (!tid) return;
+    const fd = new FormData();
+    fd.append("kind", kind);
+    for (const k in data || {}) fd.append(k, data[k]);
+    fetch(`/assistant/turn/${tid}/event/`, { method: "POST", body: fd, headers: H(), credentials: "same-origin", keepalive: true }).catch(() => null);
+  }
+  const opened = (e) => {  // a source chip or a link in the answer's text (a middle click too)
+    const a = e.target.closest && e.target.closest("[data-turn] a[href^='http']");
+    if (!a || a.closest(".as-doc-head")) return;
+    tell(a.closest("[data-turn]").dataset.turn, "source", { url: a.href, title: (a.textContent || "").replace(/^web/, "").trim().slice(0, 200), where: a.matches("[data-src]") ? "chip" : "text" });
+  };
+  root.addEventListener("click", opened, true);
+  root.addEventListener("auxclick", (e) => { if (e.button === 1) opened(e); }, true);
+
   // --- clicks ---
   root.addEventListener("click", async (e) => {
     const a = e.target.closest("[data-chat]");
@@ -223,9 +242,17 @@
     if (e.target.closest("[data-menu]")) { $("[data-side]").classList.add("open"); $("[data-scrim]").hidden = false; return; }
     if (e.target.closest("[data-scrim]")) { closeSide(); return; }
     const turnEl = e.target.closest("[data-turn]");
-    if (e.target.closest("[data-copy]") && turnEl) { copy(turnEl.querySelector(".as-md")); return; }
+    if (e.target.closest("[data-copy]") && turnEl) { copy(turnEl.querySelector(".as-md")); tell(turnEl.dataset.turn, "copy", { what: "answer" }); return; }
+    const rate = e.target.closest("[data-rate]");
+    if (rate && turnEl) {
+      const on = rate.getAttribute("aria-pressed") === "true";
+      turnEl.querySelectorAll("[data-rate]").forEach((b) => b.setAttribute("aria-pressed", "false"));
+      rate.setAttribute("aria-pressed", String(!on));
+      tell(turnEl.dataset.turn, "rate", { value: on ? 0 : rate.dataset.rate });
+      return;
+    }
     const docEl = e.target.closest("[data-doc]");
-    if (docEl && e.target.closest("[data-copy-doc]")) { copy(docEl.querySelector(".as-doc-body")); return; }
+    if (docEl && e.target.closest("[data-copy-doc]")) { copy(docEl.querySelector(".as-doc-body")); if (turnEl) tell(turnEl.dataset.turn, "copy", { what: "doc", doc: docEl.dataset.doc }); return; }
     if (docEl && e.target.closest("[data-expand]")) { docEl.classList.toggle("open"); e.target.textContent = docEl.classList.contains("open") ? "Show less" : "Show all"; return; }
     const dr = e.target.closest("[data-drive]");
     if (dr && docEl && turnEl) {

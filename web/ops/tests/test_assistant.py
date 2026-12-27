@@ -331,3 +331,70 @@ def test_reports_files_and_activity(excon, on):
     # People & logins → activity
     page = excon.get(f"/people/{w.pa.person.id}/activity/").content.decode()
     assert "Asked the Assistant “Bridge?”" in page and "1 web search" in page
+
+
+# --- how it is used: what people do with the answers (ops/assistant_use.py) ---------------------------
+
+def test_what_people_do_with_an_answer_is_recorded_and_shown_to_excon(excon, on):
+    from ops import assistant_use
+    from ops.models import MailAction, Response
+    w = world(excon)
+    answer = ("The Zorba bridge is closed to all traffic until further notice, so plan the convoy by the northern "
+              "road and tell the Ministry today. [Zorba bridge closed](http://testserver/web/gov/news/bridge/)")
+    ai.set_client(Fake([[("search_web", {"query": "Zorba"})], answer]))
+    r = w.pa.post("/assistant/ask/", {"question": "Bridge?"}, headers=FETCH).json()
+    tid, cid = r["turn"]["id"], r["chat"]["id"]
+    assert r["turn"]["rating"] == 0
+    ev = f"/assistant/turn/{tid}/event/"
+    # nothing done yet: an answer with a link, not opened
+    u = assistant_use.figures()
+    assert u["total"]["linked"] == 1 and u["total"]["opened"] == 0 and u["since"] is None
+    assert w.pa.post(ev, {"kind": "copy", "what": "answer"}, headers=FETCH).json()["ok"]
+    assert w.pa.post(ev, {"kind": "copy", "what": "answer"}, headers=FETCH).json()["ok"]  # a double click: one event
+    assert MailAction.objects.filter(action="asst_copy").count() == 1
+    u = assistant_use.figures()
+    assert u["total"]["copied"] == 1 and u["total"]["used_unopened"] == 1
+    assert any("without opening one" in s["text"] for s in u["signs"])
+    assert w.pa.post(ev, {"kind": "source", "url": "http://testserver/web/gov/news/bridge/", "title": "Zorba bridge closed"},
+                     headers=FETCH).json()["ok"]
+    assert w.pa.post(ev, {"kind": "rate", "value": "-1"}, headers=FETCH).json()["rating"] == -1
+    assert w.pa.get(f"/assistant/turn/{tid}/", headers=FETCH).json()["turn"]["rating"] == -1
+    assert w.pa.post(ev, {"kind": "nonsense"}, headers=FETCH).status_code == 400
+    # a message to a persona soon after, in the Assistant's words
+    Response.objects.create(team=w.ta, person=w.pa.person, subject="Convoy", persona="ministry", text=(
+        "Dear Minister, the Zorba bridge is closed to all traffic until further notice, so plan the convoy by the "
+        "northern road and tell the Ministry today. Regards, Jane"))
+    u = assistant_use.figures(w.ta)
+    t = u["total"]
+    assert (t["opened"], t["used_unopened"], t["down"], t["up"], t["mostly"], t["sent"]) == (1, 0, 1, 0, 1, 1)
+    assert u["messages"][0]["share"] >= 50 and u["since"] is not None
+    texts = " ".join(s["text"] for s in u["signs"])
+    assert "mostly the Assistant's wording" in texts and "not helpful" in texts
+    # ExCon's pages; another team's figures are empty
+    page = excon.get("/assistants/").content.decode()
+    assert "How it is used" in page and "Signs to look at" in page and "mostly the Assistant" in page
+    assert assistant_use.figures(w.tb)["total"]["questions"] == 0
+    chat = excon.get(f"/assistants/c/{cid}/").content.decode()
+    assert "What they did with it" in chat and "rated it not helpful" in chat and "Zorba bridge closed" in chat
+    # only its own person records on a turn; nobody else reads the figures
+    pb = participant("b", "Bob")
+    assert pb.post(ev, {"kind": "copy"}, headers=FETCH).status_code == 404
+    assert w.pa.get("/assistants/").status_code in (302, 403, 404)
+    reset.start_afresh()
+    assert not MailAction.objects.filter(action__startswith="asst_").exists()
+
+
+def test_a_download_is_recorded_and_overlap_needs_enough_words(excon, on):
+    from ops import assistant_use
+    from ops.models import MailAction
+    w = world(excon)
+    ai.set_client(Fake([[("write_document", {"title": "Sitrep 1", "content": "# Sitrep\n\nAll calm."})], "Done."]))
+    r = w.pa.post("/assistant/ask/", {"question": "Write the first situation report for the team, please."}, headers=FETCH).json()
+    t = r["turn"]
+    assert w.pa.get(f"/assistant/turn/{t['id']}/doc/{t['documents'][0]['id']}/?format=md").status_code == 200
+    e = MailAction.objects.get(action__startswith="asst_")
+    assert e.action == "asst_download" and e.detail["format"] == "md" and e.detail["turn"] == t["id"]
+    assert assistant_use.figures()["total"]["downloads"] == 1
+    assert assistant_use.overlap("Too short to say.", ["Too short to say."]) is None
+    own = "We will send two assessment teams to the coast at dawn and report back to the cluster lead by noon tomorrow."
+    assert assistant_use.overlap(own, ["The bridge is closed until further notice."]) == 0

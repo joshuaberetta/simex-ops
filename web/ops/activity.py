@@ -129,7 +129,7 @@ def timeline(person, limit=500, group=""):
                           "detail": " · ".join(x for x in (device(e.user_agent), "SimexOS Mail" if e.host == "mail" else "", e.ip) if x),
                           "warn": e.kind == "failed", "ua": e.user_agent})
     if group in ("", "mail"):
-        acts = list(MailAction.objects.filter(person=person).exclude(action__startswith="web_").order_by("-at")[:limit])
+        acts = list(MailAction.objects.filter(person=person).exclude(action__startswith="web_").exclude(action__startswith="asst_").order_by("-at")[:limit])
         threads = {t for a in acts for t in (a.threads or [])[:20]}
         subjects = dict(Mail.objects.filter(thread__in=threads).exclude(subject="").values_list("thread", "subject")) if threads else {}
         for a in acts:
@@ -173,6 +173,12 @@ def timeline(person, limit=500, group=""):
                                                            f"{d['results']} results" if "results" in d else "") if x)})
     if group in ("", "assistant"):  # questions to the Assistant (ops/assistant.py), ExCon's to read
         from .models import AssistantTurn
+        said = {"asst_source": "Opened a source of an answer of the Assistant", "asst_copy": "Copied an answer of the Assistant",
+                "asst_download": "Downloaded a document the Assistant drafted", "asst_rate": "Rated an answer of the Assistant"}
+        for a in MailAction.objects.filter(person=person, action__startswith="asst_").order_by("-at")[:limit]:
+            d = a.detail or {}
+            detail = d.get("title") or ({1: "helpful", -1: "not helpful", 0: "rating taken back"}.get(d.get("value"), "") if a.action == "asst_rate" else "")
+            items.append({"at": a.at, "group": "assistant", "text": said.get(a.action, a.action), "detail": detail})
         for t in AssistantTurn.objects.filter(chat__person=person).select_related("chat").order_by("-id")[:limit]:
             q = " ".join(t.question.split())
             docs = len(t.documents or [])
