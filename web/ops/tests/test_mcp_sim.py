@@ -438,3 +438,59 @@ def test_a_reply_made_with_the_assistant_says_so_instead_of_an_estimate(excon):
     pa.post("/inbox/send/", {"to": "p:donotreply", "subject": "Re: News", "in_reply_to": got.id,
                              "body": "Thank you. Our own team will check the bridge on foot this afternoon and report back to you by radio before dark."})
     assert assistant_use.for_response(Response.objects.latest("id")) is None
+
+
+def test_messages_carry_files_shown_in_the_preview(excon):
+    import base64
+
+    from ops.models import Attachment, MailAttachment, Post, PostAttachment, Sender
+    thread, a = waiting(excon)
+    inj = Inject.objects.get(mel_id="3-13")
+    doc = Attachment.objects.create(inject=inj, filename="Map.pdf", content_type="application/pdf", size=8, data=b"%PDF-map")
+    d = desk_client()
+    c, key = Client(), mcp.new_token(d.person.user, "d", SIM)[0]
+    files = [{"inject": "3-13", "name": "map.pdf"}, {"name": "roads.txt", "text": "Coast road: closed."},
+             {"name": "list.csv", "data_base64": base64.b64encode(b"a,b\n1,2\n").decode()}]
+    pre, err = tool(c, key, "reply_as_persona", thread=thread, text="See the map.", files=files)
+    assert not err and [f["name"] for f in pre["preview"]["files"]] == ["Map.pdf", "roads.txt", "list.csv"]
+    assert pre["preview"]["files"][0]["from"] == "inject 3-13" and pre["preview"]["files"][2]["type"] == "text/csv"
+    # The files given at the confirmation must be the ones previewed.
+    out, err = tool(c, key, "confirm", code=pre["confirm_code"])
+    assert not err, out
+    got = Mail.objects.filter(team=a, owner=None, folder="inbox").latest("id")
+    names = {f.filename: f for f in MailAttachment.objects.filter(mail=got)}
+    assert set(names) == {"Map.pdf", "roads.txt", "list.csv"}
+    assert names["roads.txt"].content() == b"Coast road: closed." and names["Map.pdf"].content() == b"%PDF-map"
+    # Refused: too many, bad base64, a document of an inject not sent yet (for the desk), a wrong name.
+    assert tool(c, key, "reply_as_persona", thread=thread, text="x", files=[{"name": "a.txt", "text": "a"}] * 6)[1]
+    assert tool(c, key, "reply_as_persona", thread=thread, text="x", files=[{"name": "a.bin", "data_base64": "***"}])[1]
+    assert tool(c, key, "reply_as_persona", thread=thread, text="x", files=[{"inject": "3-13", "name": "nope.pdf"}])[1]
+    draft = Inject.objects.exclude(pk=inj.pk).first()
+    Attachment.objects.create(inject=draft, filename="Later.pdf", size=3, data=b"%PD")
+    out, err = tool(c, key, "write_as_persona", persona="cnn", teams=["Team A"], subject="s", text="t",
+                    files=[{"inject": draft.mel_id}])
+    assert err and "not been sent" in out["error"]
+    # A new persona message with a file; a follow-up only with its inject's own documents.
+    pre, _ = tool(c, key, "write_as_persona", persona="cnn", teams=["Team A"], subject="Note", text="Attached.",
+                  files=[{"name": "note.md", "text": "# Note"}])
+    tool(c, key, "confirm", code=pre["confirm_code"])
+    assert MailAttachment.objects.filter(mail__team=a, mail__subject="Note", filename="note.md").exists()
+    admin = admin_key()
+    out, err = tool(c, admin, "send_followup", serial="3-13", text="With the map.", teams=["Team A"], files=[{"name": "x.txt", "text": "x"}])
+    assert err and "own inject" in out["error"]
+    pre, err = tool(c, admin, "send_followup", serial="3-13", text="With the map.", teams=["Team A"], files=[{"inject": "3-13"}])
+    assert not err and pre["preview"]["files"][0]["name"] == "Map.pdf"
+    out, err = tool(c, admin, "confirm", code=pre["confirm_code"])
+    assert not err and Message.objects.filter(kind="followup").latest("id").attachment_ids == [doc.id]
+    # In a chat.
+    conf.put("chat_enabled", "1")
+    Sender.objects.create(local_part="mayor", display_name="The Mayor")
+    F = {"headers": {"x-requested-with": "fetch"}}
+    pa = participant("a", "Jane")
+    rid = pa.post("/chat/new/", {"keys": ["p:mayor"]}, **F).json()["id"]
+    pa.post(f"/chat/r/{rid}/send/", {"body": "A map please"}, **F)
+    pre, err = tool(c, key, "post_in_chat", chat=rid, text="Here.", files=[{"inject": "3-13"}, {"name": "n.txt", "text": "n"}])
+    assert not err and len(pre["preview"]["files"]) == 2
+    tool(c, key, "confirm", code=pre["confirm_code"])
+    post = Post.objects.filter(room_id=rid, persona="mayor").get()
+    assert sorted(PostAttachment.objects.filter(post=post).values_list("filename", flat=True)) == ["Map.pdf", "n.txt"]
