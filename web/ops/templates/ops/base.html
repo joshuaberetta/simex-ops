@@ -57,7 +57,7 @@
   {% if status_counts.overdue %}<a class="pill overdue" href="/injects/?status=overdue">{{ status_counts.overdue }} overdue</a>{% endif %}
   {% if failed_count %}<a class="pill failed" href="/injects/?status=failed">{{ failed_count }} failed</a>{% endif %}
   <span class="right sb-actions">
-  <button type="button" class="btn small" data-alerts title="Sound and desktop notifications for new replies">🔔 Alerts</button>
+  <button type="button" class="btn small" data-alerts title="Sound and desktop notifications for new replies">Alerts</button>
   {% if not demo_mode %}<form method="post" action="/settings/pause/" class="inline">{% csrf_token %}
     <input type="hidden" name="back" value="{{ request.path }}">
     {% if cfg.paused == '1' %}<input type="hidden" name="paused" value="0"><button class="btn small">Resume sending</button>
