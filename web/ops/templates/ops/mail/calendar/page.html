@@ -4,6 +4,7 @@
 {% block appname %}SimexOS Calendar{% endblock %}
 {% block brand %}<a class="gm-logo app-logo" href="{{ base }}/calendar/" aria-label="SimexOS Calendar">{% include "ops/mail/_app_icon.html" with icon="calendar" %}<span>SimexOS <b>Calendar</b></span></a>{% endblock %}
 {% block search %}{% endblock %}
+{% block boxname %}{% endblock %}
 {% block side %}<nav class="gm-side cal-side" data-cal-side>
   {% if not cal.readonly %}<button class="gm-compose-btn" type="button" data-cal-create>{% icon "add" 24 %}<span>Create</span></button>
   {% else %}<div class="gm-ro-note">{% icon "eye" 20 %}<span>{% if v.leader_mode %}{{ team.name }}'s calendar, read-only.{% elif v.member_box and v.readonly %}{{ v.owner.name }}'s calendar, read-only.{% else %}Read-only: you can see these calendars but not change them.{% endif %}</span></div>{% endif %}

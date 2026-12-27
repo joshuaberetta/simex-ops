@@ -24,13 +24,15 @@ def tour(t0):
                or Post.objects.filter(created_at__gte=t0, persona__gt="").exists())
     desk = Message.objects.filter(author__role="desk", created_at__gte=t0).exists()
     leader = LoginEvent.objects.filter(username="demo-a-tl", kind="signin", at__gte=t0).exists()
-    excon = ExerciseReport.objects.filter(created_at__gte=t0).exclude(user="seed").exists()  # not the story's own
+    from django.contrib.auth import get_user_model
+    excon = (get_user_model().objects.filter(username="demo-excon", last_login__gte=t0).exists()  # looked around as ExCon
+             or ExerciseReport.objects.filter(created_at__gte=t0).exclude(user="seed").exists())  # not the story's own
     assistant = AssistantTurn.objects.filter(created_at__gte=t0).exclude(saved=[]).exists()
     return [("As a team member: reply to the newest message from a persona.", member),
             ("Wait for the persona's answer, or chat with a persona in Messenger.", persona),
             ("As the persona desk: answer a team yourself, as a persona.", desk),
             ("As the team leader: read the team's inbox with SimexOS AI's reading.", leader),
-            ("As ExCon: open the Network, the Dashboard, and compile the reports.", excon),
+            ("As ExCon: open the Network, the Dashboard and the reports.", excon),
             ("Ask the Assistant for a situation report and save it to the Drive.", assistant)]
 
 

@@ -90,8 +90,9 @@ def dashboard_data(kind, team=None):
                    if None not in (a.clarity, a.completeness, a.actionability)]
         sentiment = [(r.received_at, r.ai.sentiment, r.ai) for r in mine if r.ai and r.ai.sentiment is not None]
         n_deliv = len(delivered.get(t.id, set()) | delivered.get(None, set()))
-        n_read = len(read.get(t.id, set()) | read.get(None, set()))
         n_replied = len({r.inject_id for r in mine if r.inject_id})
+        # An inject the team answered was read, however it was opened (an email client records no read).
+        n_read = len(read.get(t.id, set()) | read.get(None, set()) | {r.inject_id for r in mine if r.inject_id})
         funnel = [("Delivered", n_deliv), ("Read", n_read), ("Answered", n_replied)] + (
             [] if team else [("Graded", graded.get(t.id, 0))])
         top = max(n_deliv, 1)

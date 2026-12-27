@@ -1163,11 +1163,13 @@ def poll_info(v, now=None):
 
 def upcoming(v, n=3, now=None):
     """The viewer's next n events (the mail side bar's Upcoming): on their clock (members: the
-    scenario's, never a real date)."""
+    scenario's, never a real date). Whoever sees both clocks (leaders, the desk, ExCon) gets the
+    scenario's time too, as the teams see it, with the real one in `real`."""
     if v.peer:
         return []
     now = now or timezone.now()
-    clk = clock(v)
+    both = shows_both(v)
+    clk = "sim" if both else clock(v)
     today = shown(now, clk)[:10]
     tomorrow = (datetime.strptime(today, "%Y-%m-%d") + timedelta(days=1)).strftime("%Y-%m-%d")
     qs, _ = _next_rows(v, now)
@@ -1181,8 +1183,9 @@ def upcoming(v, n=3, now=None):
         d = datetime.strptime(s, FMT)
         day = "Today" if s[:10] == today else "Tomorrow" if s[:10] == tomorrow else f"{d:%a} {d.day} {d:%b}"
         out.append({"title": ev.title, "when": day if ev.all_day else f"{day} {s[11:16]}",
+                    "real": f"{timezone.localtime(ev.starts_at):%a %-d %b %H:%M} real time" if both else "",
                     "now": ev.starts_at <= now, "pending": row.role != "organiser" and row.response == "needs_action",
-                    "url": f"{v.base}/calendar/?view=day&date={s[:10]}"})
+                    "url": f"{v.base}/calendar/?view=day&date={shown(ev.starts_at, clock(v))[:10]}"})
         if len(out) >= n:
             break
     return out

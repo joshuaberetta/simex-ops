@@ -76,7 +76,7 @@
     {% for i in g.items %}
       <tr class="st-{{ i.status }}{% if i.flags %} flagged{% endif %}">
         <td><input type="checkbox" name="ids" value="{{ i.id }}"></td>
-        <td class="nowrap">{% if i.send_at %}{{ i.send_at|date:"H:i" }}{% else %}—{% endif %}</td>
+        <td class="nowrap">{% if i.send_at %}{{ i.send_at|date:"H:i" }}{% else %}—{% endif %}{% if i.sent_at and i.sent_at|date:"YmdHi" != i.send_at|date:"YmdHi" %}<div class="muted small">sent {{ i.sent_at|date:"H:i" }}</div>{% endif %}</td>
         <td class="nowrap"><a href="/injects/{{ i.id }}/">{{ i.mel_id }}</a></td>
         <td><a href="/injects/{{ i.id }}/">{{ i.subject|default:"(no subject)" }}</a>
             {% if i.scenario_dt %}<div class="muted small">scenario {{ i.scenario_dt }}</div>{% endif %}

@@ -49,7 +49,7 @@
 <form method="post" action="/injects/{{ inj.id }}/" class="card form">{% csrf_token %}
   <div class="row">
     <label>Inject id <input name="mel_id" value="{{ inj.mel_id }}" required></label>
-    <label>Send at (Africa/Nairobi) <input type="datetime-local" name="send_at" value="{{ send_at_input }}"></label>
+    <label>Send at (Africa/Nairobi) <input type="datetime-local" name="send_at" value="{{ send_at_input }}">{% if inj.sent_at %} <span class="muted small">Sent {{ inj.sent_at|date:"D j M, H:i" }}</span>{% endif %}</label>
     <label>Scenario time <input name="scenario_dt" value="{{ inj.scenario_dt|default:'' }}" placeholder="2035-05-20T09:00"></label>
   </div>
   <div class="row">

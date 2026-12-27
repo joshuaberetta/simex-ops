@@ -104,6 +104,9 @@ a.brand:hover { text-decoration: none; }
   .sn-toggle { display: block; }
   .sidenav { position: fixed; left: 0; top: 52px; bottom: 0; height: auto; z-index: 45; transform: translateX(-100%); transition: transform .18s ease-out; box-shadow: none; }
   body.sn-open .sidenav { transform: none; box-shadow: 8px 0 24px rgba(16,24,40,.14); }
+  /* a phone: a page's buttons wrap under its title instead of running off the side */
+  .actions { flex-wrap: wrap; margin-left: 0; }
+  .actions form.inline { display: contents; }
 }
 @media print { .sidenav, .sn-toggle { display: none; } body.excon .top { position: static; } }
 @media (prefers-reduced-motion: reduce) { .sidenav { transition: none; } }
@@ -360,6 +363,8 @@ body.nt-pinned .notices { box-shadow: none; animation: none; }
 .toasts { position: fixed; right: 18px; bottom: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 50; width: 360px; max-width: calc(100vw - 36px); }
 .toast { display: block; position: relative; background: #17202c; color: #fff; border-radius: 8px; padding: 10px 34px 10px 14px; font-size: 13px; box-shadow: 0 6px 20px rgba(0,0,0,.25); animation: toast-in .3s ease-out; }
 a.toast:hover { text-decoration: none; background: #1f2b3a; }
+.toast { overflow-wrap: anywhere; }
+.toast > div { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .toast .muted { color: #c9d2de; }
 .toast.reply { border-left: 4px solid #5fa8e8; }
 .toast.flag, .toast.delivery { border-left: 4px solid #fab219; }
