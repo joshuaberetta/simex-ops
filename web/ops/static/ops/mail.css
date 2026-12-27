@@ -24,6 +24,8 @@ button { font: inherit; color: inherit; }
 .gm-icon-btn.disabled { opacity: .38; pointer-events: none; }
 .gm-logo { display: flex; align-items: center; gap: 8px; padding: 0 12px 0 6px; width: 226px; font-size: 22px; color: var(--ink2); }
 .gm-logo b { font-weight: 500; }
+.gm-logo.app-logo { width: auto; min-width: 226px; padding-right: 20px; }
+.gm-logo.app-logo svg { width: 32px; height: 32px; flex: none; }  /* Drive's and Calendar's own name, in Mail's place */
 .gm-search { flex: 0 1 720px; height: 48px; background: #e9eef6; border-radius: 24px; display: flex; align-items: center;
   padding: 0 4px; margin-left: 8px; }
 .gm-search:focus-within { background: #fff; box-shadow: var(--shadow); }
