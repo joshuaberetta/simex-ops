@@ -66,7 +66,7 @@
     [...(b.facts || []), ...(b.hold_back || [])].forEach((f) => { if (f.source && f.title) titles[f.source] = f.title; });
     out.append(el("p", "sg-meta", `Suggested ${s.at}${s.user ? ` for ${s.user}` : ""}${s.prompt ? ` · asked: “${s.prompt}”` : ""}. Read it before you send it.`));
     if (b.warnings && b.warnings.length) out.append(list("Check before sending", b.warnings));
-    if (b.asks) out.append(el("p", "sg-asks", `They ask: ${plain(b.asks)}`));
+    if (b.asks) out.append(el("p", "sg-asks", `What this answer does: ${plain(b.asks)}`));
     const ans = el("div", "sg-answer");
     ans.append(el("pre", "sg-body", b.body || ""));
     const acts = el("div", "sg-acts");

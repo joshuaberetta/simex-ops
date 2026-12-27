@@ -22,7 +22,7 @@
     <td>{{ d.team.name }}{% if d.person %}<div class="muted">{{ d.person.name }}</div>{% endif %}</td>
     <td><a href="/documents/{{ d.id }}/">{{ d.filename }}</a><div class="muted">{{ d.size|kb }}{% if d.inject %} · {{ d.inject.mel_id }}{% endif %}</div></td>
     <td>{% if d.status == 'done' %}{{ d.doc_type }}<div class="muted">{{ d.summary|truncatechars:140 }}</div>{% elif d.status == 'skipped' %}<span class="muted">Not read: {{ d.error }}</span>{% elif d.status == 'failed' %}<span class="err">Failed: {{ d.error|truncatechars:120 }}</span>{% else %}<span class="muted">Queued</span>{% endif %}</td>
-    <td class="nowrap">{% if d.status == 'done' %}<b class="{% if d.ai_written >= 60 %}warn{% endif %}">{{ d.ai_written }}%</b>{% if d.band %}<div class="muted">{{ d.band }}</div>{% endif %}{% endif %}</td>
+    <td class="nowrap">{% if d.asst %}Made with the Assistant{% elif d.status == 'done' %}<b class="{% if d.ai_written >= 60 %}warn{% endif %}">{{ d.ai_written }}%</b>{% if d.band %}<div class="muted">{{ d.band }}</div>{% endif %}{% endif %}</td>
     <td>{% if d.response %}<a href="/replies/{{ d.response_id }}/" class="small">Message</a>{% endif %}</td>
   </tr>{% empty %}<tr><td class="muted" colspan="6">No files from the teams yet.</td></tr>{% endfor %}
 </table>

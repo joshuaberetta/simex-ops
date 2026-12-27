@@ -24,7 +24,7 @@
     <dl class="hdrs">
       <dt>Type</dt><dd>{{ d.doc_type|default:'—' }}</dd>
       {% if d.answers_inject and d.answers_inject != 'unknown' %}<dt>Answers the inject</dt><dd>{{ d.answers_inject }}</dd>{% endif %}
-      <dt>AI-written</dt><dd><b class="{% if d.ai_written >= 60 %}warn{% endif %}">{{ d.ai_written }}%</b>{% if d.band %} · {{ d.band }}{% endif %}{% if d.ai_signals %}<div>{{ d.ai_signals }}</div>{% endif %}</dd>
+      <dt>AI-written</dt><dd>{% if d.asst %}<b>Made with the Assistant</b><div class="muted">The team wrote it with SimexOS's own Assistant, so no estimate is shown.</div>{% else %}<b class="{% if d.ai_written >= 60 %}warn{% endif %}">{{ d.ai_written }}%</b>{% if d.band %} · {{ d.band }}{% endif %}{% if d.ai_signals %}<div>{{ d.ai_signals }}</div>{% endif %}{% endif %}</dd>
       {% if d.language and d.language|lower != 'english' %}<dt>Language</dt><dd>{{ d.language }}</dd>{% endif %}
     </dl>
     {% if d.passages %}<h3>Passages that read most like AI</h3>

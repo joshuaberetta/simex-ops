@@ -23,7 +23,7 @@
 <p class="small muted">Each team's status on each learning activity, computed from what the app keeps: <b>prompted</b> once a prompting inject reached it, <b>in progress</b> once it answered one or put a product for it on its Drive, <b>output delivered</b> with a product for each output (or an answer, when the activity names no output), <b>assessed</b> with a grade on one of its injects or mentors' feedback. A status ExCon set by hand is marked ✎. <span class="lc late">Red</span>: due, and not delivered. An objective's cell is its least advanced activity.</p>
 {% if not b.acts %}<div class="card"><p>No learning activities yet. {% if is_excon %}Add them in <a href="/learning/setup/">Setup</a>, one by one or from a spreadsheet.{% endif %}</p></div>
 {% elif view == 'objectives' %}
-<div class="card"><table class="grid learning">
+<div class="card"><table class="list learning">
   <thead><tr><th>Objective</th>{% for t in b.teams %}<th><a href="/learning/team/{{ t.id }}/" title="{{ t.name }}'s learning record">{{ t.name }}</a></th>{% endfor %}</tr></thead>
   <tbody>
   {% for r in b.objectives %}
@@ -36,7 +36,7 @@
   </tbody>
 </table></div>
 {% else %}
-<div class="card"><table class="grid learning">
+<div class="card"><table class="list learning">
   <thead><tr><th>Activity</th><th>Area</th><th>Due</th>{% for t in b.teams %}<th>{{ t.name }}</th>{% endfor %}</tr></thead>
   <tbody>{% for x in b.rows %}{% with a=x.a %}<tr class="la-row">
     <td><a href="/learning/a/{{ a.id }}/">{{ a.code }} · {{ a.title }}</a>{% if a.outputs %}<div class="small muted">{{ a.outputs|join:" · " }}</div>{% endif %}</td>
@@ -47,6 +47,6 @@
 </table></div>
 {% endif %}
 {% if by_area %}<div class="card"><h3>By thematic area</h3>
-  <table class="grid"><thead><tr><th>Area</th><th>Activities</th><th>Delivered or assessed</th><th>Late</th><th>Mentors' mean rating</th></tr></thead>
+  <table class="list"><thead><tr><th>Area</th><th>Activities</th><th>Delivered or assessed</th><th>Late</th><th>Mentors' mean rating</th></tr></thead>
   <tbody>{% for r in by_area %}<tr><td>{{ r.area }}</td><td>{{ r.activities }}</td><td>{{ r.delivered }} of {{ r.cells }}</td><td>{% if r.late %}<b class="err-text">{{ r.late }}</b>{% else %}0{% endif %}</td><td>{% if r.rating %}{{ r.rating }}/4{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
 {% endblock %}

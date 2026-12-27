@@ -97,7 +97,7 @@
     <td>{% if r.team %}{{ r.team.name }}{% else %}<span class="warn">unknown team</span>{% endif %}<div class="muted small">{% if r.person %}{{ r.person.name }}{% else %}{{ r.from_name|default:r.from_addr }}{% endif %}</div></td>
     <td class="small">{{ r.persona|default:'' }}</td>
     <td class="small">{% if c.inject %}<a href="/injects/{{ c.inject.id }}/">{{ c.inject.mel_id }}</a>{% if c.guess %} <span class="warn">guess</span>{% endif %}{% else %}<span class="warn">unmatched</span>{% endif %}</td>
-    <td><a href="/replies/{{ r.id }}/">{{ c.first.subject|default:'(no subject)' }}</a> <span class="muted small">{{ c.n }} from team{% if c.answers %} · {{ c.answers }} answered{% endif %}</span>{% if c.files %} <span class="muted">📎</span>{% endif %}{% if c.error %} <span class="err small">fetch failed</span>{% endif %}
+    <td><a href="/replies/{{ r.id }}/">{{ c.first.subject|default:'(no subject)' }}</a> <span class="muted small">{{ c.n }} from team{% if c.answers %} · {{ c.answers }} answered{% endif %}</span>{% if c.files %} <span class="muted">{% icon "attach" 14 %}</span>{% endif %}{% if c.error %} <span class="err small">fetch failed</span>{% endif %}
       <div class="muted small">{{ c.preview|snippet:120 }}</div></td>
     <td class="small">{{ r.channel }}</td>
     <td>{% if c.ignored %}<span class="status cancelled">ignored</span>{% elif c.waiting %}<span class="status pending">awaiting answer</span>{% else %}<span class="status sent">answered</span>{% endif %}</td></tr>
@@ -112,7 +112,7 @@
     <td>{% if r.person %}{{ r.person.name }}{% else %}{{ r.from_name|default:r.from_addr }}{% endif %}<div class="muted small">{% if r.team %}{{ r.team.name }}{% else %}unknown team{% endif %}</div></td>
     <td class="small">{{ r.persona|default:'' }}</td>
     <td class="small">{% if r.inject %}<a href="/injects/{{ r.inject.id }}/">{{ r.inject.mel_id }}</a>{% if r.match == 'guess' %} <span class="warn">guess</span>{% endif %}{% else %}<span class="warn">unmatched</span>{% endif %}</td>
-    <td><a href="/replies/{{ r.id }}/">{{ r.subject|default:'(no subject)' }}</a>{% if r.attachments.all or r.mail.files.all %} <span class="muted">📎</span>{% endif %}{% if r.error %} <span class="err small">fetch failed</span>{% endif %}</td>
+    <td><a href="/replies/{{ r.id }}/">{{ r.subject|default:'(no subject)' }}</a>{% if r.attachments.all or r.mail.files.all %} <span class="muted">{% icon "attach" 14 %}</span>{% endif %}{% if r.error %} <span class="err small">fetch failed</span>{% endif %}</td>
     <td class="small">{{ r.channel }}</td>
     <td><span class="status {{ r.status|status_class }}">{{ r.status }}</span></td></tr>
   {% empty %}<tr><td colspan="7" class="muted">No replies yet.</td></tr>{% endfor %}

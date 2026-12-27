@@ -177,12 +177,13 @@ def body_xml(md, title=""):
            'w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>'
 
 
-def build(md, title=""):
-    """The .docx file's bytes."""
+def build(md, title="", creator="SimexOS Assistant"):
+    """The .docx file's bytes. creator is what the file's properties name as its author: the
+    Assistant's own documents keep the default (assistant_use.made_document reads it)."""
     core = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties '
             'xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" '
             'xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>' + escape(CONTROL.sub(" ", title or "")) + '</dc:title>'
-            '<dc:creator>SimexOS Assistant</dc:creator></cp:coreProperties>')
+            '<dc:creator>' + escape(CONTROL.sub(" ", creator or "")) + '</dc:creator></cp:coreProperties>')
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("[Content_Types].xml", CONTENT_TYPES)

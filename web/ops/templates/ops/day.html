@@ -12,7 +12,7 @@
 <div class="card">
   <h3>The day by team</h3>
   <p class="small muted">Within the day's hours. Computed now from the exercise's records.</p>
-  <table class="grid">
+  <table class="list">
     <thead><tr><th>Team</th><th title="Injects delivered to the team">Injects</th><th title="What the team wrote to the personas">To personas</th><th title="Answers and follow-ups from the personas">Answers</th><th title="Median minutes from a team's message to the persona's answer">Median wait</th><th title="Mail between members of the team">Internal mail</th><th>Meetings</th><th title="Files uploaded to the Drive (new files and versions)">Drive uploads</th><th>Products</th><th>Chat posts</th><th title="Members who signed in that day, of the team's members">Signed in</th></tr></thead>
     <tbody>{% for t in figures.teams %}<tr>
       <td><b>{{ t.team }}</b></td><td title="{{ t.inject_ids|join:', ' }}">{{ t.injects }}</td><td>{{ t.messages_to_personas }}</td><td>{{ t.persona_answers }}</td>

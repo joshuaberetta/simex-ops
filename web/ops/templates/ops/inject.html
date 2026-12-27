@@ -6,7 +6,7 @@
   <h1><a href="/injects/" class="muted">Injects</a> / {{ inj.mel_id }} <span class="status {{ st }}">{{ st }}</span></h1>
   <div class="actions">
     {% if st == 'draft' or st == 'overdue' or st == 'cancelled' or st == 'failed' %}
-    <form method="post" action="/injects/{{ inj.id }}/status/" class="inline">{% csrf_token %}<button class="btn" name="action" value="schedule">Schedule</button></form>{% endif %}
+    <form method="post" action="/injects/{{ inj.id }}/status/" class="inline" data-saves-first>{% csrf_token %}<button class="btn" name="action" value="schedule">Schedule</button></form>{% endif %}
     {% if st == 'scheduled' or st == 'overdue' %}
     <form method="post" action="/injects/{{ inj.id }}/status/" class="inline">{% csrf_token %}<button class="btn" name="action" value="unschedule">Back to draft</button></form>{% endif %}
     {% if st == 'draft' or st == 'scheduled' or st == 'overdue' %}
@@ -46,7 +46,7 @@
 
 <div class="cols">
 <section class="col-main">
-<form method="post" action="/injects/{{ inj.id }}/" class="card form">{% csrf_token %}
+<form method="post" action="/injects/{{ inj.id }}/" class="card form" data-keep>{% csrf_token %}
   <div class="row">
     <label>Inject id <input name="mel_id" value="{{ inj.mel_id }}" required></label>
     <label>Send at (Africa/Nairobi) <input type="datetime-local" name="send_at" value="{{ send_at_input }}">{% if inj.sent_at %} <span class="muted small">Sent {{ inj.sent_at|date:"D j M, H:i" }}</span>{% endif %}</label>
@@ -99,7 +99,7 @@
   <button class="btn primary" {% if st == 'sending' %}disabled{% endif %}>Save</button>
 </form>
 
-<form method="post" action="/injects/{{ inj.id }}/rubric/" class="card form" id="rubric">{% csrf_token %}
+<form method="post" action="/injects/{{ inj.id }}/rubric/" class="card form" id="rubric" data-keep>{% csrf_token %}
   <h3>Replies &amp; rubric <span class="muted">ExCon only</span></h3>
   <div class="row">
     <label class="chk"><input type="checkbox" name="expects_reply" value="1" {% if inj.expects_reply %}checked{% endif %}> teams are expected to reply</label>
@@ -169,7 +169,7 @@
 <section class="col-side">
 <div class="card">
   <h3>Test</h3>
-  <form method="post" action="/injects/{{ inj.id }}/test/" class="form">{% csrf_token %}
+  <form method="post" action="/injects/{{ inj.id }}/test/" class="form" data-saves-first>{% csrf_token %}
     {% if inj.effective_channel == 'email' %}
     <label>Send a copy to <input type="email" name="address" value="{{ cfg.test_address }}" required></label>
     {% endif %}
@@ -194,7 +194,7 @@
 <div class="card live-card">
   <h3>Send live now</h3>
   {% if cfg.live_armed != '1' %}<p class="muted small">Live sending is disarmed (Settings).</p>{% endif %}
-  <form method="post" action="/injects/{{ inj.id }}/send/" class="form">{% csrf_token %}
+  <form method="post" action="/injects/{{ inj.id }}/send/" class="form" data-saves-first>{% csrf_token %}
     {% if st == 'partial' or st == 'failed' %}<label class="chk"><input type="checkbox" name="retry" value="1" checked> only retry the failed deliveries</label>{% endif %}
     <label>Type <b>{{ inj.mel_id }}</b> to confirm <input name="confirm" autocomplete="off"></label>
     <button class="btn danger" {% if cfg.live_armed != '1' or st == 'sending' %}disabled{% endif %}>Send to participants</button>

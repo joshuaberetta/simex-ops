@@ -287,5 +287,44 @@ if (sideNav) {
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") show(false); });
   const here = sideNav.querySelector("a.on");
-  if (here && here.getBoundingClientRect().bottom > sideNav.getBoundingClientRect().bottom) here.scrollIntoView({ block: "center" });
+  // The menu's own scroll only: scrollIntoView would move the page as well and cut its top.
+  if (here) {
+    const box = sideNav.getBoundingClientRect(), at = here.getBoundingClientRect();
+    if (at.bottom > box.bottom || at.top < box.top) sideNav.scrollTop += at.top - box.top - box.height / 2 + at.height / 2;
+  }
 }
+
+// Text typed into a form marked data-keep isn't lost by another button on the page: a form marked
+// data-saves-first (Schedule, Send, Send test) saves it first and then acts on what was saved; any
+// other form asks; leaving the page asks too.
+(() => {
+  const keep = [...document.querySelectorAll("form[data-keep]")];
+  if (!keep.length) return;
+  const dirty = new Set();
+  let leaving = false;
+  keep.forEach((f) => ["input", "change"].forEach((ev) => f.addEventListener(ev, () => dirty.add(f))));
+  document.addEventListener("submit", (e) => {
+    const f = e.target;
+    if (e.defaultPrevented) return;
+    const others = [...dirty].filter((x) => x !== f);
+    if (!others.length) { leaving = true; return; }
+    if (f.hasAttribute("data-saves-first")) {
+      e.preventDefault();
+      const by = e.submitter;
+      Promise.all(others.map((o) => fetch(o.action, { method: "POST", body: new FormData(o), credentials: "same-origin",
+                                                      headers: { "X-Requested-With": "fetch" } })
+        .then(async (r) => { if (r.status === 409) throw new Error(await r.text()); if (!r.ok) throw new Error(""); })))
+        .then(() => {
+          dirty.clear(); leaving = true;
+          if (by && by.name) { const h = document.createElement("input"); h.type = "hidden"; h.name = by.name; h.value = by.value; f.append(h); }
+          f.submit();
+        })
+        .catch((err) => alert((err && err.message ? err.message + "\n\n" : "")
+          + "Your changes couldn't be saved, so nothing was sent or scheduled. What you typed is still here."));
+      return;
+    }
+    if (!confirm("You have changes on this page that aren't saved. Go on without saving them?")) { e.preventDefault(); return; }
+    leaving = true;
+  });
+  window.addEventListener("beforeunload", (e) => { if (dirty.size && !leaving) { e.preventDefault(); e.returnValue = ""; } });
+})();

@@ -1,4 +1,4 @@
-{% extends "ops/base.html" %}
+{% extends "ops/base.html" %}{% load ops %}
 {% block title %}Injects · SimexOS{% endblock %}
 {% block body %}
 <div class="bar">
@@ -27,7 +27,7 @@
     <a class="btn" href="/import/">Import / update</a>
     <a class="btn" href="/library/" title="The participants' documents, for suggested replies">Library</a>
     <a class="btn" href="/websites/" title="The scenario websites: government portals, news, reports and data sites">Websites</a>
-    <form method="post" action="/injects/new/" class="inline">{% csrf_token %}<button class="btn">New inject</button></form>
+    <form method="post" action="/injects/new/" class="inline">{% csrf_token %}<button class="btn primary">New inject</button></form>
   </div>
 </div>
 
@@ -79,7 +79,7 @@
         <td class="nowrap">{% if i.send_at %}{{ i.send_at|date:"H:i" }}{% else %}—{% endif %}{% if i.sent_at and i.sent_at|date:"YmdHi" != i.send_at|date:"YmdHi" %}<div class="muted small">sent {{ i.sent_at|date:"H:i" }}</div>{% endif %}</td>
         <td class="nowrap"><a href="/injects/{{ i.id }}/">{{ i.mel_id }}</a></td>
         <td><a href="/injects/{{ i.id }}/">{{ i.subject|default:"(no subject)" }}</a>
-            {% if i.scenario_dt %}<div class="muted small">scenario {{ i.scenario_dt }}</div>{% endif %}
+            {% if i.scenario_dt %}<div class="muted small">scenario {{ i.scenario_dt|scenario }}</div>{% endif %}
             {% if i.flags %}<div class="flags">{% for level, label, detail in i.flags %}<span class="flag {{ level }}" title="{{ detail }}">{{ label }}</span>{% endfor %}</div>{% endif %}</td>
         <td class="small">{{ i.from_display }}<div class="muted">{{ i.sender_local|default:"—" }}@</div></td>
         <td class="small">{% if i.delivery == 'custom' %}{{ i.delivery_label }}{% else %}{% if i.team_names %}<b>{{ i.team_names|join:", " }}</b>{% elif i.team_ids %}<b class="err">deleted teams</b>{% else %}All teams{% endif %}<div class="muted">{{ i.delivery_label }}</div>{% endif %}{% if i.to_leaders %} <span class="muted">+ team leaders</span>{% endif %}{% if i.also_email and i.effective_channel == 'inapp' %} <span class="pill" title="Also emailed to personal addresses">+ email</span>{% endif %}</td>

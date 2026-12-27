@@ -39,7 +39,7 @@
       <div class="small muted">{{ s.play.method }}{% if s.play.optional %} · optional{% endif %}</div></td>
     <td class="nowrap">{% for t in s.team_list %}<span class="pill">{{ t.name }}</span> {% empty %}<span class="muted small">all teams</span>{% endfor %}</td>
     <td>{% if s.play.role %}<div class="small">{{ s.play.role }}</div>{% endif %}
-      {% for p in s.players %}<span class="rp-who" title="{% if p.alerts %}Alerts on{% else %}No alerts on any device{% endif %}{% if p.seen %} · opened their schedule {{ p.seen|date:'D H:i' }}{% endif %}">{{ p.name }}{% if p.alerts %} 🔔{% endif %}</span>{% if not forloop.last %}, {% endif %}{% empty %}<span class="warn small">nobody assigned{% if s.play.players_text %} ({{ s.play.players_text }}){% endif %}</span>{% endfor %}</td>
+      {% for p in s.players %}<span class="rp-who" title="{% if p.alerts %}Alerts on{% else %}No alerts on any device{% endif %}{% if p.seen %} · opened their schedule {{ p.seen|date:'D H:i' }}{% endif %}">{{ p.name }}{% if p.alerts %} {% icon "bell" 12 %}{% endif %}</span>{% if not forloop.last %}, {% endif %}{% empty %}<span class="warn small">nobody assigned{% if s.play.players_text %} ({{ s.play.players_text }}){% endif %}</span>{% endfor %}</td>
     <td class="small">{{ s.play.location|default:"—" }}</td>
     <td class="nowrap">
       <form method="post" action="/roleplay/slot/{{ s.id }}/status/" class="inline rp-status">{% csrf_token %}<input type="hidden" name="back" value="{{ request.get_full_path }}#slot-{{ s.id }}">

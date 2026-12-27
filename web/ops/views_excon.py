@@ -187,6 +187,11 @@ def inject_page(request, iid):
     if request.method == "POST":
         return _inject_save(request, inj)
     drafts, warnings = rnd.build(inj, conf.get_all())
+    # A save that was refused gives back what was typed (shown, not saved), once.
+    typed = request.session.pop("inject_typed", None)
+    if typed and typed.get("id") == inj.id:
+        for f, val in typed["values"].items():
+            setattr(inj, f, val)
     atts = list(inj.attachments.all())
     names, senders = [a.filename for a in atts], {x.local_part: x for x in Sender.objects.all()}
     review = InjectReview.objects.filter(inject=inj).first()
@@ -214,11 +219,20 @@ def inject_page(request, iid):
 
 def _inject_save(request, inj):
     P = request.POST
+    # app.js saves this form before Schedule, Send test or Send: a refusal is its answer, as text.
+    quiet = request.headers.get("x-requested-with") == "fetch"
+
+    def refused(err, warn=False):
+        if quiet:
+            return HttpResponse(err, status=409, content_type="text/plain; charset=utf-8")
+        request.session["inject_typed"] = {"id": inj.id, "values": {
+            f: (P.get(f) or "")[:200_000] for f in (*inject_ops.TEXT_FIELDS, "body", "footer") if f in P}}
+        (messages.warning if warn else messages.error)(request, err + " What you typed is still in the form: it is not saved yet.")
+        return redirect(f"/injects/{inj.id}/")
     try:
         send_at = from_local_input(P.get("send_at"))
     except ValueError:
-        messages.error(request, "Send time not understood.")
-        return redirect(f"/injects/{inj.id}/")
+        return refused("Send time not understood.")
     values = {f: P.get(f) for f in ("mel_id", "sender_local", *inject_ops.TEXT_FIELDS, "footer", "body", "delivery",
                                     "channel", "footer_mode")}
     values.update(send_at=send_at, to_leaders=P.get("to_leaders") == "1", also_email=P.get("also_email") == "1",
@@ -227,9 +241,10 @@ def _inject_save(request, inj):
         del values["mel_id"]
     err = inject_ops.update(inj, values, _u(request))
     if err:
-        (messages.warning if inj.status == "sending" else messages.error)(request, err)
-    else:
-        messages.success(request, "Saved.")
+        return refused(err, warn=inj.status == "sending")
+    if quiet:
+        return HttpResponse(status=204)
+    messages.success(request, "Saved.")
     return redirect(f"/injects/{inj.id}/")
 
 
@@ -254,7 +269,15 @@ def inject_send(request, iid):
     if not err and inj.effective_channel == "inapp":
         delivery.process_live(inj.id)  # in-app is instant: deliver now rather than on the next tick
         inj.refresh_from_db()
-        messages.success(request, f"Delivered: {inj.status}.")
+        sent = Message.objects.filter(inject=inj, kind="live", status="sent", idem_key__startswith=f"live-{inj.id}-a{inj.attempt}-")
+        teams = sorted({m.team.name for m in sent.select_related("team") if m.team_id})
+        to = (", ".join(teams[:-1]) + " and " + teams[-1]) if len(teams) > 1 else (teams[0] if teams else "")
+        at = timezone.localtime().strftime("%H:%M")
+        if inj.status == "sent" and to:
+            messages.success(request, f"Sent to {to} at {at}: it is in their inbox now.")
+        else:
+            messages.success(request, f"Delivery finished at {at} with status: {inj.get_status_display() if hasattr(inj, 'get_status_display') else inj.status}"
+                                      + (f" (reached {to})." if to else "."))
     elif err:
         messages.error(request, err)
     else:
@@ -1831,7 +1854,9 @@ def rubric_save(request, iid):
 @excon_required
 def help_page(request):
     from . import docs
-    return render(request, "ops/help.html", {"tab": "help", "manual": docs.html("MANUAL.md")})
+    # The public demo shows its own short guide, never the operator manual (server steps, setup).
+    name = "DEMO_HELP.md" if settings.DEMO_MODE else "MANUAL.md"
+    return render(request, "ops/help.html", {"tab": "help", "manual": docs.html(name)})
 
 
 # --- log & settings --------------------------------------------------------------------------------

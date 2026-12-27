@@ -414,9 +414,9 @@ table.list.fig td, table.list.fig th { padding: 5px 8px; }
 .rp-players { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 
 /* Learning (ops/learning.py): each team's status on an activity */
-.grid.learning td { vertical-align: top; }
-.grid.learning .lo-row td { background: #f6f8fb; border-top: 2px solid #e2e6ec; }
-.grid.learning .la-row td:first-child { padding-left: 22px; }
+.list.learning td { vertical-align: top; }
+.list.learning .lo-row td { background: #f6f8fb; border-top: 2px solid #e2e6ec; }
+.list.learning .la-row td:first-child { padding-left: 22px; }
 .lc { display: inline-block; font-size: 12px; line-height: 18px; padding: 1px 8px; border-radius: 4px; white-space: nowrap; background: var(--subtle); color: var(--muted); }
 .lc small { font-size: 11px; opacity: .8; }
 .lc-prompted { background: #e8f0fe; color: #1a4fb4; }
@@ -430,7 +430,7 @@ table.list.fig td, table.list.fig th { padding: 5px 8px; }
 .fb-rate label { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line-strong); border-radius: 4px; padding: 6px 12px; font-weight: 500; cursor: pointer; }
 .fb-rate input { margin: 0; }
 .fb-rate label:has(input:checked) { background: #1a73e8; color: #fff; border-color: #1a73e8; }
-.grid.learning th { text-align: left; }
+.list.learning th { text-align: left; }
 /* Websites: changing a site (website_site.html, website_page.html) */
 form.stack { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; align-items: flex-start; }
 form.stack label { display: flex; flex-direction: column; gap: 4px; width: 100%; }

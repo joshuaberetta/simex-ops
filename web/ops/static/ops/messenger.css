@@ -136,7 +136,7 @@ body.mx-offline .mx-room-net { display: inline; }
 .mx-post.pending .mx-tick { letter-spacing: 0; }
 .mx-sim { color: #8a5a00; }
 .mx-ai { background: #e6defc; color: #3b2a89; border-radius: 4px; padding: 0 4px; }
-.mx-quote { display: block; width: 100%; text-align: left; border: 0; border-left: 4px solid #06cf9c; background: rgba(0,0,0,.05);
+.mx-quote { display: block; width: 100%; text-align: left; border: 1px solid #06cf9c; background: rgba(0,0,0,.05);
   border-radius: 6px; padding: 4px 8px; margin: 2px 0 4px; cursor: pointer; font: inherit; font-size: 13px; color: inherit; }
 .mx-quote b { display: block; color: #06a07a; font-size: 12.5px; }
 .mx-quote span { color: #54656f; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -185,7 +185,7 @@ body.mx-offline .mx-room-net { display: inline; }
 .mx-send:not(.ready) { background: #8fb9ad; }
 .mx-send.ready:hover { background: var(--mx-green-2); }
 .mx-send:active { transform: scale(.94); }
-.mx-replying, .mx-editing { display: flex; align-items: center; gap: 8px; background: #fff; border-left: 4px solid #06cf9c; border-radius: 8px;
+.mx-replying, .mx-editing { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #06cf9c; border-radius: 8px;
   padding: 6px 8px; margin-bottom: 6px; font-size: 13px; }
 .mx-replying > span, .mx-editing > span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #54656f; }
 .mx-replying b { color: #06a07a; }

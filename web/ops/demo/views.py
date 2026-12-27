@@ -141,7 +141,7 @@ def _start(request, row):
             sandbox.drop(row["id"])
         except Exception:  # the worker's housekeeping takes it later; the visitor has their new one
             log.exception("demo sandbox %s: drop at start over failed", row["id"])
-    return _set_cookie(redirect("/demo/roles/"), sid, secret, settings.DEMO_MAX_HOURS)
+    return _set_cookie(redirect("/demo/roles/?m=again" if row else "/demo/roles/"), sid, secret, settings.DEMO_MAX_HOURS)
 
 
 # --- choosing who to be -------------------------------------------------------------------------
@@ -156,7 +156,7 @@ def roles(request):
         return redirect("/demo/")
     groups = [(title, [{"key": k, "label": BY_KEY[k][1], "what": BY_KEY[k][4], "try": BY_KEY[k][5],
                         "name": PEOPLE[k][0], "where": PEOPLE[k][1]} for k in keys]) for title, keys in GROUPS]
-    return render(request, "ops/demo/roles.html", {"groups": groups, "roles": ROLES,
+    return render(request, "ops/demo/roles.html", {"groups": groups, "roles": ROLES, "again": request.GET.get("m") == "again",
                                                    "row": current_row(request) if sandboxes_on() else None})
 
 

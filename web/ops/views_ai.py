@@ -242,9 +242,11 @@ def dashboard_summary(request):
 def documents(request):
     """Every file the teams sent, with Claude's reading of it (ops/ai_docs.py)."""
     kind = "test" if request.GET.get("kind") == "test" else "live"
-    rows = list(DocumentAnalysis.objects.filter(kind=kind).select_related("team", "person", "inject", "response"))
+    rows = list(DocumentAnalysis.objects.filter(kind=kind).select_related("team", "person", "inject", "response", "drive_version"))
+    from . import assistant_use
     for d in rows:
         d.band = ai_docs.band(d.ai_written) if d.status == "done" else ""
+        d.asst = assistant_use.made_document(d)
     team = _int(request.GET.get("team"))
     if team:
         rows = [d for d in rows if d.team_id == team]
@@ -259,6 +261,8 @@ def document_page(request, did):
     f = d.file()
     src = "m" if isinstance(f, MailAttachment) else "r" if f else ""
     d.band = ai_docs.band(d.ai_written) if d.status == "done" else ""
+    from . import assistant_use
+    d.asst = assistant_use.made_document(d, read=True)
     others = (DocumentAnalysis.objects.filter(team=d.team, kind=d.kind, status="done").exclude(pk=d.pk)
               .order_by("-sent_at")[:10])
     return render(request, "ops/document.html", {

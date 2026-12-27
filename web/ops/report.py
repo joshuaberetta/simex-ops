@@ -626,8 +626,12 @@ debrief), so write to them ("your team", "you") as an experienced UNDAC trainer 
 constructive, plain English, no flattery and no padding.
 
 - Numbers: use only the figures in FIGURES, as given. Never count, average or estimate anything yourself.
-- Evidence: name the inject by its id in brackets, e.g. (1-15), for every point, and quote the team's own \
-words briefly where it helps. Never invent what the team wrote or did.
+- Evidence: for every point name the message it rests on by its subject in quotes, as the team saw it (the \
+team never saw the injects' ids, so never write one), and quote the team's own words briefly where it helps. \
+Never invent what the team wrote or did.
+- Plain words only: never write "FIGURES", a field's name, a reply's number such as R5, or shorthand such as \
+p90 (say "nine in ten within 34 minutes"). When something was not recorded, say the record does not show it; \
+never conclude from a missing record that the team did not do it.
 - critical_missed: start from FIGURES.critical_missed (critical injects not answered in time, must-have \
 rubric points scored low); add only what an inject plainly asked of the team that it never provided. Don't \
 guess at ExCon's intentions beyond the inject text and the rubric.
@@ -647,7 +651,9 @@ person. Say plainly when there is too little to tell.
 - learning_objectives: one entry per objective in FIGURES.learning, in its order (none when it is absent): how \
 the team did against it, from its activities' status, products and lateness, the human grades' share \
 (grade_share) and the mentors' ratings and comments (quote a comment briefly; never name a mentor or a member). \
-Where FIGURES.attendance shows missed meetings, say so where it matters. Two to four sentences each.
+Where FIGURES.attendance shows missed meetings, say so where it matters. Two to four sentences each. An \
+activity with in_drive_not_linked has a file of that name in the team's Drive that nobody linked to the activity: \
+say the file is there and not yet linked on the Learning board, never that the work was not started.
 - FIGURES.assistant (when present) is how the team used SimexOS's AI assistant, which ExCon offered them as a real \
 deployment would: how much, by how many members (numbered, never named) and what for (questions_sample). Using it \
 is neither good nor bad in itself: mention it in a sentence where it explains the work (research on the websites, \

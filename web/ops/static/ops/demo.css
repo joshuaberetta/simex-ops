@@ -80,3 +80,6 @@ body:has(.dm-bar) .rp-foot, body:has(.dm-bar) footer.foot { padding-bottom: 46px
 /* the pill sits at the bottom left: ExCon's side menu ends above it, and SimexOS Mail's messages show over it */
 body:has(.dm-bar) .sidenav { padding-bottom: 52px; }
 @media (min-width:761px){ body:has(.dm-bar) .gm-snackbar, body:has(.dm-bar) .gm-toast { bottom: 60px; } }
+
+/* the Demo button sits over the foot of ExCon's menu: leave it room */
+body:has(.dm-bar) .sidenav{padding-bottom:64px}

@@ -16,7 +16,7 @@
   <a href="/inbox/trainer/" class="rp-brand">SimexOS <b>Trainer</b> · {{ team.name }}</a>
   <span class="rp-me">{{ me.name }}</span>
   {% include "ops/mail/_apps.html" %}
-  {% if whatsnew.notes %}<span class="rp-wn" data-wn-bell><button type="button" class="rp-bell" data-wn-toggle title="Notifications: what's new" aria-label="Notifications" aria-expanded="false">✨{% if whatsnew.new %}<span class="wn-dot" data-wn-dot></span>{% endif %}</button>
+  {% if whatsnew.notes %}<span class="rp-wn" data-wn-bell><button type="button" class="rp-bell" data-wn-toggle title="Notifications: what's new" aria-label="Notifications" aria-expanded="false">{% icon "campaign" 18 %}{% if whatsnew.new %}<span class="wn-dot" data-wn-dot></span>{% endif %}</button>
     <div class="rp-wn-panel" data-wn-panel hidden>{% include "ops/_whatsnew.html" with url="/inbox/whatsnew/seen/" toggle="[data-wn-toggle]" %}</div></span>{% endif %}
 </header>
 <nav class="rp-tabs">

@@ -9,7 +9,7 @@
 <div class="cols">
 <section class="col-main">
 <div class="card"><h3>Activities</h3>
-{% if av.board.rows %}<table class="grid learning">
+{% if av.board.rows %}<table class="list learning">
   <thead><tr><th>Activity</th>{% for t in av.board.teams %}<th>{{ t.name }}</th>{% endfor %}</tr></thead>
   <tbody>{% for x in av.board.rows %}<tr><td><a href="/learning/a/{{ x.a.id }}/">{{ x.a.code }} · {{ x.a.title }}</a></td>{% for c in x.cells %}<td>{% include "ops/learning/_cell.html" %}</td>{% endfor %}</tr>{% endfor %}</tbody>
 </table>{% else %}<p class="muted">No activities in this area yet.</p>{% endif %}

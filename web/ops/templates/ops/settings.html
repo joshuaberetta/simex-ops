@@ -4,7 +4,7 @@
 <h1>Settings</h1>
 <div class="cols">
 <section class="col-main">
-<form method="post" action="/settings/" class="card form">{% csrf_token %}<input type="hidden" name="was" value="{{ settings_was }}">
+<form method="post" action="/settings/" data-keep class="card form">{% csrf_token %}<input type="hidden" name="was" value="{{ settings_was }}">
   <h3>Messages</h3>
   <label>Default footer <span class="hint">Added to every inject unless it sets its own or none.</span>
     <textarea name="footer" rows="3">{{ cfg.footer }}</textarea></label>
@@ -47,7 +47,7 @@
     <span class="hint">A scheduled inject found later than this (after an outage, or when its time passed while disarmed) is marked <i>overdue</i> instead of being sent.</span></label>
   <button class="btn primary">Save settings</button>
 </form>
-<form method="post" action="/settings/ai/prompts/" class="card form" id="ai-prompts">{% csrf_token %}
+<form method="post" action="/settings/ai/prompts/" data-keep class="card form" id="ai-prompts">{% csrf_token %}
   <h3>AI instructions</h3>
   <p class="small">What SimexOS AI is told for each kind of reading. The exercise context opens every one of them. Edit the text to change what it
   looks for or how it writes; what it is given and the fields it answers with stay the same. Changes apply to the next reading (use
@@ -68,7 +68,7 @@
   <p class="small">How injects reach the teams. <b>Email (Resend)</b> is the main flow. Switch to <b>SimexOS Mail</b> if email has problems
   (deliverability, quota, venue network blocking mail): every inject not yet sent then goes to the teams' in-app inboxes instead, and they
   read and answer there. Replies to emails already sent keep arriving on the Replies tab.</p>
-  <form method="post" action="/settings/channel/" class="form">{% csrf_token %}
+  <form method="post" action="/settings/channel/" data-keep class="form">{% csrf_token %}
     {% for k, v in CHANNEL_MODES.items %}<label class="chk"><input type="radio" name="mode" value="{{ k }}" {% if k == channel_mode %}checked{% endif %}> {{ v }}</label><br>{% endfor %}
     <label>Type <b>SWITCH</b> to change <input name="confirm" autocomplete="off"></label>
     <button class="btn {% if channel_mode == 'inapp' %}{% else %}danger{% endif %}">Apply</button>
@@ -81,7 +81,7 @@
   of the simulation time at the top. Team members see only the simulation time; team leaders, the persona desk and ExCon see both.
   An inject's delivery is dated at its <b>Scenario time</b> (if it has one); everything else at the clock's time when it arrives.
   Mail keeps the date it got: changing the clock later doesn't re-date it. Email is not affected.</p>
-  <form method="post" action="/settings/sim/" class="form">{% csrf_token %}
+  <form method="post" action="/settings/sim/" data-keep class="form">{% csrf_token %}
     <label class="chk"><input type="checkbox" name="enabled" value="1" {% if cfg.sim_enabled == '1' %}checked{% endif %}> show the simulation time in SimexOS Mail</label>
     <label>The simulation time now <input type="datetime-local" name="sim_time" value="{{ sim_value }}">
       <input type="hidden" name="sim_shown" value="{{ sim_value }}">
@@ -102,7 +102,7 @@
   <p class="small">Provider: <b>{% if ai_provider == 'bedrock' %}Amazon Bedrock ({{ ai_region }}){% else %}Claude API{% endif %}</b> ·
     replies: <code>{{ ai_model_fast }}</code> · rubric &amp; summary: <code>{{ ai_model_deep }}</code></p>
   {% endif %}
-  <form method="post" action="/settings/ai/" class="form">{% csrf_token %}
+  <form method="post" action="/settings/ai/" data-keep class="form">{% csrf_token %}
     <label class="chk"><input type="checkbox" name="ai_enabled" value="1" {% if cfg.ai_enabled == '1' %}checked{% endif %}> AI analysis on</label><br>
     <label class="chk"><input type="checkbox" name="ai_auto" value="1" {% if cfg.ai_auto == '1' %}checked{% endif %}> analyse every reply as it arrives (otherwise only when you click Analyse now)</label><br>
     <label class="chk"><input type="checkbox" name="ai_tests" value="1" {% if cfg.ai_tests == '1' %}checked{% endif %}> include Test team replies</label><br>
@@ -123,14 +123,14 @@
 <div class="card" id="npc">
   <h3>AI personas</h3>
   <p class="small">Personas that answer the teams on their own, in character, after a delay of their own (the <a href="/npcs/">AI personas</a> tab, shown while this is on). Uses AI analysis above (provider, spending cap).</p>
-  <form method="post" action="/settings/npc/" class="form">{% csrf_token %}
+  <form method="post" action="/settings/npc/" data-keep class="form">{% csrf_token %}
     <label class="chk"><input type="checkbox" name="npc_enabled" value="1" {% if cfg.npc_enabled == '1' %}checked{% endif %}> AI personas on</label><br>
     <label class="chk"><input type="radio" name="npc_scope" value="test" {% if cfg.npc_scope != 'all' %}checked{% endif %}> they answer the Test team only</label><br>
     <label class="chk"><input type="radio" name="npc_scope" value="all" {% if cfg.npc_scope == 'all' %}checked{% endif %}> they answer every team</label><br>
     <button class="btn small">Save</button>
   </form>
 </div>
-{% if not demo_mode %}<div class="card {% if cfg.live_armed == '1' %}live-card{% endif %}">
+{% if not demo_mode %}<div id="arm" class="card {% if cfg.live_armed == '1' %}live-card{% endif %}">
   <h3>Live sending</h3>
   {% if cfg.live_armed == '1' %}
   <p><span class="pill live">ARMED</span> Scheduled injects go to participants at their send time.</p>

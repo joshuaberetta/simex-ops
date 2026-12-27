@@ -9,7 +9,7 @@
   {% for p in people %}
   <tr><td><b>{{ p.name }}</b><div class="small muted">{% if p.role == 'tl' %}{{ p.team.name }} leader{% elif p.role == 'desk' %}persona desk{% else %}role player{% endif %}{% if p.personal_email %} · {{ p.personal_email }}{% endif %}{% if not p.active %} · inactive{% endif %}</div></td>
     <td class="small">{% if p.user %}{{ p.user.username }}{% if p.login_shared_at %}<div class="muted">shared {{ p.login_shared_at|date:"D H:i" }}</div>{% else %}<div class="warn">not shared yet</div>{% endif %}{% else %}<span class="warn">no login</span>{% endif %}</td>
-    <td class="small">{% if p.n_subs %}🔔 {{ p.n_subs }} device{{ p.n_subs|pluralize }}{% else %}<span class="muted">none</span>{% endif %}{% if p.seen %}<div class="muted">opened {{ p.seen|date:"D H:i" }}</div>{% endif %}</td>
+    <td class="small">{% if p.n_subs %}{{ p.n_subs }} device{{ p.n_subs|pluralize }}{% else %}<span class="muted">none</span>{% endif %}{% if p.seen %}<div class="muted">opened {{ p.seen|date:"D H:i" }}</div>{% endif %}</td>
     <td>{{ p.n_plays }} <span class="small muted">({{ p.slots|length }} sitting{{ p.slots|length|pluralize }})</span></td>
     <td class="small">{% if p.next %}{{ p.next.start|date:"D H:i" }} · <a href="/roleplay/{{ p.next.play.id }}/">{{ p.next.play.serial }}</a>{% else %}—{% endif %}</td>
     <td class="small nowrap"><a href="/roleplay/?player={{ p.id }}&day=all">board</a> · <a href="/roleplay/print/?player={{ p.id }}" target="_blank" rel="noopener">run sheet</a></td></tr>
