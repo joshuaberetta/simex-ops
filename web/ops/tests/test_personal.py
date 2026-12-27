@@ -187,7 +187,7 @@ def test_leader_labels_mail_from_the_team_account_and_personal_accounts(excon):
     send(pa, base="/inbox", to="p:undac-a-tl", subject="From the team", body="x")
     send(pa, to="p:undac-a-tl", subject="From me", body="y")
     labels = {lb.auto: lb for lb in MailLabel.objects.filter(owner=la.person)}
-    assert labels["team"].name == "Team account" and labels["member"].name == "Personal account"
+    assert labels["team"].name == "From the team inbox" and labels["member"].name == "From a member's own mailbox"
     on = {(tl.label.auto, Mail.objects.filter(owner=la.person, thread=tl.thread).first().subject)
           for tl in ThreadLabel.objects.filter(label__owner=la.person)}
     assert on == {("team", "From the team"), ("member", "From me")}
