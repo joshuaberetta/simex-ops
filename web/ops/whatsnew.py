@@ -23,6 +23,11 @@ ENTRIES = [
              "or a team's message, and answer as a persona; ExCon can also write, schedule and send injects. It does "
              "only what your login allows, and reads you exactly what will go to whom before anything is sent. "
              "ExCon: **Injects → Websites → AI apps**, tick **may also run the exercise**. The manual has the rest."},
+    {"key": "2026-12-excon-look", "date": date(2026, 12, 28), "who": {EXCON},
+     "title": "A plainer look for ExCon's pages",
+     "body": "ExCon's pages now look like the SimexOS website: the same type, a white top bar, flat cards and tables. "
+             "A state is a word or a tag, no longer a coloured edge down the side of a box. Tick boxes with a link in "
+             "their text (Settings) read as one sentence again. Nothing moved: every page and button is where it was."},
     {"key": "2026-12-assistant-use", "date": date(2026, 12, 27), "who": {EXCON},
      "title": "How the teams use the Assistant",
      "body": "**Dashboard → Assistant** has a new part, **How it is used**: whether people open the sources of "

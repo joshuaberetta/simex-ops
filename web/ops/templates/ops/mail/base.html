@@ -221,7 +221,7 @@
     {% if upcoming %}<div class="gm-upcoming" data-upcoming>
       <div class="gm-labels-head"><span class="gm-flabel">Upcoming</span><button type="button" class="gm-icon-btn sm" data-upcoming-toggle title="Show or hide the next events" aria-label="Show or hide the next events" aria-expanded="true">{% icon "drop" 20 %}</button></div>
       <ul class="gm-folders gm-up-list" data-upcoming-list>
-        {% for e in upcoming %}<li><a href="{{ e.url }}" class="gm-up{% if e.pending %} pending{% endif %}" title="{{ e.title }}{% if e.pending %} (not answered yet){% endif %}">{% icon "event" 18 %}<span class="gm-flabel"><b>{{ e.when }}</b> {{ e.title }}</span></a></li>{% endfor %}
+        {% for e in upcoming %}<li><a href="{{ e.url }}" class="gm-up{% if e.pending %} pending{% endif %}" title="{{ e.title }}{% if e.real %} · scenario time; {{ e.real }}{% endif %}{% if e.pending %} (not answered yet){% endif %}">{% icon "event" 18 %}<span class="gm-flabel"><b>{{ e.when }}</b> {{ e.title }}</span></a></li>{% endfor %}
       </ul>
     </div>{% endif %}
     <div class="gm-side-foot">

@@ -55,8 +55,7 @@
         c.npc === "held" || c.npc === "failed" ? `<span class="gm-label gm-st-urgent">AI answer ${esc(c.npc)}</span>` : "",
         c.auto ? `<span class="gm-label gm-ab-auto" title="Given by the default assignments">by default</span>` : ""].join("");
       const here = c.here.length ? `<div class="gm-ab-here">${c.here.map(h => esc(h.name) + (h.replying ? " is replying" : " has it open")).join(", ")}</div>` : "";
-      return `<div class="gm-ab-card s-${esc(c.section)}${selected.has(c.thread) ? " sel" : ""}" data-thread="${esc(c.thread)}" tabindex="0" role="listitem"
-        style="border-left-color:${esc(p ? p.colour : "#c4c7c5")}">
+      return `<div class="gm-ab-card s-${esc(c.section)}${selected.has(c.thread) ? " sel" : ""}" data-thread="${esc(c.thread)}" tabindex="0" role="listitem">
         <div class="gm-ab-chips"><span class="gm-ab-grip" data-grip title="Drag to someone" aria-hidden="true"></span>${chips}</div>
         <a class="gm-ab-subj" href="${esc(c.url)}">${esc(c.subject)}</a>
         <div class="gm-ab-meta">${state(c)} · ${c.count} message${c.count === 1 ? "" : "s"} · ${esc(c.latest)}</div>

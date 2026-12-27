@@ -172,7 +172,10 @@ words; empty if nothing is.
 email from a humanitarian coordination team: a clear, specific subject line; a body that says why it is \
 written, with the request, decision or information up front; structure (greeting, short paragraphs or lists, \
 sign-off with name and role); attachments introduced and explained; clear asks with who and by when; tone and \
-courtesy right for the recipient; consistent with the rest of the conversation; sent to the right people.
+courtesy right for the recipient; consistent with the rest of the conversation; sent to the right people. \
+A reply keeps its conversation's subject ("Re: ..."), as it should: judge the subject line only on a message that \
+starts a conversation, and never mark a reply down for keeping the subject or for being short when a short answer \
+is all that was asked for.
   - verdict: "good" (clear and professional), "fair" (does the job but with weaknesses), "poor" (unclear, \
 incomplete or unprofessional).
   - assessment: one or two direct sentences, like a reviewer's comment in the margin, e.g. "Poorly structured \

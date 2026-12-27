@@ -3,9 +3,9 @@
 .wn-head { display: flex; align-items: center; gap: 6px; padding: 10px 16px 4px; font-size: 13px; color: #0b57d0; }
 .wn-head svg { fill: currentColor; }
 .wn-count { margin-left: auto; font-size: 11px; font-weight: 600; color: #fff; background: #0b57d0; border-radius: 9px; padding: 1px 7px; }
-.wn-note { padding: 8px 16px 10px; font-size: 13px; line-height: 1.45; color: #1f1f1f; border-left: 3px solid transparent; }
+.wn-note { padding: 8px 16px 10px; font-size: 13px; line-height: 1.45; color: #1f1f1f; }
 .wn-note + .wn-note { border-top: 1px solid #eef0f3; }
-.wn-note.new { border-left-color: #0b57d0; background: #eef3fd; }
+.wn-note.new { background: #eef3fd; }
 .wn-title { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .wn-title small { color: #5f6368; white-space: nowrap; }
 .wn-body p { margin: 4px 0 0; }

@@ -102,15 +102,13 @@ p { margin: 0 0 1em; }
 .log { margin: 0; background: var(--tile-bg); border-radius: 16px; padding: 8px 0 12px; }
 .log figcaption { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 16px 24px 12px; color: var(--gray-6); font-size: 14px; }
 .log ol { list-style: none; margin: 0; padding: 0 12px; }
-.log li { display: grid; grid-template-columns: 4.2em 1fr; gap: 14px; padding: 12px 12px 12px 9px; border-left: 3px solid transparent;
-  border-radius: 0 6px 6px 0; border-bottom: 1px solid var(--gray-2); }
+.log li { display: grid; grid-template-columns: 4.2em 1fr; gap: 14px; padding: 12px; border-bottom: 1px solid var(--gray-2); }
 .log li:last-child { border-bottom: 0; }
 .log time { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--gray-6); padding-top: 1px; }
 .log p { margin: 0; line-height: 1.45; }
 .log small { display: block; color: var(--gray-6); font-size: 14px; margin-top: 2px; }
-.log li.flag { border-left-color: var(--red); }
 .log li.flag small { color: var(--red); }
-.log li.now { background: var(--kobo-0); border-left-color: var(--kobo-6); border-bottom-color: transparent; }
+.log li.now { background: var(--kobo-0); border-radius: 6px; border-bottom-color: transparent; }
 .log li.now time { color: var(--kobo-8); }
 @media (prefers-reduced-motion: no-preference) {
   .log li { animation: logline 0.45s ease-out both; }

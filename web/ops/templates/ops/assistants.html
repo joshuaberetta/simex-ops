@@ -36,7 +36,7 @@ table.list td.n, table.list th.n { text-align: right; font-variant-numeric: tabu
   <div class="as-kpi"><b>{{ u.total.files_read }}</b><span>files and documents read</span></div>
   <div class="as-kpi"><b>{{ u.total.documents }}</b><span>documents drafted</span></div>
   <div class="as-kpi"><b>{{ u.total.saved }}</b><span>saved to a Drive</span></div>
-  <div class="as-kpi"><b>${{ u.total.cost|floatformat:2 }}</b><span>cost (estimated)</span></div>
+  <div class="as-kpi"><b>${{ u.total.cost|floatformat:2 }}</b><span>cost since the start (estimated)</span></div>
 </div>
 
 {% if not team %}

@@ -25,8 +25,8 @@ a { color: var(--accent); text-decoration: none; }
 .rp-day { font-size: 15px; margin: 16px 2px 6px; }
 .rp-slot { display: flex; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px;
            padding: 12px; margin-bottom: 8px; scroll-margin-top: 110px; }
-.rp-slot.big { border: 2px solid var(--accent); box-shadow: 0 2px 8px rgba(11,87,208,.12); }
-.rp-slot.rp-ready { border-left: 5px solid var(--ok); }
+.rp-slot.big { border: 2px solid var(--accent); }
+.rp-slot.rp-ready { border-color: var(--ok); }
 .rp-slot.rp-past { opacity: .55; }
 .rp-when { min-width: 58px; display: flex; flex-direction: column; }
 .rp-when b { font-size: 20px; font-variant-numeric: tabular-nums; }
