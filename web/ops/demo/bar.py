@@ -24,7 +24,7 @@ def tour(t0):
                or Post.objects.filter(created_at__gte=t0, persona__gt="").exists())
     desk = Message.objects.filter(author__role="desk", created_at__gte=t0).exists()
     leader = LoginEvent.objects.filter(username="demo-a-tl", kind="signin", at__gte=t0).exists()
-    excon = ExerciseReport.objects.filter(created_at__gte=t0).exists()
+    excon = ExerciseReport.objects.filter(created_at__gte=t0).exclude(user="seed").exists()  # not the story's own
     assistant = AssistantTurn.objects.filter(created_at__gte=t0).exclude(saved=[]).exists()
     return [("As a team member: reply to the newest message from a persona.", member),
             ("Wait for the persona's answer, or chat with a persona in Messenger.", persona),

@@ -1,5 +1,5 @@
 {% if demo_bar %}{% load static %}<link rel="stylesheet" href="{% static 'ops/demo.css' %}">
-<details class="dm-bar" data-demo-bar><summary><b>Demo</b> · made-up exercise{% if demo_bar.minutes_left is not None %} · {{ demo_bar.minutes_left }} min left{% endif %}</summary>
+<details class="dm-bar" data-demo-bar><summary><b>Demo</b><span> · made-up exercise{% if demo_bar.minutes_left is not None %} · {{ demo_bar.minutes_left }} min left{% endif %}</span></summary>
 <div class="dm-panel">
   <form method="post" action="/demo/as/" data-demo-as>{% csrf_token %}
     <label>You are

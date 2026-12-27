@@ -65,6 +65,13 @@
 .dm-bar li.done{color:#188038}
 .dm-bar li.done::marker{content:"✓ "}
 .dm-bar form{display:inline}
+/* a phone: a small tab on the right edge, clear of the message box, Send and Compose at the foot; its panel a sheet */
+@media (max-width:760px){
+  .dm-bar{left:auto;right:0;bottom:30%}
+  .dm-bar>summary{border-radius:999px 0 0 999px;padding:4px 8px 4px 10px;font-size:11px}
+  .dm-bar>summary span{display:none}
+  .dm-bar .dm-panel{position:fixed;left:12px;right:12px;bottom:12px;width:auto;max-width:none;max-height:80vh;overflow-y:auto}
+}
 @media print{.dm-bar{display:none}}
 /* room under the pill, so it never covers the source code link (AGPL) or the last line of a side bar */
 body:has(.dm-bar) .gm-source, body:has(.dm-bar) .mx-foot, body:has(.dm-bar) .as-foot,

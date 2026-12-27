@@ -34,7 +34,7 @@ ROLES = [
      "Open the team's inbox and look at SimexOS AI's notes."),
     ("desk", "Persona desk", "demo-desk", "/inbox/desk/",
      "Answers the teams as any of the personas: the government, the clusters, the press. The AI personas answer by themselves too.",
-     "Find your reply in Needs attention, and answer it, or let the AI persona."),
+     "Find your reply in the Inbox: under Later while an AI persona is about to answer it, else under Needs attention. Answer it yourself, or let the AI persona."),
     ("excon", "Exercise control", "demo-excon", "/dashboard/",
      "Runs the exercise: the injects and their schedule, the Dashboard, the Network of who writes to whom, the reports.",
      "Open Dashboard → Network and find your message."),

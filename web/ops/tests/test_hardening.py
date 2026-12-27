@@ -188,3 +188,14 @@ def test_drive_and_calendar_carry_their_own_name_not_mails(db):
         assert f'aria-label="SimexOS {name}"' in html and 'aria-label="SimexOS Mail"' not in html, path
         assert html.count(f"SimexOS <b>{name}</b>") == 1 and f"SimexOS {name}</title>" in html
     assert 'aria-label="SimexOS Mail"' in pa.get("/inbox/").content.decode()
+
+
+def test_the_demo_tour_doesnt_count_the_storys_own_reports(db):
+    from django.utils import timezone
+    from ops.demo import bar
+    from ops.models import ExerciseReport
+    t0 = timezone.now()
+    ExerciseReport.objects.create(user="seed")
+    assert not dict(bar.tour(t0))["As ExCon: open the Network, the Dashboard, and compile the reports."]
+    ExerciseReport.objects.create(user="demo-excon")
+    assert dict(bar.tour(t0))["As ExCon: open the Network, the Dashboard, and compile the reports."]
