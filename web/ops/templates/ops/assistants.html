@@ -65,6 +65,53 @@ table.list td.n, table.list th.n { text-align: right; font-variant-numeric: tabu
 </table>
 
 {% if u.days %}
+<h2 id="use">How it is used</h2>
+<p class="small muted">What people do with the answers: whether they open the sources, copy or download, rate, follow up, and how close what they then send to a persona is to what the Assistant wrote. Signs, not proof: someone who opens no link here may have read the page in another tab. {% if use.since %}Opening, copying and rating are recorded since {{ use.since|date:"D j M H:i" }}; earlier chats have none.{% else %}Nobody has opened a source, copied or rated an answer yet (recorded from now on).{% endif %} No AI is used for this.</p>
+{% with t=use.total %}
+<div class="as-kpis">
+  <div class="as-kpi"><b>{{ t.opened }}<small class="muted" style="font-size:14px"> / {{ t.linked }}</small></b><span>answers with links where one was opened</span></div>
+  <div class="as-kpi"><b>{{ t.used_unopened }}</b><span>answers with links used (copied, downloaded, saved) with none opened</span></div>
+  <div class="as-kpi"><b>{{ t.copied }}</b><span>answers copied</span></div>
+  <div class="as-kpi"><b>{{ t.downloads }}</b><span>document downloads</span></div>
+  <div class="as-kpi"><b>{{ t.up }} <small class="muted" style="font-size:14px">helpful</small> · {{ t.down }} <small class="muted" style="font-size:14px">not</small></b><span>answers rated</span></div>
+  <div class="as-kpi"><b>{{ t.followups }}<small class="muted" style="font-size:14px"> / {{ t.questions }}</small></b><span>questions that follow up in the same chat</span></div>
+  <div class="as-kpi"><b>{{ t.median_words }}</b><span>words in a typical question ({{ t.short }} under 8)</span></div>
+  <div class="as-kpi"><b>{{ t.revised }}<small class="muted" style="font-size:14px"> / {{ t.saved }}</small></b><span>drafts saved to a Drive that got a later version</span></div>
+  <div class="as-kpi"><b>{{ t.mostly }} · {{ t.adapted }} · {{ t.own }}</b><span>messages to personas within 2 h of asking: mostly its wording · adapted · own words</span></div>
+</div>
+{% endwith %}
+
+<h3>Signs to look at</h3>
+<table class="list">
+  <thead><tr><th>Person</th><th>Team</th><th>What the figures show</th><th>What it could mean, what to say</th></tr></thead>
+  <tbody>{% for s in use.signs %}
+  <tr><td><a href="{{ s.link }}"><b>{{ s.person.name }}</b></a></td><td>{{ s.team.name }}</td><td>{{ s.text }}</td><td class="small muted">{{ s.hint }}</td></tr>
+  {% empty %}<tr><td colspan="4" class="muted">Nothing stands out yet.</td></tr>{% endfor %}</tbody>
+</table>
+
+<h3>Per person</h3>
+<table class="list">
+  <thead><tr><th>Person</th><th>Team</th><th class="n" title="Answers with links where one was opened / answers with links">Links opened</th><th class="n">Copied</th><th class="n">Downloads</th><th class="n">Helpful</th><th class="n">Not</th><th class="n" title="Questions that follow up in the same chat / questions">Follow-ups</th><th class="n" title="Words in a typical question">Words</th><th class="n" title="Drafts saved to the Drive that got a later version / saved">Revised</th><th class="n" title="Messages to personas within 2 hours of asking: mostly the Assistant's wording / adapted / own words">Sent after asking</th></tr></thead>
+  <tbody>{% for r in use.people %}
+  <tr><td><a href="/assistants/chats/?person={{ r.person.id }}"><b>{{ r.person.name }}</b></a>{% if r.person.role == 'tl' %} <span class="badge">leader</span>{% endif %}</td><td>{{ r.team.name }}</td>
+    <td class="n">{{ r.opened }} / {{ r.linked }}</td><td class="n">{{ r.copied }}</td><td class="n">{{ r.downloads }}</td><td class="n">{{ r.up }}</td><td class="n">{{ r.down }}</td>
+    <td class="n">{{ r.followups }} / {{ r.questions }}</td><td class="n">{{ r.median_words }}</td><td class="n">{{ r.revised }} / {{ r.saved }}</td>
+    <td class="n">{% if r.sent %}{{ r.mostly }} · {{ r.adapted }} · {{ r.own }}{% else %}<span class="muted">none</span>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="11" class="muted">Nobody has used the Assistant yet.</td></tr>{% endfor %}</tbody>
+</table>
+
+{% if use.messages %}
+<h3>Messages sent soon after asking</h3>
+<p class="small muted">Each message a person sent to a persona within 2 hours of asking the Assistant, with the share of its wording (runs of five words) found in what the Assistant wrote for them in that time.</p>
+<table class="list">
+  <thead><tr><th>Person</th><th>Message</th><th class="n">From the Assistant</th><th></th></tr></thead>
+  <tbody>{% for m in use.messages %}
+  <tr><td>{{ m.person.name }}</td><td><a href="/replies/{{ m.response.id }}/">{{ m.response.subject|default:"(no subject)"|truncatechars:80 }}</a></td>
+    <td class="n">{{ m.share }}%</td><td><a href="/assistants/c/{{ m.chat }}/" class="small">the chat</a></td></tr>
+  {% endfor %}</tbody>
+</table>
+{% endif %}
+
 <h2>By day</h2>
 <table class="list" style="max-width:640px">
   <thead><tr><th>Day</th><th class="n">People</th><th class="n">Questions</th><th class="n">Web searches</th><th class="n">Documents</th></tr></thead>

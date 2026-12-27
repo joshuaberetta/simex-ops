@@ -17,6 +17,13 @@ EVERYONE = {PARTICIPANT, LEADER, DESK, RP, EXCON}
 SHOWN = 8  # notes listed in the drawer (the newest)
 
 ENTRIES = [
+    {"key": "2026-12-assistant-use", "date": date(2026, 12, 27), "who": {EXCON},
+     "title": "How the teams use the Assistant",
+     "body": "**Dashboard → Assistant** has a new part, **How it is used**: whether people open the sources of "
+             "an answer, copy or download it, rate it (participants now have **Helpful** / **Not helpful** under "
+             "each answer), follow up, and how close the message they then send to a persona is to what the "
+             "Assistant wrote. **Signs to look at** lists what is worth raising in the debrief. Signs, not proof; "
+             "recorded from today on."},
     {"key": "2026-12-hardening", "date": date(2026, 12, 25), "who": {EXCON},
      "title": "Email from unknown addresses stays unmatched",
      "body": "An email to a persona from an address that is nobody's on the roster, and that isn't an answer to one "

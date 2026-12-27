@@ -1,8 +1,10 @@
 {% extends "ops/mail/base.html" %}{% load static ops %}
 {% block title %}{% if drive.here %}{{ drive.here.name }}{% else %}Drive{% endif %}{% endblock %}
 {% block head %}<meta name="simex-page" content="drive"><link rel="stylesheet" href="{% static 'ops/drive.css' %}">{% endblock %}
-{% block search %}<div class="dr-brand">{% include "ops/mail/_app_icon.html" with icon="drive" %}<span>SimexOS <b>Drive</b></span></div>
-<form class="gm-search" method="get" action="{{ drive_base }}/" role="search">
+{% block appname %}SimexOS Drive{% endblock %}
+{% block boxname %}{% endblock %}{% comment %}the team's one Drive, whichever mailbox it was opened from{% endcomment %}
+{% block brand %}<a class="gm-logo app-logo" href="{{ drive_base }}/" aria-label="SimexOS Drive">{% include "ops/mail/_app_icon.html" with icon="drive" %}<span>SimexOS <b>Drive</b></span></a>{% endblock %}
+{% block search %}<form class="gm-search" method="get" action="{{ drive_base }}/" role="search">
   <button class="gm-icon-btn" aria-label="Search">{% icon "search" 24 %}</button>
   <input name="q" value="{{ drive.q }}" placeholder="Search {{ drive.team.name }}'s Drive" autocomplete="off">
   {% if drive.q %}<a class="gm-icon-btn" href="{{ drive_base }}/" aria-label="Clear search">{% icon "close" 22 %}</a>{% endif %}

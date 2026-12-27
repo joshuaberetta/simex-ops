@@ -346,26 +346,22 @@ def test_personas_answer_within_seconds_in_the_demo(built, settings):
 
 
 def test_the_frozen_texts_dates_become_the_storys(db):
-    """SimexOS AI's frozen readings named the real day of the freeze ("Tue 24 Nov 10:59"): at load
+    """SimexOS AI's frozen readings named the real day of the freeze ("Tue 24 Nov 10:40"): at load
     those become the story's time, which is what every other date in the demo shows."""
-    from datetime import datetime, timedelta
+    from datetime import datetime
     from django.utils import timezone
     from ops import conf, simclock
     from ops.demo import frozen
     tz = timezone.get_current_timezone()
     t0 = datetime(2026, 11, 24, 10, 40, tzinfo=tz)  # the freeze
-    built = t0 + timedelta(days=31, hours=2)        # this build
     conf.put("sim_enabled", "1")
-    simclock.set_clock(datetime(2031, 10, 14, 15, 30, tzinfo=tz), at=built) if "at" in simclock.set_clock.__code__.co_varnames \
-        else simclock.set_clock(datetime(2031, 10, 14, 15, 30, tzinfo=tz))
-    shift = simclock.at(built) - datetime(2031, 10, 14, 15, 30, tzinfo=tz)  # the clock was set "now", not at built
+    simclock.set_clock(datetime(2031, 10, 14, 15, 30, 20, tzinfo=tz))  # the story is at 15:30 on Tuesday 14 October
+    built = timezone.now()                          # this build: whenever the test runs
     data = {"rows": [{"fields": {"body": {"label": "delivered Tue 24 Nov 10:40", "n": 3},
                                  "told": ["visit tomorrow (Wed 25 Nov)", "on Tuesday 24 November", "at 16:00 today"]}}],
             "desk": [{"ai_reason": "asked on 24 Nov 06:40"}], "filled": {}}
     frozen._story_dates(data, t0, built - t0)
     f = data["rows"][0]["fields"]
-    want = timezone.localtime(datetime(2031, 10, 14, 15, 30, tzinfo=tz) + shift)
-    assert f["body"] == {"label": f"delivered {want:%a %d %b %H:%M}", "n": 3}
+    assert f["body"] == {"label": "delivered Tue 14 Oct 15:30", "n": 3}
     assert "Nov" not in str(data) and f["told"][2] == "at 16:00 today"
-    day2 = want + timedelta(days=1)
-    assert f"({day2:%a} {day2.day:02d} {day2:%b})" in f["told"][0] and f"{want:%A} {want.day:02d} {want:%B}" in f["told"][1]
+    assert "Tuesday 14 October" in f["told"][1] and "14 Oct" in data["desk"][0]["ai_reason"]

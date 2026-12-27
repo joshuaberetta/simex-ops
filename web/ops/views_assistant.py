@@ -16,7 +16,7 @@ from django.utils import timezone
 from django.utils.http import content_disposition_header
 from django.views.decorators.http import require_POST
 
-from . import ai, answered, conf, demo, docx_out, drive
+from . import ai, answered, assistant_use, conf, demo, docx_out, drive
 from . import assistant as asst
 from .access import desk_of, excon_required, is_excon, leader_of, login_required_any, participant_of, rp_of
 from .models import AssistantChat, AssistantFile, AssistantTurn, MailAction, Person, Site, Team, audit
@@ -230,7 +230,35 @@ def _download(d, fmt):
 
 @assistant_view
 def document(request, person, tid, did):
-    return _download(_doc(_turn(person, tid), did), request.GET.get("format", "docx"))
+    t = _turn(person, tid)
+    d = _doc(t, did)
+    fmt = "md" if request.GET.get("format") == "md" else "docx"
+    assistant_use.record(t, person, "download", {"doc": did, "format": fmt})
+    return _download(d, fmt)
+
+
+@assistant_view
+@require_POST
+def event(request, person, tid):
+    """What the person did with an answer (assistant.js): opened a source, copied it, rated it."""
+    t = _turn(person, tid)
+    P = request.POST
+    kind = P.get("kind") or ""
+    if kind == "source":
+        detail = {"url": (P.get("url") or "")[:500], "title": (P.get("title") or "")[:200],
+                  "where": "text" if P.get("where") == "text" else "chip"}
+    elif kind == "copy":
+        detail = {"what": "doc" if P.get("what") == "doc" else "answer", "doc": (P.get("doc") or "")[:40]}
+    elif kind == "rate":
+        try:
+            value = max(-1, min(1, int(P.get("value") or 0)))
+        except ValueError:
+            return _err("No such rating.")
+        detail = {"value": value}
+    else:
+        return _err("No such event.")
+    assistant_use.record(t, person, kind, detail)
+    return JsonResponse({"ok": True, "rating": asst.ratings_of(person.id, [t.id]).get(t.id, 0)})
 
 
 @assistant_view
@@ -299,8 +327,9 @@ def excon(request):
     if (request.GET.get("team") or "").isdigit():
         team = get_object_or_404(Team, pk=int(request.GET["team"]))
     u = asst.usage(team)
+    use = assistant_use.figures(team)
     peak = max([d["questions"] for d in u["days"]] or [1])
-    return render(request, "ops/assistants.html", {"tab": "dashboard", "u": u, "team": team, "peak": peak,
+    return render(request, "ops/assistants.html", {"tab": "dashboard", "u": u, "use": use, "team": team, "peak": peak,
                                                    "all_teams": Team.objects.filter(active=True).order_by("sort", "id"),
                                                    **_settings_ctx()})
 
@@ -356,7 +385,8 @@ def excon_chats(request):
 @excon_required
 def excon_chat(request, cid):
     c = get_object_or_404(AssistantChat.objects.select_related("person", "team"), pk=cid)
-    turns = [asst.turn_json(t) | {"obj": t} for t in c.turns.prefetch_related("files")]
+    done = assistant_use.events(person=c.person)
+    turns = [asst.turn_json(t, None, {}) | {"obj": t, "did": assistant_use.did(done.get(t.id, []))} for t in c.turns.prefetch_related("files")]
     return render(request, "ops/assistant_chat.html", {"tab": "dashboard", "c": c, "turns": turns})
 
 

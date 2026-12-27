@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{% block title %}Inbox{% endblock %} - {{ team.name }} - SimexOS Mail</title>
+<title>{% block title %}Inbox{% endblock %} - {{ team.name }} - {% block appname %}SimexOS Mail{% endblock %}</title>
 <link rel="stylesheet" href="{% static 'ops/mail.css' %}">
 <link rel="stylesheet" href="{% static 'ops/apps.css' %}">
 <link rel="stylesheet" href="{% static 'ops/whatsnew.css' %}">
@@ -26,11 +26,11 @@
 <body class="gm{% if readonly %} readonly{% endif %}{% if leader_tabs or member_tabs or desk_tabs %} has-tabs{% endif %}{% if v.desk %} desk{% endif %}{% if box %} box-{{ box.kind }}{% endif %}">
 <header class="gm-top">
   <button class="gm-icon-btn" data-toggle-side title="Main menu" aria-label="Main menu">{% icon "menu" 24 %}</button>
-  <a class="gm-logo" href="{{ base }}/" aria-label="SimexOS Mail">
+  {% block brand %}{% comment %}Each app names itself here, alone: Drive and Calendar put their own in place of Mail's.{% endcomment %}<a class="gm-logo" href="{{ base }}/" aria-label="SimexOS Mail">
     <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true"><rect x="1" y="2" width="32" height="22" rx="4" fill="#0b57d0"/><path d="M3 5l14 10L31 5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/></svg>
     <span>SimexOS <b>Mail</b></span>
-  </a>
-  {% if box %}<div class="gm-boxname" title="{{ box.title }}: {{ box.sub }}">{% if box.kind == "leader" %}{% icon "label" 20 %}{% elif box.kind == "desk" %}{% icon "edit" 20 %}{% elif box.kind == "excon" or readonly %}{% icon "eye" 20 %}{% else %}{% icon "inbox" 20 %}{% endif %}<span><b>{{ box.title }}</b><small>{{ box.sub }}</small></span></div>{% endif %}
+  </a>{% endblock %}
+  {% block boxname %}{% if box %}<div class="gm-boxname" title="{{ box.title }}: {{ box.sub }}">{% if box.kind == "leader" %}{% icon "label" 20 %}{% elif box.kind == "desk" %}{% icon "edit" 20 %}{% elif box.kind == "excon" or readonly %}{% icon "eye" 20 %}{% else %}{% icon "inbox" 20 %}{% endif %}<span><b>{{ box.title }}</b><small>{{ box.sub }}</small></span></div>{% endif %}{% endblock %}
   {% block search %}<form class="gm-search" method="get" action="{{ base }}/" role="search">
     <button class="gm-icon-btn" aria-label="Search">{% icon "search" 24 %}</button>
     <input name="q" value="{{ q|default:'' }}" placeholder="Search {{ box.search|default:'mail' }}" autocomplete="off" data-search>

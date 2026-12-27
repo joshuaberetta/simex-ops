@@ -174,3 +174,28 @@ def test_a_suggestions_sources_are_read_however_they_are_written(db):
     out = {"facts": [{"fact": "Fuel is short", "source": "inject D1-29"}], "hold_back": []}
     facts, warnings = suggest.check(out, tl)
     assert facts[0]["title"].startswith("Inject D1-29") and all("unknown" not in w and "inject D1-29:" not in w for w in warnings)
+
+
+# --- each app names itself, alone, in the top bar ---------------------------------------------------
+
+def test_drive_and_calendar_carry_their_own_name_not_mails(db):
+    from ops import conf
+    from ops.tests.test_ops import participant
+    conf.put("drive_enabled", "1")
+    pa = participant("a", "Ann")
+    for path, name in (("/inbox/drive/", "Drive"), ("/inbox/calendar/", "Calendar")):
+        html = pa.get(path).content.decode()
+        assert f'aria-label="SimexOS {name}"' in html and 'aria-label="SimexOS Mail"' not in html, path
+        assert html.count(f"SimexOS <b>{name}</b>") == 1 and f"SimexOS {name}</title>" in html
+    assert 'aria-label="SimexOS Mail"' in pa.get("/inbox/").content.decode()
+
+
+def test_the_demo_tour_doesnt_count_the_storys_own_reports(db):
+    from django.utils import timezone
+    from ops.demo import bar
+    from ops.models import ExerciseReport
+    t0 = timezone.now()
+    ExerciseReport.objects.create(user="seed")
+    assert not dict(bar.tour(t0))["As ExCon: open the Network, the Dashboard, and compile the reports."]
+    ExerciseReport.objects.create(user="demo-excon")
+    assert dict(bar.tour(t0))["As ExCon: open the Network, the Dashboard, and compile the reports."]
