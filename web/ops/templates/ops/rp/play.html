@@ -4,8 +4,8 @@
 <p><a href="/inbox/rp/">← My role plays</a></p>
 <h1 class="rp-h1">{{ play.serial }} · {{ play.title|linebreaksbr }}</h1>
 <div class="rp-meta big">
-  {% if play.role %}<span>🎭 <b>{{ play.role }}</b></span>{% endif %}
-  {% if play.location %}<span>📍 {{ play.location }}</span>{% endif %}
+  {% if play.role %}<span>You play: <b>{{ play.role }}</b></span>{% endif %}
+  {% if play.location %}<span>Where: {{ play.location }}</span>{% endif %}
   {% if play.method %}<span>{{ play.method }}</span>{% endif %}
   {% if play.duration %}<span>⏱ {{ play.duration }}</span>{% endif %}
   {% if play.optional %}<span>optional</span>{% endif %}

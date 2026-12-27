@@ -535,7 +535,7 @@ def _md(room, rows, names, v):
         lines.append(f"**{r['name']}** · {when}{flag}  ")
         lines.append(r["body"] or "")
         for f in r.get("files", []):
-            lines.append(f"📎 {f['name']}")
+            lines.append(f"File: {f['name']}")
         for e in r.get("edits", []):
             lines.append(f"> before the edit at {e['at']}: {e['body']}")
         lines.append("")

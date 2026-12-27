@@ -115,6 +115,9 @@ def _upload(name, ctype, data):
 
 # --- the build ----------------------------------------------------------------------------------
 
+UNOPENED = ("D1-19", "D1-20", "D1-17")  # the newest injects: still unread when the visitor arrives
+
+
 class _Seed:
     def __init__(self, t0):
         self.clock = _clock.Clock(t0)
@@ -225,11 +228,32 @@ class _Seed:
             if i["at"] > 0:
                 continue  # still to come: scheduled at the end
             self.at(i["at"], lambda inj=inj: self.send(inj))
+            # someone in each team opens it: the member who answers, a while before answering, else
+            # the team's first member a few minutes in (the three newest stay unopened)
+            if key not in UNOPENED:
+                for code in (self.teams if i["to"] == "all" else i["to"].split(",")):
+                    first = next((s for s in (i.get("teams") or {}).get(code, []) if "reply" in s), None)
+                    if first:
+                        who, wait, own = first["reply"], max(1, first.get("t", 3) // 3), first.get("own", False)
+                    else:
+                        who = next((login for login, p in self.people.items()
+                                    if p.role == "member" and p.team_id == self.teams[code].id), None)
+                        wait, own = 3 + len(self.events) % 7, False
+                    if who:
+                        self.at(i["at"] + wait, lambda inj=inj, who=who, own=own: self.open(inj, who, own))
             for code, steps in (i.get("teams") or {}).items():
                 t = i["at"]
                 for step in steps:
                     t = i["at"] + step["t"] if "t" in step else t + 1
                     self.at(t, lambda key=key, code=code, step=step: self.inject_step(key, code, step))
+
+    def open(self, inj, login, own):
+        """A member opens an inject's conversation: the read the Replies page and Dashboard count."""
+        from ..models import Mail
+        p = self.people[login]
+        m = Mail.objects.filter(team=p.team, owner=p if own else None, folder="inbox", inject=inj).order_by("id").first()
+        if m is not None:
+            self.act.get(p.user, f"/inbox{'/me' if own else ''}/t/{m.thread}/")
 
     def send(self, inj):
         from .. import delivery
@@ -540,7 +564,7 @@ class _Seed:
         from ..models import Mail
         visitor = next(login for t in content("people.json")["teams"] for p in t["people"] if p.get("visitor")
                        for login in [p["login"]])
-        latest = {self.injects[k][0].id for k in ("D1-19", "D1-20", "D1-17")}
+        latest = {self.injects[k][0].id for k in UNOPENED}
         keep_unread = set(Mail.objects.filter(inject_id__in=latest).values_list("thread", flat=True))
         keep_unread |= {self.threads[k] for k in ("a-ask-amina", "a-to-leader-re") if k in self.threads}
         for login, p in self.people.items():

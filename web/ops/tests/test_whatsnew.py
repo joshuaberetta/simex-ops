@@ -33,7 +33,7 @@ def test_a_star_until_the_drawer_is_opened_then_the_notes_are_seen(excon):
     page = pa.get("/inbox/").content.decode()
     assert 'data-wn-bell' in page and 'data-wn-new="8"' in page and "data-wn-dot" in page and "Preview PDFs, pictures and documents" in page
     keys = [n["key"] for n in whatsnew.for_user(pa.person.user)["notes"]]
-    assert "2026-12-file-previews" in keys and "2026-12-practice" in keys and "2026-12-known-as" not in keys
+    assert "2026-12-file-previews" in keys and "2026-12-drive-attach" in keys and "2026-12-known-as" not in keys
     r = pa.post("/inbox/whatsnew/seen/", {"key": keys + ["nonsense"]}, headers=FETCH)
     assert r.json()["ok"]
     assert set(WhatsNewSeen.objects.values_list("key", flat=True)) == set(keys)

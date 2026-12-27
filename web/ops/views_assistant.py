@@ -317,7 +317,7 @@ def _settings_ctx():
     return {"cfg": {**conf.get_all(), **cfg}, "teams": [(t, on is None or t.id in on) for t in teams],
             "sites": [(s, not chosen_sites or s.key in chosen_sites) for s in open_sites],
             "closed_sites": list(Site.objects.exclude(pk__in=[s.pk for s in open_sites])),
-            "ai_available": ai.available(), "spent": asst.spent_today(), "builtin": asst.RULES,
+            "ai_available": ai.available(), "spent": asst.shown_today(), "builtin": asst.RULES,
             "default_ideas": "\n".join(f"{a} | {b}" for a, b, _ in asst.IDEAS)}
 
 

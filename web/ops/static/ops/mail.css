@@ -1194,3 +1194,53 @@ a.gm-label.gm-injectchip:hover { background: #f3e8fd; }
 .gm-memory-foot { color: var(--muted); font-size: 12px; margin: 6px 0 10px; }
 .gm-undo { display: inline; margin-left: 6px; }
 .gm-undo .gm-link { font-weight: 600; }
+.gm-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.gm-drive-btn { border: 1px solid var(--line, #dadce0); background: #fff; border-radius: 16px; font: inherit; font-size: 13px; padding: 5px 12px; cursor: pointer; color: #1f1f1f; white-space: nowrap; }
+.gm-drive-btn:hover { background: #f5f5f5; }
+.gm-compose-foot { position: relative; }
+.gm-drive-pick { position: absolute; left: 8px; bottom: 100%; z-index: 30; width: min(360px, calc(100vw - 32px)); background: #fff; border: 1px solid var(--line, #dadce0); border-radius: 8px; padding: 8px; }
+.gm-drive-pick input { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var(--line, #dadce0); border-radius: 6px; }
+.gm-drive-list { max-height: 260px; overflow-y: auto; margin-top: 6px; }
+.gm-drive-list button { display: block; width: 100%; text-align: left; border: 0; background: none; font: inherit; font-size: 14px; padding: 7px 8px; border-radius: 6px; cursor: pointer; }
+.gm-drive-list button:hover, .gm-drive-list button:focus-visible { background: #f1f3f4; }
+.gm-drive-list small { display: block; color: var(--muted); font-size: 12px; }
+.gm-drive-note { color: var(--muted); font-size: 13px; margin: 8px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+/* A phone: the conversation first, then the desk's panels (where it stands, what the persona
+   remembers, Suggest a reply), then the reply buttons. */
+@media (max-width: 760px) {
+  .gm-thread { display: flex; flex-direction: column; }
+  .gm-thread > .gm-msg { order: 1; }
+  .gm-thread > .gm-deskbar, .gm-thread > .gm-memory, .gm-thread > .sg, .gm-thread > .gm-presence, .gm-thread > link { order: 2; }
+  .gm-thread > .gm-npc-sched, .gm-thread > .gm-reply-actions, .gm-thread > .gm-inline-reply { order: 3; }
+  .gm-thread > .gm-deskbar { margin-top: 12px; }
+}
+/* The desk's list: three chips a row, the rest counted (they are all inside the conversation). */
+/* The tab bar's "More" menu (mail.js): the tabs that don't fit. */
+.gm-tabs.fitted { overflow: visible; }
+.gm-tabs-more { position: relative; align-self: flex-end; flex: none; }
+.gm-tabs-more > summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 16px; color: var(--ink2); font-weight: 500; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+.gm-tabs-more > summary::-webkit-details-marker { display: none; }
+.gm-tabs-more > summary::after { content: ""; border: 5px solid transparent; border-top-color: currentColor; margin-top: 5px; }
+.gm-tabs-more > summary:hover { background: var(--hover); border-radius: 8px 8px 0 0; }
+.gm-tabs-more.has-new > summary { color: var(--blue); }
+.gm-tabs-menu { position: absolute; right: 0; top: 100%; z-index: 60; min-width: 220px; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px 0; display: flex; flex-direction: column; }
+.gm-tabs .gm-tabs-menu a { height: 40px; border-bottom: 0; padding: 0 16px; justify-content: flex-start; flex: none; font-size: 14px; }
+.gm-tabs .gm-tabs-menu a .ic { display: inline-flex; }
+.gm-tabs .gm-tabs-menu a:hover { border-radius: 0; }
+.gm-tabs .gm-tabs-menu .gm-tab-ro { display: inline; }
+.gm-tabs.fitted > a, .gm-tabs.fitted > .gm-chat-tab { flex: none; }
+.gm-chips > .gm-st-owner { order: 3; }
+.gm-chips > .gm-persona { order: 4; }
+.gm-chips > .gm-teamchip, .gm-chips > .test { order: 5; }
+.gm-chips > .gm-label { order: 6; }
+.gm-chips > .gm-st-wait { order: 1; }
+.gm-chips > .gm-st-urgent, .gm-chips > .gm-st-quiet { order: 2; }
+.gm-chips > .gm-st-owner { order: 3; }
+.gm-chips > .gm-persona { order: 4; }
+.gm-chips > .gm-teamchip, .gm-chips > .test { order: 5; }
+.gm-chips > .gm-injectchip { order: 7; }
+.gm-chips > .gm-dir { order: 8; }
+.gm-chips > .gm-st-ask { order: 9; }
+.gm-chips > .gm-more { order: 10; background: #eef0f2; color: #3c4043; cursor: default; }
+.gm-chips > [data-chip-off] { display: none; }

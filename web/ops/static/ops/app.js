@@ -328,3 +328,13 @@ if (sideNav) {
   });
   window.addEventListener("beforeunload", (e) => { if (dirty.size && !leaving) { e.preventDefault(); e.returnValue = ""; } });
 })();
+
+// The Injects list opens at the next inject to send, when it is further down than the screen shows.
+(function () {
+  var next = document.querySelector("tr#next");
+  if (!next || location.hash) return;
+  var day = next.closest("details");
+  if (day) day.open = true;
+  var r = next.getBoundingClientRect();
+  if (r.bottom > window.innerHeight) window.scrollTo(0, window.scrollY + r.top - window.innerHeight / 3);
+})();

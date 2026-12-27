@@ -64,5 +64,8 @@ ExCon compiles a debrief report for your team from its mail, the grades and Sime
 ## Without a connection
 What you open in SimexOS Mail is kept on your device, with the newest conversations of each list, so you can read it with no connection (a yellow bar says so). What you write offline waits in your **Outbox** and goes by itself when you're back online. Signing out deletes it all from the device.
 
+## Shortcuts (when you're not typing)
+`Tab` moves to the list's rows · `j` / `k` next / previous · `Enter` or `o` open · `x` tick the row · `c` compose · `/` search · `v` move to · `l` labels · `r` reply · `a` reply all · `f` forward · `e` archive · `#` delete · `u` back to the list · `Esc` close the compose window (or a popped-out reply).
+
 ## Problems
 Ask ExCon. If a page looks stuck, reload it.

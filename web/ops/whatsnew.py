@@ -17,6 +17,17 @@ EVERYONE = {PARTICIPANT, LEADER, DESK, RP, EXCON}
 SHOWN = 8  # notes listed in the drawer (the newest)
 
 ENTRIES = [
+    {"key": "2026-12-drive-attach", "date": date(2026, 12, 27), "who": {PARTICIPANT, LEADER},
+     "title": "Attach a file from the Drive",
+     "body": "When you write a message, **From the Drive** (beside the paper clip) attaches one of your team's "
+             "Drive files without downloading it first. In the Drive, a file's menu has **Send by mail**. On a "
+             "narrow screen the tabs that don't fit are under **More**."},
+    {"key": "2026-12-usability-2", "date": date(2026, 12, 27), "who": {EXCON, DESK},
+     "title": "Clearer lists and labelled forms",
+     "body": "People & logins and Senders name every box, and **delete** stands apart from the other buttons. The "
+             "Injects list opens at the **next to send**. On the persona desk a row shows its three most important "
+             "tags (the rest behind **+n**), and tabs that don't fit are under **More**. Replies counts an inject a "
+             "team answered as read."},
     {"key": "2026-12-usability", "date": date(2026, 12, 27), "who": {EXCON, DESK},
      "title": "Nothing typed is lost, and the desk asks before a slip",
      "body": "On an inject's page, **Schedule**, **Send test** and **Send to participants** now save what you typed "

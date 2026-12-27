@@ -171,6 +171,14 @@ def spent_today():
     return AiCall.objects.filter(at__gte=start, purpose="assistant").aggregate(s=Sum("cost_usd"))["s"] or 0.0
 
 
+def shown_today():
+    """Today's cost for ExCon's page: never less than what today's answers cost, so it agrees with
+    the page's "since the start" (the demo's ready-made chats have a cost and no AiCall)."""
+    start = timezone.localtime().replace(hour=0, minute=0, second=0, microsecond=0)
+    turns = AssistantTurn.objects.filter(created_at__gte=start).exclude(status="failed").aggregate(s=Sum("cost_usd"))["s"] or 0.0
+    return max(spent_today(), turns)
+
+
 def asked_today(person):
     start = timezone.localtime().replace(hour=0, minute=0, second=0, microsecond=0)
     return AssistantTurn.objects.filter(chat__person=person, created_at__gte=start).exclude(status="failed").count()

@@ -97,17 +97,10 @@ def flags(injects, found=None):
     found = bursts(injects) if found is None else found
     out = {}
     for b in found:
-        names = ", ".join(x.mel_id for x in b["injects"])
-        span = f"{timezone.localtime(b['start']):%a %H:%M}–{timezone.localtime(b['end']):%H:%M}"
-        peak_end = b["peak_at"] + timedelta(minutes=window)
-        busiest = f"{timezone.localtime(b['peak_at']):%H:%M}–{timezone.localtime(peak_end):%H:%M}"
-        if b["peak"] == b["demanding"]:
-            detail = (f"{b['team'].name} gets {b['demanding']} injects needing an answer within {window} minutes "
-                      f"({span}: {names}); the pacing limit is {most}. Spread them out if the pressure isn't meant.")
-        else:  # several busy windows run into one another: say how many at its busiest, not the whole stretch's
-            detail = (f"{b['team'].name} gets up to {b['peak']} injects needing an answer within {window} minutes "
-                      f"(busiest {busiest}), {b['demanding']} over {span} ({names}); the pacing limit is {most}. "
-                      "Spread them out if the pressure isn't meant.")
+        span = f"{timezone.localtime(b['start']):%a %H:%M} to {timezone.localtime(b['end']):%H:%M}"
+        # one short sentence (the Pacing page has the injects and the busiest stretch)
+        detail = (f"{b['team'].name} gets {'up to ' if b['peak'] != b['demanding'] else ''}{b['peak']} injects needing "
+                  f"an answer within {window} minutes ({span}); the limit is {most}.")
         for x in b["unsent"]:
             mine = out.setdefault(x.id, [])
             if not any(d == detail for _, _, d in mine):
@@ -115,7 +108,9 @@ def flags(injects, found=None):
     for iid, fl in out.items():  # one flag per inject, naming the teams
         if len(fl) > 1:
             teams = sorted({label.split(": ", 1)[1] for _, label, _ in fl})
-            out[iid] = [("check", f"busy: {len(teams)} teams", " ".join(d for _, _, d in fl))]
+            out[iid] = [("check", f"busy: {len(teams)} teams",
+                         f"{', '.join(teams)} each get more than {most} injects needing an answer within "
+                         f"{window} minutes around this one. The Pacing page shows when.")]
     return out
 
 

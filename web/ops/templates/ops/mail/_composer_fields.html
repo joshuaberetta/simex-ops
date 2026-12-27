@@ -36,6 +36,7 @@
       <button type="submit" class="gm-send">Send</button>
       <button type="button" class="gm-icon-btn" data-rte-toggle title="Formatting options" aria-label="Formatting options" aria-pressed="true">{% icon "f_text" 20 %}</button>
       <label class="gm-icon-btn" title="Attach files" aria-label="Attach files">{% icon "attach" 20 %}<input type="file" name="files" multiple hidden data-files></label>
+      {% if drive_on %}<button type="button" class="gm-drive-btn" data-drive-pick aria-haspopup="true" title="Attach a file from the team's Drive">From the Drive</button>{% endif %}
       <label class="gm-icon-btn" title="Insert a picture in the text (or paste or drop one)" aria-label="Insert a picture">{% icon "f_image" 20 %}<input type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden data-rte-image-pick></label>
       <span class="gm-draft-state" data-draft-state></span>
       <button type="button" class="gm-icon-btn right" data-discard title="Discard draft" aria-label="Discard draft">{% icon "trash" 20 %}</button>

@@ -274,6 +274,23 @@
   };
   if (CFG.readonly) return;
   window.simexCompose = open;
+  // A link to write to someone (?to=<address-book key>, the leader's Team members): a new message to them.
+  (function () {
+    const u = new URL(location.href), to = u.searchParams.get("to");
+    if (!to) return;
+    u.searchParams.delete("to");
+    history.replaceState(null, "", u.pathname + u.search + u.hash);
+    if ((CFG.book || []).some((e) => e.key === to)) open({ to: [to] });
+  })();
+  // The Drive's "Send by mail": a new message with that file attached.
+  document.querySelectorAll("[data-dr-mail]").forEach((b) => {
+    b.onclick = async () => {
+      b.disabled = true;
+      try { open({ files: [await M.driveFile(b.dataset.drMail, b.dataset.name)] }); }
+      catch (err) { M.snack("That file couldn't be fetched from the Drive. Try again."); }
+      b.disabled = false;
+    };
+  });
   document.querySelectorAll("[data-compose]").forEach((b) => { b.onclick = () => open(); });
   if (OFF.on) {  // the Outbox's Open: a draft kept offline, or a message that couldn't be sent
     OFF.open = (item, one, many) => open({

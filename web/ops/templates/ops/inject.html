@@ -58,8 +58,13 @@
       {% else %}<input type="hidden" name="channel" value="{{ inj.channel }}"><span class="pill {% if channel_mode == 'inapp' %}warn{% else %}safe{% endif %}">{% if channel_mode == 'inapp' %}SimexOS Mail{% else %}Email{% endif %}</span> <span class="hint">set for all injects in <a href="/settings/#channel">Settings</a></span>{% endif %}
       <span class="hint">In-app: lands in the team inboxes on this site. Email: sent through Resend.</span>
     </label>
-    <label>Sender username
-      <span class="addr"><input name="sender_local" value="{{ inj.sender_local|default:'' }}" list="senderlist" placeholder="cnn"><span>@{{ MAIL_DOMAIN }}</span></span>
+    <label>Sender
+      {% if senders %}<select aria-label="Choose the sender by name" onchange="if(this.value){var i=this.form.elements.sender_local;i.value=this.value;i.dispatchEvent(new Event('input',{bubbles:true}))}">
+        <option value="">Choose by name…</option>
+        {% for x in senders %}<option value="{{ x.local_part }}"{% if x.local_part == inj.sender_local %} selected{% endif %}>{{ x.display_name|default:x.local_part }} ({{ x.local_part }})</option>{% endfor %}
+      </select>{% endif %}
+      <span class="addr"><input name="sender_local" value="{{ inj.sender_local|default:'' }}" list="senderlist" placeholder="cnn" aria-label="Sender username"><span>@{{ MAIL_DOMAIN }}</span></span>
+      <span class="hint">The persona's username: pick it by name above, or type one.</span>
       {% if sender_inapp %}<span class="hint">In SimexOS Mail: {{ sender_inapp }}</span>{% endif %}
       <datalist id="senderlist">{% for x in senders %}<option value="{{ x.local_part }}">{{ x.display_name }}</option>{% endfor %}</datalist>
     </label>

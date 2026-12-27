@@ -510,7 +510,7 @@ TRACKED = {"star", "unstar", "read", "unread", "archive", "unarchive", "trash", 
            "move", "discard", "label_create", "label_delete", "search", "filter", "draft", "send",
            "cal_create", "cal_update", "cal_cancel", "cal_rsvp",  # SimexOS Calendar (ops/calendar.py)
            "drive_upload", "drive_folder", "drive_rename", "drive_move", "drive_trash", "drive_restore",
-           "drive_product", "drive_download", "drive_preview"}  # the team's Drive (ops/drive.py)
+           "drive_product", "drive_download", "drive_preview", "drive_attach"}  # the team's Drive (ops/drive.py)
 
 
 def track(v, action, threads=(), **detail):
@@ -796,8 +796,9 @@ def conversations(v, folder, q="", filters=None):
         names = []
         for m in sorted(conv, key=lambda x: x.id):
             n = "me" if m.folder == "sent" and not v.leader_mode and not v.desk else (m.from_name or m.from_addr)
-            if v.leader_mode and m.folder == "sent" and m.author:
-                n = m.author.name  # who in the team wrote it
+            if m.folder == "sent" and m.author and (v.leader_mode or (
+                    not v.desk and v.person and m.author_id != v.person.id)):
+                n = m.author.name  # who in the team wrote it: "me" only for the viewer's own
             if n not in names:
                 names.append(n)
         if folder == "sent" or (filters and filters.dir == "out"):
@@ -1251,6 +1252,8 @@ def _ctx(v, **extra):
                      if v.desk else v.team.name, "desk": v.desk,
                      "maxMb": int(conf.get("max_upload_mb") or 10), "folder": c.get("folder", ""),
                      "unread": c["inbox_unread"], "leader": bool(v.leader), "fromDefault": c["from_default"],
+                     # the composer's "From the Drive" (views_drive.pick)
+                     "drive": f"{v.base}/drive" if c["drive_on"] and drive.can_write(v) else "",
                      # A team leader's device subscribes for their own mailbox from any of their tabs.
                      "vapid": "" if (v.readonly and not v.leader) or (v.desk and not v.person) else push.public_key(),
                      "pushBase": "/inbox" if v.leader or v.member_box else v.base,

@@ -8,28 +8,27 @@ In SimexOS Mail a persona can show <b>any address</b>, e.g. <code>news@cnn.com</
 <code>{team}</code> in a username, and <code>{team_name}</code> in a name, are filled in per team. Reply-to only matters for the email channel (leave it empty so replies are tracked).
 The <b>team leader</b> persona (e.g. <code>undac-{team}-tl</code>) is played by each team's leader in SimexOS Mail: what is sent as it is in the leader's Sent, and the team's mail to it reaches the leader's Inbox.</p>
 <table class="list">
-  <thead><tr><th colspan="6">Name shown · username · address in SimexOS Mail · reply-to (email) · organisation (teams see it) · category · organisation / use (ExCon) · injects using it · active · team leader</th></tr></thead>
   {% for x in senders %}
   <tr><td colspan="6">
       <form method="post" action="/senders/" class="rowform">{% csrf_token %}
         <input type="hidden" name="id" value="{{ x.id }}">
-        <input name="display_name" value="{{ x.display_name }}" placeholder="CNN Breaking News">
-        <input name="local_part" value="{{ x.local_part }}" required title="username">
-        <span class="addr" title="address in SimexOS Mail"><input name="inapp_local" value="{{ x.inapp_local }}" placeholder="{{ x.local_part }}"><span>@</span><input name="domain" value="{{ x.domain }}" placeholder="{{ MAIL_DOMAIN }}"></span>
-        <input name="reply_to" value="{{ x.reply_to }}" placeholder="reply-to (email)">
-        <input name="organisation" value="{{ x.organisation }}" placeholder="organisation" title="the organisation it speaks for, shown to the teams (SimexOS Calendar, the address book)" size="14">
-        <input name="category" value="{{ x.category }}" placeholder="category" title="category (ExCon only)" size="8">
-        <input name="notes" value="{{ x.notes }}" placeholder="organisation / use" title="organisation / use (ExCon only)">
-        <span class="count">{{ x.usage }}</span>{% if x.npc %}<a href="/npcs/{{ x.npc.id }}/" class="flag ai" title="Answers on its own (AI personas)">AI</a>{% endif %}
-        <label class="chk"><input type="checkbox" name="active" value="1" {% if x.active %}checked{% endif %}></label>
+        <label class="fld"><span>Name shown</span><input name="display_name" value="{{ x.display_name }}" placeholder="CNN Breaking News"></label>
+        <label class="fld"><span>Username</span><input name="local_part" value="{{ x.local_part }}" required title="username"></label>
+        <label class="fld"><span>Address in SimexOS Mail</span><span class="addr"><input name="inapp_local" value="{{ x.inapp_local }}" placeholder="{{ x.local_part }}"><span>@</span><input name="domain" value="{{ x.domain }}" placeholder="{{ MAIL_DOMAIN }}"></span></label>
+        <label class="fld"><span>Reply-to (email)</span><input name="reply_to" value="{{ x.reply_to }}" placeholder="reply-to (email)"></label>
+        <label class="fld"><span>Organisation (teams see it)</span><input name="organisation" value="{{ x.organisation }}" placeholder="organisation" title="the organisation it speaks for, shown to the teams (SimexOS Calendar, the address book)" size="14"></label>
+        <label class="fld"><span>Category</span><input name="category" value="{{ x.category }}" placeholder="category" title="category (ExCon only)" size="8"></label>
+        <label class="fld"><span>Use (ExCon only)</span><input name="notes" value="{{ x.notes }}" placeholder="organisation / use" title="organisation / use (ExCon only)"></label>
+        <span class="count" title="Injects using it">{{ x.usage }} inject{{ x.usage|pluralize }}</span>{% if x.npc %}<a href="/npcs/{{ x.npc.id }}/" class="flag ai" title="Answers on its own (AI personas)">AI</a>{% endif %}
+        <label class="chk"><input type="checkbox" name="active" value="1" {% if x.active %}checked{% endif %}> Active</label>
         <label class="chk small" title="Each team's leader plays this persona in SimexOS Mail (one persona, e.g. undac-{team}-tl)"><input type="checkbox" name="team_leader" value="1" {% if x.team_leader %}checked{% endif %}> team leader</label>
-        {% if not x.team_leader %}<select name="colour" class="colour-pick" title="Its colour on the persona desk" style="border-left: 14px solid {{ x.desk_colour }}"><option value="">auto colour</option>{% for bg, fg in colours.items %}<option value="{{ bg }}" style="background: {{ bg }}; color: {{ fg }}" {% if x.colour == bg %}selected{% endif %}>{{ bg }}</option>{% endfor %}</select>{% endif %}
+        {% if not x.team_leader %}<label class="fld"><span>Colour on the desk</span><select name="colour" class="colour-pick" title="Its colour on the persona desk" style="border-left: 14px solid {{ x.desk_colour }}"><option value="">auto colour</option>{% for bg, fg in colours.items %}<option value="{{ bg }}" style="background: {{ bg }}; color: {{ fg }}" {% if x.colour == bg %}selected{% endif %}>{{ bg }}</option>{% endfor %}</select></label>{% endif %}
         <label class="chk small" title="When the username changes, update the injects that use it"><input type="checkbox" name="rename_injects" value="1" checked> rename in injects</label>
         <details class="sig"{% if x.signature %} title="{{ x.signature|striptags }}"{% endif %}><summary class="small">signature{% if x.signature %} ✓{% endif %}</summary>
           <textarea name="signature" rows="4" cols="48" placeholder="Under the persona desk's messages as this persona: lines of text, or HTML (bold, links)">{{ x.signature }}</textarea></details>
         <button class="btn small">Save</button>
       </form>
-      <form method="post" action="/senders/{{ x.id }}/delete/" class="inline">{% csrf_token %}<button class="link" data-confirm="Delete sender {{ x.local_part }}? Injects using it keep the username.">delete</button></form>
+      <form method="post" action="/senders/{{ x.id }}/delete/" class="inline del">{% csrf_token %}<button class="link" data-confirm="Delete sender {{ x.local_part }}? Injects using it keep the username.">delete</button></form>
   </td></tr>
   {% endfor %}
 </table>

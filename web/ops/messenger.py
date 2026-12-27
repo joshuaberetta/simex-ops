@@ -849,7 +849,7 @@ def room_list(v, names=None, only=None):
         if last:
             key = post_key(last)
             text = ("This message was deleted" if last.deleted_at and not v.sees_history else
-                    last.body or ("📎 " + ", ".join(f.filename for f in last.files.all())))
+                    last.body or ("File: " + ", ".join(f.filename for f in last.files.all())))
             text = MENTION.sub(lambda m: "@" + names.name(m.group(1)).split(" (")[0], text)
             d["last"] = {"id": last.id, "body": text[:120], "name": "You" if key == v.key and not v.readonly else
                          (names.name(key).split(" (")[0] if key else ""), "system": last.kind == "system",

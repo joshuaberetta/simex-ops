@@ -35,7 +35,7 @@ table.pace .day th{color:#5f6368;font-weight:500;border-bottom:1px solid #dadce0
   <tbody>
   {% for row in grid.teams %}
     <tr><th class="team">{{ row.team.name }}</th>
-    {% for c in row.cells %}<td class="{% if c.n %}has{% endif %}{% if c.burst %} burst{% endif %}"{% if c.bg %} style="background:{{ c.bg }};color:{{ c.ink }}"{% endif %}{% if c.n %} title="{% for i in c.injects %}{{ i.mel_id }} {{ i.send_at|date:'H:i' }}{% if i.expects_reply or i.critical %} (needs an answer){% endif %} · {{ i.subject|truncatechars:60 }}&#10;{% endfor %}"{% endif %}>{% if c.n %}{{ c.demanding }}<span class="muted" style="font-weight:400">/{{ c.n }}</span>{% endif %}</td>{% endfor %}</tr>
+    {% for c in row.cells %}<td class="{% if c.n %}has{% endif %}{% if c.burst %} burst{% endif %}"{% if c.bg %} style="background:{{ c.bg }};color:{{ c.ink }}"{% endif %}{% if c.n %} title="{% for i in c.injects %}{{ i.mel_id }} {{ i.send_at|date:'H:i' }}{% if i.expects_reply or i.critical %} (needs an answer){% endif %} · {{ i.subject|truncatechars:60 }}&#10;{% endfor %}"{% endif %}>{% if c.n %}{{ c.demanding }}<span style="font-weight:400">/{{ c.n }}</span>{% endif %}</td>{% endfor %}</tr>
   {% endfor %}
   </tbody>
 </table>

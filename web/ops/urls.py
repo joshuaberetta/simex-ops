@@ -66,6 +66,7 @@ mail_patterns = [
     path("drive/f/<int:fid>/", drv.file_page),
     path("drive/v/<int:vid>/", drv.download),
     path("drive/act/", drv.act),
+    path("drive/pick/", drv.pick),  # the composer's "From the Drive"
 ]
 # A team leader's read-only view of their team's inbox, of another team leader's mailbox
 # (/inbox/leaders/<team id>/) or of one of their members' own (/inbox/members/<person id>/):

@@ -178,3 +178,5 @@ body.net-screen .net-pick.set, body.net-screen .net-controls select.set { border
 .gm-net .net-stage { height: calc(var(--app-h, 100vh) - 300px); }
 .gm-net .net-side { height: calc(var(--app-h, 100vh) - 300px); }
 @media (max-width: 960px) { .gm-net .net-side { height: auto; } }
+/* the wall screen's small print: readable from across the room */
+body.net-screen .muted, body.net-screen .net-foot, body.net-screen .net-back { color: var(--net-ink-2); }

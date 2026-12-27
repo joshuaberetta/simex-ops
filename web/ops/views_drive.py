@@ -95,15 +95,37 @@ def download(request, v, vid):
         if not prefetching(request):
             track(v, "drive_preview", [], file=d.file_id, version=d.id)
         return preview.respond(request, data, name)
+    # attach=1: the composer's "From the Drive" fetching the file to attach it (mail.js): from the
+    # app itself, as a page's script can't follow a redirect to the file store
+    attach = request.GET.get("attach") == "1" and drive.can_write(v)
     if not prefetching(request):
-        track(v, "drive_download", [], file=d.file_id, version=d.id)
-    direct = blobstore.redirect(request, d, name)
+        track(v, "drive_attach" if attach else "drive_download", [], file=d.file_id, version=d.id)
+    direct = None if attach else blobstore.redirect(request, d, name)
     if direct is not None:
         return direct
     data = d.content()
     if data is None:
         raise Http404
     return file_response(request, data, name, strict=False)  # a version never changes: kept a day
+
+
+@mailbox_view
+def pick(request, v):
+    """The team's files for the composer's "From the Drive" (mail.js): newest first, each with
+    its current version's id, which drive/v/<id>/?attach=1 serves."""
+    from django.db.models import Max
+    from django.http import JsonResponse
+    team = _team(v)
+    if not drive.can_write(v):
+        raise Http404
+    files = list(drive.live_files(team).select_related("folder").annotate(last_version=Max("versions__id"))
+                 .order_by("-updated_at", "-id")[:300])
+    sizes = dict(DriveVersion.objects.filter(id__in=[f.last_version for f in files if f.last_version])
+                 .values_list("id", "size"))
+    return JsonResponse({"files": [
+        {"v": f.last_version, "name": f.name, "size": sizes.get(f.last_version) or 0, "product": f.product,
+         "where": " / ".join(x.name for x in drive.path(f.folder))}
+        for f in files if f.last_version]})
 
 
 @mailbox_view

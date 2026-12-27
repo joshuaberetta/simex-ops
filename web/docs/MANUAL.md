@@ -242,7 +242,7 @@ To rehearse the whole loop, sign in as your Test team login (another browser or 
 ### 5.2 Watching deliveries
 - **scheduled → sending → sent**. In-app deliveries are instant; **partial** / **failed** mean some or all deliveries failed (in-app this is rare: usually a team without an inbox).
 - **Team inboxes** shows what each team has received and whether they have read it.
-- **Replies → Read / opens & clicks:** for in-app, *read* = someone in the team opened the conversation (with the time to first read and how often it was opened), *downloads* = attachments downloaded. For email, Resend's opens and clicks (a lower bound) and bounces.
+- **Replies → Read / opens & clicks:** for in-app, *read* = someone in the team opened the conversation (with the time to first read and how often it was opened), *downloads* = attachments downloaded. An inject a team answered counts as read (*answered*), also when no opening was recorded, as on the Dashboard. For email, Resend's opens and clicks (a lower bound) and bounces.
 
 ### 5.3 Sending by hand, holding, changing
 - **Send now:** on the inject, type its id under **Send live now**. In-app messages land at once.
@@ -601,6 +601,7 @@ Every team has a **Drive** in SimexOS Mail (the **Drive** tab, or **Drive** in t
 - **Mark as a product** (a file's page, or its menu) says the team hands it in. **Products** lists them wherever they are; ExCon sees them too.
 - **Rename**, **Move** (to another folder) and **Delete** (to the **Trash**, from where **Put back** restores it). A folder in the Trash takes everything in it along (out of search, Products, the Files lists and what the Assistant reads); putting a file back brings its folders back too, and is refused while another file of that name is there (rename one first). A file over the attachment limit (Settings → Max attachments per message) is refused before it is sent.
 - **ExCon** reads every team's Drive read-only: **Team inboxes → Drive** (`/drive/`) lists each team's files, versions and products, and opens a team's Drive (`/inbox/as/<team>/drive/`). On a file's page ExCon **comments** on the current version: for ExCon only, or with **Show it to the team too**, which the team then sees on that file.
+- A team attaches a Drive file to a message with **From the Drive** in the composer, or **Send by mail** in a file's menu (recorded with the team's other Drive actions); the mail gets a copy of that version.
 - Drive files are in the **Files** lists (source *Drive*, 5.17) and SimexOS AI reads them like the files teams send by mail (document readings, the AI-written estimate). Teams never see each other's Drive. What participants do there (upload, rename, move, delete, products, downloads) is in their activity, for the debrief.
 - **Start afresh** and **Clear mailboxes** (a team, every mailbox) empty the Drive; backups keep it. **Settings → the teams' Drive** turns it off (on by default).
 
