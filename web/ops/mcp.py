@@ -20,9 +20,12 @@ from django.http import HttpResponse, JsonResponse
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 
-from . import website, website_edit
+from . import mcp_sim, website, website_edit
 from .access import is_excon
 from .models import McpToken, Site, WebFile, WebPage, WebRevision
+
+SCOPES = {"websites": "Read and change the scenario websites",
+          "simulation": "Run the exercise: monitor it, write and send injects, answer teams as the personas"}
 
 PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05")
 MAX_LIST = 300
@@ -55,17 +58,40 @@ def _token_user(request):
         return None, None
     digest = hashlib.sha256(h[7:].strip().encode()).hexdigest()
     t = McpToken.objects.filter(digest=digest, revoked_at__isnull=True).select_related("user").first()
-    if not t or (t.expires_at and t.expires_at < timezone.now()) or not is_excon(t.user):
+    if not t or (t.expires_at and t.expires_at < timezone.now()) or not scopes_of(t):
         return None, None
     if not t.last_used_at or (timezone.now() - t.last_used_at).total_seconds() > 60:
         McpToken.objects.filter(id=t.id).update(last_used_at=timezone.now())
     return t.user, t
 
 
-def new_token(user, name=""):
+def allowed_scopes(user):
+    """The scopes this login may give a key: ExCon both, a persona desk member only the
+    simulation (at the desk's level, mcp_sim.level), anyone else none."""
+    if is_excon(user):
+        return ["websites", "simulation"]
+    return ["simulation"] if mcp_sim.level(user) else []
+
+
+def scopes_of(t):
+    """What a key opens now: its own scopes, within what its login may still give (a login that
+    left ExCon or the desk opens nothing, whatever the key says)."""
+    may = allowed_scopes(t.user)
+    return [s for s in (t.scopes or "").split() if s in may]
+
+
+def clean_scopes(user, asked):
+    """The scopes to put on a new key: those asked for that the login may give; with none asked,
+    the websites for ExCon (as before the simulation tools), the simulation for the desk."""
+    may = allowed_scopes(user)
+    got = [s for s in SCOPES if s in (asked or []) and s in may]
+    return " ".join(got or may[:1])
+
+
+def new_token(user, name="", scopes=("websites",)):
     """(the key, shown once; its McpToken)."""
     key = "smx_" + secrets.token_urlsafe(32)
-    t = McpToken.objects.create(user=user, name=str(name or "")[:80], prefix=key[:10],
+    t = McpToken.objects.create(user=user, name=str(name or "")[:80], prefix=key[:10], scopes=clean_scopes(user, scopes),
                                 digest=hashlib.sha256(key.encode()).hexdigest())
     return key, t
 
@@ -402,21 +428,39 @@ TOOLS = [
 BY_NAME = {t[0]: t for t in TOOLS}
 
 
-def tool_list():
-    return [{"name": n, "description": d, "inputSchema": {"type": "object", "properties": props, "required": req},
-             "annotations": {"readOnlyHint": ro, "destructiveHint": n in ("delete_page", "delete_file", "set_menu")}}
-            for n, d, props, req, _fn, ro in TOOLS]
+def tool_list(user=None, scopes=("websites",)):
+    """The tools this key and this login have now: the websites' with that scope, the
+    simulation's with that scope and the login's level."""
+    out = []
+    if "websites" in scopes:
+        out += [{"name": n, "description": d, "inputSchema": {"type": "object", "properties": props, "required": req},
+                 "annotations": {"readOnlyHint": ro, "destructiveHint": n in ("delete_page", "delete_file", "set_menu")}}
+                for n, d, props, req, _fn, ro in TOOLS]
+    if "simulation" in scopes:
+        out += [{"name": n, "description": d, "inputSchema": {"type": "object", "properties": props, "required": req},
+                 "annotations": {"readOnlyHint": ro, "destructiveHint": kind == "now" and n != "confirm"}}
+                for n, d, props, req, _fn, ro, _lv, kind in mcp_sim.tools_for(mcp_sim.level(user))]
+    return out
 
 
-def call(user, name, args):
-    """(result dict, is_error)."""
-    t = BY_NAME.get(name)
+def call(user, name, args, scopes=("websites",)):
+    """(result dict, is_error). The key's scope and the login's level are checked here, on
+    every call, whatever tools/list showed."""
+    args = args if isinstance(args, dict) else {}
+    if name in mcp_sim.BY_NAME and "simulation" in scopes:
+        return mcp_sim.call(user, name, args)
+    t = BY_NAME.get(name) if "websites" in scopes else None
     if not t:
         return {"error": f"no tool {name}"}, True
     try:
-        return t[4](user, args if isinstance(args, dict) else {}), False
+        return t[4](user, args), False
     except (ToolError, website.SiteError) as e:
         return {"error": str(e)}, True
+
+
+def instructions(scopes):
+    return "\n\n".join(x for x in (mcp_sim.INSTRUCTIONS if "simulation" in scopes else "",
+                                   INSTRUCTIONS if "websites" in scopes else "") if x)
 
 
 # ---------------------------------------------------------------------------- the endpoint
@@ -445,7 +489,8 @@ def _endpoint(request):
                          content_type="text/plain")
         r["Allow"] = "POST"
         return r
-    user, _token = _token_user(request)
+    user, token = _token_user(request)
+    scopes = scopes_of(token) if token else []
     if not user:
         r = JsonResponse({"error": "a key from SimexOS (Injects → Websites → AI apps) as 'Authorization: Bearer <key>'"},
                          status=401)
@@ -465,14 +510,14 @@ def _endpoint(request):
         asked = params.get("protocolVersion")
         return _rpc(id_, {"protocolVersion": asked if asked in PROTOCOLS else PROTOCOLS[0],
                           "capabilities": {"tools": {"listChanged": False}},
-                          "serverInfo": {"name": "simex-websites", "title": "SimexOS websites", "version": "1"},
-                          "instructions": INSTRUCTIONS})
+                          "serverInfo": {"name": "simexos", "title": "SimexOS", "version": "2"},
+                          "instructions": instructions(scopes)})
     if method == "ping":
         return _rpc(id_, {})
     if method == "tools/list":
-        return _rpc(id_, {"tools": tool_list()})
+        return _rpc(id_, {"tools": tool_list(user, scopes)})
     if method == "tools/call":
-        result, err = call(user, params.get("name"), params.get("arguments") or {})
+        result, err = call(user, params.get("name"), params.get("arguments") or {}, scopes)
         return _rpc(id_, {"content": [{"type": "text", "text": json.dumps(result, ensure_ascii=False, indent=1)}],
                           "structuredContent": result, "isError": err})
     return _rpc(id_, error={"code": -32601, "message": f"no method {method}"})

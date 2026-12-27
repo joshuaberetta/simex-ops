@@ -1931,6 +1931,10 @@ class McpToken(models.Model):
     expires_at = models.DateTimeField(null=True, blank=True)
     refresh_digest = models.CharField(max_length=64, null=True, blank=True, unique=True)
     refresh_expires_at = models.DateTimeField(null=True, blank=True)
+    # What the key opens, space-separated (ops/mcp.py SCOPES): "websites" (the scenario websites,
+    # all a key made before the orchestration tools has) and "simulation" (running the exercise,
+    # ops/mcp_sim.py). A key never gains a scope: a new one is made.
+    scopes = models.CharField(max_length=60, default="websites")
 
     class Meta:
         ordering = ["-created_at"]
@@ -1955,6 +1959,7 @@ class OAuthCode(models.Model):
     challenge = models.CharField(max_length=128)
     expires_at = models.DateTimeField()
     used = models.BooleanField(default=False)
+    scopes = models.CharField(max_length=60, default="websites")  # what the login allowed (McpToken.scopes)
 
 
 class WebMenuItem(models.Model):

@@ -17,6 +17,12 @@ EVERYONE = {PARTICIPANT, LEADER, DESK, RP, EXCON}
 SHOWN = 8  # notes listed in the drawer (the newest)
 
 ENTRIES = [
+    {"key": "2026-12-run-by-voice", "date": date(2026, 12, 28), "who": {EXCON, DESK},
+     "title": "Run the exercise from your AI app",
+     "body": "Connect your own AI app (Claude, ChatGPT) to SimexOS and ask it what needs attention, read an inject "
+             "or a team's message, and answer as a persona; ExCon can also write, schedule and send injects. It does "
+             "only what your login allows, and reads you exactly what will go to whom before anything is sent. "
+             "ExCon: **Injects → Websites → AI apps**, tick **may also run the exercise**. The manual has the rest."},
     {"key": "2026-12-assistant-use", "date": date(2026, 12, 27), "who": {EXCON},
      "title": "How the teams use the Assistant",
      "body": "**Dashboard → Assistant** has a new part, **How it is used**: whether people open the sources of "

@@ -20,6 +20,7 @@ from django.utils.http import content_disposition_header
 from django.views.decorators.http import require_POST
 
 from . import sheets  # noqa: E402
+from . import inject_ops  # noqa: E402
 from . import (activity, pacing, reqcache, addresses, ai, ai_docs, legacy_import, backup, checks, reset, conf, simclock, delivery, desk, documents, importer, inbound, logins, mailer,
                notices, render as rnd, roster, signin)
 from . import senders_import as senders_import_mod
@@ -175,11 +176,7 @@ def injects_bulk(request):
 @excon_required
 @require_POST
 def inject_new(request):
-    n = Inject.objects.filter(mel_id__startswith="NEW-").count() + 1
-    while Inject.objects.filter(mel_id=f"NEW-{n}").exists():
-        n += 1
-    inj = Inject.objects.create(mel_id=f"NEW-{n}", seq=(Inject.objects.aggregate(m=Max("seq"))["m"] or 0) + 1)
-    audit("inject_new", inj.mel_id, _u(request))
+    inj = inject_ops.new(_u(request))
     return redirect(f"/injects/{inj.id}/")
 
 
@@ -216,44 +213,22 @@ def inject_page(request, iid):
 
 def _inject_save(request, inj):
     P = request.POST
-    if inj.status == "sending":
-        messages.warning(request, "This inject is being sent; edit it when sending has finished.")
-        return redirect(f"/injects/{inj.id}/")
-    mel_id = (P.get("mel_id") or "").strip()[:40]
-    if mel_id and mel_id != inj.mel_id:
-        if Inject.objects.filter(mel_id=mel_id).exclude(pk=inj.pk).exists():
-            messages.error(request, f"Inject id {mel_id} already exists.")
-            return redirect(f"/injects/{inj.id}/")
-        inj.mel_id = mel_id
     try:
-        inj.send_at = from_local_input(P.get("send_at"))
+        send_at = from_local_input(P.get("send_at"))
     except ValueError:
         messages.error(request, "Send time not understood.")
         return redirect(f"/injects/{inj.id}/")
-    local = re.sub(r"@.*$", "", (P.get("sender_local") or "").strip().lower())
-    inj.sender_local = local[:120] or None
-    limits = {"from_name": 200, "reply_to": 320, "scenario_dt": 20}  # the columns' lengths (Postgres refuses more)
-    for f in ("from_name", "reply_to", "to_extra", "cc", "bcc", "subject", "scenario_dt"):
-        setattr(inj, f, (P.get(f) or "").strip()[:limits.get(f)] or None)
-    inj.footer = P.get("footer") or None
-    inj.body = (P.get("body") or "").replace("\r\n", "\n") or None
-    if P.get("delivery") in DELIVERY_MODES:
-        inj.delivery = P.get("delivery")
-    if P.get("channel") in CHANNELS:
-        inj.channel = P.get("channel")
-    if P.get("footer_mode") in ("default", "custom", "none"):
-        inj.footer_mode = P.get("footer_mode")
-    inj.to_leaders = P.get("to_leaders") == "1"
-    if conf.get("channel_mode") != "email":  # the box is only on the page then
-        inj.also_email = P.get("also_email") == "1"
-    team_ids = [int(x) for x in P.getlist("team_ids")]
-    all_ids = list(Team.objects.filter(active=True, is_test=False).values_list("id", flat=True))
-    inj.team_ids = None if not team_ids or set(all_ids) <= set(team_ids) else team_ids
-    if inj.status == "scheduled" and not inj.send_at:
-        inj.status = "draft"
-    inj.save()
-    audit("inject_edit", inj.mel_id, _u(request))
-    messages.success(request, "Saved.")
+    values = {f: P.get(f) for f in ("mel_id", "sender_local", *inject_ops.TEXT_FIELDS, "footer", "body", "delivery",
+                                    "channel", "footer_mode")}
+    values.update(send_at=send_at, to_leaders=P.get("to_leaders") == "1", also_email=P.get("also_email") == "1",
+                  team_ids=P.getlist("team_ids"))
+    if not (values["mel_id"] or "").strip():
+        del values["mel_id"]
+    err = inject_ops.update(inj, values, _u(request))
+    if err:
+        (messages.warning if inj.status == "sending" else messages.error)(request, err)
+    else:
+        messages.success(request, "Saved.")
     return redirect(f"/injects/{inj.id}/")
 
 
@@ -261,29 +236,9 @@ def _inject_save(request, inj):
 @require_POST
 def inject_status(request, iid):
     inj = get_object_or_404(Inject, pk=iid)
-    action = request.POST.get("action")
-    if action == "schedule":
-        if not inj.send_at:
-            messages.error(request, "Set a send time first.")
-        elif inj.send_at < timezone.now():
-            messages.error(request, "The send time has passed: change it, or use Send now.")
-        elif inj.status in ("draft", "overdue", "cancelled", "failed"):
-            inj.status = "scheduled"
-    elif action == "unschedule" and inj.status in ("scheduled", "overdue"):
-        inj.status = "draft"
-    elif action == "cancel" and inj.status in ("draft", "scheduled", "overdue"):
-        inj.status = "cancelled"
-    elif action == "stop" and inj.status == "sending":  # held part-way by Pause or disarming
-        if delivery.stop(inj):
-            audit("inject_stop", inj.mel_id, _u(request))
-            messages.success(request, "Stopped: what had not gone will not be sent.")
-        else:
-            messages.error(request, "It is being sent right now. Pause or disarm live sending first, then stop it.")
-        return redirect(f"/injects/{iid}/")
-    elif action == "reset" and inj.status in ("sent", "partial", "failed"):
-        inj.status = "draft"
-    inj.save()
-    audit(f"inject_{action}", inj.mel_id, _u(request))
+    done, said = inject_ops.status(inj, request.POST.get("action"), _u(request))
+    if said:
+        (messages.success if done else messages.error)(request, said)
     return redirect(f"/injects/{iid}/")
 
 

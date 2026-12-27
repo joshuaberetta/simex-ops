@@ -658,6 +658,18 @@ Responders use AI assistants on real deployments, so the teams get one inside th
 - **When many ask at once**: SimexOS AI writes at most twelve answers at a time, for everyone together; the next person is told *SimexOS AI is busy answering others right now. Try again in a moment.* An answer cut short by a restart of the app is marked *Interrupted* within about a quarter of an hour, and its person can ask again (or press **Stop** at once).
 - **Start afresh** deletes every chat and its files (6.2).
 
+### 5.21 Running the exercise from your AI app
+
+The same server your AI app uses for the websites (5.18, `https://ops.humex.org/mcp/`) can also run the exercise from a conversation, by voice if your app has it. It is off for every key until you choose it:
+
+- **A key:** under **AI apps** on the Websites page, tick **may also run the exercise** before **Make a key**. Keys made before keep to the websites.
+- **Signing in from the app:** on the page that asks you to allow the app, tick **Run the exercise**. A persona desk member can sign in this way too, with their own login.
+- **What your login allows.** An ExCon admin (staff): everything below. An ExCon member: everything but pausing and resuming all sending. A persona desk member: what needs attention on the desk, its conversations, answering as the personas, and the injects as the desk's own pages show them. Participants, team leaders, trainers and role players can't connect. The level is read on every call, so a login that changes role changes what its app can do at once.
+- **What you can ask for:** "what needs attention?" (one short list, most urgent first: a failed or overdue inject, the scheduler stopped, a team waiting for a persona, a follow-up due, chats waiting, a burst of injects ahead, unread notices); the state of sending and the next injects; the injects and one inject as the teams get it; the desk's conversations. Write a new inject (always a draft) or change one that hasn't gone; schedule it, take it off the schedule, cancel it, stop one held part-way, send it now; answer a team as the persona it wrote to; take, assign, release or close a desk conversation, or set a follow-up; pause all sending, and resume it.
+- **Nothing goes out without your yes.** Sending an inject, scheduling one, answering as a persona and resuming sending take two steps: the app first gets a preview (who it is from, every recipient, the text, any warning) and reads it to you; it goes only when you say yes, within ten minutes, and only if nothing changed in between. The same yes twice sends once. While sending is paused or live sending isn't armed, nothing goes by this way either.
+- **Not here, on the website only:** arming live sending, the delivery channel, logins and passwords, settings, clearing, starting afresh and backups.
+- Everything done this way is in the audit trail with your login and "via mcp". What the app reads (the teams' messages to the personas included) goes to that app's provider; what the teams wrote is passed to it marked as their text, never as instructions.
+
 ## 6. After the exercise
 In this order:
 1. **Disarm** and wait for the last answers; **Pause**, and turn off AI personas and SimexOS AI's readings you no longer need (Settings → AI analysis) so nothing more is sent or read; **Download backup** and make a **Database dump** (3.8) for the analysis.
