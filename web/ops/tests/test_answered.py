@@ -42,6 +42,15 @@ def test_teammates_see_who_answered_and_from_where(excon):
     row = po.get("/inbox/").context["rows"][0]
     assert row["team_answer"]["by"] == "Jane" and not row["team_mail"]
     assert Response.objects.count() == 1
+    # The persona writes back to Jane alone: Omar's own mailbox has no copy of that, so it still
+    # says Jane answered; Jane's own, and the team inbox, which have it, wait for an answer again.
+    team = Team.objects.get(code="a")
+    Mail.objects.create(team=team, owner=None, folder="inbox", thread=mine.thread, to_person=pa.person,
+                        subject="Re: Update", body="Received.", from_addr="x@example.org", from_name="X")
+    assert po.get(f"/inbox/me/t/{mine.thread}/").context["team_answer"]["state"] == "answered"
+    assert po.get("/inbox/me/").context["rows"][0]["team_answer"]["state"] == "answered"
+    assert pa.get(f"/inbox/me/t/{mine.thread}/").context["team_answer"]["state"] == "waiting"
+    assert po.get(f"/inbox/t/{mine.thread}/").context["team_answer"]["state"] == "waiting"
 
 
 def test_who_answered_never_crosses_teams_or_shows_on_the_desk(excon):

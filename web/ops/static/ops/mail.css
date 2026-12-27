@@ -381,7 +381,8 @@ body.readonly .gm-hover > :not(.gm-newtab), body.readonly .gm-tb-selected { disp
   body.side-collapsed .gm-side { width: 280px; }
   .gm-main { margin: 0; border-radius: 0; }
   .gm-compose-btn { position: fixed; right: 16px; bottom: 24px; z-index: 36; box-shadow: var(--shadow); }
-  body:has(.gm-inline-reply:not([hidden])) .gm-side > .gm-compose-btn { display: none; }  /* a reply being written: Compose isn't on top of it */
+  body:has(.gm-inline-reply:not([hidden])) .gm-side > .gm-compose-btn,
+  body:has(.gm-inline-reply:not([hidden])) .gm-fab { display: none; }  /* a reply being written: Compose isn't on top of it */
   body.side-open .gm-compose-btn { position: static; box-shadow: none; }
   .gm-row { height: auto; min-height: 72px; flex-wrap: wrap; align-items: flex-start; padding: 10px 12px 10px 4px; }
   .gm-row .gm-check { display: none; }

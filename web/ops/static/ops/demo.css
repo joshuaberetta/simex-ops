@@ -59,6 +59,7 @@
 .dm-bar>summary b{color:#ffd166;font-weight:600}
 .dm-bar .dm-panel{position:absolute;left:0;bottom:40px;width:290px;max-width:calc(100vw - 24px);background:#fff;border:1px solid #dde3ea;border-radius:14px;padding:14px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
 .dm-bar .dm-panel p{margin:0 0 8px}
+.dm-bar .dm-x{float:right;margin:-6px -6px 0 8px;padding:0;width:30px;height:30px;border-radius:50%;background:none;color:#444;font-size:22px;line-height:1}
 .dm-bar select{width:100%;font:inherit;padding:5px;border-radius:8px;border:1px solid #c4c7c5;margin:2px 0 8px}
 .dm-bar button,.dm-bar .dm-link{font:inherit;background:#e8eef9;color:#0b57d0;border:0;border-radius:999px;padding:5px 12px;cursor:pointer;text-decoration:none;display:inline-block;margin:2px 4px 2px 0}
 .dm-bar ol{margin:4px 0 8px;padding-left:18px}
@@ -70,7 +71,7 @@
   .dm-bar{left:auto;right:0;bottom:30%}
   .dm-bar>summary{border-radius:999px 0 0 999px;padding:4px 8px 4px 10px;font-size:11px}
   .dm-bar>summary span{display:none}
-  .dm-bar .dm-panel{position:fixed;left:12px;right:12px;bottom:12px;width:auto;max-width:none;max-height:80vh;overflow-y:auto}
+  .dm-bar .dm-panel{position:fixed;left:12px;right:12px;bottom:12px;width:auto;max-width:none;max-height:70vh;overflow-y:auto;z-index:1}
 }
 @media print{.dm-bar{display:none}}
 /* room under the pill, so it never covers the source code link (AGPL) or the last line of a side bar */
