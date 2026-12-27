@@ -4,13 +4,13 @@
   "injects": [
     {"key": "D1-01", "at": -235, "persona": "meca-director", "to": "all", "expects_reply": true, "critical": true,
      "subject": "Welcome to Port Saline: first coordination arrangements",
-     "body": "Dear colleagues,\n\nWelcome to Marrovia, and thank you for coming so quickly. Cyclone Ilse made landfall at dawn and Kestrel Province is badly hit.\n\nPlease send me by return the name of your team's focal point for MECA, and a phone number that works on the satellite network. MECA's coordination meeting is every day at 16:00 in our operations room; I would like one person from each team there today.\n\nThe attached note has our first figures.\n\nTalia Wren\nDirector, MECA",
+     "body": "Dear colleagues,\n\nWelcome to Marrovia, and thank you for coming so quickly. Cyclone Ilse made landfall at dawn and Kestrel Province is badly hit.\n\nPlease send me by return the name of your team's focal point for MECA, and a phone number that works on the satellite network. MECA's coordination meeting is every day at 14:15 in our operations room; I would like one person from each team there today.\n\nThe attached note has our first figures.\n\nTalia Wren\nDirector, MECA",
      "docs": [{"name": "MECA situation note 1.pdf", "title": "MECA situation note no. 1 - Cyclone Ilse",
-               "text": "Issued by the Marrovian Emergency Coordination Agency, day 1, 10:00.\n\n- Landfall at dawn near Port Saline, category 4.\n- People affected (first estimate): about 120,000 in Kestrel Province.\n- Confirmed dead: 14. Missing: unknown, many reports from Dunmore Bay.\n- Evacuation centres open: 36, mostly schools.\n- Port Saline: no mains power, mobile network down in most districts, port closed.\n- Roads: N2 closed at the Orrin bridge. Inland road through Vellmar open, slow.\n- Aldona airport: open in daylight only.\n\nMECA's coordination meeting: every day at 16:00, MECA operations room, Port Saline.\n\nNext note: tomorrow 10:00."}],
-     "rubric": ["Names a focal point", "Gives a working contact", "Confirms attendance at the 16:00 meeting"],
+               "text": "Issued by the Marrovian Emergency Coordination Agency, day 1, 10:00.\n\n- Landfall at dawn near Port Saline, category 4.\n- People affected (first estimate): about 120,000 in Kestrel Province.\n- Confirmed dead: 14. Missing: unknown, many reports from Dunmore Bay.\n- Evacuation centres open: 36, mostly schools.\n- Port Saline: no mains power, mobile network down in most districts, port closed.\n- Roads: N2 closed at the Orrin bridge. Inland road through Vellmar open, slow.\n- Aldona airport: open in daylight only.\n\nMECA's coordination meeting: every day at 14:15, MECA operations room, Port Saline.\n\nNext note: tomorrow 10:00."}],
+     "rubric": ["Names a focal point", "Gives a working contact", "Confirms attendance at the 14:15 meeting"],
      "teams": {
-       "a": [{"t": 9, "reply": "demo-a-lukas", "body": "Dear Dr Wren,\n\nThank you for the welcome. Team A's focal point for MECA is me, Lukas Berg, deputy team leader, on satellite phone +870 776 100 201. Our team leader Samuel Adeyemi and I will attend the 16:00 meeting today.\n\nWe will share our first assessment plan with you before the meeting.\n\nLukas Berg\nDeputy Team Leader, Team A"},
-             {"t": 21, "persona": true, "body": "Thank you, Lukas. Noted: you are Team A's focal point. See you both at 16:00.\n\nTalia Wren"},
+       "a": [{"t": 9, "reply": "demo-a-lukas", "body": "Dear Dr Wren,\n\nThank you for the welcome. Team A's focal point for MECA is me, Lukas Berg, deputy team leader, on satellite phone +870 776 100 201. Our team leader Samuel Adeyemi and I will attend the 14:15 meeting today.\n\nWe will share our first assessment plan with you before the meeting.\n\nLukas Berg\nDeputy Team Leader, Team A"},
+             {"t": 21, "persona": true, "body": "Thank you, Lukas. Noted: you are Team A's focal point. See you both at 14:15.\n\nTalia Wren"},
              {"grade": [2, 2, 2], "note": "Clear and complete."}],
        "b": [{"t": 14, "reply": "demo-b-ana", "body": "Dear Director,\n\nTeam B's focal point is Ana Sousa (myself). Satellite phone +870 776 100 305. Our leader Hannah Lindqvist and I will be at the meeting.\n\nBest regards,\nAna Sousa, Team B"},
              {"t": 30, "persona": true, "body": "Thank you, Ana. Noted.\n\nTalia Wren"}]
@@ -74,8 +74,8 @@
      "body": "Hi,\n\nI'm the director of Coastal Hands. We have 200 volunteers on this coast, 40 of them in Dunmore Bay since this morning, and two boats. Nobody has invited us to anything.\n\nOur people say the harbour side of Dunmore Bay is the worst, still under water, and nobody has been there except us. We run a kitchen in Vellmar for 1,500 people a day.\n\nIf you want to know what's happening, talk to us.\n\nElias Moreau\nCoastal Hands",
      "rubric": ["Acknowledges the NGO's role", "Invites them into coordination", "Asks for specific information"],
      "teams": {
-       "a": [{"t": 15, "reply": "demo-a-rafael", "own": true, "body": "Dear Elias,\n\nThank you for writing, and sorry you've been left out. Your volunteers are exactly who we need to hear from.\n\nCould you join us at MECA's coordination meeting at 16:00 today? I'll make sure Dr Wren knows you're coming.\n\nAnd could your volunteers in Dunmore Bay tell us roughly how many people are still on the harbour side, and whether your boats can take an assessment team there tomorrow morning?\n\nRafael Ortiz, Team A"},
-             {"t": 27, "persona": true, "body": "Rafael, thank you, finally someone answers! I'll be at 16:00.\n\nOur volunteers think 600 to 800 people on the harbour side, many old. The boats can take four people at 08:00 from the Vellmar road end. Tell me who's coming.\n\nElias"},
+       "a": [{"t": 15, "reply": "demo-a-rafael", "own": true, "body": "Dear Elias,\n\nThank you for writing, and sorry you've been left out. Your volunteers are exactly who we need to hear from.\n\nCould you join us at MECA's coordination meeting at 14:15 today? I'll make sure Dr Wren knows you're coming.\n\nAnd could your volunteers in Dunmore Bay tell us roughly how many people are still on the harbour side, and whether your boats can take an assessment team there tomorrow morning?\n\nRafael Ortiz, Team A"},
+             {"t": 27, "persona": true, "body": "Rafael, thank you, finally someone answers! I'll be at 14:15.\n\nOur volunteers think 600 to 800 people on the harbour side, many old. The boats can take four people at 08:00 from the Vellmar road end. Tell me who's coming.\n\nElias"},
              {"grade": [2, 2, 2], "note": "Excellent: invites, asks, specific."}],
        "b": [{"t": 33, "reply": "demo-b-chloe", "body": "Dear Mr Moreau, thank you, we'll be in touch. Team B"},
              {"t": 34, "state": "done"}]
@@ -90,12 +90,12 @@
        "b": [{"t": 47, "reply": "demo-b-omar", "body": "Dear Ines,\n\nWe need 250,000 for shelter. Request attached soon.\n\nOmar, Team B"}]
      }},
     {"key": "D1-09", "at": -124, "persona": "meca-director", "to": "all", "expects_reply": true, "critical": true,
-     "subject": "Assessment plan before 16:00, please",
+     "subject": "Assessment plan before 14:15, please",
      "body": "Dear team leaders,\n\nBefore today's meeting, please send me your team's assessment plan for the next 48 hours: where you will go, when, and with whom. I want to avoid two teams in the same place and none in another.\n\nTalia Wren",
      "rubric": ["Sends a plan with places and times", "Avoids overlap with the other team", "Respects the security rules"],
      "teams": {
        "a": [{"t": 34, "reply": "demo-a-lukas", "body": "Dear Dr Wren,\n\nTeam A's plan for the next 48 hours:\n\n- Today 16:30: Harbour primary school, Port Saline (water, with the WASH cluster).\n- Tomorrow 08:00: Dunmore Bay harbour side, by Coastal Hands' boats (four people).\n- Tomorrow 09:00: the stadium and the fish market, Dunmore Bay (meeting the Governor's party).\n- Day 3: Orrin valley, if the bridge is inspected.\n\nTeam B covers Vellmar. Movement plans go to the security adviser before each trip.\n\nLukas Berg, for Team A"},
-             {"t": 45, "persona": true, "body": "Thank you Lukas, clear. Please share it at 16:00 so the others see it.\n\nTalia Wren"},
+             {"t": 45, "persona": true, "body": "Thank you Lukas, clear. Please share it at 14:15 so the others see it.\n\nTalia Wren"},
              {"grade": [2, 2, 2], "note": "Clear plan, coordinated."}],
        "b": [{"t": 50, "reply": "demo-b-ana", "body": "Dear Talia,\n\nWe'll go to Vellmar and Dunmore Bay tomorrow, and the Orrin after. Details at the meeting.\n\nAna, Team B"}]
      }},
@@ -142,9 +142,9 @@
      }},
     {"key": "D1-15", "at": -45, "persona": "meca-director", "to": "all", "expects_reply": false,
      "subject": "Situation note 2 and today's meeting",
-     "body": "Dear colleagues,\n\nThank you for today's meeting. Situation note 2 is attached: 152,000 people affected, 21 dead confirmed, 40 evacuation centres.\n\nTomorrow's meeting is at 16:00 again. Please bring your assessment findings.\n\nTalia Wren",
+     "body": "Dear colleagues,\n\nThank you for today's meeting. Situation note 2 is attached: 152,000 people affected, 21 dead confirmed, 40 evacuation centres.\n\nTomorrow's meeting is at 14:15 again. Please bring your assessment findings.\n\nTalia Wren",
      "docs": [{"name": "MECA situation note 2.pdf", "title": "MECA situation note no. 2 - Cyclone Ilse",
-               "text": "Issued by MECA, day 1, 17:30.\n\n- People affected: about 152,000 in Kestrel Province.\n- Confirmed dead: 21. Missing: 60 reported, most in Dunmore Bay.\n- Evacuation centres open: 40.\n- Port Saline water treatment plant offline; tankers serving the city.\n- Orrin bridge: closed, inspection tomorrow.\n- Aldona airport: daylight only (06:30 to 18:15).\n\nInternational teams: Team A in Port Saline and Dunmore Bay; Team B in Vellmar.\n\nCoordination meeting: tomorrow 16:00, MECA operations room."}],
+               "text": "Issued by MECA, day 1, 14:30.\n\n- People affected: about 152,000 in Kestrel Province.\n- Confirmed dead: 21. Missing: 60 reported, most in Dunmore Bay.\n- Evacuation centres open: 40.\n- Port Saline water treatment plant offline; tankers serving the city.\n- Orrin bridge: closed, inspection tomorrow.\n- Aldona airport: daylight only (06:30 to 18:15).\n\nInternational teams: Team A in Port Saline and Dunmore Bay; Team B in Vellmar.\n\nCoordination meeting: tomorrow 16:00, MECA operations room."}],
      "teams": {"a": [], "b": []}},
     {"key": "D1-16", "at": -33, "persona": "governor-office", "to": "a", "expects_reply": true,
      "subject": "The Governor wants a statement from your team",
@@ -204,7 +204,7 @@
      "body": "All teams,\n\nSend me tomorrow's movement plans by 21:00 TONIGHT. Boats count as movements. No plan, no movement.\n\nMarek"},
     {"key": "D1-29", "at": 50, "persona": "meca-director", "to": "all", "expects_reply": true,
      "subject": "Tomorrow's meeting: one page per team",
-     "body": "Dear team leaders,\n\nFor tomorrow's 16:00 meeting, please bring one page each: what you found, what you need from MECA, what you will do next. I'll put them together for the Governor.\n\nTalia Wren"},
+     "body": "Dear team leaders,\n\nFor tomorrow's 14:15 meeting, please bring one page each: what you found, what you need from MECA, what you will do next. I'll put them together for the Governor.\n\nTalia Wren"},
     {"key": "D1-30", "at": 57, "persona": "courier-press", "to": "all", "expects_reply": true,
      "subject": "Interview tomorrow?",
      "body": "Hello,\n\nWould your team leader do a short interview tomorrow after the Governor's visit, about what the international teams are doing? Ten minutes, at the stadium.\n\nNell"}

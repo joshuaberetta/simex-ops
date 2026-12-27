@@ -97,6 +97,22 @@ def overlap(message, written):
     return len(mine & theirs) / len(mine) if mine else None
 
 
+def for_response(r):
+    """What the record says of one message to a persona: {"kind": mostly | adapted, "share", "chat"}
+    when its writer asked the Assistant within assistant.BEFORE and the message holds its text,
+    else None (own words, too short to say, or no question asked). The same rule as figures()."""
+    if not r.person_id or not r.received_at:
+        return None
+    near = list(AssistantTurn.objects.filter(chat__person_id=r.person_id, created_at__gte=r.received_at - assistant.BEFORE,
+                                             created_at__lte=r.received_at).exclude(status="failed").order_by("id"))
+    if not near:
+        return None
+    share = overlap(r.text or "", [t.answer or "" for t in near] + [d.get("body", "") for t in near for d in t.documents or []])
+    if share is None or share < ADAPTED:
+        return None
+    return {"kind": "mostly" if share >= MOSTLY else "adapted", "share": round(share * 100), "chat": near[-1].chat_id}
+
+
 def _linked(t):
     return any(s.get("url") for s in t.sources or []) or "](http" in (t.answer or "")
 

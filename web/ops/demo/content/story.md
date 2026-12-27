@@ -51,4 +51,4 @@ Port Saline this morning.
 - About 120,000 people affected in Kestrel Province (MECA's first estimate); 14 dead confirmed,
   many missing in Dunmore Bay.
 - 36 evacuation centres open, most in schools; Port Saline's General Hospital on generator.
-- MECA holds a coordination meeting every day at 16:00 in its operations room.
+- MECA holds a coordination meeting every day at 14:15 in its operations room.

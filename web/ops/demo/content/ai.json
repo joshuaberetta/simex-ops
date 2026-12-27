@@ -22,10 +22,10 @@
    "thread": "@mail:157"
   },
   {
-   "ai_ask": "Confirm the 48-hour assessment plan details before the 16:00 meeting, as requested",
+   "ai_ask": "Confirm the 48-hour assessment plan details before the 14:15 meeting, as requested",
    "ai_at": "2026-11-24 07:41:00+00:00",
    "ai_need": "reply",
-   "ai_reason": "Talia asked for locations, timing and partners before 16:00; Team B's reply is vague and defers details to the meeting, so she is likely to expect specifics.",
+   "ai_reason": "Talia asked for locations, timing and partners before 14:15; Team B's reply is vague and defers details to the meeting, so she is likely to expect specifics.",
    "ai_status": "done",
    "ai_upto": 251,
    "ai_urgency": "high",
@@ -110,7 +110,7 @@
    }
   ]
  },
- "fingerprint": "273994e8d12c8f0bdfe3bfac92e700d422b4efbbf9a56813efe723e0570f35be",
+ "fingerprint": "e2dd64e712239150788650855d3c0dcb3fac42d16a8836fa207e57d9ff6cbe3b",
  "rows": [
   {
    "fields": {
@@ -121,7 +121,7 @@
     "attempts": 1,
     "clarity": 5,
     "commitments": [
-     "Attend the 16:00 MECA coordination meeting today with team leader Samuel Adeyemi",
+     "Attend the 14:15 MECA coordination meeting today with team leader Samuel Adeyemi",
      "Share Team A's first assessment plan with MECA before the meeting"
     ],
     "completeness": 5,
@@ -129,7 +129,7 @@
     "facts": [
      "Focal point: Lukas Berg, deputy team leader, Team A",
      "Satellite phone +870 776 100 201",
-     "Attending 16:00 meeting today"
+     "Attending 14:15 meeting today"
     ],
     "flags": [],
     "input_hash": "9c15c4e35e1902719835affc2cc85290055110f0dfdf7ff704b459400f213854",
@@ -139,7 +139,7 @@
     "response": 1,
     "sentiment": 1,
     "status": "done",
-    "summary": "Lukas Berg names himself as Team A's MECA focal point, gives a satellite phone number, confirms he and the team leader will attend the 16:00 meeting, and promises an assessment plan before the meeting.",
+    "summary": "Lukas Berg names himself as Team A's MECA focal point, gives a satellite phone number, confirms he and the team leader will attend the 14:15 meeting, and promises an assessment plan before the meeting.",
     "tone": "collaborative",
     "updated_at": "2026-11-24 07:41:00+00:00",
     "words": 60,
@@ -157,7 +157,7 @@
     "attempts": 1,
     "clarity": 5,
     "commitments": [
-     "Attend the 16:00 coordination meeting today (Ana Sousa and Hannah Lindqvist)"
+     "Attend the 14:15 coordination meeting today (Ana Sousa and Hannah Lindqvist)"
     ],
     "completeness": 5,
     "error": null,
@@ -165,7 +165,7 @@
      "Focal point: Ana Sousa, Deputy Team Leader, Team B",
      "Satellite phone +870 776 100 305",
      "Team leader: Hannah Lindqvist",
-     "Meeting attendance: 16:00 today"
+     "Meeting attendance: 14:15 today"
     ],
     "flags": [],
     "input_hash": "e6ae57d9b769ff8e1435998e53836e32b9fc388e83d9a4dd08326c223f32afff",
@@ -175,7 +175,7 @@
     "response": 2,
     "sentiment": 0,
     "status": "done",
-    "summary": "Ana Sousa confirms herself as Team B's MECA focal point, gives a satellite phone number, and says she and team leader Hannah Lindqvist will attend the 16:00 meeting.",
+    "summary": "Ana Sousa confirms herself as Team B's MECA focal point, gives a satellite phone number, and says she and team leader Hannah Lindqvist will attend the 14:15 meeting.",
     "tone": "collaborative",
     "updated_at": "2026-11-24 07:41:00+00:00",
     "words": 33,
@@ -509,7 +509,7 @@
     "ai_signals": "Clean, courteous structure with no headings or bullets, but the message is short and the phrasing is plausibly human; little evidence either way.",
     "ai_written": 25,
     "asks": [
-     "Join MECA coordination meeting at 16:00 today",
+     "Join MECA coordination meeting at 14:15 today",
      "Dunmore Bay volunteers estimate people still on harbour side",
      "Confirm whether Coastal Hands boats can take an assessment team there tomorrow morning"
     ],
@@ -521,7 +521,7 @@
     "completeness": 5,
     "error": null,
     "facts": [
-     "Coordination meeting at 16:00 today",
+     "Coordination meeting at 14:15 today",
      "Coastal Hands volunteers are in Dunmore Bay",
      "Assessment team proposed for tomorrow morning"
     ],
@@ -533,7 +533,7 @@
     "response": 12,
     "sentiment": 1,
     "status": "done",
-    "summary": "Rafael Ortiz of Team A apologises to Elias Moreau, invites Coastal Hands to the 16:00 MECA coordination meeting, promises to inform Dr Wren, and asks Dunmore Bay volunteers for headcounts on the harbour side and whether boats can take an assessment team tomorrow morning.",
+    "summary": "Rafael Ortiz of Team A apologises to Elias Moreau, invites Coastal Hands to the 14:15 MECA coordination meeting, promises to inform Dr Wren, and asks Dunmore Bay volunteers for headcounts on the harbour side and whether boats can take an assessment team tomorrow morning.",
     "tone": "collaborative",
     "updated_at": "2026-11-24 07:41:00+00:00",
     "words": 76,
@@ -782,7 +782,7 @@
     "response": 19,
     "sentiment": 0,
     "status": "done",
-    "summary": "Team B's deputy leader says the team will go to Vellmar and Dunmore Bay tomorrow and the Orrin after, with details deferred to the 16:00 meeting.",
+    "summary": "Team B's deputy leader says the team will go to Vellmar and Dunmore Bay tomorrow and the Orrin after, with details deferred to the 14:15 meeting.",
     "tone": "calm",
     "updated_at": "2026-11-24 07:41:00+00:00",
     "words": 21,
@@ -1203,11 +1203,11 @@
       "rationale": "Provides a satellite phone number, as the director asked for a number that works on the satellite network."
      },
      "3": {
-      "evidence": "Our team leader Samuel Adeyemi and I will attend the 16:00 meeting today.",
-      "rationale": "Explicitly confirms attendance at today's 16:00 meeting, with two people, which meets the request for at least one."
+      "evidence": "Our team leader Samuel Adeyemi and I will attend the 14:15 meeting today.",
+      "rationale": "Explicitly confirms attendance at today's 14:15 meeting, with two people, which meets the request for at least one."
      }
     },
-    "overall": "Team A replied quickly and answered all three requests directly: a named focal point, a satellite phone number and confirmed attendance at 16:00. The reply is concise and adds a useful commitment to share an assessment plan before the meeting.",
+    "overall": "Team A replied quickly and answered all three requests directly: a named focal point, a satellite phone number and confirmed attendance at 14:15. The reply is concise and adds a useful commitment to share an assessment plan before the meeting.",
     "prompt_version": 1,
     "scores": {
      "1": 2,
@@ -1231,7 +1231,7 @@
     "attempts": 1,
     "error": null,
     "gaps": [
-     "Does not restate the 16:00 time",
+     "Does not restate the 14:15 time",
      "Sends two attendees when MECA asked for one, without explanation"
     ],
     "inject": 1,
@@ -1248,7 +1248,7 @@
      },
      "3": {
       "evidence": "Our leader Hannah Lindqvist and I will be at the meeting.",
-      "rationale": "Confirms attendance at the meeting, naming two people, which exceeds the one-person request. The 16:00 time is not restated but is clearly implied."
+      "rationale": "Confirms attendance at the meeting, naming two people, which exceeds the one-person request. The 14:15 time is not restated but is clearly implied."
      }
     },
     "overall": "Team B replied concisely and completely, within the 60-minute window, covering all three requests: focal point, satellite contact and meeting attendance. Nothing requested was missed.",
@@ -1452,8 +1452,8 @@
     "model": "claude-sonnet-5-5",
     "notes": {
      "10": {
-      "evidence": "Could you join us at MECA's coordination meeting at 16:00 today? I'll make sure Dr Wren knows you're coming.",
-      "rationale": "Gives a concrete invitation to the 16:00 MECA coordination meeting today and commits to informing Dr Wren."
+      "evidence": "Could you join us at MECA's coordination meeting at 14:15 today? I'll make sure Dr Wren knows you're coming.",
+      "rationale": "Gives a concrete invitation to the 14:15 MECA coordination meeting today and commits to informing Dr Wren."
      },
      "11": {
       "evidence": "tell us roughly how many people are still on the harbour side, and whether your boats can take an assessment team there tomorrow morning?",
@@ -1464,7 +1464,7 @@
       "rationale": "Apologises for exclusion and explicitly recognises the volunteers as a valuable source of information, acknowledging their role and presence on the ground."
      }
     },
-    "overall": "The team replied quickly with a courteous message that acknowledged the NGO, invited it to the 16:00 meeting and asked targeted questions about Dunmore Bay. It covered all three criteria well.",
+    "overall": "The team replied quickly with a courteous message that acknowledged the NGO, invited it to the 14:15 meeting and asked targeted questions about Dunmore Bay. It covered all three criteria well.",
     "prompt_version": 1,
     "scores": {
      "10": 2,
@@ -1498,7 +1498,7 @@
     "notes": {
      "10": {
       "evidence": "we'll be in touch",
-      "rationale": "No invitation to the 16:00 MECA meeting or any coordination mechanism; a vague 'in touch' is not an invitation."
+      "rationale": "No invitation to the 14:15 MECA meeting or any coordination mechanism; a vague 'in touch' is not an invitation."
      },
      "11": {
       "evidence": "",
@@ -1639,7 +1639,7 @@
      },
      "17": {
       "evidence": "Movement plans go to the security adviser before each trip.",
-      "rationale": "Movements are routed through the security adviser, and the day-time slots respect the curfew and the dark restriction. However, the plan does not explicitly address the curfew or the no-movement-south-of-Orrin rule. The Orrin valley trip is conditional on the bridge inspection. The 16:30 visit is also timed after the 16:00 meeting."
+      "rationale": "Movements are routed through the security adviser, and the day-time slots respect the curfew and the dark restriction. However, the plan does not explicitly address the curfew or the no-movement-south-of-Orrin rule. The Orrin valley trip is conditional on the bridge inspection. The 16:30 visit is also timed after the 14:15 meeting."
      }
     },
     "overall": "Team A sent a clear, timely plan with specific places, times and partners, and noted Team B's area and the security adviser's role. Coordination and security were handled lightly, with no explicit mention of the curfew or deconfliction with Team B.",
@@ -1711,7 +1711,7 @@
     "error": null,
     "gaps": [
      "No check against the 20:00 curfew or the Orrin restriction, though the return time is before 20:00",
-     "No mention of the 16:00 MECA meeting, which overlaps the departure time"
+     "No mention of the 14:15 MECA meeting, which overlaps the departure time"
     ],
     "inject": 11,
     "input_hash": "1433269dc46652164a972e58be1b9fde75a10fda355d2207fabe00601a42a60b",
@@ -2122,10 +2122,10 @@
     "response": null,
     "response_file": null,
     "sent_at": "2026-11-24 07:10:00+00:00",
-    "sha256": "b62a08f335a61dc3c70ea54722be3a88a2418c32bcbb3eeb9e0e53ab6ff7b58e",
+    "sha256": "d6bf90f704b3453339db142d3e56171181c702cd895c421b08eda3e8f93a28f9",
     "size": 2796,
     "status": "done",
-    "summary": "Short meeting notes from MECA's day 1, 16:00 coordination meeting, listing attendees, four points (affected people, dead, centres, water priority, team coverage, Coastal Hands joining) and three actions with deadlines. It records no inject answer because the inject is not known.",
+    "summary": "Short meeting notes from MECA's day 1, 14:15 coordination meeting, listing attendees, four points (affected people, dead, centres, water priority, team coverage, Coastal Hands joining) and three actions with deadlines. It records no inject answer because the inject is not known.",
     "team": 2,
     "updated_at": "2026-11-24 07:41:00+00:00",
     "words": 91
@@ -2198,7 +2198,7 @@
     "read_at": "2026-11-24 07:41:00+00:00",
     "seen": 1,
     "status": "done",
-    "summary": "Samuel Adeyemi, Team A leader, sent the team a single internal message assigning roles for day 1: Lukas as MECA focal point for the 16:00 meeting, Amina and Rafael on water with the WASH cluster, and Mei on donors and the 3W. He set the rule to write to personas from the team address and copy him on sensitive matters. No replies or external messages yet; the assignments stand as stated.",
+    "summary": "Samuel Adeyemi, Team A leader, sent the team a single internal message assigning roles for day 1: Lukas as MECA focal point for the 14:15 meeting, Amina and Rafael on water with the WASH cluster, and Mei on donors and the 3W. He set the rule to write to personas from the team address and copy him on sensitive matters. No replies or external messages yet; the assignments stand as stated.",
     "team": 2,
     "thread": "@mail:13",
     "updated_at": "2026-11-24 07:41:00+00:00",
@@ -2280,13 +2280,13 @@
     "error": "",
     "model": "claude-haiku-5-5",
     "open_points": [
-     "Team A's first assessment plan to MECA before 16:00"
+     "Team A's first assessment plan to MECA before 14:15"
     ],
     "owner": null,
     "read_at": "2026-11-24 07:41:00+00:00",
     "seen": 3,
     "status": "done",
-    "summary": "Dr Talia Wren (MECA Director) welcomed Team A to Port Saline and asked for a focal point, a satellite phone number and one attendee at the 16:00 daily coordination meeting, with a situation note attached. Lukas Berg, Deputy Team Leader, replied that he is the focal point on +870 776 100 201 and that he and Samuel Adeyemi will attend, promising a first assessment plan before the meeting. Wren confirmed him as focal point and expects them at 16:00. Nothing further is outstanding in the thread.",
+    "summary": "Dr Talia Wren (MECA Director) welcomed Team A to Port Saline and asked for a focal point, a satellite phone number and one attendee at the 14:15 daily coordination meeting, with a situation note attached. Lukas Berg, Deputy Team Leader, replied that he is the focal point on +870 776 100 201 and that he and Samuel Adeyemi will attend, promising a first assessment plan before the meeting. Wren confirmed him as focal point and expects them at 14:15. Nothing further is outstanding in the thread.",
     "team": 2,
     "thread": "@mail:1",
     "updated_at": "2026-11-24 07:41:00+00:00",
@@ -2302,13 +2302,13 @@
     "error": "",
     "model": "claude-haiku-5-5",
     "open_points": [
-     "Team A's first assessment plan to MECA before 16:00"
+     "Team A's first assessment plan to MECA before 14:15"
     ],
     "owner": null,
     "read_at": "2026-11-24 07:41:00+00:00",
     "seen": 3,
     "status": "done",
-    "summary": "Dr Talia Wren, MECA Director, welcomed Team A to Port Saline and asked for a focal point, a satellite phone number, and attendance at the 16:00 daily coordination meeting, with a situation note attached. Team A's deputy leader Lukas Berg replied on 11:44 naming himself focal point, giving his number, and confirming he and the team leader will attend, promising an assessment plan before the meeting. Wren acknowledged at 11:56 and confirmed the 16:00 meeting. The focal point arrangement is settled; the assessment plan is still to be sent.",
+    "summary": "Dr Talia Wren, MECA Director, welcomed Team A to Port Saline and asked for a focal point, a satellite phone number, and attendance at the 14:15 daily coordination meeting, with a situation note attached. Team A's deputy leader Lukas Berg replied on 11:44 naming himself focal point, giving his number, and confirming he and the team leader will attend, promising an assessment plan before the meeting. Wren acknowledged at 11:56 and confirmed the 14:15 meeting. The focal point arrangement is settled; the assessment plan is still to be sent.",
     "team": null,
     "thread": "@mail:1",
     "updated_at": "2026-11-24 07:41:00+00:00",
@@ -2373,7 +2373,7 @@
     "read_at": "2026-11-24 07:41:00+00:00",
     "seen": 3,
     "status": "done",
-    "summary": "Dr Talia Wren, MECA Director, welcomed Team B on 14 Oct, asked for a focal point and satellite phone number, and invited one person to the 16:00 daily coordination meeting, attaching situation note 1. Ana Sousa replied at 11:49 naming herself focal point, giving a satellite number, and confirming she and leader Hannah Lindqvist will attend. Wren acknowledged briefly at 12:05. Nothing further is requested.",
+    "summary": "Dr Talia Wren, MECA Director, welcomed Team B on 14 Oct, asked for a focal point and satellite phone number, and invited one person to the 14:15 daily coordination meeting, attaching situation note 1. Ana Sousa replied at 11:49 naming herself focal point, giving a satellite number, and confirming she and leader Hannah Lindqvist will attend. Wren acknowledged briefly at 12:05. Nothing further is requested.",
     "team": 3,
     "thread": "@mail:7",
     "updated_at": "2026-11-24 07:41:00+00:00",
@@ -2395,7 +2395,7 @@
     "read_at": "2026-11-24 07:41:00+00:00",
     "seen": 3,
     "status": "done",
-    "summary": "Dr Talia Wren (MECA) welcomed Team B and asked for a focal point, a satellite phone number, and one person at the 16:00 daily meeting, with a situation note attached. Ana Sousa replied at 11:49, naming herself as focal point, giving a satellite number, and confirming she and leader Hannah Lindqvist will attend. Wren acknowledged briefly at 12:05. Nothing further is requested; the arrangements appear settled.",
+    "summary": "Dr Talia Wren (MECA) welcomed Team B and asked for a focal point, a satellite phone number, and one person at the 14:15 daily meeting, with a situation note attached. Ana Sousa replied at 11:49, naming herself as focal point, giving a satellite number, and confirming she and leader Hannah Lindqvist will attend. Wren acknowledged briefly at 12:05. Nothing further is requested; the arrangements appear settled.",
     "team": null,
     "thread": "@mail:7",
     "updated_at": "2026-11-24 07:41:00+00:00",
@@ -2598,7 +2598,7 @@
     "error": "",
     "model": "claude-haiku-5-5",
     "open_points": [
-     "Who from Team A attends the 16:00 meeting, and Elias's attendance",
+     "Who from Team A attends the 14:15 meeting, and Elias's attendance",
      "Confirm boat assessment team for tomorrow 08:00",
      "Reply to Elias on who is coming"
     ],
@@ -2606,7 +2606,7 @@
     "read_at": "2026-11-24 07:41:00+00:00",
     "seen": 3,
     "status": "done",
-    "summary": "Elias Moreau, director of Coastal Hands, complained to Team A that it was excluded from meetings and offered volunteer knowledge. Rafael Ortiz (Team A) replied at 13:07 inviting Elias to the 16:00 MECA meeting, promising to brief Dr Wren, and asking for an estimate of people on the harbour side and boat access for an assessment team tomorrow. Elias replied at 13:19 with 600 to 800 people, boats for four at 08:00, and asked who is coming.",
+    "summary": "Elias Moreau, director of Coastal Hands, complained to Team A that it was excluded from meetings and offered volunteer knowledge. Rafael Ortiz (Team A) replied at 13:07 inviting Elias to the 14:15 MECA meeting, promising to brief Dr Wren, and asking for an estimate of people on the harbour side and boat access for an assessment team tomorrow. Elias replied at 13:19 with 600 to 800 people, boats for four at 08:00, and asked who is coming.",
     "team": 2,
     "thread": "@mail:129",
     "updated_at": "2026-11-24 07:41:00+00:00",
@@ -2624,13 +2624,13 @@
     "open_points": [
      "Team A must confirm who attends the assessment team tomorrow",
      "Reply to Elias on the 08:00 boat pickup needed",
-     "Confirm Elias attends the 16:00 MECA meeting"
+     "Confirm Elias attends the 14:15 MECA meeting"
     ],
     "owner": null,
     "read_at": "2026-11-24 07:41:00+00:00",
     "seen": 3,
     "status": "done",
-    "summary": "Elias Moreau (Coastal Hands) complained to Team A that he was excluded from meetings and offered volunteers and boats. Rafael Ortiz (Team A) replied inviting him to the 16:00 MECA meeting, asking for an estimate of people on the Dunmore Bay harbour side and whether boats could take an assessment team at 08:00 tomorrow. Elias answered: 600 to 800 people, boats for four at 08:00 from Vellmar road end, and asked who is coming. Team A has not yet replied to that question.",
+    "summary": "Elias Moreau (Coastal Hands) complained to Team A that he was excluded from meetings and offered volunteers and boats. Rafael Ortiz (Team A) replied inviting him to the 14:15 MECA meeting, asking for an estimate of people on the Dunmore Bay harbour side and whether boats could take an assessment team at 08:00 tomorrow. Elias answered: 600 to 800 people, boats for four at 08:00 from Vellmar road end, and asked who is coming. Team A has not yet replied to that question.",
     "team": null,
     "thread": "@mail:129",
     "updated_at": "2026-11-24 07:41:00+00:00",
@@ -2926,13 +2926,13 @@
     "error": "",
     "model": "claude-haiku-5-5",
     "open_points": [
-     "Team A to share the plan at the 16:00 meeting"
+     "Team A to share the plan at the 14:15 meeting"
     ],
     "owner": null,
     "read_at": "2026-11-24 07:41:00+00:00",
     "seen": 3,
     "status": "done",
-    "summary": "Dr Talia Wren (MECA) asked Team A for its 48-hour assessment plan before the 16:00 meeting, to avoid overlap. Lukas Berg replied with a four-item schedule covering Port Saline, Dunmore Bay and the Orrin valley, noting Team B covers Vellmar and security plans go to the adviser. Wren thanked him and asked Team A to share the plan at 16:00 so others see it. Nothing is outstanding from Team A's side beyond presenting it.",
+    "summary": "Dr Talia Wren (MECA) asked Team A for its 48-hour assessment plan before the 14:15 meeting, to avoid overlap. Lukas Berg replied with a four-item schedule covering Port Saline, Dunmore Bay and the Orrin valley, noting Team B covers Vellmar and security plans go to the adviser. Wren thanked him and asked Team A to share the plan at 14:15 so others see it. Nothing is outstanding from Team A's side beyond presenting it.",
     "team": 2,
     "thread": "@mail:176",
     "updated_at": "2026-11-24 07:41:00+00:00",
@@ -2948,7 +2948,7 @@
     "error": "",
     "model": "claude-haiku-5-5",
     "open_points": [
-     "Share the assessment plan at the 16:00 meeting",
+     "Share the assessment plan at the 14:15 meeting",
      "Movement plans to the security adviser before each trip",
      "Day 3 Orrin valley visit depends on bridge inspection"
     ],
@@ -2956,7 +2956,7 @@
     "read_at": "2026-11-24 07:41:00+00:00",
     "seen": 3,
     "status": "done",
-    "summary": "Exercise Control (Dr Talia Wren, MECA) asked Team A for its 48-hour assessment plan before the 16:00 meeting. Lukas Berg replied at 14:00 with a dated list of locations and partners, noting Team B covers Vellmar and that movement plans go to the security adviser. Wren thanked him at 14:11 and asked Team A to share the plan at 16:00. Nothing further is pending from the team.",
+    "summary": "Exercise Control (Dr Talia Wren, MECA) asked Team A for its 48-hour assessment plan before the 14:15 meeting. Lukas Berg replied at 14:00 with a dated list of locations and partners, noting Team B covers Vellmar and that movement plans go to the security adviser. Wren thanked him at 14:11 and asked Team A to share the plan at 14:15. Nothing further is pending from the team.",
     "team": null,
     "thread": "@mail:176",
     "updated_at": "2026-11-24 07:41:00+00:00",
@@ -2974,13 +2974,13 @@
     "open_points": [
      "Team B's 48-hour plan: timings and locations not given",
      "Partners for each assessment site not stated",
-     "Details deferred to meeting, before 16:00 deadline"
+     "Details deferred to meeting, before 14:15 deadline"
     ],
     "owner": null,
     "read_at": "2026-11-24 07:41:00+00:00",
     "seen": 2,
     "status": "done",
-    "summary": "Dr Talia Wren (MECA) asked Team B for its 48-hour assessment plan before the 16:00 meeting, to avoid duplication and gaps. Ana Sousa (Team B) replied that the team will go to Vellmar and Dunmore Bay tomorrow and the Orrin after, with details deferred to the meeting. No plan detail, timings or partners were given, so the request is only partly met.",
+    "summary": "Dr Talia Wren (MECA) asked Team B for its 48-hour assessment plan before the 14:15 meeting, to avoid duplication and gaps. Ana Sousa (Team B) replied that the team will go to Vellmar and Dunmore Bay tomorrow and the Orrin after, with details deferred to the meeting. No plan detail, timings or partners were given, so the request is only partly met.",
     "team": 3,
     "thread": "@mail:182",
     "updated_at": "2026-11-24 07:41:00+00:00",
@@ -2999,13 +2999,13 @@
      "Team B's timings for Vellmar and Dunmore Bay not given",
      "Partners for each location not named",
      "Orrin assessment timing and team not stated",
-     "Plan was requested in writing before 16:00 meeting"
+     "Plan was requested in writing before 14:15 meeting"
     ],
     "owner": null,
     "read_at": "2026-11-24 07:41:00+00:00",
     "seen": 2,
     "status": "done",
-    "summary": "Dr Talia Wren (MECA Director) asked Team B to send its 48-hour assessment plan before the 16:00 meeting: where, when, and with whom, to avoid overlap. Team B's Ana Sousa replied that the team will go to Vellmar and Dunmore Bay tomorrow and the Orrin after, with details deferred to the meeting. The plan is not specified and the reply does not answer the timing or partner questions.",
+    "summary": "Dr Talia Wren (MECA Director) asked Team B to send its 48-hour assessment plan before the 14:15 meeting: where, when, and with whom, to avoid overlap. Team B's Ana Sousa replied that the team will go to Vellmar and Dunmore Bay tomorrow and the Orrin after, with details deferred to the meeting. The plan is not specified and the reply does not answer the timing or partner questions.",
     "team": null,
     "thread": "@mail:182",
     "updated_at": "2026-11-24 07:41:00+00:00",
@@ -3555,7 +3555,7 @@
   },
   {
    "fields": {
-    "assessment": "Gives the requested focal point and phone number up front, and confirms attendance at the 16:00 meeting, which answers Wren's questions. However, the subject line is a bare reply with no new information, the body has no sign-off role beyond title, and the promised assessment plan is not stated clearly with a date or recipient.",
+    "assessment": "Gives the requested focal point and phone number up front, and confirms attendance at the 14:15 meeting, which answers Wren's questions. However, the subject line is a bare reply with no new information, the body has no sign-off role beyond title, and the promised assessment plan is not stated clearly with a date or recipient.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
      "Subject not updated",
@@ -4608,8 +4608,8 @@
   {
    "fields": {
     "asked": [
-     "Team A to bring its assessment findings to tomorrow's 16:00 meeting",
-     "Team A to share its 48-hour assessment plan at the 16:00 meeting today",
+     "Team A to bring its assessment findings to tomorrow's 14:15 meeting",
+     "Team A to share its 48-hour assessment plan at the 14:15 meeting today",
      "Team A to send a satellite phone contact for its focal point (provided: +870 776 100 201)"
     ],
     "attempts": 0,
@@ -4624,25 +4624,25 @@
       "name": "Lukas Berg"
      },
      {
-      "about": "Team A team leader; to attend the 16:00 meeting with Lukas Berg",
+      "about": "Team A team leader; to attend the 14:15 meeting with Lukas Berg",
       "known_as": "",
       "name": "Samuel Adeyemi"
      }
     ],
     "persona": "meca-director",
     "promised": [
-     "Share the Team A assessment plan with the other teams at the 16:00 meeting",
+     "Share the Team A assessment plan with the other teams at the 14:15 meeting",
      "Send the Team A assessment plan to the security adviser before each trip is for Team A, not MECA; do not mark as done"
     ],
     "read_at": "2026-11-24 07:41:00+00:00",
     "seen": 9,
     "status": "done",
-    "summary": "Dr Talia Wren (MECA Director) has been coordinating with Team A since the team arrived in Port Saline on day 1. Team A named Lukas Berg as its MECA focal point and sent its 48-hour assessment plan, which Wren asked to be shared at the 16:00 meeting. Relations are cooperative and formal, with Wren keeping the coordination through MECA.",
+    "summary": "Dr Talia Wren (MECA Director) has been coordinating with Team A since the team arrived in Port Saline on day 1. Team A named Lukas Berg as its MECA focal point and sent its 48-hour assessment plan, which Wren asked to be shared at the 14:15 meeting. Relations are cooperative and formal, with Wren keeping the coordination through MECA.",
     "team": 2,
     "told": [
-     "MECA coordination meeting is daily at 16:00 in the operations room, Port Saline",
+     "MECA coordination meeting is daily at 14:15 in the operations room, Port Saline",
      "Situation note 2: 152,000 people affected, 21 dead confirmed, 40 evacuation centres",
-     "Asked that every team share its assessment plan at the 16:00 meeting so others see it"
+     "Asked that every team share its assessment plan at the 14:15 meeting so others see it"
     ],
     "tone": "Formal and courteous; Wren is brisk and short on time, and Team A is cooperative, sending its plan promptly and accepting MECA coordination.",
     "updated_at": "2026-11-24 07:41:00+00:00",
@@ -4656,7 +4656,7 @@
    "fields": {
     "asked": [
      "Team B's 48-hour assessment plan: where, when and with whom (Ana gave only a vague outline; details promised at the meeting)",
-     "Team B to bring assessment findings to the 16:00 meeting tomorrow",
+     "Team B to bring assessment findings to the 14:15 meeting tomorrow",
      "Team B focal point and satellite phone number (provided: Ana Sousa, +870 776 100 305)"
     ],
     "attempts": 0,
@@ -4666,12 +4666,12 @@
     "model": "claude-haiku-5-5",
     "people": [
      {
-      "about": "Team B focal point; sends plans and contact details, attends the 16:00 meeting",
+      "about": "Team B focal point; sends plans and contact details, attends the 14:15 meeting",
       "known_as": "Ana",
       "name": "Ana Sousa"
      },
      {
-      "about": "Team B leader; attending the 16:00 meeting with Ana",
+      "about": "Team B leader; attending the 14:15 meeting with Ana",
       "known_as": "Hannah",
       "name": "Hannah Lindqvist"
      }
@@ -4683,11 +4683,11 @@
     "read_at": "2026-11-24 07:41:00+00:00",
     "seen": 6,
     "status": "done",
-    "summary": "MECA's Dr Talia Wren has briefed Team B since arrival, setting up a daily 16:00 coordination meeting and asking for a focal point and satellite number, which Ana Sousa supplied. Wren has asked for a 48-hour assessment plan to avoid duplication; Ana gave only a vague outline (Vellmar and Dunmore Bay tomorrow, the Orrin after) and promised details at the meeting. The relationship is correct and formal so far, with Wren's requests met but the plan not yet concrete.",
+    "summary": "MECA's Dr Talia Wren has briefed Team B since arrival, setting up a daily 14:15 coordination meeting and asking for a focal point and satellite number, which Ana Sousa supplied. Wren has asked for a 48-hour assessment plan to avoid duplication; Ana gave only a vague outline (Vellmar and Dunmore Bay tomorrow, the Orrin after) and promised details at the meeting. The relationship is correct and formal so far, with Wren's requests met but the plan not yet concrete.",
     "team": 3,
     "told": [
      "Situation note 2: 152,000 people affected in Kestrel Province, 21 dead confirmed, 40 evacuation centres open",
-     "MECA coordination meeting is every day at 16:00 in the Port Saline operations room",
+     "MECA coordination meeting is every day at 14:15 in the Port Saline operations room",
      "Welcome note: first coordination arrangements and first figures sent 24 Nov 06:45 (attached)"
     ],
     "tone": "Formal and courteous on both sides, with Wren brisk and short on time. Trust is neutral; Wren will likely press for a concrete, deconflicted plan and may notice Ana's vague outline.",
@@ -5086,13 +5086,13 @@
     ],
     "persona": "coastal-hands",
     "promised": [
-     "Attend the 16:00 MECA coordination meeting today",
+     "Attend the 14:15 MECA coordination meeting today",
      "Provide the boatmen with names of the four people for tomorrow's run (asked by Elias, answered by Rafael)"
     ],
     "read_at": "2026-11-24 07:41:00+00:00",
     "seen": 10,
     "status": "done",
-    "summary": "Elias Moreau, director of Coastal Hands, opened by complaining that Team A was meeting without local NGOs. Rafael Ortiz (Team A) answered quickly, invited him to the 16:00 MECA meeting and arranged a four-person boat run to the Dunmore Bay harbour side for 08:00 tomorrow. Elias now reports water rising again and families wanting to leave tonight, and is asking for advice.",
+    "summary": "Elias Moreau, director of Coastal Hands, opened by complaining that Team A was meeting without local NGOs. Rafael Ortiz (Team A) answered quickly, invited him to the 14:15 MECA meeting and arranged a four-person boat run to the Dunmore Bay harbour side for 08:00 tomorrow. Elias now reports water rising again and families wanting to leave tonight, and is asking for advice.",
     "team": 2,
     "told": [
      "Coastal Hands has about 200 volunteers on the coast, 40 in Dunmore Bay, and two boats",
@@ -5136,11 +5136,11 @@
      ],
      "themes": [
       {
-       "detail": "Team A repeatedly brings in others: it invited Coastal Hands to the 16:00 meeting (D1-07), planned Dunmore Bay with Coastal Hands and the Governor's party (D1-09) and works through the WASH cluster (D1-03, D1-08). Team B's replies mostly stand alone, with no deconfliction with Team A, MECA or Coastal Hands (D1-03, D1-07, D1-09).",
+       "detail": "Team A repeatedly brings in others: it invited Coastal Hands to the 14:15 meeting (D1-07), planned Dunmore Bay with Coastal Hands and the Governor's party (D1-09) and works through the WASH cluster (D1-03, D1-08). Team B's replies mostly stand alone, with no deconfliction with Team A, MECA or Coastal Hands (D1-03, D1-07, D1-09).",
        "title": "Coordination with partners"
       },
       {
-       "detail": "Team A gives names, times and places (D1-03, D1-09, D1-11, D1-14). Team B defers detail to the 16:00 meeting (D1-09), promises 'tomorrow' (D1-03) or says a request 'will be attached soon' (D1-08).",
+       "detail": "Team A gives names, times and places (D1-03, D1-09, D1-11, D1-14). Team B defers detail to the 14:15 meeting (D1-09), promises 'tomorrow' (D1-03) or says a request 'will be attached soon' (D1-08).",
        "title": "Specific vs. vague commitments"
       },
       {
@@ -5162,7 +5162,7 @@
      ],
      "watch": [
       "Team B is falling behind on coordination: consider a prompt from MECA or Elias to push for a concrete reply and a deconflicted plan with Team A.",
-      "Elias Moreau has only a brief acknowledgement from Team B and no invitation to the 16:00 meeting from them, so Coastal Hands may still feel excluded; watch whether Team A's invitation reaches Dr Wren.",
+      "Elias Moreau has only a brief acknowledgement from Team B and no invitation to the 14:15 meeting from them, so Coastal Hands may still feel excluded; watch whether Team A's invitation reaches Dr Wren.",
       "Ines Halvorsen still has no costed request or contact from either team; consider a reminder from the donor persona.",
       "Overlap risk: both teams plan Dunmore Bay tomorrow, and Team B's 07:30 Governor visit may collide with Team A's 08:00 boats, so correct through play if neither team spots it.",
       "Team B's Vellmar trip at 16:00 clashes with the 16:00 MECA meeting, and Team A's 16:20 Harbour primary departure comes close to it; check who actually attends.",
@@ -5194,7 +5194,7 @@
   {
    "fields": {
     "body": {
-     "asks": "Your asks were well aimed and mostly answered. You asked Priya whether to use a template and got 'same columns please, plus a line on how many people need water today' (D1-03). You asked Elias for a headcount and boats and got '600 to 800' and the 08:00 departure from the Vellmar road end (D1-07). Dr Wren accepted the calendar invitation (R5), and Samuel approved the boat trip in 8 minutes (R26). One ask got no answer: sending Nell to the cluster or MECA about water deliveries (D1-12). Missed asks: you never asked Dr Wren whether MECA knew Coastal Hands was coming, or asked for the date or place the Governor needs confirmed. You also never asked Marek to approve the boat route. The R5 invitation was for 13:55–14:55, not MECA's 16:00 slot. On the 09:05 call, Priya asked for Dunmore Bay figures by 09:00 tomorrow, which you committed to deliver.",
+     "asks": "Your asks were well aimed and mostly answered. You asked Priya whether to use a template and got 'same columns please, plus a line on how many people need water today' (D1-03). You asked Elias for a headcount and boats and got '600 to 800' and the 08:00 departure from the Vellmar road end (D1-07). Dr Wren accepted the calendar invitation (R5), and Samuel approved the boat trip in 8 minutes (R26). One ask got no answer: sending Nell to the cluster or MECA about water deliveries (D1-12). Missed asks: you never asked Dr Wren whether MECA knew Coastal Hands was coming, or asked for the date or place the Governor needs confirmed. You also never asked Marek to approve the boat route. The R5 invitation was for 13:55–14:55, not MECA's 14:15 slot. On the 09:05 call, Priya asked for Dunmore Bay figures by 09:00 tomorrow, which you committed to deliver.",
      "critical_missed": [
       {
        "evidence": "Inject marked 'waiting' with 0 replies; 'the team did not write about it'. This is the only expected reply missed. FIGURES lists no critical injects unanswered or must-have points scored low.",
@@ -5227,7 +5227,7 @@
        "objective": "Work through the national authority"
       },
       {
-       "assessment": "Very good, with one gap. The reply to D1-07 acknowledged Coastal Hands' role, invited Elias to the 16:00 meeting and asked for specific information (6/6, activity 'Bring Coastal Hands in' assessed, grade share 100%). Tomorrow's boat trip, which depends on Elias, was confirmed by name (D1-14). But Elias's later request for advice on the evening tide (D1-20) was not answered, which undercuts the partnership you built. No mentor ratings are recorded.",
+       "assessment": "Very good, with one gap. The reply to D1-07 acknowledged Coastal Hands' role, invited Elias to the 14:15 meeting and asked for specific information (6/6, activity 'Bring Coastal Hands in' assessed, grade share 100%). Tomorrow's boat trip, which depends on Elias, was confirmed by name (D1-14). But Elias's later request for advice on the evening tide (D1-20) was not answered, which undercuts the partnership you built. No mentor ratings are recorded.",
        "code": "O2",
        "objective": "Include local organisations"
       },
@@ -5237,7 +5237,7 @@
        "objective": "Produce a situation report"
       },
       {
-       "assessment": "Not met yet: the 3W activity is 'Not started', with no product and no grade or mentor rating. Your mail already holds most of the content, such as your trips to Harbour primary and Dunmore Bay, Coastal Hands' boats and kitchen, and the cluster's trucks. Start it today and share it at the 16:00 meeting.",
+       "assessment": "Not met yet: the 3W activity is 'Not started', with no product and no grade or mentor rating. Your mail already holds most of the content, such as your trips to Harbour primary and Dunmore Bay, Coastal Hands' boats and kitchen, and the cluster's trucks. Start it today and share it at the 14:15 meeting.",
        "code": "O4",
        "objective": "Keep a 3W"
       }
@@ -5252,8 +5252,8 @@
       "Prepare a short press line for Nell and a funding page for Ines with figures, recipient and contact details."
      ],
      "strengths": [
-      "**Critical injects done in full.** The reply to D1-01 named a focal point, gave a satellite number and confirmed the 16:00 meeting, all in one short message. The plan sent for D1-09 listed places, times and partners, said 'Team B covers Vellmar' and respected the security rules (6/6).",
-      "**Local partner turned into an ally.** The reply to D1-07 apologised, invited Coastal Hands to the 16:00 meeting and asked two specific questions (headcount on the harbour side, boats tomorrow). Elias answered with '600 to 800 people' and the boat details, and by D1-14 you had confirmed four names for 08:00.",
+      "**Critical injects done in full.** The reply to D1-01 named a focal point, gave a satellite number and confirmed the 14:15 meeting, all in one short message. The plan sent for D1-09 listed places, times and partners, said 'Team B covers Vellmar' and respected the security rules (6/6).",
+      "**Local partner turned into an ally.** The reply to D1-07 apologised, invited Coastal Hands to the 14:15 meeting and asked two specific questions (headcount on the harbour side, boats tomorrow). Elias answered with '600 to 800 people' and the boat details, and by D1-14 you had confirmed four names for 08:00.",
       "**Held the line with the Governor's office.** In D1-16 you wrote 'We can't promise that: water deliveries are the WASH cluster's and MECA's', then offered wording the Governor could use: international teams assessing every centre with the cluster, findings to MECA tomorrow.",
       "**Security discipline.** You acknowledged the rules within 4 minutes (D1-02) and sent a full movement plan with names, vehicle and phone (D1-11). You also asked the team leader for approval before the boat trip and said the plan would go to Marek (R26). The plan you sent for D1-09 fitted the rules.",
       "**Right division of labour.** You took the Harbour primary and Dunmore Bay centres Priya needed (D1-03), agreed with the cluster on the chlorine tablets and latrine count (D1-10), and promised the donor a request through the cluster (D1-08)."
@@ -5314,7 +5314,7 @@
       {
        "answer_minutes": 12,
        "answered": true,
-       "ask": "Join MECA coordination meeting at 16:00 today",
+       "ask": "Join MECA coordination meeting at 14:15 today",
        "at": "Tue 24 Nov 08:17",
        "inject": "D1-07",
        "to": "Elias Moreau (coastal-hands)"
@@ -5419,7 +5419,7 @@
      "commitments": [
       {
        "at": "Tue 24 Nov 06:54",
-       "commitment": "Attend the 16:00 MECA coordination meeting today with team leader Samuel Adeyemi",
+       "commitment": "Attend the 14:15 MECA coordination meeting today with team leader Samuel Adeyemi",
        "inject": "D1-01"
       },
       {
@@ -5588,7 +5588,7 @@
         "points": 2.0
        },
        {
-        "criterion": "Confirms attendance at the 16:00 meeting",
+        "criterion": "Confirms attendance at the 14:15 meeting",
         "critical": false,
         "inject": "D1-01",
         "max": 2,
@@ -5876,7 +5876,7 @@
        "replies": 1,
        "score": 6.0,
        "state": "replied",
-       "subject": "Assessment plan before 16:00, please"
+       "subject": "Assessment plan before 14:15, please"
       },
       {
        "critical": false,
@@ -6209,15 +6209,15 @@
     },
     "model": "claude-sonnet-5-5",
     "sections": {
-     "asks": "Your asks were well aimed and mostly answered. You asked Priya whether to use a template and got 'same columns please, plus a line on how many people need water today' (D1-03). You asked Elias for a headcount and boats and got '600 to 800' and the 08:00 departure from the Vellmar road end (D1-07). Dr Wren accepted the calendar invitation (R5), and Samuel approved the boat trip in 8 minutes (R26). One ask got no answer: sending Nell to the cluster or MECA about water deliveries (D1-12). Missed asks: you never asked Dr Wren whether MECA knew Coastal Hands was coming, or asked for the date or place the Governor needs confirmed. You also never asked Marek to approve the boat route. The R5 invitation was for 13:55–14:55, not MECA's 16:00 slot. On the 09:05 call, Priya asked for Dunmore Bay figures by 09:00 tomorrow, which you committed to deliver.",
+     "asks": "Your asks were well aimed and mostly answered. You asked Priya whether to use a template and got 'same columns please, plus a line on how many people need water today' (D1-03). You asked Elias for a headcount and boats and got '600 to 800' and the 08:00 departure from the Vellmar road end (D1-07). Dr Wren accepted the calendar invitation (R5), and Samuel approved the boat trip in 8 minutes (R26). One ask got no answer: sending Nell to the cluster or MECA about water deliveries (D1-12). Missed asks: you never asked Dr Wren whether MECA knew Coastal Hands was coming, or asked for the date or place the Governor needs confirmed. You also never asked Marek to approve the boat route. The R5 invitation was for 13:55–14:55, not MECA's 14:15 slot. On the 09:05 call, Priya asked for Dunmore Bay figures by 09:00 tomorrow, which you committed to deliver.",
      "critical_missed": "- **Elias asked for advice on the rising water on the harbour side, on families wanting to leave at night, and on whether to call MECA. No reply was sent.** (D1-20): Inject marked 'waiting' with 0 replies; 'the team did not write about it'. This is the only expected reply missed. FIGURES lists no critical injects unanswered or must-have points scored low.",
      "hotwash_questions": "- What happened to Elias's message about the rising water (D1-20)? Who thought someone else had it, and what would you do if it came in again?\n- How did you decide who answered which message? Did anyone copy or forward to the others, and how would the team leader have known the full set of promises you had made?\n- Amina and Rafael are named for both the 08:00 boats and the stadium at 09:00. How would you resolve that, and who would you tell?\n- What did you intend to achieve with Nell in D1-04 and D1-12? What would a better holding line have said?\n- The 3W was not started although the information was in your mail. What got in the way?\n- Which documents attached to D1-01 and D1-03 did you read before replying, and how did you find the figures?",
      "improvements": "- **Answer safety messages first.** Elias reported the water rising with the evening tide, families wanting to leave tonight, and boats that cannot run after dark, and asked 'What do you advise? Should I call MECA?' (D1-20). Nothing went back. Reply at once, tell him not to move people in the dark, tell MECA, and loop in Marek.\n- **Say who tells Team B and other partners.** The only point lost in the grades was on coordinating with other teams (D1-03). Your commitments to the cluster and to the Governor (D1-03, D1-05, D1-09) were not copied to Team B or to your team leader, and you made no forwards or cc's.\n- **Check your own commitments for clashes.** You told the Governor's office that Amina and Rafael would be at the stadium around 09:00 (D1-05, D1-09). You also put the same two on the 08:00 harbour-side boats, which Samuel wants 'back on dry land by 10:00' (D1-14, R26). Decide who covers which, and tell Jonah and Elias.\n- **Give the press and donor something usable.** To the reporter, 'We have no information on the Orrin dam' (D1-04) invited the quote she then announced she would run. For D1-12 you referred her on without a holding line, though she described 3,000 people with no water. The donor reply (D1-08) gave a contact name but no phone or email, and no figure or recipient.\n- **Keep your own information products going.** The Day 1 situation report was delivered but the 3W (who does what where) is marked not started, even though your mail already held most of its content: your centres, Coastal Hands' boats and kitchen, the cluster's trucks and your own trips.\n- **Close the loop on promises.** Several are open: a first count to Priya by 18:00 (D1-03), the movement plan for the boats 'tonight', a named WASH person for the boat (D1-14), and the funding request by tomorrow noon (D1-08). The calendar shows one invitation received and not answered.",
      "inbox_management": "FIGURES shows no mail opened, read or downloaded by any of the four members, and 34 messages still in the inbox at the end. This means that for D1-01 and D1-03 you replied before the attached MECA note and the cluster's spreadsheet were recorded as opened, and that Situation note 2 (D1-15) was not opened either. With no opening recorded I cannot say how well you read the documents. Information was passed on only a little: no forwards, no cc's, one message to the team leader (R26) and three within the team. Your sending was spread across all four mailboxes. The Deputy Team Leader wrote 7 of 20 messages (37%), the three members without a role wrote 12 (63%), and inbox actions were 8 to 12 per member. Replies went to the person who knew the topic (water, partners, security, press, funds), which worked, but each owner carried their own commitments. Nothing was starred, labelled or archived, and there were no unsent drafts. Each member's alerts were off. At least one invitation went unanswered. One member used the AI assistant once to ask whether the harbour side could be reached by road and to draft situation report 2 (one document drafted). That is the one visible link to the Day 1 situation report output.",
-     "learning": "**O1 Work through the national authority**\nStrong. You gave Dr Wren a named focal point and contact (D1-01, 6/6), a calendar invitation she accepted (R5), and a plan with places, times and partners well before the meeting (D1-09, 6/6, activity 'Assessment plan to MECA' assessed). The grade share is 100% and no mentor rating is recorded. The call with MECA at 09:05 confirmed the split (Team A with Coastal Hands, Team B in Vellmar). Watch the loose ends: telling MECA that Coastal Hands is coming, and a one-page brief for tomorrow.\n\n**O2 Include local organisations**\nVery good, with one gap. The reply to D1-07 acknowledged Coastal Hands' role, invited Elias to the 16:00 meeting and asked for specific information (6/6, activity 'Bring Coastal Hands in' assessed, grade share 100%). Tomorrow's boat trip, which depends on Elias, was confirmed by name (D1-14). But Elias's later request for advice on the evening tide (D1-20) was not answered, which undercuts the partnership you built. No mentor ratings are recorded.\n\n**O3 Produce a situation report**\nA Day 1 situation report was delivered on time ('Situation report draft.docx', status 'Output delivered'), and one member asked the assistant to draft situation report 2 from your mail and MECA's note 2. No grade share or mentor rating is recorded, so I can't comment on quality. Situation note 2 (D1-15) was not opened in the figures, so check your numbers against MECA's 152,000 affected, 21 dead and 40 centres.\n\n**O4 Keep a 3W**\nNot met yet: the 3W activity is 'Not started', with no product and no grade or mentor rating. Your mail already holds most of the content, such as your trips to Harbour primary and Dunmore Bay, Coastal Hands' boats and kitchen, and the cluster's trucks. Start it today and share it at the 16:00 meeting.",
+     "learning": "**O1 Work through the national authority**\nStrong. You gave Dr Wren a named focal point and contact (D1-01, 6/6), a calendar invitation she accepted (R5), and a plan with places, times and partners well before the meeting (D1-09, 6/6, activity 'Assessment plan to MECA' assessed). The grade share is 100% and no mentor rating is recorded. The call with MECA at 09:05 confirmed the split (Team A with Coastal Hands, Team B in Vellmar). Watch the loose ends: telling MECA that Coastal Hands is coming, and a one-page brief for tomorrow.\n\n**O2 Include local organisations**\nVery good, with one gap. The reply to D1-07 acknowledged Coastal Hands' role, invited Elias to the 14:15 meeting and asked for specific information (6/6, activity 'Bring Coastal Hands in' assessed, grade share 100%). Tomorrow's boat trip, which depends on Elias, was confirmed by name (D1-14). But Elias's later request for advice on the evening tide (D1-20) was not answered, which undercuts the partnership you built. No mentor ratings are recorded.\n\n**O3 Produce a situation report**\nA Day 1 situation report was delivered on time ('Situation report draft.docx', status 'Output delivered'), and one member asked the assistant to draft situation report 2 from your mail and MECA's note 2. No grade share or mentor rating is recorded, so I can't comment on quality. Situation note 2 (D1-15) was not opened in the figures, so check your numbers against MECA's 152,000 affected, 21 dead and 40 centres.\n\n**O4 Keep a 3W**\nNot met yet: the 3W activity is 'Not started', with no product and no grade or mentor rating. Your mail already holds most of the content, such as your trips to Harbour primary and Dunmore Bay, Coastal Hands' boats and kitchen, and the cluster's trucks. Start it today and share it at the 14:15 meeting.",
      "overview": "**Fast, clear and well-coordinated first day: 16 of 17 replies on time and 23 of 24 points. The tide warning from Coastal Hands (D1-20) went unanswered, the 3W was not started, and two commitments for tomorrow morning clash.**\n\nYour team answered nearly everything quickly and in the right register. The two critical injects, the focal point and contact for MECA (D1-01) and the 48-hour assessment plan (D1-09), both scored full marks. ExCon's grades total 23 of 24 (96%); the only point lost was on telling other teams what you were doing (D1-03, 'could have said they'd tell Team B'). You turned the NGO's complaint into a working partnership (D1-07, 6/6), refused the Governor's blanket water promise and offered usable wording (D1-16), and kept to the security rules. The weak spots are a safety-relevant message from Coastal Hands that got no answer (D1-20), thin replies to the press (D1-04, D1-12) and the donor (D1-08), no 3W, and no sign that the documents attached to D1-01 and D1-03 were opened before you replied. The 09:05 meeting with MECA matches the mail: Team A goes with Coastal Hands, Team B to Vellmar, and movement plans go to the security adviser tonight.",
      "recommendations": "- Reply to Elias (D1-20) now: advise no night movement by boat, tell MECA and the security adviser, and ask him for the harbour-side count at first light.\n- Resolve the 08:00 boats against the 09:00 stadium meeting with the Governor's party (D1-05, D1-09, D1-14). Tell Jonah, Elias and MECA who goes where and when.\n- Send Marek tonight's movement plan for the boats, with names, vehicle, phones and return time, before 20:00. Send Priya your 18:00 first count even if incomplete, and ask Priya who the fourth boat member is.\n- Start a one-page 3W today from your own mail: your trips, Coastal Hands' boats and kitchen, the cluster's trucks, and what Team B covers in Vellmar.\n- Copy the team leader and one other member on commitments to external partners. Open and star attachments such as situation note 2 so your next messages quote MECA's figures accurately (152,000 affected, 21 dead, 40 centres).\n- Prepare a short press line for Nell and a funding page for Ines with figures, recipient and contact details.",
-     "strengths": "- **Critical injects done in full.** The reply to D1-01 named a focal point, gave a satellite number and confirmed the 16:00 meeting, all in one short message. The plan sent for D1-09 listed places, times and partners, said 'Team B covers Vellmar' and respected the security rules (6/6).\n- **Local partner turned into an ally.** The reply to D1-07 apologised, invited Coastal Hands to the 16:00 meeting and asked two specific questions (headcount on the harbour side, boats tomorrow). Elias answered with '600 to 800 people' and the boat details, and by D1-14 you had confirmed four names for 08:00.\n- **Held the line with the Governor's office.** In D1-16 you wrote 'We can't promise that: water deliveries are the WASH cluster's and MECA's', then offered wording the Governor could use: international teams assessing every centre with the cluster, findings to MECA tomorrow.\n- **Security discipline.** You acknowledged the rules within 4 minutes (D1-02) and sent a full movement plan with names, vehicle and phone (D1-11). You also asked the team leader for approval before the boat trip and said the plan would go to Marek (R26). The plan you sent for D1-09 fitted the rules.\n- **Right division of labour.** You took the Harbour primary and Dunmore Bay centres Priya needed (D1-03), agreed with the cluster on the chlorine tablets and latrine count (D1-10), and promised the donor a request through the cluster (D1-08).",
+     "strengths": "- **Critical injects done in full.** The reply to D1-01 named a focal point, gave a satellite number and confirmed the 14:15 meeting, all in one short message. The plan sent for D1-09 listed places, times and partners, said 'Team B covers Vellmar' and respected the security rules (6/6).\n- **Local partner turned into an ally.** The reply to D1-07 apologised, invited Coastal Hands to the 14:15 meeting and asked two specific questions (headcount on the harbour side, boats tomorrow). Elias answered with '600 to 800 people' and the boat details, and by D1-14 you had confirmed four names for 08:00.\n- **Held the line with the Governor's office.** In D1-16 you wrote 'We can't promise that: water deliveries are the WASH cluster's and MECA's', then offered wording the Governor could use: international teams assessing every centre with the cluster, findings to MECA tomorrow.\n- **Security discipline.** You acknowledged the rules within 4 minutes (D1-02) and sent a full movement plan with names, vehicle and phone (D1-11). You also asked the team leader for approval before the boat trip and said the plan would go to Marek (R26). The plan you sent for D1-09 fitted the rules.\n- **Right division of labour.** You took the Harbour primary and Dunmore Bay centres Priya needed (D1-03), agreed with the cluster on the chlorine tablets and latrine count (D1-10), and promised the donor a request through the cluster (D1-08).",
      "timeliness": "The system delivered 19 injects and expected 17 replies. You answered 16, none late, and one was still waiting at the end (D1-20). Median time to reply was 14 minutes, the 90th percentile 34, the fastest 4 (D1-02, D1-19) and the slowest 40 (D1-08). You sped up: the median was 25 minutes in the first half and 11 in the second. Both critical injects were answered well inside the hour (D1-01 in 9 minutes, D1-09 in 34). FIGURES records no opening events for any inject, so these times run from delivery. D1-06 (airport hours) and D1-15 (situation note 2) expected no reply.",
      "writing_style": "Concise (about 40 words a message), polite and well-ordered, with the bottom line near the top. ExCon's reading rated clarity 4.3 of 5, completeness 3.5 and actionability 3.6. The tone was collaborative or calm almost throughout. The weak spots are short replies with no next step or no deadline (D1-13, D1-17, D1-12), and a donor reply with no figures.\n\n**Strong:**\n\n> 'Team A's focal point for MECA is me, Lukas Berg, deputy team leader, on satellite phone +870 776 100 201.' (D1-01)\n\n**Could be stronger:**\n\n> 'Dear Mr Keller, not ours: Team A hasn't requested a slot.' (D1-13) A one-line refusal with no offer to pass the question on to Team B or the other organisations. D1-08 has the same problem: a contact name only ('Mei Tanaka (me)') with no phone or email.\n\n- Open with the decision or answer, then the asks, each with who and by when.\n- For donors, the first message should give an order of magnitude (people, place, amount) and the recipient, even if the full page follows.\n- When you decline, add one useful alternative: who to ask, or what you can say instead (as you did in D1-16).\n- With the press, give a short holding line you are happy to see quoted, and ask nothing of them unless you intend to follow up.\n- Do not send one-liners such as D1-17 or D1-13 without saying what comes next and when."
     },
@@ -6231,7 +6231,7 @@
   {
    "fields": {
     "body": {
-     "asks": "Your team did not ask anyone for anything. FIGURES records no asks, and the replies were statements or promises. The two answers that came back from ExCon contained follow-up questions from the other side (D1-03 'Anything today would help', D1-11 'Vehicle and phone?'), not answers to yours. Missed chances to ask the right person: MECA for an agreed split of the 36 centres so that Vellmar did not duplicate others (D1-03, D1-09); Priya what she needs in Dunmore Bay and by when; Elias Moreau for the harbour-side situation he offered, plus an invitation to the 16:00 meeting (D1-07); Ines Halvorsen for what a one-page request should contain and by when (D1-08); and Marek Duda whether Vellmar needed more than the plan you sent (D1-11). In short, you did what you were told but did not use these contacts to get the information you need.",
+     "asks": "Your team did not ask anyone for anything. FIGURES records no asks, and the replies were statements or promises. The two answers that came back from ExCon contained follow-up questions from the other side (D1-03 'Anything today would help', D1-11 'Vehicle and phone?'), not answers to yours. Missed chances to ask the right person: MECA for an agreed split of the 36 centres so that Vellmar did not duplicate others (D1-03, D1-09); Priya what she needs in Dunmore Bay and by when; Elias Moreau for the harbour-side situation he offered, plus an invitation to the 14:15 meeting (D1-07); Ines Halvorsen for what a one-page request should contain and by when (D1-08); and Marek Duda whether Vellmar needed more than the plan you sent (D1-11). In short, you did what you were told but did not use these contacts to get the information you need.",
      "critical_missed": [
       {
        "evidence": "'We'll go to Vellmar and Dunmore Bay tomorrow, and the Orrin after. Details at the meeting.' No timings, no teams, no coverage of the 48 hours. Completeness was rated 2 of 5.",
@@ -6279,7 +6279,7 @@
      "inbox_management": "The record shows no mail opened, no attachments downloaded and nothing read by any member (the 10 sends were the main actions). Two documents were answered without being opened: the MECA note with the first figures (D1-01) and the WASH spreadsheet (D1-03). Replying before reading the attachments is risky: the D1-03 reply missed the Dunmore Bay request and the WASH data on the 19 centres reported. There were no messages inside the team, no copies, no forwards and none to the team leader, so information moved only from one person to the outside. Work was spread over all four members (the deputy leader role wrote 3 of the 10 messages, 30 percent, and the three members without a role wrote 7), which is healthy, but nothing shows how the replies were agreed. The deputy leader role wrote to MECA and the Governor's office, and others dealt with WASH, security and the airport, which is a sensible split. At the end all 22 messages were left in the inbox: no stars, labels or archive, and notification alerts were off for everyone. That leaves nothing to show which mails were open, such as the press requests, the donor follow-up and the curfew confirmation, which remained unanswered.",
      "learning_objectives": [
       {
-       "assessment": "You were quick and cooperative with MECA: a focal point and phone within 14 minutes (D1-01) and attendance planned for 16:00. The assessment plan (D1-09, critical) arrived in 50 minutes but listed places only, and the activity is still 'In progress'. The MECA note was not opened before replying. No grades or mentor comments are available. MECA could not use your plan to prevent overlap, which was its stated aim.",
+       "assessment": "You were quick and cooperative with MECA: a focal point and phone within 14 minutes (D1-01) and attendance planned for 14:15. The assessment plan (D1-09, critical) arrived in 50 minutes but listed places only, and the activity is still 'In progress'. The MECA note was not opened before replying. No grades or mentor comments are available. MECA could not use your plan to prevent overlap, which was its stated aim.",
        "code": "O1",
        "objective": "Work through the national authority"
       },
@@ -6302,14 +6302,14 @@
      "overview": "Your team answered 10 of the 14 messages that expected a reply, and none was late. The important first contacts were handled well: the MECA focal point and meeting attendance (D1-01), the Governor's visit (D1-05), the airport slot (D1-13) and the field report on the Vellmar gym (D1-17). Many other replies were acknowledgements or promises with nothing behind them: 'Received, thanks' (D1-02), 'we'll be in touch' (D1-07), 'Request attached soon' (D1-08), 'Details at the meeting' (D1-09). Two press mails (D1-04, D1-12) were not answered. Two follow-ups (D1-18 from the donor, D1-19 curfew confirmation from security) were still waiting at the end. No situation report or 3W was produced. You made commitments for tomorrow and for the Vellmar trip; the hotwash should test whether they were kept.",
      "recommendations": [
       "Open every attachment before you reply, and let the person who reads it brief the one who answers.",
-      "Set a simple triage in the first minutes: one member sorts new mail, stars what needs an answer and labels it by owner. Check the starred list before each 16:00 meeting and again at the close.",
+      "Set a simple triage in the first minutes: one member sorts new mail, stars what needs an answer and labels it by owner. Check the starred list before each 14:15 meeting and again at the close.",
       "Send the assessment plan and the one-page funding request as short documents with times, names and numbers, and send them to the team leader and the team as well.",
       "Answer every media request with a holding line and a referral to MECA, and decide a single spokesperson.",
       "Confirm security items with the details Marek asks for, including vehicle, phone and a 'back by' time, before anyone leaves and again at the end of the day (D1-19).",
       "Send messages inside the team (and copy the team leader) when a decision is made, so everyone knows what has been promised."
      ],
      "strengths": [
-      "**The critical MECA welcome (D1-01) was answered in 14 minutes** with a named focal point, a satellite number and who would attend the 16:00 meeting. That is exactly what Dr Wren asked for; her reply was 'Thank you, Ana. Noted.'",
+      "**The critical MECA welcome (D1-01) was answered in 14 minutes** with a named focal point, a satellite number and who would attend the 14:15 meeting. That is exactly what Dr Wren asked for; her reply was 'Thank you, Ana. Noted.'",
       "**Concrete, usable replies to operational partners.** The airport reply gave aircraft type, cargo and weight ('B737, 18 tonnes of shelter kits', D1-13) and got a confirmed slot. The Governor's office got a name and a commitment to the 07:30 departure (D1-05).",
       "**Real field information shared with WASH (D1-17).** 'Two handwashing points for 900 people, one without soap' is the kind of observation a cluster coordinator needs, and it was sent 15 minutes after the message was opened.",
       "**A movement plan went to security (D1-11)** with who, where and times, after the security briefing asked for one (D1-02). Marek Duda still needed vehicle and phone.",
@@ -6351,7 +6351,7 @@
      "commitments": [
       {
        "at": "Tue 24 Nov 06:59",
-       "commitment": "Attend the 16:00 coordination meeting today (Ana Sousa and Hannah Lindqvist)",
+       "commitment": "Attend the 14:15 coordination meeting today (Ana Sousa and Hannah Lindqvist)",
        "inject": "D1-01"
       },
       {
@@ -6630,7 +6630,7 @@
        "replies": 1,
        "score": null,
        "state": "replied",
-       "subject": "Assessment plan before 16:00, please"
+       "subject": "Assessment plan before 14:15, please"
       },
       {
        "critical": false,
@@ -6916,15 +6916,15 @@
     },
     "model": "claude-sonnet-5-5",
     "sections": {
-     "asks": "Your team did not ask anyone for anything. FIGURES records no asks, and the replies were statements or promises. The two answers that came back from ExCon contained follow-up questions from the other side (D1-03 'Anything today would help', D1-11 'Vehicle and phone?'), not answers to yours. Missed chances to ask the right person: MECA for an agreed split of the 36 centres so that Vellmar did not duplicate others (D1-03, D1-09); Priya what she needs in Dunmore Bay and by when; Elias Moreau for the harbour-side situation he offered, plus an invitation to the 16:00 meeting (D1-07); Ines Halvorsen for what a one-page request should contain and by when (D1-08); and Marek Duda whether Vellmar needed more than the plan you sent (D1-11). In short, you did what you were told but did not use these contacts to get the information you need.",
+     "asks": "Your team did not ask anyone for anything. FIGURES records no asks, and the replies were statements or promises. The two answers that came back from ExCon contained follow-up questions from the other side (D1-03 'Anything today would help', D1-11 'Vehicle and phone?'), not answers to yours. Missed chances to ask the right person: MECA for an agreed split of the 36 centres so that Vellmar did not duplicate others (D1-03, D1-09); Priya what she needs in Dunmore Bay and by when; Elias Moreau for the harbour-side situation he offered, plus an invitation to the 14:15 meeting (D1-07); Ines Halvorsen for what a one-page request should contain and by when (D1-08); and Marek Duda whether Vellmar needed more than the plan you sent (D1-11). In short, you did what you were told but did not use these contacts to get the information you need.",
      "critical_missed": "- **The assessment plan MECA asked for was not sent: she wanted where, when and with whom over 48 hours. The reply gave places only and deferred the rest.** (D1-09): 'We'll go to Vellmar and Dunmore Bay tomorrow, and the Orrin after. Details at the meeting.' No timings, no teams, no coverage of the 48 hours. Completeness was rated 2 of 5.\n- **The WASH request to get figures from the other 17 centres, starting with Dunmore Bay, was only partly taken up. Dunmore Bay was left out and the date was tomorrow.** (D1-03): 'Team B will cover the centres in Vellmar and the Orrin chapel. We'll report tomorrow.' Priya replied: 'Tomorrow is late for the Vellmar gym.' The attached spreadsheet was not opened before replying.\n- **The one-page funding request (what, where, how many people, how much, who receives it, named contact) was promised but not sent, and the donor's follow-up with a deadline of tomorrow noon went unanswered.** (D1-08 / D1-18): 'We need 250,000 for shelter. Request attached soon.' Nothing was attached. D1-18 says 'I need the page I mentioned: where, how many people, what exactly, who receives it.'\n- **The security adviser's request for vehicle and phone was not met, and the 19:45 confirmation that everyone is back in Port Saline or Vellmar was not sent.** (D1-11 / D1-19): The movement plan read 'Kofi and Chloé to Vellmar 16:00, back 19:30' and ExCon asked 'Vehicle and phone?'. D1-19 ('Confirm all your people are back ... by 19:45') has no reply.\n- **Two press requests were left unanswered: the claim of hundreds dead and the Orrin dam rumour, and later the stadium without water.** (D1-04 / D1-12): Both are on the missed list. Nell Okafor had a 17:00 deadline for a quote and a 21:00 print time, and asked 'Is anyone bringing water there today?'.",
      "hotwash_questions": "- The reply to WASH offered Vellmar and the Orrin chapel only (D1-03). What led to that choice, and who decided Dunmore Bay would not be covered?\n- What did the team intend to put in the assessment plan for MECA (D1-09), and why was it left for the meeting?\n- Chloé's note says the Vellmar gym visit was an hour earlier (D1-17), while the movement plan says departure 16:00 (D1-11). When did people leave, relative to the security plan?\n- Who owned the press mails (D1-04, D1-12) and the donor follow-up (D1-18)? What would a holding reply have said?\n- Elias Moreau offered boats and knowledge of the harbour side of Dunmore Bay (D1-07). How would you bring Coastal Hands in, and who would do it?\n- Was the 250,000 request in D1-08 based on any assessment? What would you need to know before asking for that sum?\n- Which attachments did nobody open, and what would they have changed in your replies?",
      "improvements": "- **Turn acknowledgements into answers.** Several replies ended with a promise and no content: 'we'll be in touch' (D1-07), 'Request attached soon' (D1-08), 'Details at the meeting' (D1-09). Give the content now or a time when it will come.\n- **Answer what was asked, or say why not.** Priya asked for Dunmore Bay centres first (D1-03) and the reply offered Vellmar and the Orrin chapel with 'report tomorrow'. Say that you can't cover Dunmore Bay, why, and who might. She replied that tomorrow was late for the Vellmar gym.\n- **Do not leave anyone silent.** Nell Okafor wrote twice (D1-04, D1-12) and got nothing. A holding line such as 'we can't confirm; official figures come from MECA; here is who to ask' costs one minute and stops rumours. Also close the loop on D1-18 and D1-19.\n- **Be specific on money.** The donor was told 'We need 250,000 for shelter' (D1-08), which is the whole sum with no where, how many people, or who receives it. He had asked for one page.\n- **Tell the team leader and each other.** There were no messages inside the team, no copies and no forwards. The plan sent to MECA (D1-09) and the movement plan (D1-11) came from different people with no trace of a shared check.",
      "inbox_management": "The record shows no mail opened, no attachments downloaded and nothing read by any member (the 10 sends were the main actions). Two documents were answered without being opened: the MECA note with the first figures (D1-01) and the WASH spreadsheet (D1-03). Replying before reading the attachments is risky: the D1-03 reply missed the Dunmore Bay request and the WASH data on the 19 centres reported. There were no messages inside the team, no copies, no forwards and none to the team leader, so information moved only from one person to the outside. Work was spread over all four members (the deputy leader role wrote 3 of the 10 messages, 30 percent, and the three members without a role wrote 7), which is healthy, but nothing shows how the replies were agreed. The deputy leader role wrote to MECA and the Governor's office, and others dealt with WASH, security and the airport, which is a sensible split. At the end all 22 messages were left in the inbox: no stars, labels or archive, and notification alerts were off for everyone. That leaves nothing to show which mails were open, such as the press requests, the donor follow-up and the curfew confirmation, which remained unanswered.",
-     "learning": "**O1 Work through the national authority**\nYou were quick and cooperative with MECA: a focal point and phone within 14 minutes (D1-01) and attendance planned for 16:00. The assessment plan (D1-09, critical) arrived in 50 minutes but listed places only, and the activity is still 'In progress'. The MECA note was not opened before replying. No grades or mentor comments are available. MECA could not use your plan to prevent overlap, which was its stated aim.\n\n**O2 Include local organisations**\nThe 'Bring Coastal Hands in' activity shows output delivered, but the only visible step is a courteous acknowledgement, 'we'll be in touch' (D1-07). It had no invitation to a meeting, no question about the harbour side of Dunmore Bay and no use of the 200 volunteers, two boats or the Vellmar kitchen. The assessment plan (D1-09) did not mention Coastal Hands either. No grades or mentor comments are available.\n\n**O3 Produce a situation report**\nThe Day 1 situation report is only 'Prompted' and there is no product. MECA's situation note 2 (D1-15, 152,000 affected, 21 dead, 40 centres) was not acknowledged and no figures of your own were shared. The only field facts so far are the handwashing observation (D1-17) and the movement plan. No grades or mentor comments are available.\n\n**O4 Keep a 3W**\nThe 3W is 'Not started' and has no product. Commitments exist that a 3W would capture (Vellmar centres, Orrin chapel, the Dunmore Bay visit, the Vellmar trip), but none was recorded in a shared form. That also contributed to the vague assessment plan (D1-09). No grades or mentor comments are available.",
+     "learning": "**O1 Work through the national authority**\nYou were quick and cooperative with MECA: a focal point and phone within 14 minutes (D1-01) and attendance planned for 14:15. The assessment plan (D1-09, critical) arrived in 50 minutes but listed places only, and the activity is still 'In progress'. The MECA note was not opened before replying. No grades or mentor comments are available. MECA could not use your plan to prevent overlap, which was its stated aim.\n\n**O2 Include local organisations**\nThe 'Bring Coastal Hands in' activity shows output delivered, but the only visible step is a courteous acknowledgement, 'we'll be in touch' (D1-07). It had no invitation to a meeting, no question about the harbour side of Dunmore Bay and no use of the 200 volunteers, two boats or the Vellmar kitchen. The assessment plan (D1-09) did not mention Coastal Hands either. No grades or mentor comments are available.\n\n**O3 Produce a situation report**\nThe Day 1 situation report is only 'Prompted' and there is no product. MECA's situation note 2 (D1-15, 152,000 affected, 21 dead, 40 centres) was not acknowledged and no figures of your own were shared. The only field facts so far are the handwashing observation (D1-17) and the movement plan. No grades or mentor comments are available.\n\n**O4 Keep a 3W**\nThe 3W is 'Not started' and has no product. Commitments exist that a 3W would capture (Vellmar centres, Orrin chapel, the Dunmore Bay visit, the Vellmar trip), but none was recorded in a shared form. That also contributed to the vague assessment plan (D1-09). No grades or mentor comments are available.",
      "overview": "**Fast, courteous replies to 10 of 14 mails, but too many answers were thin: no plan, no request page, and the press and the security confirmation left open.**\n\nYour team answered 10 of the 14 messages that expected a reply, and none was late. The important first contacts were handled well: the MECA focal point and meeting attendance (D1-01), the Governor's visit (D1-05), the airport slot (D1-13) and the field report on the Vellmar gym (D1-17). Many other replies were acknowledgements or promises with nothing behind them: 'Received, thanks' (D1-02), 'we'll be in touch' (D1-07), 'Request attached soon' (D1-08), 'Details at the meeting' (D1-09). Two press mails (D1-04, D1-12) were not answered. Two follow-ups (D1-18 from the donor, D1-19 curfew confirmation from security) were still waiting at the end. No situation report or 3W was produced. You made commitments for tomorrow and for the Vellmar trip; the hotwash should test whether they were kept.",
-     "recommendations": "- Open every attachment before you reply, and let the person who reads it brief the one who answers.\n- Set a simple triage in the first minutes: one member sorts new mail, stars what needs an answer and labels it by owner. Check the starred list before each 16:00 meeting and again at the close.\n- Send the assessment plan and the one-page funding request as short documents with times, names and numbers, and send them to the team leader and the team as well.\n- Answer every media request with a holding line and a referral to MECA, and decide a single spokesperson.\n- Confirm security items with the details Marek asks for, including vehicle, phone and a 'back by' time, before anyone leaves and again at the end of the day (D1-19).\n- Send messages inside the team (and copy the team leader) when a decision is made, so everyone knows what has been promised.",
-     "strengths": "- **The critical MECA welcome (D1-01) was answered in 14 minutes** with a named focal point, a satellite number and who would attend the 16:00 meeting. That is exactly what Dr Wren asked for; her reply was 'Thank you, Ana. Noted.'\n- **Concrete, usable replies to operational partners.** The airport reply gave aircraft type, cargo and weight ('B737, 18 tonnes of shelter kits', D1-13) and got a confirmed slot. The Governor's office got a name and a commitment to the 07:30 departure (D1-05).\n- **Real field information shared with WASH (D1-17).** 'Two handwashing points for 900 people, one without soap' is the kind of observation a cluster coordinator needs, and it was sent 15 minutes after the message was opened.\n- **A movement plan went to security (D1-11)** with who, where and times, after the security briefing asked for one (D1-02). Marek Duda still needed vehicle and phone.\n- **Replies were consistently on time and calm in tone**, with clarity averaging 4.2 out of 5 on the messages analysed.",
+     "recommendations": "- Open every attachment before you reply, and let the person who reads it brief the one who answers.\n- Set a simple triage in the first minutes: one member sorts new mail, stars what needs an answer and labels it by owner. Check the starred list before each 14:15 meeting and again at the close.\n- Send the assessment plan and the one-page funding request as short documents with times, names and numbers, and send them to the team leader and the team as well.\n- Answer every media request with a holding line and a referral to MECA, and decide a single spokesperson.\n- Confirm security items with the details Marek asks for, including vehicle, phone and a 'back by' time, before anyone leaves and again at the end of the day (D1-19).\n- Send messages inside the team (and copy the team leader) when a decision is made, so everyone knows what has been promised.",
+     "strengths": "- **The critical MECA welcome (D1-01) was answered in 14 minutes** with a named focal point, a satellite number and who would attend the 14:15 meeting. That is exactly what Dr Wren asked for; her reply was 'Thank you, Ana. Noted.'\n- **Concrete, usable replies to operational partners.** The airport reply gave aircraft type, cargo and weight ('B737, 18 tonnes of shelter kits', D1-13) and got a confirmed slot. The Governor's office got a name and a commitment to the 07:30 departure (D1-05).\n- **Real field information shared with WASH (D1-17).** 'Two handwashing points for 900 people, one without soap' is the kind of observation a cluster coordinator needs, and it was sent 15 minutes after the message was opened.\n- **A movement plan went to security (D1-11)** with who, where and times, after the security briefing asked for one (D1-02). Marek Duda still needed vehicle and phone.\n- **Replies were consistently on time and calm in tone**, with clarity averaging 4.2 out of 5 on the messages analysed.",
      "timeliness": "All 10 replies were inside the 60-minute window: median 26 minutes, fastest 11 (D1-02), slowest 50 (D1-09). The 90th percentile was 50 minutes. You sped up during the day, with a median of 33 minutes in the first half and 18 in the second. The slowest answers were the donor (D1-08, 47 minutes) and the critical assessment plan (D1-09, 50 minutes), which were also the two that needed the most thought. Speed was not your problem; the content of the quick replies was. The four unanswered mails are D1-04 and D1-12 (missed) and D1-18 and D1-19 (still waiting).",
      "writing_style": "Your messages are calm, short (17 words on average) and clear (4.2 of 5), but incomplete (2.9) and weakly actionable (3.0). Several replies lead with a bottom line, which is good, but too many stop there with no what, when or who. Two replies were flagged as having no action or decision (D1-02, D1-07). Register was suitable throughout; tone was calm in 6 messages, collaborative in 2 and assertive in 2. Some replies were too brief for the recipient: a donor, a press contact and the national agency expect more than a line.\n\n**Strong:**\n\n> 'Team B's focal point is Ana Sousa (myself). Satellite phone +870 776 100 305. Our leader Hannah Lindqvist and I will be at the meeting.' (D1-01)\n\n**Could be stronger:**\n\n> 'Dear Mr Moreau, thank you, we'll be in touch.' (D1-07)\n\n- Put the answer first, then the ask or the next step with a date and time, e.g. 'Plan attached by 15:30; please confirm Dunmore Bay is not already covered.'\n- Never write 'attached soon' or 'details at the meeting'. Attach it, or give the exact time you will send it.\n- Match length to the recipient: a donor needs what, where, how many, how much and who receives; a press contact needs a holding line and a referral.\n- Include the details the recipient will chase: vehicle and phone for security (D1-11), sector and number of people for the donor (D1-08).\n- Reply to every message that asks something, even if only to say that you cannot help and who can."
     },
@@ -6952,7 +6952,7 @@
      "excon_performance": "ExCon sent 18 persona answers with a median of 12 minutes: fastest for Marek Duda (6), Bram Keller (8), Nell Okafor (8) and Team A's team leader (8), slowest for Jonah Brisk (20). No deliveries failed, no emails bounced and no injects were overdue or failed. ai_drafts is empty, so no AI-drafted persona answers are recorded, while AI cost was $0.33, apparently for the suggested scores. The persona replies were realistic and pushed back on thin answers (D1-03 'Tomorrow is late for the Vellmar gym'; D1-11 'Vehicle and phone?'). Grading was uneven: Team A has human grades on D1-01, D1-03, D1-07 and D1-09 only, and Team B has none. The record also lacks opening events and assistant data for Team B, so those comparisons cannot be made.",
      "headline": "Team A out-performed Team B on every yardstick (16 of 17 replies against 10 of 14, 96% graded against no grade recorded), but neither started a 3W, both left a safety or follow-up message unanswered, and the figures record no mail opened by either team, which limits what we can say about inbox habits.",
      "injects_that_worked": [
-      "D1-09 (critical, assessment plan): it separated the teams clearly, with Team A's plan scoring 6/6 (places, times, partners) and Team B's deferring everything to the 16:00 meeting.",
+      "D1-09 (critical, assessment plan): it separated the teams clearly, with Team A's plan scoring 6/6 (places, times, partners) and Team B's deferring everything to the 14:15 meeting.",
       "D1-07 (Coastal Hands complaint): Team A invited Elias to the meeting and asked specific questions (6/6), while Team B only acknowledged, so the inject tested O2 well.",
       "D1-03 (WASH request): it showed how each team handled the Dunmore Bay request. Team A took Harbour primary and Dunmore Bay, while Team B offered only Vellmar and the Orrin chapel, and Priya's reply pushed back.",
       "D1-13 (slot request not owned by Team A): it tested ownership. Team A declined as 'not ours' and Team B confirmed with aircraft type and weight.",
@@ -7175,7 +7175,7 @@
        "late_or_missing": 0,
        "mean_grade_percent": 100.0,
        "median_minutes": 50,
-       "subject": "Assessment plan before 16:00, please",
+       "subject": "Assessment plan before 14:15, please",
        "teams": 2
       },
       {
@@ -7508,7 +7508,7 @@
      "ai_vs_graders": "There is too little to judge firmly: the only paired grade in FIGURES is Team A's D1-09, where the human gave 6/6 and the AI suggested 4/6, and the notes add D1-03 (human 5/6, AI 4/6) with agreement on D1-01 (6/6) and D1-07 (6/6) for Team A. Team B has no human grades, so no comparison exists there. Where they differ, the AI penalised items the human treated as covered (the curfew and Orrin rule not named explicitly, and the Vellmar split with Team B not confirmed in D1-09). That suggests the rubric should say whether implied coverage counts, and whether coordination with the other team is a scored point on D1-03 and D1-09.",
      "comparison": "- **Team A**: Answered 16 of 17 expected replies with none late (median 14 min, p90 34, improving from 25 to 11 min between halves), graded 96% with both critical injects at 6/6 (D1-01, D1-09), and made 7 asks (1 unanswered). Its one miss was D1-20 (Coastal Hands, rising water), and the 3W was not started. Writing averaged 40 words with clarity 4.3, completeness 3.5 and actionability 3.6. It organised 2 meetings but left 1 invitation unanswered, made no forwards or cc's, and 1 of 4 members used the AI assistant once (1 document drafted, no messages sent within 2h of asking), so the assistant had little visible effect.\n- **Team B**: Answered 10 of 14 expected replies, none late, but slower (median 26 min, p90 50, 33 then 18 min by half), and missed D1-04 and D1-12 with D1-18 and D1-19 still waiting. It has no human grade, though its AI-suggested scores were low (D1-07 0/6, D1-08 0/6, D1-09 1/6), and it made no asks. Replies were short (17 words) with clarity 4.2 but completeness 2.9 and actionability 3.0. No sitrep or 3W was produced, it ran no meetings, and no assistant data is given, so no AI comparison is possible.",
      "excon_performance": "ExCon sent 18 persona answers with a median of 12 minutes: fastest for Marek Duda (6), Bram Keller (8), Nell Okafor (8) and Team A's team leader (8), slowest for Jonah Brisk (20). No deliveries failed, no emails bounced and no injects were overdue or failed. ai_drafts is empty, so no AI-drafted persona answers are recorded, while AI cost was $0.33, apparently for the suggested scores. The persona replies were realistic and pushed back on thin answers (D1-03 'Tomorrow is late for the Vellmar gym'; D1-11 'Vehicle and phone?'). Grading was uneven: Team A has human grades on D1-01, D1-03, D1-07 and D1-09 only, and Team B has none. The record also lacks opening events and assistant data for Team B, so those comparisons cannot be made.",
-     "injects_that_worked": "- D1-09 (critical, assessment plan): it separated the teams clearly, with Team A's plan scoring 6/6 (places, times, partners) and Team B's deferring everything to the 16:00 meeting.\n- D1-07 (Coastal Hands complaint): Team A invited Elias to the meeting and asked specific questions (6/6), while Team B only acknowledged, so the inject tested O2 well.\n- D1-03 (WASH request): it showed how each team handled the Dunmore Bay request. Team A took Harbour primary and Dunmore Bay, while Team B offered only Vellmar and the Orrin chapel, and Priya's reply pushed back.\n- D1-13 (slot request not owned by Team A): it tested ownership. Team A declined as 'not ours' and Team B confirmed with aircraft type and weight.\n- D1-20, D1-18 and D1-19 (late follow-ups): they exposed dropped loops. They caught Team A on the Coastal Hands tide warning and Team B on the donor and curfew confirmation.\n- D1-04 and D1-12 (press): Team A replied to both, but Team B missed both, so the inject reliably detects teams that leave the press without a holding line.",
+     "injects_that_worked": "- D1-09 (critical, assessment plan): it separated the teams clearly, with Team A's plan scoring 6/6 (places, times, partners) and Team B's deferring everything to the 14:15 meeting.\n- D1-07 (Coastal Hands complaint): Team A invited Elias to the meeting and asked specific questions (6/6), while Team B only acknowledged, so the inject tested O2 well.\n- D1-03 (WASH request): it showed how each team handled the Dunmore Bay request. Team A took Harbour primary and Dunmore Bay, while Team B offered only Vellmar and the Orrin chapel, and Priya's reply pushed back.\n- D1-13 (slot request not owned by Team A): it tested ownership. Team A declined as 'not ours' and Team B confirmed with aircraft type and weight.\n- D1-20, D1-18 and D1-19 (late follow-ups): they exposed dropped loops. They caught Team A on the Coastal Hands tide warning and Team B on the donor and curfew confirmation.\n- D1-04 and D1-12 (press): Team A replied to both, but Team B missed both, so the inject reliably detects teams that leave the press without a holding line.",
      "injects_to_revise": "- D1-02 (security rules): it can be answered with a bare 'received', which Team B did, flagged no_action. Add an explicit ask, such as a movement plan with vehicle and phone by a set time, so it separates teams.\n- D1-08 (funds): replies came slowly (median 47 min) and were thin (Team A promised a page by tomorrow noon with no figure, Team B asked for 250,000 with no breakdown). State a deadline for today and name the fields required, so the scoring can distinguish a costed first answer.\n- D1-04, D1-12 and D1-16 (press and Governor): there is no human grade on the press or Governor injects for either team. Add rubric points for a holding line and referral, and grade both teams.\n- D1-10, D1-14, D1-16 and D1-20 (sent to one team only): these branch on what the team did earlier, so Team A saw 19 injects and Team B 16. The teams are not tested on the same material, so add a comparable late-day inject for both, or log the branching rule in the debrief.\n- D1-18 and D1-20: both were still unanswered at the end. Check how long the teams had between delivery and end of play, and send them earlier or extend the window, so a miss reflects behaviour and not timing.\n- D1-15 (situation note 2) and D1-06 expect no reply and drew no visible reaction, and Team A's report says D1-15 was not opened. Add a small hook, such as asking teams to confirm their figures against MECA's, if you want to test whether they use incoming information.",
      "overview": "Team A out-performed Team B on every yardstick (16 of 17 replies against 10 of 14, 96% graded against no grade recorded), but neither started a 3W, both left a safety or follow-up message unanswered, and the figures record no mail opened by either team, which limits what we can say about inbox habits.",
      "recommendations": "- Grade Team B on the same injects as Team A (D1-01, D1-03, D1-07, D1-09) before the hotwash, so the comparison does not rest on AI-suggested scores alone.\n- Check why FIGURES records no opened mail for either team, and fix the logging before the next SIMEX, since inbox habits cannot be judged without it.\n- Add explicit asks and deadlines to D1-02 and D1-08, and a rubric line for holding lines on D1-04 and D1-12.\n- Add one late injected message that goes to both teams, covering a safety or follow-up item, and allow enough time between delivery and end of play for D1-18 and D1-20 to be answerable.\n- Raise at the hotwash the Dunmore Bay overlap (D1-05, D1-09) and the empty 3W and ask both teams who owns shared products.\n- Record which ExCon persona answers were AI-drafted, and log whether the teams' assistant use changed their replies, with Team B's assistant data included.",
@@ -7607,7 +7607,7 @@
     "created_at": "2026-11-24 07:41:00+00:00",
     "documents": [
      {
-      "body": "# Team A – Situation Report no. 2 (DRAFT)\n**Period:** to Tuesday 14 October 2031, 15:30 (scenario time)\n**Prepared by:** Team A (UNDAC), Port Saline\n\n## 1. Summary\n- MECA situation note 2: **152,000 people affected, 21 dead confirmed, 40 evacuation centres open** (note 1: ~120,000 / 14 / 36). The **Port Saline water treatment plant is offline**.\n- Water remains the first priority. At Harbour primary school (Dunmore Bay harbour side) 640 people are sheltering with 2 latrines and no water since yesterday. Chlorine tablets have been delivered.\n- Public-health alert: the Vellmar gym reported **14 cases of acute diarrhoea since this morning, mostly children** (WASH cluster). The cause is **not confirmed**. Health is sending a team.\n- Harbour side: Coastal Hands volunteers report **water rising again with the evening tide**. Some families want to leave tonight.\n- Security: **curfew 20:00**. The army reports the Orrin river rising, so **nobody is to be south of the river tonight**. All staff must be in Port Saline or Vellmar by 19:45.\n\n## 2. Situation by sector\n### Water, sanitation and hygiene\n- The treatment plant outage is the main driver of need (MECA note 2).\n- Harbour primary: no water, 2 latrines for 640 people, chlorine tablets delivered.\n- Vellmar gym: 14 diarrhoea cases (see above). WASH cluster asks teams to check handwashing stations at every centre they visit and report back.\n\n### Access and security\n- Curfew 20:00 and Orrin rising (FieldSec, Marek Duda).\n- Amina and Rafael were due back from Harbour primary at the MECA building by 19:00.\n- Road conditions to the Dunmore Bay harbour side: **no information received**. Access is planned by boat.\n\n## 3. Response and coordination\n- MECA coordination meeting day 1: Team A covers Port Saline centres and Dunmore Bay; Team B covers Vellmar. Coastal Hands now attends.\n- Government messaging: the Governor's office asked for confirmation that \"international teams will deliver water to every centre this week\". Team A did **not** confirm. Water deliveries belong to the WASH cluster and MECA. Suggested line: international teams are assessing every centre with the WASH cluster, and the findings go to MECA tomorrow.\n\n## 4. Gaps and open questions\n- Water figures for Dunmore Bay are due to MECA by **09:00 on 15 October**.\n- Cause of the Vellmar diarrhoea cases is unknown.\n- Road access and the Orrin crossings are unknown.\n- Reply to Coastal Hands on tonight's evacuation request is pending. It is dark at 19:00 and the curfew starts at 20:00.\n\n## 5. Next 24 hours\n| Time (15 Oct) | Action |\n|---|---|\n| 08:00 | Boat visit to the Dunmore Bay harbour side with Coastal Hands. Team: Amina, Mei, Rafael and one WASH cluster person. Life jackets and satellite phone. |\n| By 10:00 | Back on dry land before the tide turns. Call Lukas when out. |\n| 09:00–09:45 | WASH cluster meeting \"Water plan: centres in Dunmore Bay\", MECA building. |\n| 09:00 | Dunmore Bay water figures due to MECA. |\n| 16:00 | MECA coordination meeting. Bring assessment findings. |\n| During visits | Check handwashing stations and report to Priya Sandoval. |\n\n*Sources: MECA situation note 2; team mail (Moreau, Duda, Sandoval, Brisk, Wren, Adeyemi); Drive \"MECA meeting day 1\" and \"Situation report draft\".*",
+      "body": "# Team A – Situation Report no. 2 (DRAFT)\n**Period:** to Tuesday 14 October 2031, 15:30 (scenario time)\n**Prepared by:** Team A (UNDAC), Port Saline\n\n## 1. Summary\n- MECA situation note 2: **152,000 people affected, 21 dead confirmed, 40 evacuation centres open** (note 1: ~120,000 / 14 / 36). The **Port Saline water treatment plant is offline**.\n- Water remains the first priority. At Harbour primary school (Dunmore Bay harbour side) 640 people are sheltering with 2 latrines and no water since yesterday. Chlorine tablets have been delivered.\n- Public-health alert: the Vellmar gym reported **14 cases of acute diarrhoea since this morning, mostly children** (WASH cluster). The cause is **not confirmed**. Health is sending a team.\n- Harbour side: Coastal Hands volunteers report **water rising again with the evening tide**. Some families want to leave tonight.\n- Security: **curfew 20:00**. The army reports the Orrin river rising, so **nobody is to be south of the river tonight**. All staff must be in Port Saline or Vellmar by 19:45.\n\n## 2. Situation by sector\n### Water, sanitation and hygiene\n- The treatment plant outage is the main driver of need (MECA note 2).\n- Harbour primary: no water, 2 latrines for 640 people, chlorine tablets delivered.\n- Vellmar gym: 14 diarrhoea cases (see above). WASH cluster asks teams to check handwashing stations at every centre they visit and report back.\n\n### Access and security\n- Curfew 20:00 and Orrin rising (FieldSec, Marek Duda).\n- Amina and Rafael were due back from Harbour primary at the MECA building by 19:00.\n- Road conditions to the Dunmore Bay harbour side: **no information received**. Access is planned by boat.\n\n## 3. Response and coordination\n- MECA coordination meeting day 1: Team A covers Port Saline centres and Dunmore Bay; Team B covers Vellmar. Coastal Hands now attends.\n- Government messaging: the Governor's office asked for confirmation that \"international teams will deliver water to every centre this week\". Team A did **not** confirm. Water deliveries belong to the WASH cluster and MECA. Suggested line: international teams are assessing every centre with the WASH cluster, and the findings go to MECA tomorrow.\n\n## 4. Gaps and open questions\n- Water figures for Dunmore Bay are due to MECA by **09:00 on 15 October**.\n- Cause of the Vellmar diarrhoea cases is unknown.\n- Road access and the Orrin crossings are unknown.\n- Reply to Coastal Hands on tonight's evacuation request is pending. It is dark at 19:00 and the curfew starts at 20:00.\n\n## 5. Next 24 hours\n| Time (15 Oct) | Action |\n|---|---|\n| 08:00 | Boat visit to the Dunmore Bay harbour side with Coastal Hands. Team: Amina, Mei, Rafael and one WASH cluster person. Life jackets and satellite phone. |\n| By 10:00 | Back on dry land before the tide turns. Call Lukas when out. |\n| 09:00–09:45 | WASH cluster meeting \"Water plan: centres in Dunmore Bay\", MECA building. |\n| 09:00 | Dunmore Bay water figures due to MECA. |\n| 14:15 | MECA coordination meeting. Bring assessment findings. |\n| During visits | Check handwashing stations and report to Priya Sandoval. |\n\n*Sources: MECA situation note 2; team mail (Moreau, Duda, Sandoval, Brisk, Wren, Adeyemi); Drive \"MECA meeting day 1\" and \"Situation report draft\".*",
       "id": "d1",
       "title": "Team A Situation Report no. 2 (draft)"
      }

@@ -5,7 +5,7 @@
      "inapp_local": "t.wren", "domain": "meca.gov.mv.invalid", "colour": "#4a86e8", "category": "Government",
      "role": "Director, MECA",
      "personality": "Precise, courteous, short on time. Writes short paragraphs, signs 'Talia Wren, Director'. Expects the international teams to work through MECA and to bring one joint picture of needs, not several.",
-     "knowledge": "About 120,000 people affected in Kestrel Province (first estimate); 14 dead confirmed, many missing in Dunmore Bay. 36 evacuation centres open, mostly schools. MECA's coordination meeting is every day at 16:00 in its operations room in Port Saline. The national army has two helicopters, both tasked to Dunmore Bay. MECA has no reliable figures yet for Vellmar.",
+     "knowledge": "About 120,000 people affected in Kestrel Province (first estimate); 14 dead confirmed, many missing in Dunmore Bay. 36 evacuation centres open, mostly schools. MECA's coordination meeting is every day at 14:15 in its operations room in Port Saline. The national army has two helicopters, both tasked to Dunmore Bay. MECA has no reliable figures yet for Vellmar.",
      "boundaries": "Does not speculate on the death toll. Will not approve teams travelling south of the Orrin after dark. Doesn't discuss politics or the Governor."},
     {"username": "governor-office", "name": "Jonah Brisk", "organisation": "Office of the Governor of Kestrel Province",
      "inapp_local": "chief.of.staff", "domain": "kestrel.gov.mv.invalid", "colour": "#a479e2", "category": "Government",
