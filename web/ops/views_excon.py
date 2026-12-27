@@ -12,7 +12,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.db import transaction
-from django.db.models import BooleanField, Count, ExpressionWrapper, Max, Prefetch, Q, Sum
+from django.db.models import BooleanField, Count, ExpressionWrapper, Prefetch, Q, Sum
 from django.http import Http404, HttpResponse, JsonResponse, StreamingHttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -318,25 +318,6 @@ def inject_test(request, iid):
     return redirect(f"/injects/{iid}/")
 
 
-COPY_FIELDS = ("method", "mailbox", "scenario_dt", "send_at", "channel", "sender_local", "from_name", "reply_to",
-               "delivery", "team_ids", "to_extra", "cc", "bcc", "recipients_label", "subject", "body", "footer_mode",
-               "footer", "supporting_documents", "expects_reply", "critical", "to_leaders", "also_email",
-               "reply_due_minutes")
-
-
-def _copy_id(base, team=None):
-    """A free inject id for a copy: 1-12-A for Team A's, else 1-12.2, 1-12.3..."""
-    if team:
-        cand = f"{base}-{team.code.upper()}"[:40]
-        if not Inject.objects.filter(mel_id=cand).exists():
-            return cand
-        base = cand
-    n = 2
-    while Inject.objects.filter(mel_id=f"{base}.{n}"[:40]).exists():
-        n += 1
-    return f"{base}.{n}"[:40]
-
-
 @excon_required
 @require_POST
 def inject_duplicate(request, iid):
@@ -345,34 +326,7 @@ def inject_duplicate(request, iid):
     leaves it alone."""
     inj = get_object_or_404(Inject, pk=iid)
     team = Team.objects.filter(pk=_int(request.POST.get("team")), is_test=False).first()
-    with transaction.atomic():
-        copy = Inject(mel_id=_copy_id(inj.mel_id, team), status="draft",
-                      seq=(Inject.objects.aggregate(m=Max("seq"))["m"] or 0) + 1)
-        for f in COPY_FIELDS:
-            setattr(copy, f, getattr(inj, f))
-        if team:
-            copy.team_ids = [team.id]
-        copy.save()
-        for a in inj.attachments.all():
-            Attachment.objects.create(inject=copy, filename=a.filename, content_type=a.content_type, size=a.size,
-                                      **a.file_fields())
-        for c in inj.rubric.all():
-            RubricCriterion.objects.create(inject=copy, label=c.label, description=c.description,
-                                           max_points=c.max_points, sort=c.sort, critical=c.critical)
-        note = ""
-        if team and request.POST.get("remove_team") == "1":
-            if inj.status in importer.LOCKED:
-                note = f" {inj.mel_id} has gone out, so it still lists {team.name}."
-            else:
-                ids = inj.team_ids or list(Team.objects.filter(active=True, is_test=False).values_list("id", flat=True))
-                rest = [i for i in ids if i != team.id]
-                if not rest:
-                    note = f" {team.name} is the only team on {inj.mel_id}, so it stays there."
-                elif rest != ids:
-                    inj.team_ids = rest
-                    inj.save()
-                    note = f" {inj.mel_id} no longer goes to {team.name}."
-    audit("inject_duplicate", f"{inj.mel_id} -> {copy.mel_id}", _u(request))
+    copy, note = inject_ops.duplicate(inj, team, remove_team=request.POST.get("remove_team") == "1", user=_u(request))
     messages.success(request, f"Copied {inj.mel_id} as {copy.mel_id} (a draft{f' for {team.name}' if team else ''})."
                               f"{note} Edit it, then schedule it.")
     return redirect(f"/injects/{copy.id}/")
