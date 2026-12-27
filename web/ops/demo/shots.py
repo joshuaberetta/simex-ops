@@ -64,7 +64,7 @@ SHOTS = [
     landing("network", "excon", "/dashboard/network/?screen=1", 1222, settle=4.0),
     landing("chat", "member", "/chat/", 1139, steps=(("click", "button:has-text('OK')"),) + ROOM_A, settle=1.0),
     landing("calendar", "member", "/inbox/calendar/", 1194, settle=1.0),
-    landing("drive", "member", "/inbox/drive/", 1389, steps=(("click", "text=Assessments"), ("click", "text=Situation report draft.docx"))),
+    landing("drive", "member", "/inbox/drive/", 1194),  # the Drive's own list of folders and files, as a file app looks
     landing("injects", "excon", "/injects/", 1306),
     landing("learning", "excon", "/learning/", 889),
     landing("memories", "excon", "/memories/", 1250),
