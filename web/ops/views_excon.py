@@ -21,6 +21,7 @@ from django.views.decorators.http import require_POST
 
 from . import sheets  # noqa: E402
 from . import inject_ops  # noqa: E402
+from . import assistant_use  # noqa: E402
 from . import (activity, pacing, reqcache, addresses, ai, ai_docs, legacy_import, backup, checks, reset, conf, simclock, delivery, desk, documents, importer, inbound, logins, mailer,
                notices, render as rnd, roster, signin)
 from . import senders_import as senders_import_mod
@@ -1614,6 +1615,7 @@ def reply_page(request, rid):
         "sender": rnd.sender_by_local(r.persona)[0] if r.persona else None,
         "persona_addr": rnd.persona_addr(r.persona, r.channel) if r.persona else "",
         "analysis": ReplyAnalysis.objects.filter(response=r).first(), "ai_on": ai.enabled(), "FLAGS": ai.FLAGS,
+        "asst": assistant_use.for_response(r),
         "ai_draft": InjectDraft.objects.filter(pk=_int(request.GET.get("draft")), mode="answer", status="done",
                                                response__in=[o for k, _, o in conv if k == "team"]).first(),
         "inject_files": r.inject.attachments.defer("data") if r.inject else [],

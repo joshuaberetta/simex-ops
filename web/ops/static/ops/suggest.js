@@ -18,10 +18,16 @@
   const dismiss = (s) => { hide(s.id); render(s); };
 
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  // The model cites its sources by code ("mail:253", "inject:D1-29"): for people, the source's title, else plain words.
+  const REF = /\b(doc|inject|rp|mail|thread|persona):([\w.@+-]*[\w@])/g;
+  const WORDS = { mail: "an earlier message", thread: "this conversation", doc: "a Library document" };
+  let titles = {};
+  const plain = (text) => String(text == null ? "" : text).replace(REF, (m, kind, key) =>
+    titles[m] ? `“${titles[m]}”` : WORDS[kind] || `${kind === "rp" ? "role play" : kind} ${key}`);
   const list = (title, items, fmt) => {
     if (!items || !items.length) return null;
     const box = el("div", "sg-sec"); box.append(el("h4", null, title));
-    const ul = el("ul"); items.forEach((x) => { const li = el("li"); fmt ? fmt(li, x) : (li.textContent = x); ul.append(li); });
+    const ul = el("ul"); items.forEach((x) => { const li = el("li"); fmt ? fmt(li, x) : (li.textContent = plain(x)); ul.append(li); });
     box.append(ul); return box;
   };
 
@@ -56,9 +62,11 @@
     out.append(x);
     if (s.status === "failed") { out.append(el("p", "sg-err", `The suggestion failed: ${s.error}`)); return; }
     const b = s.body || {};
+    titles = {};
+    [...(b.facts || []), ...(b.hold_back || [])].forEach((f) => { if (f.source && f.title) titles[f.source] = f.title; });
     out.append(el("p", "sg-meta", `Suggested ${s.at}${s.user ? ` for ${s.user}` : ""}${s.prompt ? ` · asked: “${s.prompt}”` : ""}. Read it before you send it.`));
     if (b.warnings && b.warnings.length) out.append(list("Check before sending", b.warnings));
-    if (b.asks) out.append(el("p", "sg-asks", `They ask: ${b.asks}`));
+    if (b.asks) out.append(el("p", "sg-asks", `They ask: ${plain(b.asks)}`));
     const ans = el("div", "sg-answer");
     ans.append(el("pre", "sg-body", b.body || ""));
     const acts = el("div", "sg-acts");
@@ -68,13 +76,13 @@
     copy.onclick = async () => { try { await navigator.clipboard.writeText(b.body || ""); copy.textContent = "Copied"; } catch (e) { copy.textContent = "Copy failed"; } };
     acts.append(use, copy); ans.append(acts); out.append(ans);
     const hb = list("Don't get ahead of (still to come for this team)", b.hold_back, (li, h) => {
-      li.append(el("b", null, h.what)); li.append(document.createTextNode(` · ${h.when || ""} `)); li.append(el("small", "sg-src", `${h.title || h.source}${h.label ? `: ${h.label}` : ""}`));
+      li.append(el("b", null, h.what)); li.append(document.createTextNode(` · ${h.when || ""} `)); li.append(el("small", "sg-src", `${h.title || plain(h.source)}${h.label ? `: ${h.label}` : ""}`));
     });
-    [list("Corrections", b.corrections), list("Not in the package", b.not_available), hb].forEach((x) => x && out.append(x));
-    if (b.notes) { const n = el("div", "sg-sec"); n.append(el("h4", null, "Notes")); n.append(el("p", null, b.notes)); out.append(n); }
+    [list("Corrections", b.corrections), list("Not found in the exercise's material", b.not_available), hb].forEach((x) => x && out.append(x));
+    if (b.notes) { const n = el("div", "sg-sec"); n.append(el("h4", null, "Notes")); n.append(el("p", null, plain(b.notes))); out.append(n); }
     const q = list("To decide", b.questions); if (q) out.append(q);
     const facts = list("What the answer rests on", b.facts, (li, f) => {
-      li.className = `sg-fact ${f.state}`; li.append(document.createTextNode(`${f.fact} `)); li.append(el("small", "sg-src", `${f.title || f.source}: ${f.label}`));
+      li.className = `sg-fact ${f.state}`; li.append(document.createTextNode(`${f.fact} `)); li.append(el("small", "sg-src", `${f.title || plain(f.source)}: ${f.label}`));
     });
     if (facts) { const d = el("details", "sg-sec"); d.append(el("summary", null, `What the answer rests on (${b.facts.length})`)); d.append(facts.querySelector("ul")); out.append(d); }
   };

@@ -9,7 +9,9 @@
       {% if a.asks %}<dt>Asks</dt><dd>{{ a.asks|joinlist:"; " }}</dd>{% endif %}
       {% if a.commitments %}<dt>Commits</dt><dd>{{ a.commitments|joinlist:"; " }}</dd>{% endif %}
       {% if a.facts %}<dt>Facts</dt><dd>{{ a.facts|joinlist:"; " }}</dd>{% endif %}
-      <dt>AI-written</dt><dd><b class="{% if a.ai_written >= 60 %}warn{% endif %}">{{ a.ai_written }}%</b>{% if a.ai_signals %} · {{ a.ai_signals }}{% endif %}
+      <dt>AI-written</dt><dd>{% if asst %}<b class="warn">{% if asst.kind == "mostly" %}Made with the Assistant{% else %}Partly from the Assistant{% endif %}</b>
+        · the record shows it: the writer asked the Assistant shortly before, and {{ asst.share }}% of this message is in its answer (<a href="/assistants/c/{{ asst.chat }}/">the chat</a>). No estimate is given where the source is known.
+        {% else %}<b class="{% if a.ai_written >= 60 %}warn{% endif %}">{{ a.ai_written }}%</b>{% if a.ai_signals %} · {{ a.ai_signals }}{% endif %}{% endif %}
         <div class="muted">{{ a.words }} words{% if a.wpm %} · {{ a.wpm|floatformat:0 }} words/min since the team opened the message{% endif %}</div></dd>
       {% if a.language and a.language|lower != 'english' %}<dt>Language</dt><dd>{{ a.language }}</dd>{% endif %}
     </dl>

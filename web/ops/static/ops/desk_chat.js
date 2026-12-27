@@ -71,13 +71,15 @@
     return p;
   };
   const refChip = (kind, key, label) => {
-    const text = label || `${kind}:${key}`;
+    // For people: words, not the model's codes ("mail:253"); the code stays in the tooltip.
+    const WORDS = { mail: "a message", thread: "the conversation", doc: "a document", inject: `inject ${key}`, rp: `role play ${key}`, persona: key };
+    const text = label || WORDS[kind] || `${kind}:${key}`;
     if (kind === "thread") { const a = el("a", "cx-ref thread", text); a.href = `/inbox/desk/t/${encodeURIComponent(key)}/`; return a; }
     if (kind === "persona") {
       const b = el("button", "cx-ref persona", text); b.type = "button"; b.title = "Ask about this persona";
       b.onclick = () => setPersona(key, key); return b;
     }
-    return el("span", `cx-ref ${kind}`, text);
+    const s = el("span", `cx-ref ${kind}`, text); s.title = `${kind}:${key}`; return s;
   };
   const srcChip = (src) => { const s = String(src || ""), i = s.indexOf(":"); return i > 0 ? refChip(s.slice(0, i), s.slice(i + 1)) : el("span", "cx-ref", s); };
   const section = (title, items, fmt, cls) => {
@@ -151,7 +153,7 @@
       if (b.brief) a.append(briefCard(b.brief));
       if (b.draft) a.append(draftBox(b.draft));
       [section("Don't get ahead of", b.hold_back, (li, h) => { li.append(el("b", null, h.what)); li.append(document.createTextNode(` · ${h.when || ""} `)); li.append(srcChip(h.source)); }, "hold"),
-        section("Not in the package", b.not_available), section("To decide", b.questions)].forEach((x) => x && a.append(x));
+        section("Not found in the exercise's material", b.not_available), section("To decide", b.questions)].forEach((x) => x && a.append(x));
       if (b.sources && b.sources.length) {
         const det = el("details", "cx-sec"); det.append(el("summary", null, `Sources (${b.sources.length})`));
         const ul = el("ul"); b.sources.forEach((s) => { const li = el("li"); li.append(srcChip(s.ref)); li.append(document.createTextNode(` ${s.what || ""}`)); ul.append(li); });
