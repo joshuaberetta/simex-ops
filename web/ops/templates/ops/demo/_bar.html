@@ -1,6 +1,7 @@
 {% if demo_bar %}{% load static %}<link rel="stylesheet" href="{% static 'ops/demo.css' %}">
 <details class="dm-bar" data-demo-bar><summary><b>Demo</b><span> · made-up exercise{% if demo_bar.minutes_left is not None %} · {{ demo_bar.minutes_left }} min left{% endif %}</span></summary>
 <div class="dm-panel">
+  <button type="button" class="dm-x" aria-label="Close" onclick="this.closest('details').open=false">×</button>
   <form method="post" action="/demo/as/" data-demo-as>{% csrf_token %}
     <label>You are
     <select name="role" onchange="this.form.action='/demo/as/'+this.value+'/';this.form.submit()">
@@ -13,4 +14,5 @@
   <a class="dm-link" href="/demo/roles/">Roles</a>
   {% if demo_bar.sandboxes %}<form method="post" action="/demo/">{% csrf_token %}<button name="action" value="restart">Start over</button></form>
   <form method="post" action="/demo/end/">{% csrf_token %}<button onclick="return confirm('End the demo? Everything in it is deleted.')">End demo</button></form>{% endif %}
-</div></details>{% endif %}
+</div></details>
+<script>document.addEventListener("click",function(e){var b=document.querySelector("[data-demo-bar]");if(b&&b.open&&!b.contains(e.target))b.open=false})</script>{% endif %}

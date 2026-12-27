@@ -30,24 +30,27 @@ def single_mailbox():
     return conf.flag("personal_mailboxes") and not conf.flag("team_inbox")
 
 
-def for_threads(team, threads, me=None):
+def for_threads(team, threads, me=None, box=None):
     """{thread: state} for the conversations of threads the team inbox has: state is
     {"state": "answered", "mail": the latest answer (its team inbox Sent copy), "by": who wrote
     it, "you": whether me did, "own": sent from a member's own address, "n": answers since}
     when something was sent after the latest mail received, {"state": "waiting"} when nothing
-    was, and {"state": "out"} when the team only wrote (nothing received)."""
+    was, and {"state": "out"} when the team only wrote (nothing received). box: the member whose
+    own mailbox is being read, where mail sent to one teammate alone isn't shown: such mail
+    doesn't count as the latest received, or the line would say nobody answered above an answer."""
     threads = list(dict.fromkeys(t for t in threads if t))
     if not threads:
         return {}
     by = {}
     for m in (Mail.objects.filter(team=team, owner=None, thread__in=threads).exclude(folder="drafts")
-              .only("id", "thread", "folder", "author_id", "author__name", "from_addr", "created_at", "sim_at")
+              .only("id", "thread", "folder", "author_id", "to_person_id", "author__name", "from_addr", "created_at", "sim_at")
               .select_related("author").order_by("id")):
         by.setdefault(m.thread, []).append(m)
     team_addr = addresses.team_address(team)
     out = {}
     for t, ms in by.items():
-        got = max((m.id for m in ms if m.folder == "inbox"), default=None)
+        got = max((m.id for m in ms if m.folder == "inbox"
+                   and (box is None or m.to_person_id in (None, box.id))), default=None)
         if got is None:
             out[t] = {"state": "out"}
             continue

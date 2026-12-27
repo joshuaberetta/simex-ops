@@ -30,7 +30,7 @@ ROLES = [
      "Reads and answers the personas in SimexOS Mail, chats with the team in Messenger, plans in the Calendar and the Drive, asks the Assistant.",
      "Open the newest message from a persona and reply to it."),
     ("leader", "Team leader", "demo-a-tl", "/inbox/",
-     "Writes to the team, reads its inbox with SimexOS AI's reading of every reply, follows the team's Dashboard.",
+     "Writes to the team, reads its inbox with SimexOS AI's reading of the replies (in the demo, of the ready-made mail), follows the team's Dashboard.",
      "Open the team's inbox and look at SimexOS AI's notes."),
     ("desk", "Persona desk", "demo-desk", "/inbox/desk/",
      "Answers the teams as any of the personas: the government, the clusters, the press. The AI personas answer by themselves too.",

@@ -820,7 +820,8 @@ def conversations(v, folder, q="", filters=None):
         for r in rows:
             r["ai"] = flags.get(r["thread"])
     if answered.applies(v) and folder != "drafts":  # who in the team answered (ops/answered.py)
-        states = answered.for_threads(v.team, order, v.owner if v.member_box and not v.readonly else v.person)
+        states = answered.for_threads(v.team, order, v.owner if v.member_box and not v.readonly else v.person,
+                                             box=v.owner if v.member_box else None)
         for r in rows:
             r["team_answer"] = states.get(r["thread"])
             r["team_mail"] = v.member_box and r["thread"] in states  # the team inbox has it too
@@ -1460,7 +1461,8 @@ def thread_view(request, v, thread):
     # the team sent in this conversation from the team inbox, read-only beside their own mail.
     team_answer = team_mail = None
     if answered.applies(v):
-        team_answer = answered.for_threads(v.team, [thread], v.owner if v.member_box and not v.readonly else v.person).get(thread)
+        team_answer = answered.for_threads(v.team, [thread], v.owner if v.member_box and not v.readonly else v.person,
+                                             box=v.owner if v.member_box else None).get(thread)
         team_mail = v.member_box and team_answer is not None
         extra = answered.team_answers(v, thread) if team_mail and folder != "trash" else []
         if extra:
