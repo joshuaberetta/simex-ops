@@ -2272,7 +2272,22 @@ def desk_mark(request):
         messages.success(request, f"Assigned to {desk.user_name(get_user_model().objects.get(pk=P.get('assignee')))}.")
     elif P.get("act") in ("done", "reopen") and n:
         what = "needing no reply" if P.get("act") == "done" else "reopened"
-        messages.success(request, ("Conversation " if n == 1 else f"{n} conversations ") + ("marked as " if P.get("act") == "done" else "") + what + ".")
+        threads = P.getlist("threads")
+        said = ("Conversation " if n == 1 else f"{n} conversations ") + ("marked as " if P.get("act") == "done" else "") + what + "."
+        if n == 1 and len(threads) == 1:  # say which one, and offer to take it back
+            from django.middleware.csrf import get_token
+            from django.utils.html import format_html
+            first = Mail.objects.filter(team__isnull=True, owner__isnull=True, thread=threads[0]).order_by("id").first()
+            title = (first.subject if first else "") or "(no subject)"
+            if P.get("act") == "done":
+                said = format_html(
+                    '“{}” marked as needing no reply. <form method="post" action="/inbox/desk/mark/" class="gm-undo">'
+                    '<input type="hidden" name="csrfmiddlewaretoken" value="{}"><input type="hidden" name="threads" value="{}">'
+                    '<input type="hidden" name="next" value="/inbox/desk/t/{}/"><button class="gm-link" name="act" value="reopen">Undo</button></form>',
+                    title, get_token(request), threads[0], threads[0])
+            else:
+                said = format_html("“{}” reopened.", title)
+        messages.success(request, said)
     nxt = P.get("next") or ""
     if P.get("act") == "done":  # on to the next conversation waiting, else back to the Inbox
         nxt = P.get("next_done") or ("/inbox/desk/" if "/t/" in nxt else nxt)

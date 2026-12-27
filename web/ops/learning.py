@@ -19,6 +19,7 @@ Teams link a Drive product to an activity's output when they mark it (drive.set_
 can link any Drive file from the activity's page.
 """
 import io
+import re
 from datetime import date, datetime
 
 from django.db import transaction
@@ -224,6 +225,7 @@ def by_objective(team, include_people=False):
     from .models import RubricCriterion
     acts = activities()
     cells = status_cells(acts, [team])
+    loose = _unlinked(team)
     out = []
     for o in LearningObjective.objects.filter(active=True):
         mine = [a for a in acts if o in a.objectives.all()]
@@ -245,12 +247,30 @@ def by_objective(team, include_people=False):
         out.append({"code": o.code, "objective": o.title, "area": o.area.name if o.area else None,
                     "activities": [{"code": a.code, "title": a.title, "status": cells[(a.id, team.id)]["name"],
                                     "outputs": a.outputs, "late": cells[(a.id, team.id)]["late"],
-                                    "products": [p.name for p in cells[(a.id, team.id)]["products"]]} for a in mine],
+                                    "products": [p.name for p in cells[(a.id, team.id)]["products"]],
+                                    **_in_drive(a, cells[(a.id, team.id)], loose)} for a in mine],
                     "grade_share": round(100 * got / top) if top else None,
                     "mentor_rating": round(sum(rs) / len(rs), 1) if rs else None,
                     "mentor_ratings": [RATING_NAMES[r] for r in rs],
                     "mentor_comments": [f.comment for f in fb if f.comment][:30]})
     return out
+
+
+def _unlinked(team):
+    """The team's Drive files it hasn't linked to any activity (names only)."""
+    from .models import DriveFile
+    return list(DriveFile.objects.filter(team=team, deleted_at__isnull=True, activity__isnull=True)
+                .values_list("name", flat=True)[:500])
+
+
+def _in_drive(activity, cell, loose):
+    """An activity with no product linked, while the team's Drive holds a file named like one of its
+    outputs: the report says the file is there but not linked, never that the work wasn't started."""
+    if cell["products"] or not loose:
+        return {}
+    words = [w.lower() for o in (activity.outputs or []) for w in [str(o).strip()] if len(w) >= 2]
+    found = [n for n in loose if any(re.search(r"(?<![a-z0-9])" + re.escape(w) + r"(?![a-z0-9])", n.lower()) for w in words)]
+    return {"in_drive_not_linked": found[:5]} if found else {}
 
 
 # --- thematic areas (PRODUCT-494) ------------------------------------------------------------------

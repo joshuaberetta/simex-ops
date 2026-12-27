@@ -260,6 +260,8 @@
         const fallback = CFG.fromDefault === "" ? "" : (CFG.fromDefault || "team");
         sel.value = d.from || fallback;
         if (!sel.value) sel.value = fallback;  // a persona no longer on the list
+        // The desk's reply: the persona the team wrote to, asked about before sending as another.
+        this.wroteTo = CFG.fromDefault === "" && d.in_reply_to && d.from && sel.value === d.from ? d.from : "";
         this.paintFrom();
       }
       if (!d.id && !d.key) this.putSig(true);  // a new message, reply or forward: the signature under it
@@ -381,6 +383,13 @@
       if (!this.keys.to.length && !this.keys.cc.length && !this.keys.bcc.length) { snack("Please specify at least one recipient."); return; }
       const from = this.form.elements.from;
       if (from && !from.value) { snack("Choose the persona it is from."); from.focus(); return; }
+      if (from && this.wroteTo && from.value !== this.wroteTo) {
+        const name = (v) => { const o = [...from.options].find((x) => x.value === v); return o ? o.textContent.trim() : v; };
+        if (!confirm(`This mail was written to ${name(this.wroteTo)}. Send as ${name(from.value)}?`)) { from.focus(); return; }
+      }
+      // The desk writing to teams without a subject: asked once, as a mail client would.
+      if (CFG.fromDefault === "" && !this.form.elements.subject.value.trim()
+          && !confirm("This message has no subject. Send it anyway?")) { this.form.elements.subject.focus(); return; }
       btn.disabled = true;
       // No autosave while sending: a save landing after the send would leave a copy in Drafts.
       this.sending = true;
@@ -521,6 +530,8 @@
       e.preventDefault(); newTab(r);
     }));
     rows.forEach((r) => r.addEventListener("mousedown", (e) => { if (e.button === 1 && r.dataset.href && !e.target.closest("a")) e.preventDefault(); }));  // no autoscroll
+    // Tab reaches each row; Enter opens it.
+    rows.forEach((r) => r.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target === r) { e.preventDefault(); r.click(); } }));
     rows.forEach((r) => r.addEventListener("click", (e) => {
       if (e.target.closest("button, a, label")) return;
       if ((e.metaKey || e.ctrlKey) && r.dataset.href) { newTab(r); return; }

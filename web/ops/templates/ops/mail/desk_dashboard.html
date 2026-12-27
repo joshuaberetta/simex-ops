@@ -15,7 +15,7 @@
   <div class="gm-cards">
     <a class="gm-card gm-dd-card{% if d.attention %} alert{% endif %}" href="/inbox/desk/"><div class="n">{{ d.attention }}</div>
       <div class="lab">need attention now{% if d.untaken %} · <b>{{ d.untaken }}</b> nobody has taken{% endif %}</div></a>
-    <div class="gm-card{% if d.target and d.longest and d.longest >= d.target %} alert{% endif %}"><div class="n">{% if d.longest is not None %}{{ d.longest }}<span> min</span>{% else %}—{% endif %}</div>
+    <div class="gm-card{% if d.target and d.longest and d.longest >= d.target %} alert{% endif %}"><div class="n">{% if d.longest is not None %}{{ d.longest|mins }}{% else %}—{% endif %}</div>
       <div class="lab">longest a team is waiting{% if d.over_target %} · <b>{{ d.over_target }}</b> over {{ d.target }} min{% endif %}</div></div>
     <div class="gm-card"><div class="n">{% if d.median_hour is not None %}{{ d.median_hour }}<span> min</span>{% else %}—{% endif %}</div>
       <div class="lab">median time to answer, last hour{% if d.median is not None %} · {{ d.median }} min overall{% endif %}</div></div>
@@ -41,7 +41,7 @@
   <h2>Waiting longest</h2>
   <table class="gm-dtable">
     {% for o in d.oldest %}<tr>
-      <td class="nowrap"><b class="{% if d.target and o.mins >= d.target %}gm-dd-late{% endif %}">{{ o.mins }} min</b><div class="muted">since {{ o.since|time:"H:i" }}</div></td>
+      <td class="nowrap"><b class="{% if d.target and o.mins >= d.target %}gm-dd-late{% endif %}">{{ o.mins|mins }}</b><div class="muted">since {{ o.since|time:"H:i" }}</div></td>
       <td class="nowrap">{% if o.team %}<span class="gm-label gm-teamchip">{{ o.team.name }}</span>{% endif %}
         {% if o.persona %}<span class="gm-label gm-persona" style="background: {{ o.persona.colour }}; color: {{ o.persona.fg }}">{{ o.persona.name }}</span>{% endif %}</td>
       <td><a href="/inbox/desk/t/{{ o.thread }}/">{{ o.subject|default:"(no subject)" }}</a>
@@ -58,12 +58,12 @@
         <ul class="gm-dd-convs">{% for c in a.convs %}<li class="s-{{ c.section }}">
           {% if c.team %}<span class="gm-label gm-teamchip">{{ c.team.name }}</span>{% endif %}{% if c.persona %}<span class="gm-label gm-persona" style="background: {{ c.persona.colour }}; color: {{ c.persona.fg }}">{{ c.persona.name }}</span>{% endif %}
           <a href="/inbox/desk/t/{{ c.thread }}/">{{ c.subject|default:"(no subject)" }}</a>
-          <span class="muted">{% if c.section == 'attention' %}{% if c.waiting %}<b class="{% if d.target and c.mins >= d.target %}gm-dd-late{% endif %}">waiting {{ c.mins }} min</b>{% else %}follow-up due{% endif %}{% elif c.section == 'quiet' %}probably no reply needed{% elif c.section == 'later' %}{% if c.follow %}follow up at {{ c.follow.at|time:"H:i" }}{% else %}AI persona answering{% endif %}{% else %}answered{% endif %}{% if c.assigned_by %} · from {{ c.assigned_by }}{% endif %}</span></li>{% endfor %}
+          <span class="muted">{% if c.section == 'attention' %}{% if c.waiting %}<b class="{% if d.target and c.mins >= d.target %}gm-dd-late{% endif %}">waiting {{ c.mins|mins }}</b>{% else %}follow-up due{% endif %}{% elif c.section == 'quiet' %}probably no reply needed{% elif c.section == 'later' %}{% if c.follow %}follow up at {{ c.follow.at|time:"H:i" }}{% else %}AI persona answering{% endif %}{% else %}answered{% endif %}{% if c.assigned_by %} · from {{ c.assigned_by }}{% endif %}</span></li>{% endfor %}
           {% if a.more %}<li class="muted">and {{ a.more }} more</li>{% endif %}</ul></details>
         {% else %}{% if a.uid == 0 %}Nobody has them{% else %}{{ a.name }}{% endif %}{% endif %}</td>
       <td><a href="/inbox/desk/?folder=o{{ a.uid }}">{{ a.n }}</a></td>
       <td>{% if a.attention %}<b class="gm-dd-late">{{ a.attention }}</b>{% else %}0{% endif %}</td>
-      <td>{% if a.longest is not None %}<span class="{% if d.target and a.longest >= d.target %}gm-dd-late{% endif %}">{{ a.longest }} min</span>{% else %}—{% endif %}</td>
+      <td>{% if a.longest is not None %}<span class="{% if d.target and a.longest >= d.target %}gm-dd-late{% endif %}">{{ a.longest|mins }}</span>{% else %}—{% endif %}</td>
       <td>{% if a.follow_due %}<b>{{ a.follow_due }} due</b>{% if a.follow_later %} · {% endif %}{% endif %}{% if a.follow_later %}{{ a.follow_later }} later{% endif %}{% if not a.follow_due and not a.follow_later %}—{% endif %}</td>
       <td>{{ a.later }}</td>
       <td>{% if a.uid == 0 %}—{% else %}{{ a.answered }}{% endif %}</td>
@@ -90,7 +90,7 @@
         {% for r in d.teams %}<tr>
           <td><a href="/inbox/desk/?folder=t{{ r.team.id }}">{{ r.team.name }}</a></td><td>{{ r.received }}</td>
           <td>{% if r.waiting %}<b>{{ r.waiting }}</b>{% else %}0{% endif %}</td>
-          <td>{% if r.longest is not None %}<span class="{% if d.target and r.longest >= d.target %}gm-dd-late{% endif %}">{{ r.longest }} min</span>{% else %}—{% endif %}</td>
+          <td>{% if r.longest is not None %}<span class="{% if d.target and r.longest >= d.target %}gm-dd-late{% endif %}">{{ r.longest|mins }}</span>{% else %}—{% endif %}</td>
           <td>{% if r.median is not None %}{{ r.median }} min{% else %}—{% endif %}</td>
           <td class="nowrap">{% if r.last_in %}{{ r.last_in|time:"H:i" }}{% else %}—{% endif %}</td></tr>
         {% empty %}<tr><td class="muted">No teams.</td></tr>{% endfor %}

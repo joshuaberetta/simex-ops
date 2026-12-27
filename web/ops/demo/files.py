@@ -83,8 +83,9 @@ def xlsx(sheets):
     return steady_zip(buf.getvalue())
 
 
-def docx(title, md):
-    return steady_zip(docx_out.build(md, title))
+def docx(title, md, author=None):
+    """A Word file; author None = written with the Assistant, as the story says of some."""
+    return steady_zip(docx_out.build(md, title) if author is None else docx_out.build(md, title, creator=author))
 
 
 FIXED = datetime.datetime(2031, 1, 1)
@@ -121,7 +122,7 @@ def make(spec):
     elif ext == "pdf":
         data = pdf(spec.get("title") or name, spec.get("text", ""))
     elif ext == "docx":
-        data = docx(spec.get("title") or name, spec.get("text", ""))
+        data = docx(spec.get("title") or name, spec.get("text", ""), spec.get("author"))
     else:
         data = spec.get("text", "").encode()
     return name, TYPES.get(ext, "application/octet-stream"), data

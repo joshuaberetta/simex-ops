@@ -681,7 +681,7 @@ def test_channel_switch_email_then_inapp(excon):
     deliver_now("3-13")
     assert Mail.objects.filter(owner=None, folder="inbox").count() == 4  # all-Bcc copies into every team inbox
     assert len(mailer.get().sent) == 4  # no more email
-    assert b"via SimexOS Mail" in excon.get("/injects/").content
+    assert b"Injects go by SimexOS Mail" in excon.get("/injects/").content
 
 
 def test_channel_switch_needs_confirmation(excon):

@@ -160,7 +160,7 @@
 <div class="cols2">
 <section>
 <h2>What teams are asking for</h2>
-<table class="list small">{% for r, x in asks %}<tr><td class="nowrap"><a href="/replies/{{ r.id }}/">{{ r.received_at|date:"D H:i" }}</a></td><td class="nowrap">{{ r.team.name|default:"?" }}</td><td>{{ x }}{% if r.persona %} <span class="muted">→ {{ r.persona }}</span>{% endif %}</td></tr>
+<table class="list small">{% for r, x in asks %}<tr><td class="nowrap"><a href="/replies/{{ r.id }}/">{{ r.received_at|date:"D H:i" }}</a></td><td class="nowrap">{{ r.team.name|default:"?" }}</td><td>{{ x }}{% if r.persona %} <span class="muted">to {{ r.persona|persona }}</span>{% endif %}</td></tr>
   {% empty %}<tr><td class="muted">Nothing yet.</td></tr>{% endfor %}</table>
 </section>
 <section>

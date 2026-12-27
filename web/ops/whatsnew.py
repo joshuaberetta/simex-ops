@@ -17,14 +17,20 @@ EVERYONE = {PARTICIPANT, LEADER, DESK, RP, EXCON}
 SHOWN = 8  # notes listed in the drawer (the newest)
 
 ENTRIES = [
-    {"key": "2026-12-run-by-voice", "date": date(2026, 12, 28), "who": {EXCON, DESK},
+    {"key": "2026-12-usability", "date": date(2026, 12, 27), "who": {EXCON, DESK},
+     "title": "Nothing typed is lost, and the desk asks before a slip",
+     "body": "On an inject's page, **Schedule**, **Send test** and **Send to participants** now save what you typed "
+             "first, and leaving a page with unsaved changes asks. On the persona desk, sending as a different persona "
+             "than the team wrote to, or without a subject, asks first; **No reply needed** names the conversation and "
+             "offers **Undo**. Mail rows can be reached with Tab and opened with Enter."},
+    {"key": "2026-12-run-by-voice", "date": date(2026, 12, 27), "who": {EXCON, DESK}, "demo": False,
      "title": "Run the exercise from your AI app",
      "body": "Connect your own AI app (Claude, ChatGPT) to SimexOS and ask it what needs attention, read an inject "
              "or a team's message, and answer as a persona by mail or in Messenger; ExCon can also write, schedule and "
              "send injects, send follow-ups, move role plays and notify people's phones. It does "
              "only what your login allows, and reads you exactly what will go to whom before anything is sent. "
              "ExCon: **Injects → Websites → AI apps**, tick **may also run the exercise**. The manual has the rest."},
-    {"key": "2026-12-excon-look", "date": date(2026, 12, 28), "who": {EXCON},
+    {"key": "2026-12-excon-look", "date": date(2026, 12, 27), "who": {EXCON},
      "title": "A plainer look for ExCon's pages",
      "body": "ExCon's pages now look like the SimexOS website: the same type, a white top bar, flat cards and tables. "
              "A state is a word or a tag, no longer a coloured edge down the side of a box. Tick boxes with a link in "
@@ -367,12 +373,14 @@ def for_user(user, entries=None):
     mine = kinds(user)
     if not mine:
         return None
-    items = [e for e in (ENTRIES if entries is None else entries) if e["who"] & mine][:SHOWN]
+    from django.conf import settings
+    # An entry with "demo": False is about something the public demo has switched off.
+    items = [e for e in (ENTRIES if entries is None else entries)
+             if e["who"] & mine and (e.get("demo", True) or not settings.DEMO_MODE)][:SHOWN]
     if not items:
         return None
     from .models import WhatsNewSeen
     seen = set(WhatsNewSeen.objects.filter(user=user, key__in=[e["key"] for e in items]).values_list("key", flat=True))
-    from django.conf import settings
     if settings.DEMO_MODE:  # a demo visitor is new to all of it: nothing is "new since last time"
         seen = {e["key"] for e in items}
     items = [{**e, "new": e["key"] not in seen} for e in items]

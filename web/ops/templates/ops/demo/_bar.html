@@ -12,7 +12,7 @@
   <details><summary>Tour</summary><ol>{% for step, done in demo_bar.tour %}<li{% if done %} class="done"{% endif %}>{{ step }}</li>{% endfor %}</ol></details>
   <a class="dm-link" href="/demo/phone/">Open on your phone</a>
   <a class="dm-link" href="/demo/roles/">Roles</a>
-  {% if demo_bar.sandboxes %}<form method="post" action="/demo/">{% csrf_token %}<button name="action" value="restart">Start over</button></form>
+  {% if demo_bar.sandboxes %}<form method="post" action="/demo/">{% csrf_token %}<button name="action" value="restart" onclick="return confirm('Start over? Everything you\'ve done in this demo is deleted.')">Start over</button></form>
   <form method="post" action="/demo/end/">{% csrf_token %}<button onclick="return confirm('End the demo? Everything in it is deleted.')">End demo</button></form>{% endif %}
 </div></details>
 <script>document.addEventListener("click",function(e){var b=document.querySelector("[data-demo-bar]");if(b&&b.open&&!b.contains(e.target))b.open=false})</script>{% endif %}

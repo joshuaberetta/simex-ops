@@ -113,6 +113,34 @@ def for_response(r):
     return {"kind": "mostly" if share >= MOSTLY else "adapted", "share": round(share * 100), "chat": near[-1].chat_id}
 
 
+NOTE = "Drafted with the Assistant"  # views_assistant's note on the Drive version it saves
+
+
+def made_document(d, read=False):
+    """Whether a team's file (a DocumentAnalysis) is one the Assistant wrote: the Drive version it
+    saved (its note), or, with read (one file's own page), a Word file whose properties name the
+    Assistant as its creator (docx_out.build), so one downloaded and then mailed counts too. Such a
+    file shows "Made with the Assistant" where the AI-written estimate would be."""
+    v = getattr(d, "drive_version", None)
+    if v is not None and v.note == NOTE:
+        return True
+    if not read or not (d.filename or "").lower().endswith(".docx"):
+        return False
+    try:
+        import io
+        import zipfile
+        f = v or d.file()
+        if not f or (f.size or 0) > 5_000_000:
+            return False
+        with zipfile.ZipFile(io.BytesIO(f.content())) as z:
+            info = z.getinfo("docProps/core.xml")
+            if info.file_size > 20_000:
+                return False
+            return b"<dc:creator>SimexOS Assistant</dc:creator>" in z.read(info)
+    except Exception:
+        return False
+
+
 def _linked(t):
     return any(s.get("url") for s in t.sources or []) or "](http" in (t.answer or "")
 

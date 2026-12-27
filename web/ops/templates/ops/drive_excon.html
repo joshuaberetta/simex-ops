@@ -3,7 +3,7 @@
 {% block body %}
 <h1>Drive</h1>
 <p class="muted">Each team's shared Drive in SimexOS Mail: its products (the deliverables it marked) and working files, with every version. Open a team's Drive read-only to read the files and comment on them, for ExCon only or shown to the team.</p>
-<table class="grid">
+<table class="list">
   <thead><tr><th>Team</th><th>Files</th><th>Versions</th><th>Products</th><th></th></tr></thead>
   <tbody>{% for r in rows %}<tr>
     <td>{{ r.team.name }}{% if r.team.is_test %} <span class="muted">(test)</span>{% endif %}</td>
@@ -12,7 +12,7 @@
   </tr>{% empty %}<tr><td colspan="5" class="muted">No teams yet.</td></tr>{% endfor %}</tbody>
 </table>
 <h2>Products</h2>
-<table class="grid">
+<table class="list">
   <thead><tr><th>Team</th><th>Product</th><th>Folder</th><th>Marked by</th><th>When</th></tr></thead>
   <tbody>{% for f in products %}<tr>
     <td>{{ f.team.name }}</td>

@@ -2,7 +2,7 @@
 
 > This manual is for the first, email-only version in `app/`. The app in production is the Django version in `web/`; its manual is `web/docs/MANUAL.md` (Help tab in the app).
 
-For ExCon members who schedule and send the SIMEX email injects, follow the replies and grade them. The app is at **https://ops.simex.kobolabs.dev** (login `undac`). All times in the app are **Nairobi time**.
+For ExCon members who schedule and send the SIMEX email injects, follow the replies and grade them. The app is at **https://ops.simex.kobolabs.dev** (the ExCon login). All times in the app are **Nairobi time**.
 
 Read section 7, "Safety controls", before your first shift.
 
@@ -10,7 +10,7 @@ Read section 7, "Safety controls", before your first shift.
 
 ## 1. How it works in one minute
 
-- **Injects.** Each email inject from the MEL is one row on the **Injects** tab, with a send time, a sender (a persona such as `ccdpr@simex.kobolabs.dev`), recipients, a subject, a body and attachments.
+- **Injects.** Each email inject from the MEL is one row on the **Injects** tab, with a send time, a sender (a persona such as `press@<the mail domain>`), recipients, a subject, a body and attachments.
 - **Sending.** When an inject's time comes, the app sends it through Resend, but only if **live sending is armed** and nothing is paused. One inject usually becomes several emails, one per team.
 - **Replies.** When participants reply, the reply comes back to the persona and appears on the **Replies** tab, already matched to the inject and the team. There you read it, answer in character if needed, and grade it against the inject's rubric.
 - **Nothing reaches participants by accident:**

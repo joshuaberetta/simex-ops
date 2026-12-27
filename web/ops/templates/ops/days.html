@@ -8,7 +8,7 @@
 <p class="muted small">The days of the exercise and their hours, for a tabletop that stops every evening. With them in use, nothing automatic happens outside the hours, between the first day's start and the last day's end: scheduled injects wait for the next opening (and only become overdue after it), AI personas answer when it opens (their delays count working time only), the persona desk gets no waiting notices, and calendar and role-play reminders aren't sent. What people send themselves, and what ExCon sends, still goes. Each day has a wrap-up report.</p>
 <div class="cols">
 <section class="col-main">
-<table class="grid">
+<table class="list">
   <thead><tr><th>Day</th><th>Date</th><th>Hours</th><th>Wrap-up report</th></tr></thead>
   <tbody>{% for r in rows %}<tr{% if r.now %} class="hl"{% endif %}>
     <td><a href="/days/{{ r.day.id }}/"><b>{{ r.label }}</b></a>{% if r.now %} <span class="status ok">now</span>{% endif %}</td>

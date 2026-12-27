@@ -24,7 +24,7 @@ The teams' answers to the practice persona stay out of the Replies tab, SimexOS 
 </div>
 <div class="card">
   <h3>Who has tried it</h3>
-  <table class="grid"><thead><tr><th>Team</th><th>Practice messages</th><th>Signed in</th><th>Answered the practice persona</th><th>Answers back</th></tr></thead>
+  <table class="list"><thead><tr><th>Team</th><th>Practice messages</th><th>Signed in</th><th>Answered the practice persona</th><th>Answers back</th></tr></thead>
   <tbody>{% for r in rows %}<tr>
     <td><b>{{ r.team.name }}</b>{% if r.team.is_test %} <span class="muted small">(test)</span>{% endif %}</td>
     <td>{{ r.sent|length }}</td>

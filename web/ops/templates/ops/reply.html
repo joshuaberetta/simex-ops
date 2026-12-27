@@ -33,7 +33,7 @@
   {% else %}
   <div class="conv-item from-team {% if o.id == r.id %}this{% endif %} {% if o.status == 'ignored' %}muted{% endif %}">
     <div class="small"><b>{% if o.person %}{{ o.person.name }}{% else %}{{ o.from_name|default:o.from_addr }}{% endif %}</b>{% if o.team %} ({{ o.team.name }}){% endif %}
-      → {{ o.persona|default:'?' }} · {% if o.id == r.id %}{{ at|date:"D d M H:i" }}{% else %}<a href="/replies/{{ o.id }}/">{{ at|date:"D d M H:i" }}</a>{% endif %}
+      to {{ o.persona|persona|default:'?' }} · {% if o.id == r.id %}{{ at|date:"D d M H:i" }}{% else %}<a href="/replies/{{ o.id }}/">{{ at|date:"D d M H:i" }}</a>{% endif %}
       {% if o.subject != r.subject %} · {{ o.subject }}{% endif %}{% if o.status == 'ignored' %} · ignored{% endif %}</div>
     {% if o.fetched %}
       <pre class="mailtext">{{ o.new_part }}</pre>

@@ -11,7 +11,7 @@
   {% for a in missed %}<div><b>{{ a.team.name }}</b> · {% if a.event %}{{ a.event.title }} · {{ a.event.starts_at|date:"D j M H:i" }}{% else %}role play {{ a.slot.play.key }} · {{ a.slot.start|date:"D j M H:i" }}{% endif %} <span class="muted small">· {{ a.author_name }}{% if a.note %}: {{ a.note }}{% endif %}</span></div>{% endfor %}
 </div>{% endif %}
 <div class="card"><h3>Attendance marked</h3>
-  <table class="grid"><thead><tr><th>Team</th><th>Meeting</th><th>When</th><th>Status</th><th>By</th></tr></thead>
+  <table class="list"><thead><tr><th>Team</th><th>Meeting</th><th>When</th><th>Status</th><th>By</th></tr></thead>
   <tbody>{% for a in marks %}<tr><td>{{ a.team.name }}</td><td>{% if a.event %}{{ a.event.title }}{% else %}Role play {{ a.slot.play.key }}{% endif %}</td>
     <td class="small">{% if a.event %}{{ a.event.starts_at|date:"D j M H:i" }}{% else %}{{ a.slot.start|date:"D j M H:i" }}{% endif %}</td>
     <td>{{ names|get:a.status }}{% if a.note %} <span class="muted small">{{ a.note }}</span>{% endif %}</td><td class="small">{{ a.author_name }}</td></tr>

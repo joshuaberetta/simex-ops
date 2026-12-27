@@ -97,7 +97,7 @@
           {% for f in n.flags %}<span class="gm-flag">{{ f }}</span>{% endfor %}
           <details><summary>SimexOS AI's reading</summary><p>{{ n.ai.summary }}</p>{% if n.band and n.ai.ai_signals %}<p><b>Why it may be AI-written:</b> {{ n.ai.ai_signals }}</p>{% endif %}</details>
           {% endif %}
-          {% for x in n.docs %}<div>📎 {{ x.d.filename }}: {% if x.meter %}<span class="gm-aiscore">{% include "ops/mail/_ai_meter.html" with ai=x.meter %}{% if x.band %} <span class="gm-band" title="SimexOS AI's estimate from the document's text and what the file records about its editing: a hint, never proof">{{ x.band }}</span>{% endif %}</span> {% endif %}{{ x.d.doc_type }}
+          {% for x in n.docs %}<div>{% icon "attach" 14 %} {{ x.d.filename }}: {% if x.meter %}<span class="gm-aiscore">{% include "ops/mail/_ai_meter.html" with ai=x.meter %}{% if x.band %} <span class="gm-band" title="SimexOS AI's estimate from the document's text and what the file records about its editing: a hint, never proof">{{ x.band }}</span>{% endif %}</span> {% endif %}{{ x.d.doc_type }}
             <details><summary>SimexOS AI's reading of the document</summary><p>{{ x.d.summary }}</p>{% if x.band and x.d.ai_signals %}<p><b>Why it may be AI-written:</b> {{ x.d.ai_signals }}</p>{% endif %}</details></div>{% endfor %}
           </div>{% endwith %}{% endif %}
         {% if m.banner %}<div class="gm-banner">{{ m.banner }}</div>{% endif %}

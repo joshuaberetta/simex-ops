@@ -48,11 +48,11 @@
     <span class="simtext"><small>Simulation{% if sim.on and sim.js.rate != 1 %} <span data-xsim-rate>×{{ sim.js.rate }}</span>{% else %} <span data-xsim-rate></span>{% endif %}</small><b data-xsim-time>{% if sim.on %}{{ sim.now|date:"H:i" }}{% endif %}</b><small data-xsim-date>{% if sim.on %}{{ sim.now|date:"D j M Y" }}{% endif %}</small></span>
   </a>{% if sim.on %}{{ sim.js|json_script:"excon-sim" }}{% endif %}
   <a href="/settings/#sim" class="pill safe" data-excon-sim-off{% if sim.on %} hidden{% endif %}>Simulation clock off</a>
-  {% if cfg.live_armed == '1' %}<span class="pill live">LIVE ARMED</span>{% else %}<span class="pill safe">Live disarmed</span>{% endif %}
-  <a href="/settings/#channel" class="pill {% if channel_mode == 'inapp' %}warn{% else %}safe{% endif %}" title="How injects are delivered">via {% if channel_mode == 'inapp' %}SimexOS Mail{% elif channel_mode == 'email' %}email{% else %}per-inject channel{% endif %}</a>
+  {% if cfg.live_armed == '1' %}<a href="/settings/#arm" class="pill live" title="Live sending is armed: injects go to the participants at their send time">Sending to participants: on</a>{% else %}<a href="/settings/#arm" class="pill safe" title="Live sending is disarmed: nothing goes to the participants until you arm it in Settings">Sending to participants: off</a>{% endif %}
+  <a href="/settings/#channel" class="pill {% if channel_mode == 'inapp' %}warn{% else %}safe{% endif %}" title="How injects are delivered">Injects go by {% if channel_mode == 'inapp' %}SimexOS Mail{% elif channel_mode == 'email' %}email{% else %}each inject's own channel{% endif %}</a>
   {% if channel_mode != 'inapp' and mailer_name != 'resend' %}<span class="pill warn">Mailer: {{ mailer_name }} (emails are not really sent)</span>{% endif %}
   {% if cfg.paused == '1' %}<span class="pill paused">ALL SENDING PAUSED</span>{% endif %}
-  <span class="muted">Scheduler: {% if scheduler_age is None %}never ran{% elif scheduler_age < 120 %}{{ scheduler_age }}s ago{% else %}<b class="err">{{ scheduler_age }}s ago: is the worker running?</b>{% endif %}</span>
+  <span class="muted" title="The scheduler sends the injects at their time. It last ran {% if scheduler_age is None %}never{% else %}{{ scheduler_age }} seconds ago{% endif %}.">Automatic sending: {% if scheduler_age is None %}not started{% elif scheduler_age < 120 %}running{% else %}<b class="err">stopped {{ scheduler_age|ago }} ago: is the worker running?</b>{% endif %}</span>
   {% if next_inject %}<span>Next: <a href="/injects/{{ next_inject.id }}/">{{ next_inject.mel_id }}</a> {{ next_inject.send_at|date:"D d M H:i" }}</span>{% endif %}
   {% if status_counts.overdue %}<a class="pill overdue" href="/injects/?status=overdue">{{ status_counts.overdue }} overdue</a>{% endif %}
   {% if failed_count %}<a class="pill failed" href="/injects/?status=failed">{{ failed_count }} failed</a>{% endif %}
@@ -75,7 +75,7 @@
 {% if excon %}<aside class="notices" id="notices" aria-label="Notifications" hidden>
   <div class="nt-head">
     <b>Notifications</b>
-    <button type="button" class="nt-icon" data-nt-pin title="Keep open beside the page" aria-pressed="false">📌</button>
+    <button type="button" class="nt-icon" data-nt-pin title="Keep open beside the page" aria-pressed="false">Keep open</button>
     <button type="button" class="nt-icon" data-nt-close title="Close (Esc)" aria-label="Close">✕</button>
   </div>
   <div class="nt-bar">

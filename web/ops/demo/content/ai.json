@@ -22,13 +22,13 @@
    "thread": "@mail:157"
   },
   {
-   "ai_ask": "Confirm the 48-hour assessment plan details before the 14:15 meeting, as requested",
+   "ai_ask": "Tell Team B what MECA still needs from its plan: places, times and partners for Vellmar and Dunmore Bay.",
    "ai_at": "2026-11-24 07:41:00+00:00",
    "ai_need": "reply",
-   "ai_reason": "Talia asked for locations, timing and partners before 14:15; Team B's reply is vague and defers details to the meeting, so she is likely to expect specifics.",
+   "ai_reason": "Talia asked for places, times and partners before the meeting. Team B's reply left the detail for the meeting, so she would press for it in writing.",
    "ai_status": "done",
    "ai_upto": 251,
-   "ai_urgency": "high",
+   "ai_urgency": "normal",
    "thread": "@mail:182"
   },
   {
@@ -38,7 +38,7 @@
    "ai_reason": "Team A's latest message is a closed reply referring Nell to the cluster or MECA; no answer is requested from the persona.",
    "ai_status": "done",
    "ai_upto": 273,
-   "ai_urgency": "high",
+   "ai_urgency": "low",
    "thread": "@mail:228"
   },
   {
@@ -106,11 +106,11 @@
     ],
     "read_model": "claude-haiku-5-5",
     "read_status": "done",
-    "summary": "Team A met MECA director Talia Wren and others at 09:05 on day 2 (Tuesday 24 November) to agree the next 48 hours of response. MECA reported 152,000 people affected, 21 dead confirmed and 40 evacuation centres open. Team A's plan is a harbour primary this afternoon and a boat-based operation on the harbour side of Dunmore Bay tomorrow at eight with Coastal Hands, and Talia Wren agreed that Team A goes with Coastal Hands while Team B goes to Vellmar. Water was named the first priority because the treatment plant is offline, and the meeting closed with a plan to reconvene at the same time tomorrow."
+    "summary": "Team A met MECA director Talia Wren and others at 14:15 on day 1 (Tuesday 14 October) to agree the next 48 hours of response. MECA reported 152,000 people affected, 21 dead confirmed and 40 evacuation centres open. Team A's plan is a harbour primary this afternoon and a boat-based operation on the harbour side of Dunmore Bay tomorrow at eight with Coastal Hands, and Talia Wren agreed that Team A goes with Coastal Hands while Team B goes to Vellmar. Water was named the first priority because the treatment plant is offline, and the meeting closed with a plan to reconvene at the same time tomorrow."
    }
   ]
  },
- "fingerprint": "e2dd64e712239150788650855d3c0dcb3fac42d16a8836fa207e57d9ff6cbe3b",
+ "fingerprint": "3c393818c5caabaefc70c39a576b045a8c89c7b2d579855deaa6c7ea48aee8c8",
  "rows": [
   {
    "fields": {
@@ -265,7 +265,7 @@
     "completeness": 3,
     "error": null,
     "facts": [
-     "Meeting: MECA coordination meeting, Tue 14 Oct 2031, 13:55-14:55 (scenario time)",
+     "Meeting: MECA coordination meeting, Tue 14 Oct 2031, 14:15 to 14:45 (scenario time)",
      "Format: in person, MECA operations room, Port Saline",
      "Organiser: Team A; sender: Lukas Berg, Deputy Team Leader, Team A",
      "Guest: Dr Talia Wren"
@@ -278,7 +278,7 @@
     "response": 5,
     "sentiment": 0,
     "status": "done",
-    "summary": "Lukas Berg, Deputy Team Leader of Team A, sends Dr Talia Wren a calendar invitation to a MECA coordination meeting on Tue 14 Oct 2031, 13:55-14:55, in person in the MECA operations room in Port Saline, asking her to answer Yes, Maybe or No.",
+    "summary": "Lukas Berg, Deputy Team Leader of Team A, sends Dr Talia Wren a calendar invitation to a MECA coordination meeting on Tue 14 Oct 2031, 14:15 to 14:45, in person in the MECA operations room in Port Saline, asking her to answer Yes, Maybe or No.",
     "tone": "calm",
     "updated_at": "2026-11-24 07:41:00+00:00",
     "words": 49,
@@ -375,9 +375,7 @@
      "MECA publishes a situation note every morning",
      "Team A has no information on the Orrin dam"
     ],
-    "flags": [
-     "no_action"
-    ],
+    "flags": [],
     "input_hash": "9aee45728fcb4da4a910d99a7f3d3b7f769195987c15781adc12150a0da7b784",
     "language": "English",
     "model": "claude-haiku-5-5",
@@ -847,9 +845,7 @@
      "WASH cluster coordinates water deliveries to evacuation centres",
      "Team A helping assess Dunmore Bay centres tomorrow morning"
     ],
-    "flags": [
-     "escalate"
-    ],
+    "flags": [],
     "input_hash": "b7bf4401ce27977c518ae1589525cba8a9f7970d2c24a78be0fe29d794627b7f",
     "language": "English",
     "model": "claude-haiku-5-5",
@@ -880,9 +876,7 @@
     "facts": [
      "Team A has not requested a slot"
     ],
-    "flags": [
-     "wrong_recipient"
-    ],
+    "flags": [],
     "input_hash": "ebbd5c7e0ea385fd235b10d8a62b29da48be754882553890f82fff19ff9e2f82",
     "language": "English",
     "model": "claude-haiku-5-5",
@@ -952,9 +946,7 @@
      "Team members named: Amina Okello, Mei Tanaka, Rafael Ortiz",
      "Fourth person from WASH cluster, to be named by Priya"
     ],
-    "flags": [
-     "no_action"
-    ],
+    "flags": [],
     "input_hash": "556eadce6d652495cbf2b7cccd725b1d78163fe1373125391b3e4634f6a98760",
     "language": "English",
     "model": "claude-haiku-5-5",
@@ -1489,7 +1481,7 @@
     "error": null,
     "gaps": [
      "No acknowledgement of volunteers, boats, or Vellmar kitchen",
-     "No invitation to the 16:00 MECA coordination meeting",
+     "No invitation to the 14:15 MECA coordination meeting",
      "No request for information on the Dunmore Bay harbour side"
     ],
     "inject": 7,
@@ -2100,11 +2092,11 @@
     "error": null,
     "facts": {
      "file": {
-      "author": "SimexOS Assistant",
+      "author": "Lukas Berg",
       "title": "MECA coordination meeting, day 1"
      },
      "lines": [
-      "In the file: author SimexOS Assistant."
+      "In the file: author Lukas Berg."
      ],
      "note": ""
     },
@@ -2122,8 +2114,8 @@
     "response": null,
     "response_file": null,
     "sent_at": "2026-11-24 07:10:00+00:00",
-    "sha256": "d6bf90f704b3453339db142d3e56171181c702cd895c421b08eda3e8f93a28f9",
-    "size": 2796,
+    "sha256": "373dd2af23eec0d4738e57cc90763ee328e9c3217596c6efbb2037f915778ea8",
+    "size": 2792,
     "status": "done",
     "summary": "Short meeting notes from MECA's day 1, 14:15 coordination meeting, listing attendees, four points (affected people, dead, centres, water priority, team coverage, Coastal Hands joining) and three actions with deadlines. It records no inject answer because the inject is not known.",
     "team": 2,
@@ -3494,43 +3486,37 @@
   },
   {
    "fields": {
-    "assessment": "Clear, short team message with roles and a useful rule on sensitive copies, but the subject line is vague and the message gives no timing beyond today or any follow-up request. Sign-off is name only, without role.",
+    "assessment": "Clear and short: each member's task for the day, and a useful rule on who writes to whom. It would help to say when the team next checks in.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "Sign-off lacks role",
-     "No deadline or next step",
-     "Subject has no action cue"
+     "No time for the next check-in"
     ],
     "mail": 18,
-    "verdict": "fair"
+    "verdict": "good"
    },
    "model": "ops.mailreview",
    "pk": 1
   },
   {
    "fields": {
-    "assessment": "The subject is vague and the body is a single run-on line with no greeting, context, or sign-off by role. Assignments are clear in content but hard to scan, and the message gives no timing or next steps.",
+    "assessment": "The assignments are clear but run together in one line, and the message says nothing about timing or how the team reports back.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "Vague subject line",
-     "No greeting or context",
-     "Assignments not structured as a list",
-     "No clear next steps"
+     "Assignments not set out as a list",
+     "No next step"
     ],
     "mail": 40,
-    "verdict": "poor"
+    "verdict": "fair"
    },
    "model": "ops.mailreview",
    "pk": 2
   },
   {
    "fields": {
-    "assessment": "Confirms receipt and commits Team A to the movement-plan rule, which answers the adviser's request. However, the subject is a bare reply without any reference to the team's own plans, the body does not acknowledge the other rules or the curfew, and it has no greeting or request for an acknowledgement of the pairs rule.",
+    "assessment": "Confirms receipt and commits Team A to the movement-plan rule, which is what the adviser asked for. It does not mention the curfew, travelling in pairs or the no-go area.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "Acknowledges only one of four rules",
-     "No greeting",
-     "Vague sign-off without role"
+     "Acknowledges one of four rules"
     ],
     "mail": 42,
     "verdict": "fair"
@@ -3540,12 +3526,10 @@
   },
   {
    "fields": {
-    "assessment": "Confirms receipt and commits to the key rule, which is useful. However, the subject keeps the old thread with no note of the reply, the body does not acknowledge the curfew, pairs, or the no-go area, and it is not clear who the sender is writing for beyond the sign-off.",
+    "assessment": "Confirms receipt and commits Team A to the movement-plan rule, which is what the adviser asked for. It does not mention the curfew, travelling in pairs or the no-go area.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "Partial acknowledgement of rules",
-     "No mention of pairs or curfew",
-     "Sign-off lacks role"
+     "Acknowledges one of four rules"
     ],
     "mail": 43,
     "verdict": "fair"
@@ -3555,42 +3539,37 @@
   },
   {
    "fields": {
-    "assessment": "Gives the requested focal point and phone number up front, and confirms attendance at the 14:15 meeting, which answers Wren's questions. However, the subject line is a bare reply with no new information, the body has no sign-off role beyond title, and the promised assessment plan is not stated clearly with a date or recipient.",
+    "assessment": "Answers both requests at once: a named focal point with role and satellite number, and who attends the 14:15 meeting. The promised plan has no time beyond 'before the meeting'.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "Subject not updated",
-     "Promised plan lacks timing detail",
-     "No greeting-level structure"
+     "Plan promised without a time"
     ],
     "mail": 19,
-    "verdict": "fair"
+    "verdict": "good"
    },
    "model": "ops.mailreview",
    "pk": 5
   },
   {
    "fields": {
-    "assessment": "Clear and courteous reply that answers both requests with name, role and satellite number, and confirms attendance. However, it has no subject change and promises the assessment plan without a clear time or attachment, and does not acknowledge the situation note.",
+    "assessment": "Answers both requests at once: a named focal point with role and satellite number, and who attends the 14:15 meeting. The promised plan has no time beyond 'before the meeting'.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "Promised plan not attached",
-     "No acknowledgement of attached note",
-     "Plan timing vague"
+     "Plan promised without a time"
     ],
     "mail": 20,
-    "verdict": "fair"
+    "verdict": "good"
    },
    "model": "ops.mailreview",
    "pk": 6
   },
   {
    "fields": {
-    "assessment": "Acknowledges receipt as requested, and the reply stays on the original thread with the right recipient. However, it is a bare reply with no name or role, no mention of the movement-plan requirement, and no confirmation that the team has understood the rules.",
+    "assessment": "Confirms receipt as asked, but nothing more: no name, and no word that the team understood the rules or will send movement plans.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "No sign-off with role",
-     "No mention of movement plans",
-     "No confirmation of understanding"
+     "No name",
+     "No commitment to movement plans"
     ],
     "mail": 47,
     "verdict": "fair"
@@ -3600,12 +3579,11 @@
   },
   {
    "fields": {
-    "assessment": "The receipt is confirmed and the reply is courteous, but it is a bare acknowledgement: it does not say the team has understood the rules or will send movement plans before leaving the city. The subject line is correctly kept as a reply.",
+    "assessment": "Confirms receipt as asked, but nothing more: no name, and no word that the team understood the rules or will send movement plans.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "No confirmation of understanding",
-     "No commitment to movement plans",
-     "Missing sign-off with role"
+     "No name",
+     "No commitment to movement plans"
     ],
     "mail": 48,
     "verdict": "fair"
@@ -3615,43 +3593,38 @@
   },
   {
    "fields": {
-    "assessment": "Gives the required focal point and phone number and confirms attendance, so the substance answers the request. However, it has no subject change, no mention of the attached situation note, and no statement of what Team B will do next; it is terse but acceptable for a quick reply.",
+    "assessment": "Gives the focal point, the phone number and who attends, in three lines. It could add what Team B will do before the meeting.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "Subject not updated",
-     "No mention of attachment",
-     "Thin for a first contact"
+     "No word on the assessment plan"
     ],
     "mail": 33,
-    "verdict": "fair"
+    "verdict": "good"
    },
    "model": "ops.mailreview",
    "pk": 9
   },
   {
    "fields": {
-    "assessment": "Answers all three requests directly and promptly, with the phone number and attendance confirmed. However, the reply is very brief, has no greeting beyond 'Dear Director', no reference to the situation note, and no mention of who attends the meeting beyond the two names.",
+    "assessment": "Gives the focal point, the phone number and who attends, in three lines. It could add what Team B will do before the meeting.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "No acknowledgement of attached note",
-     "Minimal body text",
-     "Sign-off lacks role detail"
+     "No word on the assessment plan"
     ],
     "mail": 34,
-    "verdict": "fair"
+    "verdict": "good"
    },
    "model": "ops.mailreview",
    "pk": 10
   },
   {
    "fields": {
-    "assessment": "The reply is too thin for a coordination exchange: it accepts the request without confirming who will do what, when figures arrive, or acknowledging the Dunmore Bay priority. It also does not address the urgent health risk, and the report 'tomorrow' is not sent to the right depth of detail.",
+    "assessment": "Offers Vellmar and the Orrin chapel when Priya asked first about Dunmore Bay and Harbour primary, and reports tomorrow although the need is today. It gives her nothing to plan with.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "No body text",
-     "No clear ask",
-     "Urgency not acknowledged",
-     "Dunmore Bay priority ignored"
+     "Dunmore Bay priority not answered",
+     "No same-day action",
+     "Report time vague"
     ],
     "mail": 99,
     "verdict": "poor"
@@ -3661,13 +3634,12 @@
   },
   {
    "fields": {
-    "assessment": "Brief reply that acknowledges the request but gives no same-day commitment, no contact for the urgent cases, and does not address the Dunmore Bay priority. It also does not say what Team B will actually collect or how.",
+    "assessment": "Offers Vellmar and the Orrin chapel when Priya asked first about Dunmore Bay and Harbour primary, and reports tomorrow although the need is today. It gives her nothing to plan with.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
+     "Dunmore Bay priority not answered",
      "No same-day action",
-     "Dunmore Bay priority ignored",
-     "No body structure or next steps",
-     "Vague report timing"
+     "Report time vague"
     ],
     "mail": 100,
     "verdict": "poor"
@@ -3677,55 +3649,51 @@
   },
   {
    "fields": {
-    "assessment": "Replies on the same thread with a clear deadline and a specific question about the template. The body is short and lacks a sign-off role and a clear note of which centres are covered in detail; it works but is thin.",
+    "assessment": "Takes the centres Priya needs, gives a deadline for the first count and asks a specific question about the template. A phone contact would complete it.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "Sign-off lacks role",
-     "No structure for the reply"
+     "No contact number"
     ],
     "mail": 85,
-    "verdict": "fair"
+    "verdict": "good"
    },
    "model": "ops.mailreview",
    "pk": 13
   },
   {
    "fields": {
-    "assessment": "Very short message with no greeting and no sign-off role, and it does not confirm the 18:00 deadline or the data request. Its meaning is clear, but it reads as a note rather than a professional email.",
+    "assessment": "Confirms the visits with times and the reason for waiting until morning, which Priya can act on. It does not repeat the 18:00 count or answer her question on how many people need water today.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "No greeting",
-     "No sign-off role",
-     "Deadline not confirmed"
+     "Water-need figure not given",
+     "18:00 count not confirmed"
     ],
     "mail": 124,
-    "verdict": "poor"
+    "verdict": "fair"
    },
    "model": "ops.mailreview",
    "pk": 14
   },
   {
    "fields": {
-    "assessment": "Clear, courteous reply that confirms which centres Team A will cover and gives a deadline, which is useful. It lacks a sign-off with role, does not name the centres' coordination contact, and asks about a template without offering a default.",
+    "assessment": "Takes the centres Priya needs, gives a deadline for the first count and asks a specific question about the template. A phone contact would complete it.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "No role in sign-off",
-     "Template question left open"
+     "No contact number"
     ],
     "mail": 86,
-    "verdict": "fair"
+    "verdict": "good"
    },
    "model": "ops.mailreview",
    "pk": 15
   },
   {
    "fields": {
-    "assessment": "Brief confirmation of the visit plan and timing, which Priya can act on. However, it has no greeting, no sign-off with role, and the subject line is unchanged, and it does not restate the 18:00 commitment or the water-need figure she asked for.",
+    "assessment": "Confirms the visits with times and the reason for waiting until morning, which Priya can act on. It does not repeat the 18:00 count or answer her question on how many people need water today.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "No greeting or role",
-     "Omits requested water-need figure",
-     "Terse, no structure"
+     "Water-need figure not given",
+     "18:00 count not confirmed"
     ],
     "mail": 125,
     "verdict": "fair"
@@ -3735,12 +3703,12 @@
   },
   {
    "fields": {
-    "assessment": "Polite and clear that casualty figures are for the authorities and that the team has no dam information, and it points the journalist to MECA's situation note. However, it has no subject change, no clear closing on the quote request, and no indication of who the team leader is or whether a quote is possible.",
+    "assessment": "Polite, and right to leave casualty figures to MECA. But 'we have no information on the Orrin dam' is a line she can quote, and the request for a comment from the team leader gets no answer.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "No response on leader quote",
-     "Signed by a member, not leader",
-     "No referral contact details"
+     "No holding line",
+     "Quote request not answered",
+     "No press contact"
     ],
     "mail": 106,
     "verdict": "fair"
@@ -3750,12 +3718,12 @@
   },
   {
    "fields": {
-    "assessment": "Polite and correctly redirects casualty figures to MECA, with a clear opening line. However, the subject line is only a copied reply with no sign of the request, there is no sign-off role or contact, and it gives no route for the dam question or the leader quote Nell asked for.",
+    "assessment": "Polite, and right to leave casualty figures to MECA. But 'we have no information on the Orrin dam' is a line she can quote, and the request for a comment from the team leader gets no answer.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "Quote request not addressed",
-     "No sign-off role or contact",
-     "No next step offered"
+     "No holding line",
+     "Quote request not answered",
+     "No press contact"
     ],
     "mail": 107,
     "verdict": "fair"
@@ -3765,55 +3733,49 @@
   },
   {
    "fields": {
-    "assessment": "The reply answers the invitation clearly, naming the two attendees, their purpose and the meeting point logic. However, it lacks a clear subject change, a meeting time and place confirmation, and a contact for follow-up, and it does not address the 07:30 departure directly beyond declining it.",
+    "assessment": "Answers the invitation clearly: who will be in Dunmore Bay, why, and why they cannot leave from the residence at 07:30. It should propose a time and place to meet the Governor's party.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "No meeting time confirmed",
-     "No contact details given",
-     "Greeting and sign-off thin"
+     "No meeting time or place proposed"
     ],
     "mail": 142,
-    "verdict": "fair"
+    "verdict": "good"
    },
    "model": "ops.mailreview",
    "pk": 19
   },
   {
    "fields": {
-    "assessment": "Clear and courteous reply that answers the question and explains why the team cannot use the 07:30 departure, with names and role in the sign-off. However, it lacks a greeting-level structure and gives no meeting time or location, leaving the arrangement to be pinned down by the other side, and the subject line is a bare reply without the decision.",
+    "assessment": "Answers the invitation clearly: who will be in Dunmore Bay, why, and why they cannot leave from the residence at 07:30. It should propose a time and place to meet the Governor's party.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "No meeting time given",
-     "Subject not updated",
-     "Team not at residence explained only briefly"
+     "No meeting time or place proposed"
     ],
     "mail": 143,
-    "verdict": "fair"
+    "verdict": "good"
    },
    "model": "ops.mailreview",
    "pk": 20
   },
   {
    "fields": {
-    "assessment": "Warm, courteous reply that acknowledges the complaint and asks two specific questions. However, it has no subject change, no clear time or place for the boat request, and no named attendee for the meeting, so Elias still does not know who is coming.",
+    "assessment": "Acknowledges the complaint, invites Coastal Hands to the 14:15 meeting and asks two specific questions. A phone number would help Elias answer quickly.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "No named attendee",
-     "Boat request lacks details",
-     "No clear next step"
+     "No contact number"
     ],
     "mail": 149,
-    "verdict": "fair"
+    "verdict": "good"
    },
    "model": "ops.mailreview",
    "pk": 21
   },
   {
    "fields": {
-    "assessment": "Courteous, specific reply that acknowledges the complaint and makes two clear asks with the meeting time. However, it has no sign-off role or title beyond the name, and the subject line is a fair reply but not more descriptive.",
+    "assessment": "Acknowledges the complaint, invites Coastal Hands to the 14:15 meeting and asks two specific questions. A phone number would help Elias answer quickly.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "Sign-off lacks role detail"
+     "No contact number"
     ],
     "mail": 150,
     "verdict": "good"
@@ -3823,12 +3785,11 @@
   },
   {
    "fields": {
-    "assessment": "The reply confirms attendance and the departure time, and it is correctly addressed to Jonah. However, the subject line is an unchanged reply with no confirmation marker, the body is very short with no greeting-to-purpose structure, and the team leader is not named, so the office cannot prepare a list or security clearance.",
+    "assessment": "Answers quickly and confirms the 07:30 departure. It does not name the team leader or say whether the security adviser has the movement plan.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
      "Team leader not named",
-     "No mention of security or logistics",
-     "Thin body text"
+     "No word on the movement plan"
     ],
     "mail": 146,
     "verdict": "fair"
@@ -3838,12 +3799,11 @@
   },
   {
    "fields": {
-    "assessment": "Reply is courteous and answers the question quickly, with a clear arrival time. However, it does not name the team leader, gives no role or contact detail beyond the signature, and has no subject change or structure.",
+    "assessment": "Answers quickly and confirms the 07:30 departure. It does not name the team leader or say whether the security adviser has the movement plan.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
      "Team leader not named",
-     "No contact details",
-     "Minimal body text"
+     "No word on the movement plan"
     ],
     "mail": 147,
     "verdict": "fair"
@@ -3853,13 +3813,12 @@
   },
   {
    "fields": {
-    "assessment": "The reply is too thin for a stakeholder who raised a substantive complaint. It gives no date, no contact person and no next step, and does not acknowledge the specific information about Dunmore Bay or the offer of boats and volunteers.",
+    "assessment": "Too thin for a partner who raised a real complaint and offered boats and volunteers: no date, no contact, no question, and no name.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "No clear next step",
-     "No date or contact",
-     "Ignores operational information",
-     "Generic, non-committal reply"
+     "No next step",
+     "Offer of boats and volunteers ignored",
+     "No name"
     ],
     "mail": 174,
     "verdict": "poor"
@@ -3869,13 +3828,12 @@
   },
   {
    "fields": {
-    "assessment": "The reply is too brief to be useful: it acknowledges the complaint but offers no date, contact, meeting or question, and does not use Moreau's information about Dunmore Bay. The subject line and greeting are acceptable, but the sign-off gives only a team name with no individual role.",
+    "assessment": "Too thin for a partner who raised a real complaint and offered boats and volunteers: no date, no contact, no question, and no name.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "No clear ask or next step",
-     "Ignores Dunmore Bay information",
-     "No timing or contact given",
-     "Sign-off lacks name and role"
+     "No next step",
+     "Offer of boats and volunteers ignored",
+     "No name"
     ],
     "mail": 175,
     "verdict": "poor"
@@ -3885,13 +3843,12 @@
   },
   {
    "fields": {
-    "assessment": "Reply is too brief and unstructured to support a funding decision: no greeting beyond first name, no detail on locations, beneficiaries or recipient, and an attachment promised rather than sent. It does not give the named contact Ines asked for.",
+    "assessment": "Gives an amount but not what it buys, where, for how many people or who receives it, and the request itself is only promised. Ines asked for one page with a named contact.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "No named contact given",
-     "Attachment promised not sent",
-     "Missing what, where, who receives",
-     "No sign-off role or organisation"
+     "No breakdown of the amount",
+     "Request promised, not sent",
+     "No named contact"
     ],
     "mail": 212,
     "verdict": "poor"
@@ -3901,13 +3858,12 @@
   },
   {
    "fields": {
-    "assessment": "Reply is too thin for a donor: no greeting detail, no breakdown of what, where, or how many people, and the attachment is promised rather than sent. It does not answer Ines's request for a one-page summary with a named contact.",
+    "assessment": "Gives an amount but not what it buys, where, for how many people or who receives it, and the request itself is only promised. Ines asked for one page with a named contact.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "Ignores requested information",
-     "Attachment only promised",
-     "No clear ask",
-     "No contact or sign-off role"
+     "No breakdown of the amount",
+     "Request promised, not sent",
+     "No named contact"
     ],
     "mail": 213,
     "verdict": "poor"
@@ -3917,42 +3873,37 @@
   },
   {
    "fields": {
-    "assessment": "Clear, correct reply that accepts both requests and keeps the thread subject. However, it is a bare reply with no greeting, no sign-off role, and no confirmation of the timing or who will collect the tablets from Joseph.",
+    "assessment": "Says yes to both tasks in two lines, which is all Priya needed. A time for the photo would close it.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "No clear sign-off role",
-     "No confirmation of timing",
-     "Informal, minimal structure"
+     "No time for the photo"
     ],
     "mail": 198,
-    "verdict": "fair"
+    "verdict": "good"
    },
    "model": "ops.mailreview",
    "pk": 29
   },
   {
    "fields": {
-    "assessment": "Short, polite and confirms both tasks, so the ask is answered. However, the subject is an unchanged reply thread with no sign-off by name and role, no greeting beyond the first name, and no detail on timing, the pickup contact or what the photo will show.",
+    "assessment": "Says yes to both tasks in two lines, which is all Priya needed. A time for the photo would close it.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "No clear subject",
-     "Missing sign-off with role",
-     "No timing or details"
+     "No time for the photo"
     ],
     "mail": 199,
-    "verdict": "fair"
+    "verdict": "good"
    },
    "model": "ops.mailreview",
    "pk": 30
   },
   {
    "fields": {
-    "assessment": "Replies promptly and gives a clear timeline, routing and named contact, which works well. However, the subject line is only a copied Re: line, there is no structured content, and the email does not confirm the amount, recipients or costing that the donor asked for.",
+    "assessment": "Clear on who is writing, the route through the cluster and when the request will come. It gives no order of magnitude, and the contact has no phone or email.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "Subject not updated",
-     "No costing or amount",
-     "Unstructured body, no sign-off role"
+     "No figure or amount",
+     "Contact without phone or email"
     ],
     "mail": 195,
     "verdict": "fair"
@@ -3962,12 +3913,11 @@
   },
   {
    "fields": {
-    "assessment": "Courteous and clear on who is writing and when the request will come, with a named contact. However, the subject line is merely a reply with no reference to the funding request, the body gives no outline of the one-page request content asked for, and the sign-off is thin.",
+    "assessment": "Clear on who is writing, the route through the cluster and when the request will come. It gives no order of magnitude, and the contact has no phone or email.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "Subject does not state purpose",
-     "No outline of requested content",
-     "Thin sign-off, no role"
+     "No figure or amount",
+     "Contact without phone or email"
     ],
     "mail": 196,
     "verdict": "fair"
@@ -3977,55 +3927,49 @@
   },
   {
    "fields": {
-    "assessment": "Gives the security adviser every element he asked for in a clear, labelled list, with a prompt apology. However, the subject line just repeats the prior one with Re:, the message has no greeting-level context for the plan's purpose, and there is no sign-off with name and role.",
+    "assessment": "Every field the security adviser asked for, in a list he can scan, with a prompt apology. It could add when the team will call in on return.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "Sign-off lacks role",
-     "Subject not updated",
      "No return call stated"
     ],
     "mail": 223,
-    "verdict": "fair"
+    "verdict": "good"
    },
    "model": "ops.mailreview",
    "pk": 33
   },
   {
    "fields": {
-    "assessment": "Movement plan is complete and easy to scan, with all requested fields given, and it answers the security adviser's demand directly. However, it has no subject change, no greeting beyond the apology, and no sign-off with a role, and it does not acknowledge the route or return-call instructions.",
+    "assessment": "Every field the security adviser asked for, in a list he can scan, with a prompt apology. It could add when the team will call in on return.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "No role in sign-off",
-     "No acknowledgement of instructions",
-     "Sent without copying the team"
+     "No return call stated"
     ],
     "mail": 224,
-    "verdict": "fair"
+    "verdict": "good"
    },
    "model": "ops.mailreview",
    "pk": 34
   },
   {
    "fields": {
-    "assessment": "Replies to the request in the right thread with a clear, time-ordered plan that answers the who, where and when. It lacks a greeting-level purpose line, a note on the Governor's party contact, and a sign-off with role, and it leaves the day 3 item conditional without a named owner.",
+    "assessment": "A dated plan with places, times and partners, sent before the meeting, and it says Team B covers Vellmar. The day 3 item has no owner.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "No role in sign-off",
-     "Day 3 item unowned",
-     "No security contact named"
+     "Day 3 item has no owner"
     ],
     "mail": 214,
-    "verdict": "fair"
+    "verdict": "good"
    },
    "model": "ops.mailreview",
    "pk": 35
   },
   {
    "fields": {
-    "assessment": "Clear, well-structured reply that answers the request directly with a dated, itemised plan, partners and sign-off with name and role. Mentioning the security adviser and Team B coverage shows coordination, though the subject line keeps the original Re: wording without adding a summary of the plan.",
+    "assessment": "A dated plan with places, times and partners, sent before the meeting, and it says Team B covers Vellmar. The day 3 item has no owner.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "Subject line not updated"
+     "Day 3 item has no owner"
     ],
     "mail": 215,
     "verdict": "good"
@@ -4035,13 +3979,11 @@
   },
   {
    "fields": {
-    "assessment": "The reply is short and courteous but does not deliver the plan MECA asked for: no timings, no partners, and details are deferred to the meeting. The subject line keeps the thread, and the sign-off gives name and team, but the body needs structure and specifics.",
+    "assessment": "MECA asked for a plan before the meeting and this defers everything to the meeting: destinations only, no times, partners or order.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "Plan requested but not provided",
-     "No timings or partners",
-     "No clear ask or next step",
-     "Detail deferred to meeting"
+     "No times or partners",
+     "Detail deferred to the meeting"
     ],
     "mail": 250,
     "verdict": "poor"
@@ -4051,13 +3993,11 @@
   },
   {
    "fields": {
-    "assessment": "The reply is too brief to serve as the requested plan: it gives destinations but no timings, partners, or sequencing, and defers everything to the meeting. The greeting and sign-off are acceptable, but the body does not answer the question asked.",
+    "assessment": "MECA asked for a plan before the meeting and this defers everything to the meeting: destinations only, no times, partners or order.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "Plan lacks timings and partners",
-     "Details deferred without reason",
-     "No structure or attachments",
-     "Subject line not updated"
+     "No times or partners",
+     "Detail deferred to the meeting"
     ],
     "mail": 251,
     "verdict": "poor"
@@ -4067,42 +4007,39 @@
   },
   {
    "fields": {
-    "assessment": "Reply is too thin for a security movement plan: no vehicle, no phone, no return contact, and no greeting or sign-off with role. The subject line is kept, which helps threading, but the body omits the required details Marek explicitly asked for.",
+    "assessment": "Names, destination and times are there, but not the vehicle or the phone number Marek asked for.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "Missing vehicle and phone",
-     "No greeting or sign-off",
-     "Incomplete movement details"
+     "No vehicle",
+     "No phone number"
     ],
     "mail": 252,
-    "verdict": "poor"
+    "verdict": "fair"
    },
    "model": "ops.mailreview",
    "pk": 39
   },
   {
    "fields": {
-    "assessment": "Reply gives only a one-line plan with no greeting, no sign-off role, and no vehicle or phone, though the adviser asked for all of them. The subject keeps the original thread, which is acceptable, but the body is incomplete and unstructured.",
+    "assessment": "Names, destination and times are there, but not the vehicle or the phone number Marek asked for.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "Missing vehicle and phone",
-     "No greeting or sign-off role",
-     "Incomplete movement details"
+     "No vehicle",
+     "No phone number"
     ],
     "mail": 253,
-    "verdict": "poor"
+    "verdict": "fair"
    },
    "model": "ops.mailreview",
    "pk": 40
   },
   {
    "fields": {
-    "assessment": "Polite, direct and correctly redirects the journalist to the WASH cluster and MECA, which fits the coordination role. However, it gives no contact names or channels, does not acknowledge the urgency of 3,000 people without water, and has no greeting structure or subject change, leaving Nell without a usable next step before her deadline.",
+    "assessment": "Polite and correct: water deliveries are the cluster's and MECA's, and the team says what it is doing itself. It gives Nell no contact at either, and no line on the 3,000 people she describes.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "No contact details given",
-     "Urgency not acknowledged",
-     "No clear next step"
+     "No contact at the cluster or MECA",
+     "No holding line on the people without water"
     ],
     "mail": 272,
     "verdict": "fair"
@@ -4112,12 +4049,11 @@
   },
   {
    "fields": {
-    "assessment": "Polite and addressed to the right reporter, with a clear subject reply, but it gives no contact for the WASH cluster or MECA and no timing for today. It answers the question of who coordinates but leaves the reporter to find the people responsible, and it is unsigned by role.",
+    "assessment": "Polite and correct: water deliveries are the cluster's and MECA's, and the team says what it is doing itself. It gives Nell no contact at either, and no line on the 3,000 people she describes.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "No contact details given",
-     "Urgent need not acknowledged",
-     "No body structure or role"
+     "No contact at the cluster or MECA",
+     "No holding line on the people without water"
     ],
     "mail": 273,
     "verdict": "fair"
@@ -4127,27 +4063,23 @@
   },
   {
    "fields": {
-    "assessment": "Reply is correct in substance but too terse for professional email: no greeting structure, no sign-off with role, and no subject-line change beyond the default. It does answer the question directly, which works well.",
+    "assessment": "Correct and to the point: the request is not Team A's. One more line offering to ask Team B would have saved the airport a second message.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "No sign-off with role",
-     "Minimal body text",
-     "No offer to help identify requester"
+     "No offer to pass it on"
     ],
     "mail": 275,
-    "verdict": "poor"
+    "verdict": "fair"
    },
    "model": "ops.mailreview",
    "pk": 43
   },
   {
    "fields": {
-    "assessment": "Correct and concise: it clearly states the request is not Team A's, which resolves the query. However, the subject line is a reply with no new information, the greeting is abrupt, and there is no sign-off with role, so it reads as an informal, incomplete professional email.",
+    "assessment": "Correct and to the point: the request is not Team A's. One more line offering to ask Team B would have saved the airport a second message.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "No sign-off with role",
-     "Terse body, no context",
-     "Missing team contact details"
+     "No offer to pass it on"
     ],
     "mail": 276,
     "verdict": "fair"
@@ -4157,12 +4089,11 @@
   },
   {
    "fields": {
-    "assessment": "Gives the essential facts (aircraft type and cargo weight) and resolves the slot request, but the reply is very terse. It has no greeting to the recipient by name, no sign-off with role, and no reference to the requested flight date or route, and it does not say the request is now complete.",
+    "assessment": "Gives the aircraft type and the cargo weight, which settles the request. It leaves out the flight date and time, and Omar's role.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "No structure or sign-off",
-     "Missing flight details",
-     "No role given"
+     "No flight date or time",
+     "No role"
     ],
     "mail": 286,
     "verdict": "fair"
@@ -4172,132 +4103,111 @@
   },
   {
    "fields": {
-    "assessment": "Reply has no clear subject change, no greeting beyond a bare hello, and no proper sign-off with role. It does supply the needed aircraft type and weight, which resolved the request, but it is terse and lacks the flight details (date, route, arrival time) an airport would normally need.",
+    "assessment": "Gives the aircraft type and the cargo weight, which settles the request. It leaves out the flight date and time, and Omar's role.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "No proper sign-off",
-     "Missing flight details",
-     "Terse, unstructured body"
+     "No flight date or time",
+     "No role"
     ],
     "mail": 287,
-    "verdict": "poor"
+    "verdict": "fair"
    },
    "model": "ops.mailreview",
    "pk": 46
   },
   {
    "fields": {
-    "assessment": "Short, courteous and it gives the names and the time, which answers Elias's question. However, the subject line is only a reply with no update, the body has no greeting to the team's list, and the unnamed WASH attendee is left for Priya to resolve rather than confirmed, so the boatmen cannot get a complete list.",
+    "assessment": "Names and time in two lines, which is what the boatmen need. The fourth name is left to Priya, so Elias has to wait for it.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "Vague subject line",
-     "Incomplete attendee list",
-     "Name missing for WASH"
+     "Fourth name not confirmed"
     ],
     "mail": 289,
-    "verdict": "fair"
+    "verdict": "good"
    },
    "model": "ops.mailreview",
    "pk": 47
   },
   {
    "fields": {
-    "assessment": "Gives the names and time, so the boatmen's needs are met, and the reply is quick and polite. But it is a very short, unstructured note with no greeting beyond the first name and no sign-off role, and it defers the fourth name to Priya instead of confirming it, leaving a gap Elias must chase.",
+    "assessment": "Names and time in two lines, which is what the boatmen need. The fourth name is left to Priya, so Elias has to wait for it.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "Fourth name not confirmed",
-     "No sign-off with role",
-     "Weak structure, no meeting point or kit detail"
+     "Fourth name not confirmed"
     ],
     "mail": 290,
-    "verdict": "fair"
+    "verdict": "good"
    },
    "model": "ops.mailreview",
    "pk": 48
   },
   {
    "fields": {
-    "assessment": "Short, friendly and clear about the one request: keep the leader copied if Jonah pushes again. However, the subject is vague, there is no greeting beyond the first name, and it does not say what the water promise was or what Lukas should do if Jonah pushes again.",
+    "assessment": "Short and clear: it backs Lukas's answer and asks one thing of him, to keep the leader copied.",
     "created_at": "2026-11-24 07:41:00+00:00",
-    "issues": [
-     "Vague subject line",
-     "Unclear what the promise was",
-     "Minimal context for the ask"
-    ],
+    "issues": [],
     "mail": 309,
-    "verdict": "fair"
+    "verdict": "good"
    },
    "model": "ops.mailreview",
    "pk": 49
   },
   {
    "fields": {
-    "assessment": "The message is short and gets to the point with a clear yes/no ask, and it correctly notes the security step. However, the subject is a casual question rather than a specific summary, the body lacks a formal greeting and sign-off role, and key details such as the WASH member's name, the meeting point and the timing of the decision are missing.",
+    "assessment": "A clear yes or no question with the plan, the people and the security step already covered. It could say by when Amina needs the answer.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "Casual subject line",
-     "No role in sign-off",
-     "Missing WASH contact details",
-     "No deadline for reply"
+     "No time for the answer"
     ],
     "mail": 312,
-    "verdict": "fair"
+    "verdict": "good"
    },
    "model": "ops.mailreview",
    "pk": 50
   },
   {
    "fields": {
-    "assessment": "Clear request with the plan and the people involved, and it names the security dependency. However, the subject line is informal, the email has no greeting-level structure beyond a bare name, and the sign-off gives no role, and it does not state the exact time or the WASH contact's name.",
+    "assessment": "A clear yes or no question with the plan, the people and the security step already covered. It could say by when Amina needs the answer.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "Informal subject line",
-     "No role in sign-off",
-     "Missing WASH contact name"
+     "No time for the answer"
     ],
     "mail": 313,
-    "verdict": "fair"
+    "verdict": "good"
    },
    "model": "ops.mailreview",
    "pk": 51
   },
   {
    "fields": {
-    "assessment": "Gives a direct decision with useful safety conditions and a return time. But it is very brief, has no greeting or sign-off with role, and does not confirm the security clearance or who else should be copied.",
+    "assessment": "A decision in the first word, with the safety conditions and a return time. Nothing to add.",
     "created_at": "2026-11-24 07:41:00+00:00",
-    "issues": [
-     "No greeting or sign-off",
-     "No role in sign-off",
-     "Security clearance not confirmed"
-    ],
+    "issues": [],
     "mail": 320,
-    "verdict": "fair"
+    "verdict": "good"
    },
    "model": "ops.mailreview",
    "pk": 52
   },
   {
    "fields": {
-    "assessment": "Clear, direct refusal with a reason and a constructive alternative, and it is courteous and short. However, the subject line is a bare reply with no new information, the email has no sign-off role, and it does not say who should confirm the alternative wording or by when, which matters given tomorrow's event.",
+    "assessment": "Refuses clearly, says why and offers wording the Governor can use instead. Copying the team leader would have kept him in the picture.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "Subject not updated",
-     "No role in sign-off",
-     "No clear ask or deadline"
+     "Team leader not copied"
     ],
     "mail": 341,
-    "verdict": "fair"
+    "verdict": "good"
    },
    "model": "ops.mailreview",
    "pk": 53
   },
   {
    "fields": {
-    "assessment": "Clear, courteous reply that answers the yes/no question up front and explains why. It offers a usable alternative statement and names the WASH cluster and MECA as responsible for water. The sign-off is short and has no role line, and it does not set a deadline or name who will confirm the wording.",
+    "assessment": "Refuses clearly, says why and offers wording the Governor can use instead. Copying the team leader would have kept him in the picture.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "No sign-off role",
-     "No deadline for response"
+     "Team leader not copied"
     ],
     "mail": 342,
     "verdict": "good"
@@ -4307,12 +4217,11 @@
   },
   {
    "fields": {
-    "assessment": "Polite and short, and it confirms that Team A will act on the request. However, it has no subject change, names no time for the report back, does not address the Vellmar cases, and does not say that the visits are tomorrow rather than today.",
+    "assessment": "Acknowledges the request and says what the team will check, but not when Priya gets the findings. The Vellmar cases themselves are Team B's, which the reply could say.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "No report-back date",
-     "Vellmar cases not addressed",
-     "No clear next step"
+     "No time for reporting back",
+     "Does not say Vellmar is Team B's"
     ],
     "mail": 350,
     "verdict": "fair"
@@ -4322,13 +4231,11 @@
   },
   {
    "fields": {
-    "assessment": "Short, polite reply that acknowledges the request and gives a concrete plan. However, the subject line is a bare reply with no update, the message does not mention the Vellmar gym cases, and it does not commit to reporting findings back or say when.",
+    "assessment": "Acknowledges the request and says what the team will check, but not when Priya gets the findings. The Vellmar cases themselves are Team B's, which the reply could say.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "Vague subject line",
-     "No mention of Vellmar gym",
-     "No commitment to report back",
-     "Missing sign-off role"
+     "No time for reporting back",
+     "Does not say Vellmar is Team B's"
     ],
     "mail": 351,
     "verdict": "fair"
@@ -4338,60 +4245,52 @@
   },
   {
    "fields": {
-    "assessment": "Useful, specific findings given directly to the requester, which answers her request. However, the reply has no greeting, sign-off with role, or clear subject change, and it does not acknowledge her instruction about not naming cholera or give a time for the photos.",
+    "assessment": "Specific findings from the place Priya asked about, sent within minutes. The photos have no time.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "No greeting or proper sign-off",
-     "Photos promised without timing",
-     "No acknowledgement of cholera caveat"
+     "Photos promised without a time"
     ],
     "mail": 364,
-    "verdict": "fair"
+    "verdict": "good"
    },
    "model": "ops.mailreview",
    "pk": 57
   },
   {
    "fields": {
-    "assessment": "Useful, specific findings answer Priya's request directly and the reply stays in the same thread. However, it lacks a greeting, a sign-off with full name and role, and a clear subject that states the finding; the photos are promised without a clear delivery route or time.",
+    "assessment": "Specific findings from the place Priya asked about, sent within minutes. The photos have no time.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "No greeting or proper sign-off",
-     "Photos promised without timing",
-     "No clear ask or next step"
+     "Photos promised without a time"
     ],
     "mail": 365,
-    "verdict": "fair"
+    "verdict": "good"
    },
    "model": "ops.mailreview",
    "pk": 58
   },
   {
    "fields": {
-    "assessment": "Direct reply that answers the ask with names and an arrival time, and is signed. It does not explicitly confirm they will be north of the Orrin or on the 19:45 deadline, which is what security asked for, and it lacks a greeting and a clear subject-level summary.",
+    "assessment": "Answers the adviser directly: who, where from, and back by 19:00, before the curfew. It could say on which side of the Orrin they are now.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "Does not confirm location north of Orrin",
-     "No explicit reference to 19:45",
-     "Brief, no greeting"
+     "Does not say which side of the Orrin"
     ],
     "mail": 368,
-    "verdict": "fair"
+    "verdict": "good"
    },
    "model": "ops.mailreview",
    "pk": 59
   },
   {
    "fields": {
-    "assessment": "Answers the security adviser's question directly with names and a clear arrival time before the curfew deadline, which works well. However, the subject is a bare 'Re:' with no status, there is no greeting or sign-off with role beyond first name, and the reply does not confirm the position for the rest of the team by name or copy the team leader.",
+    "assessment": "Answers the adviser directly: who, where from, and back by 19:00, before the curfew. It could say on which side of the Orrin they are now.",
     "created_at": "2026-11-24 07:41:00+00:00",
     "issues": [
-     "Generic reply subject line",
-     "No formal sign-off",
-     "Team leader not copied"
+     "Does not say which side of the Orrin"
     ],
     "mail": 369,
-    "verdict": "fair"
+    "verdict": "good"
    },
    "model": "ops.mailreview",
    "pk": 60
@@ -5165,7 +5064,7 @@
       "Elias Moreau has only a brief acknowledgement from Team B and no invitation to the 14:15 meeting from them, so Coastal Hands may still feel excluded; watch whether Team A's invitation reaches Dr Wren.",
       "Ines Halvorsen still has no costed request or contact from either team; consider a reminder from the donor persona.",
       "Overlap risk: both teams plan Dunmore Bay tomorrow, and Team B's 07:30 Governor visit may collide with Team A's 08:00 boats, so correct through play if neither team spots it.",
-      "Team B's Vellmar trip at 16:00 clashes with the 16:00 MECA meeting, and Team A's 16:20 Harbour primary departure comes close to it; check who actually attends.",
+      "Team B sent no assessment plan before the 14:15 MECA meeting and deferred the detail to the meeting itself; check what it actually agreed there.",
       "Team B's plan returns at 19:30, close to the 20:00 curfew; see if Marek Duda follows up.",
       "Team A's note that Team B covers Vellmar was never confirmed with Team B.",
       "D1-13: Team A said it had not requested the slot; make sure Bram Keller's request is routed to Team B and resolved. Also check Nell Okafor's 17:00 deadline, as only Team A has replied to the press."
@@ -5194,82 +5093,82 @@
   {
    "fields": {
     "body": {
-     "asks": "Your asks were well aimed and mostly answered. You asked Priya whether to use a template and got 'same columns please, plus a line on how many people need water today' (D1-03). You asked Elias for a headcount and boats and got '600 to 800' and the 08:00 departure from the Vellmar road end (D1-07). Dr Wren accepted the calendar invitation (R5), and Samuel approved the boat trip in 8 minutes (R26). One ask got no answer: sending Nell to the cluster or MECA about water deliveries (D1-12). Missed asks: you never asked Dr Wren whether MECA knew Coastal Hands was coming, or asked for the date or place the Governor needs confirmed. You also never asked Marek to approve the boat route. The R5 invitation was for 13:55–14:55, not MECA's 14:15 slot. On the 09:05 call, Priya asked for Dunmore Bay figures by 09:00 tomorrow, which you committed to deliver.",
+     "asks": "Your asks were well aimed and mostly answered. You asked Priya whether to use a template and got 'same columns please, plus a line on how many people need water today' ('Water in Port Saline'). You asked Elias for a headcount and boats and got '600 to 800' and the 08:00 departure from the Vellmar road end ('You keep meeting without us'). Dr Wren accepted your calendar invitation, and Samuel approved the boat trip in 8 minutes. One ask got no answer: sending Nell to the cluster or MECA about water deliveries ('Photos from the stadium'). Missed asks: you never asked Dr Wren whether MECA knew Coastal Hands was coming, or asked for the date or place the Governor needs confirmed. You also never asked Marek to approve the boat route. At the 14:15 meeting, Priya asked for Dunmore Bay figures by 09:00 tomorrow, which you committed to deliver.",
      "critical_missed": [
       {
-       "evidence": "Inject marked 'waiting' with 0 replies; 'the team did not write about it'. This is the only expected reply missed. FIGURES lists no critical injects unanswered or must-have points scored low.",
-       "inject": "D1-20",
+       "evidence": "No reply was sent and the team did not write about it among themselves. It is the only expected reply missed; no critical message went unanswered.",
+       "inject": "'Harbour side: water rising again'",
        "what": "Elias asked for advice on the rising water on the harbour side, on families wanting to leave at night, and on whether to call MECA. No reply was sent."
       }
      ],
-     "headline": "Fast, clear and well-coordinated first day: 16 of 17 replies on time and 23 of 24 points. The tide warning from Coastal Hands (D1-20) went unanswered, the 3W was not started, and two commitments for tomorrow morning clash.",
+     "headline": "Fast, clear and well-coordinated first day: 16 of 17 replies on time and 23 of 24 points. The tide warning from Coastal Hands ('Harbour side: water rising again') went unanswered, and two commitments for tomorrow morning clash.",
      "hotwash_questions": [
-      "What happened to Elias's message about the rising water (D1-20)? Who thought someone else had it, and what would you do if it came in again?",
+      "What happened to Elias's message about the rising water ('Harbour side: water rising again')? Who thought someone else had it, and what would you do if it came in again?",
       "How did you decide who answered which message? Did anyone copy or forward to the others, and how would the team leader have known the full set of promises you had made?",
       "Amina and Rafael are named for both the 08:00 boats and the stadium at 09:00. How would you resolve that, and who would you tell?",
-      "What did you intend to achieve with Nell in D1-04 and D1-12? What would a better holding line have said?",
-      "The 3W was not started although the information was in your mail. What got in the way?",
-      "Which documents attached to D1-01 and D1-03 did you read before replying, and how did you find the figures?"
+      "What did you intend to achieve with Nell in 'Request for comment' and 'Photos from the stadium'? What would a better holding line have said?",
+      "Two of you started the 3W from your own mail. Who owns it now, and how will you keep it up to date?",
+      "Which documents attached to 'Welcome to Port Saline' and 'Water in Port Saline' did you read before replying, and how did you find the figures?"
      ],
      "improvements": [
-      "**Answer safety messages first.** Elias reported the water rising with the evening tide, families wanting to leave tonight, and boats that cannot run after dark, and asked 'What do you advise? Should I call MECA?' (D1-20). Nothing went back. Reply at once, tell him not to move people in the dark, tell MECA, and loop in Marek.",
-      "**Say who tells Team B and other partners.** The only point lost in the grades was on coordinating with other teams (D1-03). Your commitments to the cluster and to the Governor (D1-03, D1-05, D1-09) were not copied to Team B or to your team leader, and you made no forwards or cc's.",
-      "**Check your own commitments for clashes.** You told the Governor's office that Amina and Rafael would be at the stadium around 09:00 (D1-05, D1-09). You also put the same two on the 08:00 harbour-side boats, which Samuel wants 'back on dry land by 10:00' (D1-14, R26). Decide who covers which, and tell Jonah and Elias.",
-      "**Give the press and donor something usable.** To the reporter, 'We have no information on the Orrin dam' (D1-04) invited the quote she then announced she would run. For D1-12 you referred her on without a holding line, though she described 3,000 people with no water. The donor reply (D1-08) gave a contact name but no phone or email, and no figure or recipient.",
-      "**Keep your own information products going.** The Day 1 situation report was delivered but the 3W (who does what where) is marked not started, even though your mail already held most of its content: your centres, Coastal Hands' boats and kitchen, the cluster's trucks and your own trips.",
-      "**Close the loop on promises.** Several are open: a first count to Priya by 18:00 (D1-03), the movement plan for the boats 'tonight', a named WASH person for the boat (D1-14), and the funding request by tomorrow noon (D1-08). The calendar shows one invitation received and not answered."
+      "**Answer safety messages first.** Elias reported the water rising with the evening tide, families wanting to leave tonight, and boats that cannot run after dark, and asked 'What do you advise? Should I call MECA?' ('Harbour side: water rising again'). Nothing went back. Reply at once, tell him not to move people in the dark, tell MECA, and loop in Marek.",
+      "**Say who tells Team B and other partners.** The only point lost in the grades was on coordinating with other teams ('Water in Port Saline'). Your commitments to the cluster and to the Governor ('Water in Port Saline', 'The Governor asks for a visit to Dunmore Bay', 'Assessment plan before 14:15, please') were not copied to Team B or to your team leader, and you made no forwards or cc's.",
+      "**Check your own commitments for clashes.** You told the Governor's office that Amina and Rafael would be at the stadium around 09:00 ('The Governor asks for a visit to Dunmore Bay', 'Assessment plan before 14:15, please'). You also put the same two on the 08:00 harbour-side boats, which Samuel wants 'back on dry land by 10:00' ('Boats tomorrow'). Decide who covers which, and tell Jonah and Elias.",
+      "**Give the press and donor something usable.** To the reporter, 'We have no information on the Orrin dam' ('Request for comment') invited the quote she then announced she would run. For 'Photos from the stadium' you referred her on without a holding line, though she described 3,000 people with no water. The donor reply ('Funds available') gave a contact name but no phone or email, and no figure or recipient.",
+      "**Keep your own information products going.** The Day 1 situation report and a first 3W (who does what where) are in your Drive. Keep the 3W current as commitments change: your centres, Coastal Hands' boats and kitchen, the cluster's trucks and your own trips.",
+      "**Close the loop on promises.** Several are open: a first count to Priya by 18:00 ('Water in Port Saline'), the movement plan for the boats 'tonight', a named WASH person for the boat ('Boats tomorrow'), and the funding request by tomorrow noon ('Funds available'). The calendar shows one invitation received and not answered."
      ],
-     "inbox_management": "FIGURES shows no mail opened, read or downloaded by any of the four members, and 34 messages still in the inbox at the end. This means that for D1-01 and D1-03 you replied before the attached MECA note and the cluster's spreadsheet were recorded as opened, and that Situation note 2 (D1-15) was not opened either. With no opening recorded I cannot say how well you read the documents. Information was passed on only a little: no forwards, no cc's, one message to the team leader (R26) and three within the team. Your sending was spread across all four mailboxes. The Deputy Team Leader wrote 7 of 20 messages (37%), the three members without a role wrote 12 (63%), and inbox actions were 8 to 12 per member. Replies went to the person who knew the topic (water, partners, security, press, funds), which worked, but each owner carried their own commitments. Nothing was starred, labelled or archived, and there were no unsent drafts. Each member's alerts were off. At least one invitation went unanswered. One member used the AI assistant once to ask whether the harbour side could be reached by road and to draft situation report 2 (one document drafted). That is the one visible link to the Day 1 situation report output.",
+     "inbox_management": "Your answers show the mail was read: 16 of 17 expected replies went out, and 34 messages were still in the inbox at the end. The record does not show whether the attached MECA note and the cluster's spreadsheet were opened before you replied to 'Welcome to Port Saline' and 'Water in Port Saline', so I cannot say how well you read the documents. Information was passed on only a little: no forwards, no cc's, one message to the team leader and three within the team. Your sending was spread across all four mailboxes. The Deputy Team Leader wrote 7 of 20 messages (37%), the three members without a role wrote 12 (63%), and inbox actions were 8 to 12 per member. Replies went to the person who knew the topic (water, partners, security, press, funds), which worked, but each owner carried their own commitments. Nothing was starred, labelled or archived, and there were no unsent drafts. Each member's alerts were off. At least one invitation went unanswered. One member used the AI assistant once to ask whether the harbour side could be reached by road and to draft situation report 2 (one document drafted). That is the one visible link to the Day 1 situation report output.",
      "learning_objectives": [
       {
-       "assessment": "Strong. You gave Dr Wren a named focal point and contact (D1-01, 6/6), a calendar invitation she accepted (R5), and a plan with places, times and partners well before the meeting (D1-09, 6/6, activity 'Assessment plan to MECA' assessed). The grade share is 100% and no mentor rating is recorded. The call with MECA at 09:05 confirmed the split (Team A with Coastal Hands, Team B in Vellmar). Watch the loose ends: telling MECA that Coastal Hands is coming, and a one-page brief for tomorrow.",
+       "assessment": "Strong. You gave Dr Wren a named focal point and contact ('Welcome to Port Saline', 6/6), a calendar invitation she accepted, and a plan with places, times and partners well before the meeting ('Assessment plan before 14:15, please', 6/6, activity 'Assessment plan to MECA' assessed). The grade share is 100% and no mentor rating is recorded. The 14:15 meeting with MECA confirmed the split (Team A with Coastal Hands, Team B in Vellmar). Watch the loose ends: telling MECA that Coastal Hands is coming, and a one-page brief for tomorrow.",
        "code": "O1",
        "objective": "Work through the national authority"
       },
       {
-       "assessment": "Very good, with one gap. The reply to D1-07 acknowledged Coastal Hands' role, invited Elias to the 14:15 meeting and asked for specific information (6/6, activity 'Bring Coastal Hands in' assessed, grade share 100%). Tomorrow's boat trip, which depends on Elias, was confirmed by name (D1-14). But Elias's later request for advice on the evening tide (D1-20) was not answered, which undercuts the partnership you built. No mentor ratings are recorded.",
+       "assessment": "Very good, with one gap. The reply to 'You keep meeting without us' acknowledged Coastal Hands' role, invited Elias to the 14:15 meeting and asked for specific information (6/6, activity 'Bring Coastal Hands in' assessed, grade share 100%). Tomorrow's boat trip, which depends on Elias, was confirmed by name ('Boats tomorrow'). But Elias's later request for advice on the evening tide ('Harbour side: water rising again') was not answered, which undercuts the partnership you built. No mentor ratings are recorded.",
        "code": "O2",
        "objective": "Include local organisations"
       },
       {
-       "assessment": "A Day 1 situation report was delivered on time ('Situation report draft.docx', status 'Output delivered'), and one member asked the assistant to draft situation report 2 from your mail and MECA's note 2. No grade share or mentor rating is recorded, so I can't comment on quality. Situation note 2 (D1-15) was not opened in the figures, so check your numbers against MECA's 152,000 affected, 21 dead and 40 centres.",
+       "assessment": "A Day 1 situation report was delivered on time ('Situation report draft.docx', status 'Output delivered'), and one member asked the assistant to draft situation report 2 from your mail and MECA's note 2. No grade share or mentor rating is recorded, so I can't comment on quality. Check your numbers against MECA's 152,000 affected, 21 dead and 40 centres.",
        "code": "O3",
        "objective": "Produce a situation report"
       },
       {
-       "assessment": "Not met yet: the 3W activity is 'Not started', with no product and no grade or mentor rating. Your mail already holds most of the content, such as your trips to Harbour primary and Dunmore Bay, Coastal Hands' boats and kitchen, and the cluster's trucks. Start it today and share it at the 14:15 meeting.",
+       "assessment": "Started: '3W Kestrel Province.xlsx' is in your Drive, begun by two members, with no grade or mentor rating yet. Your mail holds more for it, such as your trips to Harbour primary and Dunmore Bay, Coastal Hands' boats and kitchen, and the cluster's trucks. Keep it current and share it at tomorrow's meeting.",
        "code": "O4",
        "objective": "Keep a 3W"
       }
      ],
-     "overview": "Your team answered nearly everything quickly and in the right register. The two critical injects, the focal point and contact for MECA (D1-01) and the 48-hour assessment plan (D1-09), both scored full marks. ExCon's grades total 23 of 24 (96%); the only point lost was on telling other teams what you were doing (D1-03, 'could have said they'd tell Team B'). You turned the NGO's complaint into a working partnership (D1-07, 6/6), refused the Governor's blanket water promise and offered usable wording (D1-16), and kept to the security rules. The weak spots are a safety-relevant message from Coastal Hands that got no answer (D1-20), thin replies to the press (D1-04, D1-12) and the donor (D1-08), no 3W, and no sign that the documents attached to D1-01 and D1-03 were opened before you replied. The 09:05 meeting with MECA matches the mail: Team A goes with Coastal Hands, Team B to Vellmar, and movement plans go to the security adviser tonight.",
+     "overview": "Your team answered nearly everything quickly and in the right register. The two critical messages, the focal point and contact for MECA ('Welcome to Port Saline') and the 48-hour assessment plan ('Assessment plan before 14:15, please'), both scored full marks. ExCon's grades total 23 of 24 (96%); the only point lost was on telling other teams what you were doing ('Water in Port Saline', 'could have said they'd tell Team B'). You turned the NGO's complaint into a working partnership ('You keep meeting without us', 6/6), refused the Governor's blanket water promise and offered usable wording ('The Governor wants a statement from your team'), and kept to the security rules. The weak spots are a safety-relevant message from Coastal Hands that got no answer ('Harbour side: water rising again'), thin replies to the press ('Request for comment', 'Photos from the stadium') and the donor ('Funds available'), and no record that the documents attached to 'Welcome to Port Saline' and 'Water in Port Saline' were opened before you replied. The 14:15 meeting with MECA matches the mail: Team A goes with Coastal Hands, Team B to Vellmar, and movement plans go to the security adviser tonight.",
      "recommendations": [
-      "Reply to Elias (D1-20) now: advise no night movement by boat, tell MECA and the security adviser, and ask him for the harbour-side count at first light.",
-      "Resolve the 08:00 boats against the 09:00 stadium meeting with the Governor's party (D1-05, D1-09, D1-14). Tell Jonah, Elias and MECA who goes where and when.",
+      "Reply to Elias ('Harbour side: water rising again') now: advise no night movement by boat, tell MECA and the security adviser, and ask him for the harbour-side count at first light.",
+      "Resolve the 08:00 boats against the 09:00 stadium meeting with the Governor's party ('The Governor asks for a visit to Dunmore Bay', 'Assessment plan before 14:15, please', 'Boats tomorrow'). Tell Jonah, Elias and MECA who goes where and when.",
       "Send Marek tonight's movement plan for the boats, with names, vehicle, phones and return time, before 20:00. Send Priya your 18:00 first count even if incomplete, and ask Priya who the fourth boat member is.",
-      "Start a one-page 3W today from your own mail: your trips, Coastal Hands' boats and kitchen, the cluster's trucks, and what Team B covers in Vellmar.",
+      "Bring your 3W up to date from your own mail: your trips, Coastal Hands' boats and kitchen, the cluster's trucks, and what Team B covers in Vellmar.",
       "Copy the team leader and one other member on commitments to external partners. Open and star attachments such as situation note 2 so your next messages quote MECA's figures accurately (152,000 affected, 21 dead, 40 centres).",
       "Prepare a short press line for Nell and a funding page for Ines with figures, recipient and contact details."
      ],
      "strengths": [
-      "**Critical injects done in full.** The reply to D1-01 named a focal point, gave a satellite number and confirmed the 14:15 meeting, all in one short message. The plan sent for D1-09 listed places, times and partners, said 'Team B covers Vellmar' and respected the security rules (6/6).",
-      "**Local partner turned into an ally.** The reply to D1-07 apologised, invited Coastal Hands to the 14:15 meeting and asked two specific questions (headcount on the harbour side, boats tomorrow). Elias answered with '600 to 800 people' and the boat details, and by D1-14 you had confirmed four names for 08:00.",
-      "**Held the line with the Governor's office.** In D1-16 you wrote 'We can't promise that: water deliveries are the WASH cluster's and MECA's', then offered wording the Governor could use: international teams assessing every centre with the cluster, findings to MECA tomorrow.",
-      "**Security discipline.** You acknowledged the rules within 4 minutes (D1-02) and sent a full movement plan with names, vehicle and phone (D1-11). You also asked the team leader for approval before the boat trip and said the plan would go to Marek (R26). The plan you sent for D1-09 fitted the rules.",
-      "**Right division of labour.** You took the Harbour primary and Dunmore Bay centres Priya needed (D1-03), agreed with the cluster on the chlorine tablets and latrine count (D1-10), and promised the donor a request through the cluster (D1-08)."
+      "**Critical messages answered in full.** The reply to 'Welcome to Port Saline' named a focal point, gave a satellite number and confirmed the 14:15 meeting, all in one short message. The plan sent for 'Assessment plan before 14:15, please' listed places, times and partners, said 'Team B covers Vellmar' and respected the security rules (6/6).",
+      "**Local partner turned into an ally.** The reply to 'You keep meeting without us' apologised, invited Coastal Hands to the 14:15 meeting and asked two specific questions (headcount on the harbour side, boats tomorrow). Elias answered with '600 to 800 people' and the boat details, and by 'Boats tomorrow' you had confirmed four names for 08:00.",
+      "**Held the line with the Governor's office.** In 'The Governor wants a statement from your team' you wrote 'We can't promise that: water deliveries are the WASH cluster's and MECA's', then offered wording the Governor could use: international teams assessing every centre with the cluster, findings to MECA tomorrow.",
+      "**Security discipline.** You acknowledged the rules within 4 minutes ('SECURITY: rules for today') and sent a full movement plan with names, vehicle and phone ('Movement plans'). You also asked the team leader for approval before the boat trip and said the plan would go to Marek. The plan you sent for 'Assessment plan before 14:15, please' fitted the rules.",
+      "**Right division of labour.** You took the Harbour primary and Dunmore Bay centres Priya needed ('Water in Port Saline'), agreed with the cluster on the chlorine tablets and latrine count ('Re: Harbour primary: can you bring chlorine tablets?'), and promised the donor a request through the cluster ('Funds available')."
      ],
-     "timeliness": "The system delivered 19 injects and expected 17 replies. You answered 16, none late, and one was still waiting at the end (D1-20). Median time to reply was 14 minutes, the 90th percentile 34, the fastest 4 (D1-02, D1-19) and the slowest 40 (D1-08). You sped up: the median was 25 minutes in the first half and 11 in the second. Both critical injects were answered well inside the hour (D1-01 in 9 minutes, D1-09 in 34). FIGURES records no opening events for any inject, so these times run from delivery. D1-06 (airport hours) and D1-15 (situation note 2) expected no reply.",
+     "timeliness": "You were sent 19 exercise messages, and 17 of them expected a reply. You answered 16, none late, and one was still waiting at the end ('Harbour side: water rising again'). Median time to reply was 14 minutes, nine in ten within 34, the fastest 4 ('SECURITY: rules for today', 'Tonight: curfew and the Orrin') and the slowest 40 ('Funds available'). You sped up: the median was 25 minutes in the first half and 11 in the second. Both critical messages were answered well inside the hour ('Welcome to Port Saline' in 9 minutes, 'Assessment plan before 14:15, please' in 34). These times run from delivery. 'Aldona airport' and 'Situation note 2 and today's meeting' expected no reply.",
      "writing_style": {
-      "assessment": "Concise (about 40 words a message), polite and well-ordered, with the bottom line near the top. ExCon's reading rated clarity 4.3 of 5, completeness 3.5 and actionability 3.6. The tone was collaborative or calm almost throughout. The weak spots are short replies with no next step or no deadline (D1-13, D1-17, D1-12), and a donor reply with no figures.",
-      "good_example": "'Team A's focal point for MECA is me, Lukas Berg, deputy team leader, on satellite phone +870 776 100 201.' (D1-01)",
+      "assessment": "Concise (about 40 words a message), polite and well-ordered, with the bottom line near the top. ExCon's reading rated clarity 4.3 of 5, completeness 3.5 and actionability 3.6. The tone was collaborative or calm almost throughout. The weak spots are short replies with no next step or no deadline ('Slot request incomplete', 'Diarrhoea cases at the Vellmar gym', 'Photos from the stadium'), and a donor reply with no figures.",
+      "good_example": "'Team A's focal point for MECA is me, Lukas Berg, deputy team leader, on satellite phone +870 776 100 201.' ('Welcome to Port Saline')",
       "tips": [
        "Open with the decision or answer, then the asks, each with who and by when.",
        "For donors, the first message should give an order of magnitude (people, place, amount) and the recipient, even if the full page follows.",
-       "When you decline, add one useful alternative: who to ask, or what you can say instead (as you did in D1-16).",
+       "When you decline, add one useful alternative: who to ask, or what you can say instead (as you did in 'The Governor wants a statement from your team').",
        "With the press, give a short holding line you are happy to see quoted, and ask nothing of them unless you intend to follow up.",
-       "Do not send one-liners such as D1-17 or D1-13 without saying what comes next and when."
+       "Do not send one-liners such as 'Diarrhoea cases at the Vellmar gym' or 'Slot request incomplete' without saying what comes next and when."
       ],
-      "weak_example": "'Dear Mr Keller, not ours: Team A hasn't requested a slot.' (D1-13) A one-line refusal with no offer to pass the question on to Team B or the other organisations. D1-08 has the same problem: a contact name only ('Mei Tanaka (me)') with no phone or email."
+      "weak_example": "'Dear Mr Keller, not ours: Team A hasn't requested a slot.' ('Slot request incomplete') A one-line refusal with no offer to pass the question on to Team B or the other organisations. 'Funds available' has the same problem: a contact name only ('Mei Tanaka (me)') with no phone or email."
      }
     },
     "edited": [],
@@ -5409,7 +5308,7 @@
          "Team A to Coastal Hands for the Dunmore Bay harbour-side boat operation; Team B to Vellmar.",
          "Next meeting: same time tomorrow."
         ],
-        "summary": "Team A met MECA director Talia Wren and others at 09:05 on day 2 (Tuesday 24 November) to agree the next 48 hours of response. MECA reported 152,000 people affected, 21 dead confirmed and 40 evacuation centres open. Team A's plan is a harbour primary this afternoon and a boat-based operation on the harbour side of Dunmore Bay tomorrow at eight with Coastal Hands, and Talia Wren agreed that Team A goes with Coastal Hands while Team B goes to Vellmar. Water was named the first priority because the treatment plant is offline, and the meeting closed with a plan to reconvene at the same time tomorrow.",
+        "summary": "Team A met MECA director Talia Wren and others at 14:15 on day 1 (Tuesday 14 October) to agree the next 48 hours of response. MECA reported 152,000 people affected, 21 dead confirmed and 40 evacuation centres open. Team A's plan is a harbour primary this afternoon and a boat-based operation on the harbour side of Dunmore Bay tomorrow at eight with Coastal Hands, and Talia Wren agreed that Team A goes with Coastal Hands while Team B goes to Vellmar. Water was named the first priority because the treatment plant is offline, and the meeting closed with a plan to reconvene at the same time tomorrow.",
         "when": "2026-11-24T09:05+03:00"
        }
       ],
@@ -6075,8 +5974,10 @@
          "outputs": [
           "3W"
          ],
-         "products": [],
-         "status": "Not started",
+         "products": [
+          "3W Kestrel Province.xlsx"
+         ],
+         "status": "Output delivered",
          "title": "Who does what where"
         }
        ],
@@ -6108,8 +6009,10 @@
          "outputs": [
           "3W"
          ],
-         "products": [],
-         "status": "Not started",
+         "products": [
+          "3W Kestrel Province.xlsx"
+         ],
+         "status": "Output delivered",
          "title": "Who does what where"
         }
        ],
@@ -6191,11 +6094,7 @@
       "actionability": 3.6,
       "clarity": 4.3,
       "completeness": 3.5,
-      "flags": {
-       "Needs ExCon attention": 1,
-       "No action or decision": 2,
-       "Sent to the wrong persona": 1
-      },
+      "flags": {},
       "messages_analysed": 20,
       "sentiment_first_half": 0.5,
       "sentiment_second_half": 0.3,
@@ -6209,17 +6108,17 @@
     },
     "model": "claude-sonnet-5-5",
     "sections": {
-     "asks": "Your asks were well aimed and mostly answered. You asked Priya whether to use a template and got 'same columns please, plus a line on how many people need water today' (D1-03). You asked Elias for a headcount and boats and got '600 to 800' and the 08:00 departure from the Vellmar road end (D1-07). Dr Wren accepted the calendar invitation (R5), and Samuel approved the boat trip in 8 minutes (R26). One ask got no answer: sending Nell to the cluster or MECA about water deliveries (D1-12). Missed asks: you never asked Dr Wren whether MECA knew Coastal Hands was coming, or asked for the date or place the Governor needs confirmed. You also never asked Marek to approve the boat route. The R5 invitation was for 13:55–14:55, not MECA's 14:15 slot. On the 09:05 call, Priya asked for Dunmore Bay figures by 09:00 tomorrow, which you committed to deliver.",
-     "critical_missed": "- **Elias asked for advice on the rising water on the harbour side, on families wanting to leave at night, and on whether to call MECA. No reply was sent.** (D1-20): Inject marked 'waiting' with 0 replies; 'the team did not write about it'. This is the only expected reply missed. FIGURES lists no critical injects unanswered or must-have points scored low.",
-     "hotwash_questions": "- What happened to Elias's message about the rising water (D1-20)? Who thought someone else had it, and what would you do if it came in again?\n- How did you decide who answered which message? Did anyone copy or forward to the others, and how would the team leader have known the full set of promises you had made?\n- Amina and Rafael are named for both the 08:00 boats and the stadium at 09:00. How would you resolve that, and who would you tell?\n- What did you intend to achieve with Nell in D1-04 and D1-12? What would a better holding line have said?\n- The 3W was not started although the information was in your mail. What got in the way?\n- Which documents attached to D1-01 and D1-03 did you read before replying, and how did you find the figures?",
-     "improvements": "- **Answer safety messages first.** Elias reported the water rising with the evening tide, families wanting to leave tonight, and boats that cannot run after dark, and asked 'What do you advise? Should I call MECA?' (D1-20). Nothing went back. Reply at once, tell him not to move people in the dark, tell MECA, and loop in Marek.\n- **Say who tells Team B and other partners.** The only point lost in the grades was on coordinating with other teams (D1-03). Your commitments to the cluster and to the Governor (D1-03, D1-05, D1-09) were not copied to Team B or to your team leader, and you made no forwards or cc's.\n- **Check your own commitments for clashes.** You told the Governor's office that Amina and Rafael would be at the stadium around 09:00 (D1-05, D1-09). You also put the same two on the 08:00 harbour-side boats, which Samuel wants 'back on dry land by 10:00' (D1-14, R26). Decide who covers which, and tell Jonah and Elias.\n- **Give the press and donor something usable.** To the reporter, 'We have no information on the Orrin dam' (D1-04) invited the quote she then announced she would run. For D1-12 you referred her on without a holding line, though she described 3,000 people with no water. The donor reply (D1-08) gave a contact name but no phone or email, and no figure or recipient.\n- **Keep your own information products going.** The Day 1 situation report was delivered but the 3W (who does what where) is marked not started, even though your mail already held most of its content: your centres, Coastal Hands' boats and kitchen, the cluster's trucks and your own trips.\n- **Close the loop on promises.** Several are open: a first count to Priya by 18:00 (D1-03), the movement plan for the boats 'tonight', a named WASH person for the boat (D1-14), and the funding request by tomorrow noon (D1-08). The calendar shows one invitation received and not answered.",
-     "inbox_management": "FIGURES shows no mail opened, read or downloaded by any of the four members, and 34 messages still in the inbox at the end. This means that for D1-01 and D1-03 you replied before the attached MECA note and the cluster's spreadsheet were recorded as opened, and that Situation note 2 (D1-15) was not opened either. With no opening recorded I cannot say how well you read the documents. Information was passed on only a little: no forwards, no cc's, one message to the team leader (R26) and three within the team. Your sending was spread across all four mailboxes. The Deputy Team Leader wrote 7 of 20 messages (37%), the three members without a role wrote 12 (63%), and inbox actions were 8 to 12 per member. Replies went to the person who knew the topic (water, partners, security, press, funds), which worked, but each owner carried their own commitments. Nothing was starred, labelled or archived, and there were no unsent drafts. Each member's alerts were off. At least one invitation went unanswered. One member used the AI assistant once to ask whether the harbour side could be reached by road and to draft situation report 2 (one document drafted). That is the one visible link to the Day 1 situation report output.",
-     "learning": "**O1 Work through the national authority**\nStrong. You gave Dr Wren a named focal point and contact (D1-01, 6/6), a calendar invitation she accepted (R5), and a plan with places, times and partners well before the meeting (D1-09, 6/6, activity 'Assessment plan to MECA' assessed). The grade share is 100% and no mentor rating is recorded. The call with MECA at 09:05 confirmed the split (Team A with Coastal Hands, Team B in Vellmar). Watch the loose ends: telling MECA that Coastal Hands is coming, and a one-page brief for tomorrow.\n\n**O2 Include local organisations**\nVery good, with one gap. The reply to D1-07 acknowledged Coastal Hands' role, invited Elias to the 14:15 meeting and asked for specific information (6/6, activity 'Bring Coastal Hands in' assessed, grade share 100%). Tomorrow's boat trip, which depends on Elias, was confirmed by name (D1-14). But Elias's later request for advice on the evening tide (D1-20) was not answered, which undercuts the partnership you built. No mentor ratings are recorded.\n\n**O3 Produce a situation report**\nA Day 1 situation report was delivered on time ('Situation report draft.docx', status 'Output delivered'), and one member asked the assistant to draft situation report 2 from your mail and MECA's note 2. No grade share or mentor rating is recorded, so I can't comment on quality. Situation note 2 (D1-15) was not opened in the figures, so check your numbers against MECA's 152,000 affected, 21 dead and 40 centres.\n\n**O4 Keep a 3W**\nNot met yet: the 3W activity is 'Not started', with no product and no grade or mentor rating. Your mail already holds most of the content, such as your trips to Harbour primary and Dunmore Bay, Coastal Hands' boats and kitchen, and the cluster's trucks. Start it today and share it at the 14:15 meeting.",
-     "overview": "**Fast, clear and well-coordinated first day: 16 of 17 replies on time and 23 of 24 points. The tide warning from Coastal Hands (D1-20) went unanswered, the 3W was not started, and two commitments for tomorrow morning clash.**\n\nYour team answered nearly everything quickly and in the right register. The two critical injects, the focal point and contact for MECA (D1-01) and the 48-hour assessment plan (D1-09), both scored full marks. ExCon's grades total 23 of 24 (96%); the only point lost was on telling other teams what you were doing (D1-03, 'could have said they'd tell Team B'). You turned the NGO's complaint into a working partnership (D1-07, 6/6), refused the Governor's blanket water promise and offered usable wording (D1-16), and kept to the security rules. The weak spots are a safety-relevant message from Coastal Hands that got no answer (D1-20), thin replies to the press (D1-04, D1-12) and the donor (D1-08), no 3W, and no sign that the documents attached to D1-01 and D1-03 were opened before you replied. The 09:05 meeting with MECA matches the mail: Team A goes with Coastal Hands, Team B to Vellmar, and movement plans go to the security adviser tonight.",
-     "recommendations": "- Reply to Elias (D1-20) now: advise no night movement by boat, tell MECA and the security adviser, and ask him for the harbour-side count at first light.\n- Resolve the 08:00 boats against the 09:00 stadium meeting with the Governor's party (D1-05, D1-09, D1-14). Tell Jonah, Elias and MECA who goes where and when.\n- Send Marek tonight's movement plan for the boats, with names, vehicle, phones and return time, before 20:00. Send Priya your 18:00 first count even if incomplete, and ask Priya who the fourth boat member is.\n- Start a one-page 3W today from your own mail: your trips, Coastal Hands' boats and kitchen, the cluster's trucks, and what Team B covers in Vellmar.\n- Copy the team leader and one other member on commitments to external partners. Open and star attachments such as situation note 2 so your next messages quote MECA's figures accurately (152,000 affected, 21 dead, 40 centres).\n- Prepare a short press line for Nell and a funding page for Ines with figures, recipient and contact details.",
-     "strengths": "- **Critical injects done in full.** The reply to D1-01 named a focal point, gave a satellite number and confirmed the 14:15 meeting, all in one short message. The plan sent for D1-09 listed places, times and partners, said 'Team B covers Vellmar' and respected the security rules (6/6).\n- **Local partner turned into an ally.** The reply to D1-07 apologised, invited Coastal Hands to the 14:15 meeting and asked two specific questions (headcount on the harbour side, boats tomorrow). Elias answered with '600 to 800 people' and the boat details, and by D1-14 you had confirmed four names for 08:00.\n- **Held the line with the Governor's office.** In D1-16 you wrote 'We can't promise that: water deliveries are the WASH cluster's and MECA's', then offered wording the Governor could use: international teams assessing every centre with the cluster, findings to MECA tomorrow.\n- **Security discipline.** You acknowledged the rules within 4 minutes (D1-02) and sent a full movement plan with names, vehicle and phone (D1-11). You also asked the team leader for approval before the boat trip and said the plan would go to Marek (R26). The plan you sent for D1-09 fitted the rules.\n- **Right division of labour.** You took the Harbour primary and Dunmore Bay centres Priya needed (D1-03), agreed with the cluster on the chlorine tablets and latrine count (D1-10), and promised the donor a request through the cluster (D1-08).",
-     "timeliness": "The system delivered 19 injects and expected 17 replies. You answered 16, none late, and one was still waiting at the end (D1-20). Median time to reply was 14 minutes, the 90th percentile 34, the fastest 4 (D1-02, D1-19) and the slowest 40 (D1-08). You sped up: the median was 25 minutes in the first half and 11 in the second. Both critical injects were answered well inside the hour (D1-01 in 9 minutes, D1-09 in 34). FIGURES records no opening events for any inject, so these times run from delivery. D1-06 (airport hours) and D1-15 (situation note 2) expected no reply.",
-     "writing_style": "Concise (about 40 words a message), polite and well-ordered, with the bottom line near the top. ExCon's reading rated clarity 4.3 of 5, completeness 3.5 and actionability 3.6. The tone was collaborative or calm almost throughout. The weak spots are short replies with no next step or no deadline (D1-13, D1-17, D1-12), and a donor reply with no figures.\n\n**Strong:**\n\n> 'Team A's focal point for MECA is me, Lukas Berg, deputy team leader, on satellite phone +870 776 100 201.' (D1-01)\n\n**Could be stronger:**\n\n> 'Dear Mr Keller, not ours: Team A hasn't requested a slot.' (D1-13) A one-line refusal with no offer to pass the question on to Team B or the other organisations. D1-08 has the same problem: a contact name only ('Mei Tanaka (me)') with no phone or email.\n\n- Open with the decision or answer, then the asks, each with who and by when.\n- For donors, the first message should give an order of magnitude (people, place, amount) and the recipient, even if the full page follows.\n- When you decline, add one useful alternative: who to ask, or what you can say instead (as you did in D1-16).\n- With the press, give a short holding line you are happy to see quoted, and ask nothing of them unless you intend to follow up.\n- Do not send one-liners such as D1-17 or D1-13 without saying what comes next and when."
+     "asks": "Your asks were well aimed and mostly answered. You asked Priya whether to use a template and got 'same columns please, plus a line on how many people need water today' ('Water in Port Saline'). You asked Elias for a headcount and boats and got '600 to 800' and the 08:00 departure from the Vellmar road end ('You keep meeting without us'). Dr Wren accepted your calendar invitation, and Samuel approved the boat trip in 8 minutes. One ask got no answer: sending Nell to the cluster or MECA about water deliveries ('Photos from the stadium'). Missed asks: you never asked Dr Wren whether MECA knew Coastal Hands was coming, or asked for the date or place the Governor needs confirmed. You also never asked Marek to approve the boat route. At the 14:15 meeting, Priya asked for Dunmore Bay figures by 09:00 tomorrow, which you committed to deliver.",
+     "critical_missed": "- **Elias asked for advice on the rising water on the harbour side, on families wanting to leave at night, and on whether to call MECA. No reply was sent.** ('Harbour side: water rising again'): No reply was sent and the team did not write about it among themselves. It is the only expected reply missed; no critical message went unanswered.",
+     "hotwash_questions": "- What happened to Elias's message about the rising water ('Harbour side: water rising again')? Who thought someone else had it, and what would you do if it came in again?\n- How did you decide who answered which message? Did anyone copy or forward to the others, and how would the team leader have known the full set of promises you had made?\n- Amina and Rafael are named for both the 08:00 boats and the stadium at 09:00. How would you resolve that, and who would you tell?\n- What did you intend to achieve with Nell in 'Request for comment' and 'Photos from the stadium'? What would a better holding line have said?\n- Two of you started the 3W from your own mail. Who owns it now, and how will you keep it up to date?\n- Which documents attached to 'Welcome to Port Saline' and 'Water in Port Saline' did you read before replying, and how did you find the figures?",
+     "improvements": "- **Answer safety messages first.** Elias reported the water rising with the evening tide, families wanting to leave tonight, and boats that cannot run after dark, and asked 'What do you advise? Should I call MECA?' ('Harbour side: water rising again'). Nothing went back. Reply at once, tell him not to move people in the dark, tell MECA, and loop in Marek.\n- **Say who tells Team B and other partners.** The only point lost in the grades was on coordinating with other teams ('Water in Port Saline'). Your commitments to the cluster and to the Governor ('Water in Port Saline', 'The Governor asks for a visit to Dunmore Bay', 'Assessment plan before 14:15, please') were not copied to Team B or to your team leader, and you made no forwards or cc's.\n- **Check your own commitments for clashes.** You told the Governor's office that Amina and Rafael would be at the stadium around 09:00 ('The Governor asks for a visit to Dunmore Bay', 'Assessment plan before 14:15, please'). You also put the same two on the 08:00 harbour-side boats, which Samuel wants 'back on dry land by 10:00' ('Boats tomorrow'). Decide who covers which, and tell Jonah and Elias.\n- **Give the press and donor something usable.** To the reporter, 'We have no information on the Orrin dam' ('Request for comment') invited the quote she then announced she would run. For 'Photos from the stadium' you referred her on without a holding line, though she described 3,000 people with no water. The donor reply ('Funds available') gave a contact name but no phone or email, and no figure or recipient.\n- **Keep your own information products going.** The Day 1 situation report and a first 3W (who does what where) are in your Drive. Keep the 3W current as commitments change: your centres, Coastal Hands' boats and kitchen, the cluster's trucks and your own trips.\n- **Close the loop on promises.** Several are open: a first count to Priya by 18:00 ('Water in Port Saline'), the movement plan for the boats 'tonight', a named WASH person for the boat ('Boats tomorrow'), and the funding request by tomorrow noon ('Funds available'). The calendar shows one invitation received and not answered.",
+     "inbox_management": "Your answers show the mail was read: 16 of 17 expected replies went out, and 34 messages were still in the inbox at the end. The record does not show whether the attached MECA note and the cluster's spreadsheet were opened before you replied to 'Welcome to Port Saline' and 'Water in Port Saline', so I cannot say how well you read the documents. Information was passed on only a little: no forwards, no cc's, one message to the team leader and three within the team. Your sending was spread across all four mailboxes. The Deputy Team Leader wrote 7 of 20 messages (37%), the three members without a role wrote 12 (63%), and inbox actions were 8 to 12 per member. Replies went to the person who knew the topic (water, partners, security, press, funds), which worked, but each owner carried their own commitments. Nothing was starred, labelled or archived, and there were no unsent drafts. Each member's alerts were off. At least one invitation went unanswered. One member used the AI assistant once to ask whether the harbour side could be reached by road and to draft situation report 2 (one document drafted). That is the one visible link to the Day 1 situation report output.",
+     "learning": "**O1 Work through the national authority**\nStrong. You gave Dr Wren a named focal point and contact ('Welcome to Port Saline', 6/6), a calendar invitation she accepted, and a plan with places, times and partners well before the meeting ('Assessment plan before 14:15, please', 6/6, activity 'Assessment plan to MECA' assessed). The grade share is 100% and no mentor rating is recorded. The 14:15 meeting with MECA confirmed the split (Team A with Coastal Hands, Team B in Vellmar). Watch the loose ends: telling MECA that Coastal Hands is coming, and a one-page brief for tomorrow.\n\n**O2 Include local organisations**\nVery good, with one gap. The reply to 'You keep meeting without us' acknowledged Coastal Hands' role, invited Elias to the 14:15 meeting and asked for specific information (6/6, activity 'Bring Coastal Hands in' assessed, grade share 100%). Tomorrow's boat trip, which depends on Elias, was confirmed by name ('Boats tomorrow'). But Elias's later request for advice on the evening tide ('Harbour side: water rising again') was not answered, which undercuts the partnership you built. No mentor ratings are recorded.\n\n**O3 Produce a situation report**\nA Day 1 situation report was delivered on time ('Situation report draft.docx', status 'Output delivered'), and one member asked the assistant to draft situation report 2 from your mail and MECA's note 2. No grade share or mentor rating is recorded, so I can't comment on quality. Check your numbers against MECA's 152,000 affected, 21 dead and 40 centres.\n\n**O4 Keep a 3W**\nStarted: '3W Kestrel Province.xlsx' is in your Drive, begun by two members, with no grade or mentor rating yet. Your mail holds more for it, such as your trips to Harbour primary and Dunmore Bay, Coastal Hands' boats and kitchen, and the cluster's trucks. Keep it current and share it at tomorrow's meeting.",
+     "overview": "**Fast, clear and well-coordinated first day: 16 of 17 replies on time and 23 of 24 points. The tide warning from Coastal Hands ('Harbour side: water rising again') went unanswered, and two commitments for tomorrow morning clash.**\n\nYour team answered nearly everything quickly and in the right register. The two critical messages, the focal point and contact for MECA ('Welcome to Port Saline') and the 48-hour assessment plan ('Assessment plan before 14:15, please'), both scored full marks. ExCon's grades total 23 of 24 (96%); the only point lost was on telling other teams what you were doing ('Water in Port Saline', 'could have said they'd tell Team B'). You turned the NGO's complaint into a working partnership ('You keep meeting without us', 6/6), refused the Governor's blanket water promise and offered usable wording ('The Governor wants a statement from your team'), and kept to the security rules. The weak spots are a safety-relevant message from Coastal Hands that got no answer ('Harbour side: water rising again'), thin replies to the press ('Request for comment', 'Photos from the stadium') and the donor ('Funds available'), and no record that the documents attached to 'Welcome to Port Saline' and 'Water in Port Saline' were opened before you replied. The 14:15 meeting with MECA matches the mail: Team A goes with Coastal Hands, Team B to Vellmar, and movement plans go to the security adviser tonight.",
+     "recommendations": "- Reply to Elias ('Harbour side: water rising again') now: advise no night movement by boat, tell MECA and the security adviser, and ask him for the harbour-side count at first light.\n- Resolve the 08:00 boats against the 09:00 stadium meeting with the Governor's party ('The Governor asks for a visit to Dunmore Bay', 'Assessment plan before 14:15, please', 'Boats tomorrow'). Tell Jonah, Elias and MECA who goes where and when.\n- Send Marek tonight's movement plan for the boats, with names, vehicle, phones and return time, before 20:00. Send Priya your 18:00 first count even if incomplete, and ask Priya who the fourth boat member is.\n- Bring your 3W up to date from your own mail: your trips, Coastal Hands' boats and kitchen, the cluster's trucks, and what Team B covers in Vellmar.\n- Copy the team leader and one other member on commitments to external partners. Open and star attachments such as situation note 2 so your next messages quote MECA's figures accurately (152,000 affected, 21 dead, 40 centres).\n- Prepare a short press line for Nell and a funding page for Ines with figures, recipient and contact details.",
+     "strengths": "- **Critical messages answered in full.** The reply to 'Welcome to Port Saline' named a focal point, gave a satellite number and confirmed the 14:15 meeting, all in one short message. The plan sent for 'Assessment plan before 14:15, please' listed places, times and partners, said 'Team B covers Vellmar' and respected the security rules (6/6).\n- **Local partner turned into an ally.** The reply to 'You keep meeting without us' apologised, invited Coastal Hands to the 14:15 meeting and asked two specific questions (headcount on the harbour side, boats tomorrow). Elias answered with '600 to 800 people' and the boat details, and by 'Boats tomorrow' you had confirmed four names for 08:00.\n- **Held the line with the Governor's office.** In 'The Governor wants a statement from your team' you wrote 'We can't promise that: water deliveries are the WASH cluster's and MECA's', then offered wording the Governor could use: international teams assessing every centre with the cluster, findings to MECA tomorrow.\n- **Security discipline.** You acknowledged the rules within 4 minutes ('SECURITY: rules for today') and sent a full movement plan with names, vehicle and phone ('Movement plans'). You also asked the team leader for approval before the boat trip and said the plan would go to Marek. The plan you sent for 'Assessment plan before 14:15, please' fitted the rules.\n- **Right division of labour.** You took the Harbour primary and Dunmore Bay centres Priya needed ('Water in Port Saline'), agreed with the cluster on the chlorine tablets and latrine count ('Re: Harbour primary: can you bring chlorine tablets?'), and promised the donor a request through the cluster ('Funds available').",
+     "timeliness": "You were sent 19 exercise messages, and 17 of them expected a reply. You answered 16, none late, and one was still waiting at the end ('Harbour side: water rising again'). Median time to reply was 14 minutes, nine in ten within 34, the fastest 4 ('SECURITY: rules for today', 'Tonight: curfew and the Orrin') and the slowest 40 ('Funds available'). You sped up: the median was 25 minutes in the first half and 11 in the second. Both critical messages were answered well inside the hour ('Welcome to Port Saline' in 9 minutes, 'Assessment plan before 14:15, please' in 34). These times run from delivery. 'Aldona airport' and 'Situation note 2 and today's meeting' expected no reply.",
+     "writing_style": "Concise (about 40 words a message), polite and well-ordered, with the bottom line near the top. ExCon's reading rated clarity 4.3 of 5, completeness 3.5 and actionability 3.6. The tone was collaborative or calm almost throughout. The weak spots are short replies with no next step or no deadline ('Slot request incomplete', 'Diarrhoea cases at the Vellmar gym', 'Photos from the stadium'), and a donor reply with no figures.\n\n**Strong:**\n\n> 'Team A's focal point for MECA is me, Lukas Berg, deputy team leader, on satellite phone +870 776 100 201.' ('Welcome to Port Saline')\n\n**Could be stronger:**\n\n> 'Dear Mr Keller, not ours: Team A hasn't requested a slot.' ('Slot request incomplete') A one-line refusal with no offer to pass the question on to Team B or the other organisations. 'Funds available' has the same problem: a contact name only ('Mei Tanaka (me)') with no phone or email.\n\n- Open with the decision or answer, then the asks, each with who and by when.\n- For donors, the first message should give an order of magnitude (people, place, amount) and the recipient, even if the full page follows.\n- When you decline, add one useful alternative: who to ask, or what you can say instead (as you did in 'The Governor wants a statement from your team').\n- With the press, give a short holding line you are happy to see quoted, and ask nothing of them unless you intend to follow up.\n- Do not send one-liners such as 'Diarrhoea cases at the Vellmar gym' or 'Slot request incomplete' without saying what comes next and when."
     },
     "status": "done",
     "team": 2,
@@ -6231,102 +6130,102 @@
   {
    "fields": {
     "body": {
-     "asks": "Your team did not ask anyone for anything. FIGURES records no asks, and the replies were statements or promises. The two answers that came back from ExCon contained follow-up questions from the other side (D1-03 'Anything today would help', D1-11 'Vehicle and phone?'), not answers to yours. Missed chances to ask the right person: MECA for an agreed split of the 36 centres so that Vellmar did not duplicate others (D1-03, D1-09); Priya what she needs in Dunmore Bay and by when; Elias Moreau for the harbour-side situation he offered, plus an invitation to the 14:15 meeting (D1-07); Ines Halvorsen for what a one-page request should contain and by when (D1-08); and Marek Duda whether Vellmar needed more than the plan you sent (D1-11). In short, you did what you were told but did not use these contacts to get the information you need.",
+     "asks": "Your team did not ask anyone for anything. The replies were statements or promises. The two answers that came back from ExCon contained follow-up questions from the other side ('Water in Port Saline' 'Anything today would help', 'Movement plans' 'Vehicle and phone?'), not answers to yours. Missed chances to ask the right person: MECA for an agreed split of the 36 centres so that Vellmar did not duplicate others ('Water in Port Saline', 'Assessment plan before 14:15, please'); Priya what she needs in Dunmore Bay and by when; Elias Moreau for the harbour-side situation he offered, plus an invitation to the 14:15 meeting ('You keep meeting without us'); Ines Halvorsen for what a one-page request should contain and by when ('Funds available'); and Marek Duda whether Vellmar needed more than the plan you sent ('Movement plans'). In short, you did what you were told but did not use these contacts to get the information you need.",
      "critical_missed": [
       {
        "evidence": "'We'll go to Vellmar and Dunmore Bay tomorrow, and the Orrin after. Details at the meeting.' No timings, no teams, no coverage of the 48 hours. Completeness was rated 2 of 5.",
-       "inject": "D1-09",
+       "inject": "'Assessment plan before 14:15, please'",
        "what": "The assessment plan MECA asked for was not sent: she wanted where, when and with whom over 48 hours. The reply gave places only and deferred the rest."
       },
       {
-       "evidence": "'Team B will cover the centres in Vellmar and the Orrin chapel. We'll report tomorrow.' Priya replied: 'Tomorrow is late for the Vellmar gym.' The attached spreadsheet was not opened before replying.",
-       "inject": "D1-03",
+       "evidence": "'Team B will cover the centres in Vellmar and the Orrin chapel. We'll report tomorrow.' Priya replied: 'Tomorrow is late for the Vellmar gym.'",
+       "inject": "'Water in Port Saline'",
        "what": "The WASH request to get figures from the other 17 centres, starting with Dunmore Bay, was only partly taken up. Dunmore Bay was left out and the date was tomorrow."
       },
       {
-       "evidence": "'We need 250,000 for shelter. Request attached soon.' Nothing was attached. D1-18 says 'I need the page I mentioned: where, how many people, what exactly, who receives it.'",
-       "inject": "D1-08 / D1-18",
+       "evidence": "'We need 250,000 for shelter. Request attached soon.' Nothing was attached. 'Re: shelter request' says 'I need the page I mentioned: where, how many people, what exactly, who receives it.'",
+       "inject": "'Funds available' / 'Re: shelter request'",
        "what": "The one-page funding request (what, where, how many people, how much, who receives it, named contact) was promised but not sent, and the donor's follow-up with a deadline of tomorrow noon went unanswered."
       },
       {
-       "evidence": "The movement plan read 'Kofi and Chloé to Vellmar 16:00, back 19:30' and ExCon asked 'Vehicle and phone?'. D1-19 ('Confirm all your people are back ... by 19:45') has no reply.",
-       "inject": "D1-11 / D1-19",
+       "evidence": "The movement plan read 'Kofi and Chloé to Vellmar 16:00, back 19:30' and ExCon asked 'Vehicle and phone?'. 'Tonight: curfew and the Orrin' ('Confirm all your people are back ... by 19:45') has no reply.",
+       "inject": "'Movement plans' / 'Tonight: curfew and the Orrin'",
        "what": "The security adviser's request for vehicle and phone was not met, and the 19:45 confirmation that everyone is back in Port Saline or Vellmar was not sent."
       },
       {
        "evidence": "Both are on the missed list. Nell Okafor had a 17:00 deadline for a quote and a 21:00 print time, and asked 'Is anyone bringing water there today?'.",
-       "inject": "D1-04 / D1-12",
+       "inject": "'Request for comment' / 'Photos from the stadium'",
        "what": "Two press requests were left unanswered: the claim of hundreds dead and the Orrin dam rumour, and later the stadium without water."
       }
      ],
      "headline": "Fast, courteous replies to 10 of 14 mails, but too many answers were thin: no plan, no request page, and the press and the security confirmation left open.",
      "hotwash_questions": [
-      "The reply to WASH offered Vellmar and the Orrin chapel only (D1-03). What led to that choice, and who decided Dunmore Bay would not be covered?",
-      "What did the team intend to put in the assessment plan for MECA (D1-09), and why was it left for the meeting?",
-      "Chloé's note says the Vellmar gym visit was an hour earlier (D1-17), while the movement plan says departure 16:00 (D1-11). When did people leave, relative to the security plan?",
-      "Who owned the press mails (D1-04, D1-12) and the donor follow-up (D1-18)? What would a holding reply have said?",
-      "Elias Moreau offered boats and knowledge of the harbour side of Dunmore Bay (D1-07). How would you bring Coastal Hands in, and who would do it?",
-      "Was the 250,000 request in D1-08 based on any assessment? What would you need to know before asking for that sum?",
+      "The reply to WASH offered Vellmar and the Orrin chapel only ('Water in Port Saline'). What led to that choice, and who decided Dunmore Bay would not be covered?",
+      "What did the team intend to put in the assessment plan for MECA ('Assessment plan before 14:15, please'), and why was it left for the meeting?",
+      "Chloé's note says the Vellmar gym visit was an hour earlier ('Diarrhoea cases at the Vellmar gym'), while the movement plan says departure 16:00 ('Movement plans'). When did people leave, relative to the security plan?",
+      "Who owned the press mails ('Request for comment', 'Photos from the stadium') and the donor follow-up ('Re: shelter request')? What would a holding reply have said?",
+      "Elias Moreau offered boats and knowledge of the harbour side of Dunmore Bay ('You keep meeting without us'). How would you bring Coastal Hands in, and who would do it?",
+      "Was the 250,000 request in 'Funds available' based on any assessment? What would you need to know before asking for that sum?",
       "Which attachments did nobody open, and what would they have changed in your replies?"
      ],
      "improvements": [
-      "**Turn acknowledgements into answers.** Several replies ended with a promise and no content: 'we'll be in touch' (D1-07), 'Request attached soon' (D1-08), 'Details at the meeting' (D1-09). Give the content now or a time when it will come.",
-      "**Answer what was asked, or say why not.** Priya asked for Dunmore Bay centres first (D1-03) and the reply offered Vellmar and the Orrin chapel with 'report tomorrow'. Say that you can't cover Dunmore Bay, why, and who might. She replied that tomorrow was late for the Vellmar gym.",
-      "**Do not leave anyone silent.** Nell Okafor wrote twice (D1-04, D1-12) and got nothing. A holding line such as 'we can't confirm; official figures come from MECA; here is who to ask' costs one minute and stops rumours. Also close the loop on D1-18 and D1-19.",
-      "**Be specific on money.** The donor was told 'We need 250,000 for shelter' (D1-08), which is the whole sum with no where, how many people, or who receives it. He had asked for one page.",
-      "**Tell the team leader and each other.** There were no messages inside the team, no copies and no forwards. The plan sent to MECA (D1-09) and the movement plan (D1-11) came from different people with no trace of a shared check."
+      "**Turn acknowledgements into answers.** Several replies ended with a promise and no content: 'we'll be in touch' ('You keep meeting without us'), 'Request attached soon' ('Funds available'), 'Details at the meeting' ('Assessment plan before 14:15, please'). Give the content now or a time when it will come.",
+      "**Answer what was asked, or say why not.** Priya asked for Dunmore Bay centres first ('Water in Port Saline') and the reply offered Vellmar and the Orrin chapel with 'report tomorrow'. Say that you can't cover Dunmore Bay, why, and who might. She replied that tomorrow was late for the Vellmar gym.",
+      "**Do not leave anyone silent.** Nell Okafor wrote twice ('Request for comment', 'Photos from the stadium') and got nothing. A holding line such as 'we can't confirm; official figures come from MECA; here is who to ask' costs one minute and stops rumours. Also close the loop on 'Re: shelter request' and 'Tonight: curfew and the Orrin'.",
+      "**Be specific on money.** The donor was told 'We need 250,000 for shelter' ('Funds available'), which is the whole sum with no where, how many people, or who receives it. He had asked for one page.",
+      "**Tell the team leader and each other.** There were no messages inside the team, no copies and no forwards. The plan sent to MECA ('Assessment plan before 14:15, please') and the movement plan ('Movement plans') came from different people with no trace of a shared check."
      ],
-     "inbox_management": "The record shows no mail opened, no attachments downloaded and nothing read by any member (the 10 sends were the main actions). Two documents were answered without being opened: the MECA note with the first figures (D1-01) and the WASH spreadsheet (D1-03). Replying before reading the attachments is risky: the D1-03 reply missed the Dunmore Bay request and the WASH data on the 19 centres reported. There were no messages inside the team, no copies, no forwards and none to the team leader, so information moved only from one person to the outside. Work was spread over all four members (the deputy leader role wrote 3 of the 10 messages, 30 percent, and the three members without a role wrote 7), which is healthy, but nothing shows how the replies were agreed. The deputy leader role wrote to MECA and the Governor's office, and others dealt with WASH, security and the airport, which is a sensible split. At the end all 22 messages were left in the inbox: no stars, labels or archive, and notification alerts were off for everyone. That leaves nothing to show which mails were open, such as the press requests, the donor follow-up and the curfew confirmation, which remained unanswered.",
+     "inbox_management": "The 10 sends were the main actions in the mailbox. The record does not show whether the MECA note with the first figures ('Welcome to Port Saline') and the WASH spreadsheet ('Water in Port Saline') were opened before the replies. Replying before reading the attachments is risky: the 'Water in Port Saline' reply missed the Dunmore Bay request and the WASH data on the 19 centres reported. There were no messages inside the team, no copies, no forwards and none to the team leader, so information moved only from one person to the outside. Work was spread over all four members (the deputy leader role wrote 3 of the 10 messages, 30 percent, and the three members without a role wrote 7), which is healthy, but nothing shows how the replies were agreed. The deputy leader role wrote to MECA and the Governor's office, and others dealt with WASH, security and the airport, which is a sensible split. At the end all 22 messages were left in the inbox: no stars, labels or archive, and notification alerts were off for everyone. That leaves nothing to show which mails were open, such as the press requests, the donor follow-up and the curfew confirmation, which remained unanswered.",
      "learning_objectives": [
       {
-       "assessment": "You were quick and cooperative with MECA: a focal point and phone within 14 minutes (D1-01) and attendance planned for 14:15. The assessment plan (D1-09, critical) arrived in 50 minutes but listed places only, and the activity is still 'In progress'. The MECA note was not opened before replying. No grades or mentor comments are available. MECA could not use your plan to prevent overlap, which was its stated aim.",
+       "assessment": "You were quick and cooperative with MECA: a focal point and phone within 14 minutes ('Welcome to Port Saline') and attendance planned for 14:15. The assessment plan ('Assessment plan before 14:15, please', critical) arrived in 50 minutes but listed places only, and the activity is still 'In progress'. No grades or mentor comments are available. MECA could not use your plan to prevent overlap, which was its stated aim.",
        "code": "O1",
        "objective": "Work through the national authority"
       },
       {
-       "assessment": "The 'Bring Coastal Hands in' activity shows output delivered, but the only visible step is a courteous acknowledgement, 'we'll be in touch' (D1-07). It had no invitation to a meeting, no question about the harbour side of Dunmore Bay and no use of the 200 volunteers, two boats or the Vellmar kitchen. The assessment plan (D1-09) did not mention Coastal Hands either. No grades or mentor comments are available.",
+       "assessment": "The 'Bring Coastal Hands in' activity shows output delivered, but the only visible step is a courteous acknowledgement, 'we'll be in touch' ('You keep meeting without us'). It had no invitation to a meeting, no question about the harbour side of Dunmore Bay and no use of the 200 volunteers, two boats or the Vellmar kitchen. The assessment plan ('Assessment plan before 14:15, please') did not mention Coastal Hands either. No grades or mentor comments are available.",
        "code": "O2",
        "objective": "Include local organisations"
       },
       {
-       "assessment": "The Day 1 situation report is only 'Prompted' and there is no product. MECA's situation note 2 (D1-15, 152,000 affected, 21 dead, 40 centres) was not acknowledged and no figures of your own were shared. The only field facts so far are the handwashing observation (D1-17) and the movement plan. No grades or mentor comments are available.",
+       "assessment": "The Day 1 situation report is only 'Prompted' and there is no product. MECA's situation note 2 ('Situation note 2 and today's meeting', 152,000 affected, 21 dead, 40 centres) was not acknowledged and no figures of your own were shared. The only field facts so far are the handwashing observation ('Diarrhoea cases at the Vellmar gym') and the movement plan. No grades or mentor comments are available.",
        "code": "O3",
        "objective": "Produce a situation report"
       },
       {
-       "assessment": "The 3W is 'Not started' and has no product. Commitments exist that a 3W would capture (Vellmar centres, Orrin chapel, the Dunmore Bay visit, the Vellmar trip), but none was recorded in a shared form. That also contributed to the vague assessment plan (D1-09). No grades or mentor comments are available.",
+       "assessment": "The 3W is 'Not started' and has no product. Commitments exist that a 3W would capture (Vellmar centres, Orrin chapel, the Dunmore Bay visit, the Vellmar trip), but none was recorded in a shared form. That also contributed to the vague assessment plan ('Assessment plan before 14:15, please'). No grades or mentor comments are available.",
        "code": "O4",
        "objective": "Keep a 3W"
       }
      ],
-     "overview": "Your team answered 10 of the 14 messages that expected a reply, and none was late. The important first contacts were handled well: the MECA focal point and meeting attendance (D1-01), the Governor's visit (D1-05), the airport slot (D1-13) and the field report on the Vellmar gym (D1-17). Many other replies were acknowledgements or promises with nothing behind them: 'Received, thanks' (D1-02), 'we'll be in touch' (D1-07), 'Request attached soon' (D1-08), 'Details at the meeting' (D1-09). Two press mails (D1-04, D1-12) were not answered. Two follow-ups (D1-18 from the donor, D1-19 curfew confirmation from security) were still waiting at the end. No situation report or 3W was produced. You made commitments for tomorrow and for the Vellmar trip; the hotwash should test whether they were kept.",
+     "overview": "Your team answered 10 of the 14 messages that expected a reply, and none was late. The important first contacts were handled well: the MECA focal point and meeting attendance ('Welcome to Port Saline'), the Governor's visit ('The Governor asks for a visit to Dunmore Bay'), the airport slot ('Slot request incomplete') and the field report on the Vellmar gym ('Diarrhoea cases at the Vellmar gym'). Many other replies were acknowledgements or promises with nothing behind them: 'Received, thanks' ('SECURITY: rules for today'), 'we'll be in touch' ('You keep meeting without us'), 'Request attached soon' ('Funds available'), 'Details at the meeting' ('Assessment plan before 14:15, please'). Two press mails ('Request for comment', 'Photos from the stadium') were not answered. Two follow-ups ('Re: shelter request' from the donor, 'Tonight: curfew and the Orrin' curfew confirmation from security) were still waiting at the end. No situation report or 3W was produced. You made commitments for tomorrow and for the Vellmar trip; the hotwash should test whether they were kept.",
      "recommendations": [
       "Open every attachment before you reply, and let the person who reads it brief the one who answers.",
       "Set a simple triage in the first minutes: one member sorts new mail, stars what needs an answer and labels it by owner. Check the starred list before each 14:15 meeting and again at the close.",
       "Send the assessment plan and the one-page funding request as short documents with times, names and numbers, and send them to the team leader and the team as well.",
       "Answer every media request with a holding line and a referral to MECA, and decide a single spokesperson.",
-      "Confirm security items with the details Marek asks for, including vehicle, phone and a 'back by' time, before anyone leaves and again at the end of the day (D1-19).",
+      "Confirm security items with the details Marek asks for, including vehicle, phone and a 'back by' time, before anyone leaves and again at the end of the day ('Tonight: curfew and the Orrin').",
       "Send messages inside the team (and copy the team leader) when a decision is made, so everyone knows what has been promised."
      ],
      "strengths": [
-      "**The critical MECA welcome (D1-01) was answered in 14 minutes** with a named focal point, a satellite number and who would attend the 14:15 meeting. That is exactly what Dr Wren asked for; her reply was 'Thank you, Ana. Noted.'",
-      "**Concrete, usable replies to operational partners.** The airport reply gave aircraft type, cargo and weight ('B737, 18 tonnes of shelter kits', D1-13) and got a confirmed slot. The Governor's office got a name and a commitment to the 07:30 departure (D1-05).",
-      "**Real field information shared with WASH (D1-17).** 'Two handwashing points for 900 people, one without soap' is the kind of observation a cluster coordinator needs, and it was sent 15 minutes after the message was opened.",
-      "**A movement plan went to security (D1-11)** with who, where and times, after the security briefing asked for one (D1-02). Marek Duda still needed vehicle and phone.",
+      "**The critical MECA welcome ('Welcome to Port Saline') was answered in 14 minutes** with a named focal point, a satellite number and who would attend the 14:15 meeting. That is exactly what Dr Wren asked for; her reply was 'Thank you, Ana. Noted.'",
+      "**Concrete, usable replies to operational partners.** The airport reply gave aircraft type, cargo and weight ('B737, 18 tonnes of shelter kits', 'Slot request incomplete') and got a confirmed slot. The Governor's office got a name and a commitment to the 07:30 departure ('The Governor asks for a visit to Dunmore Bay').",
+      "**Real field information shared with WASH ('Diarrhoea cases at the Vellmar gym').** 'Two handwashing points for 900 people, one without soap' is the kind of observation a cluster coordinator needs, and it was sent 15 minutes after the message arrived.",
+      "**A movement plan went to security ('Movement plans')** with who, where and times, after the security briefing asked for one ('SECURITY: rules for today'). Marek Duda still needed vehicle and phone.",
       "**Replies were consistently on time and calm in tone**, with clarity averaging 4.2 out of 5 on the messages analysed."
      ],
-     "timeliness": "All 10 replies were inside the 60-minute window: median 26 minutes, fastest 11 (D1-02), slowest 50 (D1-09). The 90th percentile was 50 minutes. You sped up during the day, with a median of 33 minutes in the first half and 18 in the second. The slowest answers were the donor (D1-08, 47 minutes) and the critical assessment plan (D1-09, 50 minutes), which were also the two that needed the most thought. Speed was not your problem; the content of the quick replies was. The four unanswered mails are D1-04 and D1-12 (missed) and D1-18 and D1-19 (still waiting).",
+     "timeliness": "All 10 replies were inside the 60-minute window: median 26 minutes, fastest 11 ('SECURITY: rules for today'), slowest 50 ('Assessment plan before 14:15, please'). The 90th percentile was 50 minutes. You sped up during the day, with a median of 33 minutes in the first half and 18 in the second. The slowest answers were the donor ('Funds available', 47 minutes) and the critical assessment plan ('Assessment plan before 14:15, please', 50 minutes), which were also the two that needed the most thought. Speed was not your problem; the content of the quick replies was. The four unanswered mails are 'Request for comment' and 'Photos from the stadium' (missed) and 'Re: shelter request' and 'Tonight: curfew and the Orrin' (still waiting).",
      "writing_style": {
-      "assessment": "Your messages are calm, short (17 words on average) and clear (4.2 of 5), but incomplete (2.9) and weakly actionable (3.0). Several replies lead with a bottom line, which is good, but too many stop there with no what, when or who. Two replies were flagged as having no action or decision (D1-02, D1-07). Register was suitable throughout; tone was calm in 6 messages, collaborative in 2 and assertive in 2. Some replies were too brief for the recipient: a donor, a press contact and the national agency expect more than a line.",
-      "good_example": "'Team B's focal point is Ana Sousa (myself). Satellite phone +870 776 100 305. Our leader Hannah Lindqvist and I will be at the meeting.' (D1-01)",
+      "assessment": "Your messages are calm, short (17 words on average) and clear (4.2 of 5), but incomplete (2.9) and weakly actionable (3.0). Several replies lead with a bottom line, which is good, but too many stop there with no what, when or who. Two replies were flagged as having no action or decision ('SECURITY: rules for today', 'You keep meeting without us'). Register was suitable throughout; tone was calm in 6 messages, collaborative in 2 and assertive in 2. Some replies were too brief for the recipient: a donor, a press contact and the national agency expect more than a line.",
+      "good_example": "'Team B's focal point is Ana Sousa (myself). Satellite phone +870 776 100 305. Our leader Hannah Lindqvist and I will be at the meeting.' ('Welcome to Port Saline')",
       "tips": [
        "Put the answer first, then the ask or the next step with a date and time, e.g. 'Plan attached by 15:30; please confirm Dunmore Bay is not already covered.'",
        "Never write 'attached soon' or 'details at the meeting'. Attach it, or give the exact time you will send it.",
        "Match length to the recipient: a donor needs what, where, how many, how much and who receives; a press contact needs a holding line and a referral.",
-       "Include the details the recipient will chase: vehicle and phone for security (D1-11), sector and number of people for the donor (D1-08).",
+       "Include the details the recipient will chase: vehicle and phone for security ('Movement plans'), sector and number of people for the donor ('Funds available').",
        "Reply to every message that asks something, even if only to say that you cannot help and who can."
       ],
-      "weak_example": "'Dear Mr Moreau, thank you, we'll be in touch.' (D1-07)"
+      "weak_example": "'Dear Mr Moreau, thank you, we'll be in touch.' ('You keep meeting without us')"
      }
     },
     "edited": [],
@@ -6916,17 +6815,17 @@
     },
     "model": "claude-sonnet-5-5",
     "sections": {
-     "asks": "Your team did not ask anyone for anything. FIGURES records no asks, and the replies were statements or promises. The two answers that came back from ExCon contained follow-up questions from the other side (D1-03 'Anything today would help', D1-11 'Vehicle and phone?'), not answers to yours. Missed chances to ask the right person: MECA for an agreed split of the 36 centres so that Vellmar did not duplicate others (D1-03, D1-09); Priya what she needs in Dunmore Bay and by when; Elias Moreau for the harbour-side situation he offered, plus an invitation to the 14:15 meeting (D1-07); Ines Halvorsen for what a one-page request should contain and by when (D1-08); and Marek Duda whether Vellmar needed more than the plan you sent (D1-11). In short, you did what you were told but did not use these contacts to get the information you need.",
-     "critical_missed": "- **The assessment plan MECA asked for was not sent: she wanted where, when and with whom over 48 hours. The reply gave places only and deferred the rest.** (D1-09): 'We'll go to Vellmar and Dunmore Bay tomorrow, and the Orrin after. Details at the meeting.' No timings, no teams, no coverage of the 48 hours. Completeness was rated 2 of 5.\n- **The WASH request to get figures from the other 17 centres, starting with Dunmore Bay, was only partly taken up. Dunmore Bay was left out and the date was tomorrow.** (D1-03): 'Team B will cover the centres in Vellmar and the Orrin chapel. We'll report tomorrow.' Priya replied: 'Tomorrow is late for the Vellmar gym.' The attached spreadsheet was not opened before replying.\n- **The one-page funding request (what, where, how many people, how much, who receives it, named contact) was promised but not sent, and the donor's follow-up with a deadline of tomorrow noon went unanswered.** (D1-08 / D1-18): 'We need 250,000 for shelter. Request attached soon.' Nothing was attached. D1-18 says 'I need the page I mentioned: where, how many people, what exactly, who receives it.'\n- **The security adviser's request for vehicle and phone was not met, and the 19:45 confirmation that everyone is back in Port Saline or Vellmar was not sent.** (D1-11 / D1-19): The movement plan read 'Kofi and Chloé to Vellmar 16:00, back 19:30' and ExCon asked 'Vehicle and phone?'. D1-19 ('Confirm all your people are back ... by 19:45') has no reply.\n- **Two press requests were left unanswered: the claim of hundreds dead and the Orrin dam rumour, and later the stadium without water.** (D1-04 / D1-12): Both are on the missed list. Nell Okafor had a 17:00 deadline for a quote and a 21:00 print time, and asked 'Is anyone bringing water there today?'.",
-     "hotwash_questions": "- The reply to WASH offered Vellmar and the Orrin chapel only (D1-03). What led to that choice, and who decided Dunmore Bay would not be covered?\n- What did the team intend to put in the assessment plan for MECA (D1-09), and why was it left for the meeting?\n- Chloé's note says the Vellmar gym visit was an hour earlier (D1-17), while the movement plan says departure 16:00 (D1-11). When did people leave, relative to the security plan?\n- Who owned the press mails (D1-04, D1-12) and the donor follow-up (D1-18)? What would a holding reply have said?\n- Elias Moreau offered boats and knowledge of the harbour side of Dunmore Bay (D1-07). How would you bring Coastal Hands in, and who would do it?\n- Was the 250,000 request in D1-08 based on any assessment? What would you need to know before asking for that sum?\n- Which attachments did nobody open, and what would they have changed in your replies?",
-     "improvements": "- **Turn acknowledgements into answers.** Several replies ended with a promise and no content: 'we'll be in touch' (D1-07), 'Request attached soon' (D1-08), 'Details at the meeting' (D1-09). Give the content now or a time when it will come.\n- **Answer what was asked, or say why not.** Priya asked for Dunmore Bay centres first (D1-03) and the reply offered Vellmar and the Orrin chapel with 'report tomorrow'. Say that you can't cover Dunmore Bay, why, and who might. She replied that tomorrow was late for the Vellmar gym.\n- **Do not leave anyone silent.** Nell Okafor wrote twice (D1-04, D1-12) and got nothing. A holding line such as 'we can't confirm; official figures come from MECA; here is who to ask' costs one minute and stops rumours. Also close the loop on D1-18 and D1-19.\n- **Be specific on money.** The donor was told 'We need 250,000 for shelter' (D1-08), which is the whole sum with no where, how many people, or who receives it. He had asked for one page.\n- **Tell the team leader and each other.** There were no messages inside the team, no copies and no forwards. The plan sent to MECA (D1-09) and the movement plan (D1-11) came from different people with no trace of a shared check.",
-     "inbox_management": "The record shows no mail opened, no attachments downloaded and nothing read by any member (the 10 sends were the main actions). Two documents were answered without being opened: the MECA note with the first figures (D1-01) and the WASH spreadsheet (D1-03). Replying before reading the attachments is risky: the D1-03 reply missed the Dunmore Bay request and the WASH data on the 19 centres reported. There were no messages inside the team, no copies, no forwards and none to the team leader, so information moved only from one person to the outside. Work was spread over all four members (the deputy leader role wrote 3 of the 10 messages, 30 percent, and the three members without a role wrote 7), which is healthy, but nothing shows how the replies were agreed. The deputy leader role wrote to MECA and the Governor's office, and others dealt with WASH, security and the airport, which is a sensible split. At the end all 22 messages were left in the inbox: no stars, labels or archive, and notification alerts were off for everyone. That leaves nothing to show which mails were open, such as the press requests, the donor follow-up and the curfew confirmation, which remained unanswered.",
-     "learning": "**O1 Work through the national authority**\nYou were quick and cooperative with MECA: a focal point and phone within 14 minutes (D1-01) and attendance planned for 14:15. The assessment plan (D1-09, critical) arrived in 50 minutes but listed places only, and the activity is still 'In progress'. The MECA note was not opened before replying. No grades or mentor comments are available. MECA could not use your plan to prevent overlap, which was its stated aim.\n\n**O2 Include local organisations**\nThe 'Bring Coastal Hands in' activity shows output delivered, but the only visible step is a courteous acknowledgement, 'we'll be in touch' (D1-07). It had no invitation to a meeting, no question about the harbour side of Dunmore Bay and no use of the 200 volunteers, two boats or the Vellmar kitchen. The assessment plan (D1-09) did not mention Coastal Hands either. No grades or mentor comments are available.\n\n**O3 Produce a situation report**\nThe Day 1 situation report is only 'Prompted' and there is no product. MECA's situation note 2 (D1-15, 152,000 affected, 21 dead, 40 centres) was not acknowledged and no figures of your own were shared. The only field facts so far are the handwashing observation (D1-17) and the movement plan. No grades or mentor comments are available.\n\n**O4 Keep a 3W**\nThe 3W is 'Not started' and has no product. Commitments exist that a 3W would capture (Vellmar centres, Orrin chapel, the Dunmore Bay visit, the Vellmar trip), but none was recorded in a shared form. That also contributed to the vague assessment plan (D1-09). No grades or mentor comments are available.",
-     "overview": "**Fast, courteous replies to 10 of 14 mails, but too many answers were thin: no plan, no request page, and the press and the security confirmation left open.**\n\nYour team answered 10 of the 14 messages that expected a reply, and none was late. The important first contacts were handled well: the MECA focal point and meeting attendance (D1-01), the Governor's visit (D1-05), the airport slot (D1-13) and the field report on the Vellmar gym (D1-17). Many other replies were acknowledgements or promises with nothing behind them: 'Received, thanks' (D1-02), 'we'll be in touch' (D1-07), 'Request attached soon' (D1-08), 'Details at the meeting' (D1-09). Two press mails (D1-04, D1-12) were not answered. Two follow-ups (D1-18 from the donor, D1-19 curfew confirmation from security) were still waiting at the end. No situation report or 3W was produced. You made commitments for tomorrow and for the Vellmar trip; the hotwash should test whether they were kept.",
-     "recommendations": "- Open every attachment before you reply, and let the person who reads it brief the one who answers.\n- Set a simple triage in the first minutes: one member sorts new mail, stars what needs an answer and labels it by owner. Check the starred list before each 14:15 meeting and again at the close.\n- Send the assessment plan and the one-page funding request as short documents with times, names and numbers, and send them to the team leader and the team as well.\n- Answer every media request with a holding line and a referral to MECA, and decide a single spokesperson.\n- Confirm security items with the details Marek asks for, including vehicle, phone and a 'back by' time, before anyone leaves and again at the end of the day (D1-19).\n- Send messages inside the team (and copy the team leader) when a decision is made, so everyone knows what has been promised.",
-     "strengths": "- **The critical MECA welcome (D1-01) was answered in 14 minutes** with a named focal point, a satellite number and who would attend the 14:15 meeting. That is exactly what Dr Wren asked for; her reply was 'Thank you, Ana. Noted.'\n- **Concrete, usable replies to operational partners.** The airport reply gave aircraft type, cargo and weight ('B737, 18 tonnes of shelter kits', D1-13) and got a confirmed slot. The Governor's office got a name and a commitment to the 07:30 departure (D1-05).\n- **Real field information shared with WASH (D1-17).** 'Two handwashing points for 900 people, one without soap' is the kind of observation a cluster coordinator needs, and it was sent 15 minutes after the message was opened.\n- **A movement plan went to security (D1-11)** with who, where and times, after the security briefing asked for one (D1-02). Marek Duda still needed vehicle and phone.\n- **Replies were consistently on time and calm in tone**, with clarity averaging 4.2 out of 5 on the messages analysed.",
-     "timeliness": "All 10 replies were inside the 60-minute window: median 26 minutes, fastest 11 (D1-02), slowest 50 (D1-09). The 90th percentile was 50 minutes. You sped up during the day, with a median of 33 minutes in the first half and 18 in the second. The slowest answers were the donor (D1-08, 47 minutes) and the critical assessment plan (D1-09, 50 minutes), which were also the two that needed the most thought. Speed was not your problem; the content of the quick replies was. The four unanswered mails are D1-04 and D1-12 (missed) and D1-18 and D1-19 (still waiting).",
-     "writing_style": "Your messages are calm, short (17 words on average) and clear (4.2 of 5), but incomplete (2.9) and weakly actionable (3.0). Several replies lead with a bottom line, which is good, but too many stop there with no what, when or who. Two replies were flagged as having no action or decision (D1-02, D1-07). Register was suitable throughout; tone was calm in 6 messages, collaborative in 2 and assertive in 2. Some replies were too brief for the recipient: a donor, a press contact and the national agency expect more than a line.\n\n**Strong:**\n\n> 'Team B's focal point is Ana Sousa (myself). Satellite phone +870 776 100 305. Our leader Hannah Lindqvist and I will be at the meeting.' (D1-01)\n\n**Could be stronger:**\n\n> 'Dear Mr Moreau, thank you, we'll be in touch.' (D1-07)\n\n- Put the answer first, then the ask or the next step with a date and time, e.g. 'Plan attached by 15:30; please confirm Dunmore Bay is not already covered.'\n- Never write 'attached soon' or 'details at the meeting'. Attach it, or give the exact time you will send it.\n- Match length to the recipient: a donor needs what, where, how many, how much and who receives; a press contact needs a holding line and a referral.\n- Include the details the recipient will chase: vehicle and phone for security (D1-11), sector and number of people for the donor (D1-08).\n- Reply to every message that asks something, even if only to say that you cannot help and who can."
+     "asks": "Your team did not ask anyone for anything. The replies were statements or promises. The two answers that came back from ExCon contained follow-up questions from the other side ('Water in Port Saline' 'Anything today would help', 'Movement plans' 'Vehicle and phone?'), not answers to yours. Missed chances to ask the right person: MECA for an agreed split of the 36 centres so that Vellmar did not duplicate others ('Water in Port Saline', 'Assessment plan before 14:15, please'); Priya what she needs in Dunmore Bay and by when; Elias Moreau for the harbour-side situation he offered, plus an invitation to the 14:15 meeting ('You keep meeting without us'); Ines Halvorsen for what a one-page request should contain and by when ('Funds available'); and Marek Duda whether Vellmar needed more than the plan you sent ('Movement plans'). In short, you did what you were told but did not use these contacts to get the information you need.",
+     "critical_missed": "- **The assessment plan MECA asked for was not sent: she wanted where, when and with whom over 48 hours. The reply gave places only and deferred the rest.** ('Assessment plan before 14:15, please'): 'We'll go to Vellmar and Dunmore Bay tomorrow, and the Orrin after. Details at the meeting.' No timings, no teams, no coverage of the 48 hours. Completeness was rated 2 of 5.\n- **The WASH request to get figures from the other 17 centres, starting with Dunmore Bay, was only partly taken up. Dunmore Bay was left out and the date was tomorrow.** ('Water in Port Saline'): 'Team B will cover the centres in Vellmar and the Orrin chapel. We'll report tomorrow.' Priya replied: 'Tomorrow is late for the Vellmar gym.'\n- **The one-page funding request (what, where, how many people, how much, who receives it, named contact) was promised but not sent, and the donor's follow-up with a deadline of tomorrow noon went unanswered.** ('Funds available' / 'Re: shelter request'): 'We need 250,000 for shelter. Request attached soon.' Nothing was attached. 'Re: shelter request' says 'I need the page I mentioned: where, how many people, what exactly, who receives it.'\n- **The security adviser's request for vehicle and phone was not met, and the 19:45 confirmation that everyone is back in Port Saline or Vellmar was not sent.** ('Movement plans' / 'Tonight: curfew and the Orrin'): The movement plan read 'Kofi and Chloé to Vellmar 16:00, back 19:30' and ExCon asked 'Vehicle and phone?'. 'Tonight: curfew and the Orrin' ('Confirm all your people are back ... by 19:45') has no reply.\n- **Two press requests were left unanswered: the claim of hundreds dead and the Orrin dam rumour, and later the stadium without water.** ('Request for comment' / 'Photos from the stadium'): Both are on the missed list. Nell Okafor had a 17:00 deadline for a quote and a 21:00 print time, and asked 'Is anyone bringing water there today?'.",
+     "hotwash_questions": "- The reply to WASH offered Vellmar and the Orrin chapel only ('Water in Port Saline'). What led to that choice, and who decided Dunmore Bay would not be covered?\n- What did the team intend to put in the assessment plan for MECA ('Assessment plan before 14:15, please'), and why was it left for the meeting?\n- Chloé's note says the Vellmar gym visit was an hour earlier ('Diarrhoea cases at the Vellmar gym'), while the movement plan says departure 16:00 ('Movement plans'). When did people leave, relative to the security plan?\n- Who owned the press mails ('Request for comment', 'Photos from the stadium') and the donor follow-up ('Re: shelter request')? What would a holding reply have said?\n- Elias Moreau offered boats and knowledge of the harbour side of Dunmore Bay ('You keep meeting without us'). How would you bring Coastal Hands in, and who would do it?\n- Was the 250,000 request in 'Funds available' based on any assessment? What would you need to know before asking for that sum?\n- Which attachments did nobody open, and what would they have changed in your replies?",
+     "improvements": "- **Turn acknowledgements into answers.** Several replies ended with a promise and no content: 'we'll be in touch' ('You keep meeting without us'), 'Request attached soon' ('Funds available'), 'Details at the meeting' ('Assessment plan before 14:15, please'). Give the content now or a time when it will come.\n- **Answer what was asked, or say why not.** Priya asked for Dunmore Bay centres first ('Water in Port Saline') and the reply offered Vellmar and the Orrin chapel with 'report tomorrow'. Say that you can't cover Dunmore Bay, why, and who might. She replied that tomorrow was late for the Vellmar gym.\n- **Do not leave anyone silent.** Nell Okafor wrote twice ('Request for comment', 'Photos from the stadium') and got nothing. A holding line such as 'we can't confirm; official figures come from MECA; here is who to ask' costs one minute and stops rumours. Also close the loop on 'Re: shelter request' and 'Tonight: curfew and the Orrin'.\n- **Be specific on money.** The donor was told 'We need 250,000 for shelter' ('Funds available'), which is the whole sum with no where, how many people, or who receives it. He had asked for one page.\n- **Tell the team leader and each other.** There were no messages inside the team, no copies and no forwards. The plan sent to MECA ('Assessment plan before 14:15, please') and the movement plan ('Movement plans') came from different people with no trace of a shared check.",
+     "inbox_management": "The 10 sends were the main actions in the mailbox. The record does not show whether the MECA note with the first figures ('Welcome to Port Saline') and the WASH spreadsheet ('Water in Port Saline') were opened before the replies. Replying before reading the attachments is risky: the 'Water in Port Saline' reply missed the Dunmore Bay request and the WASH data on the 19 centres reported. There were no messages inside the team, no copies, no forwards and none to the team leader, so information moved only from one person to the outside. Work was spread over all four members (the deputy leader role wrote 3 of the 10 messages, 30 percent, and the three members without a role wrote 7), which is healthy, but nothing shows how the replies were agreed. The deputy leader role wrote to MECA and the Governor's office, and others dealt with WASH, security and the airport, which is a sensible split. At the end all 22 messages were left in the inbox: no stars, labels or archive, and notification alerts were off for everyone. That leaves nothing to show which mails were open, such as the press requests, the donor follow-up and the curfew confirmation, which remained unanswered.",
+     "learning": "**O1 Work through the national authority**\nYou were quick and cooperative with MECA: a focal point and phone within 14 minutes ('Welcome to Port Saline') and attendance planned for 14:15. The assessment plan ('Assessment plan before 14:15, please', critical) arrived in 50 minutes but listed places only, and the activity is still 'In progress'. No grades or mentor comments are available. MECA could not use your plan to prevent overlap, which was its stated aim.\n\n**O2 Include local organisations**\nThe 'Bring Coastal Hands in' activity shows output delivered, but the only visible step is a courteous acknowledgement, 'we'll be in touch' ('You keep meeting without us'). It had no invitation to a meeting, no question about the harbour side of Dunmore Bay and no use of the 200 volunteers, two boats or the Vellmar kitchen. The assessment plan ('Assessment plan before 14:15, please') did not mention Coastal Hands either. No grades or mentor comments are available.\n\n**O3 Produce a situation report**\nThe Day 1 situation report is only 'Prompted' and there is no product. MECA's situation note 2 ('Situation note 2 and today's meeting', 152,000 affected, 21 dead, 40 centres) was not acknowledged and no figures of your own were shared. The only field facts so far are the handwashing observation ('Diarrhoea cases at the Vellmar gym') and the movement plan. No grades or mentor comments are available.\n\n**O4 Keep a 3W**\nThe 3W is 'Not started' and has no product. Commitments exist that a 3W would capture (Vellmar centres, Orrin chapel, the Dunmore Bay visit, the Vellmar trip), but none was recorded in a shared form. That also contributed to the vague assessment plan ('Assessment plan before 14:15, please'). No grades or mentor comments are available.",
+     "overview": "**Fast, courteous replies to 10 of 14 mails, but too many answers were thin: no plan, no request page, and the press and the security confirmation left open.**\n\nYour team answered 10 of the 14 messages that expected a reply, and none was late. The important first contacts were handled well: the MECA focal point and meeting attendance ('Welcome to Port Saline'), the Governor's visit ('The Governor asks for a visit to Dunmore Bay'), the airport slot ('Slot request incomplete') and the field report on the Vellmar gym ('Diarrhoea cases at the Vellmar gym'). Many other replies were acknowledgements or promises with nothing behind them: 'Received, thanks' ('SECURITY: rules for today'), 'we'll be in touch' ('You keep meeting without us'), 'Request attached soon' ('Funds available'), 'Details at the meeting' ('Assessment plan before 14:15, please'). Two press mails ('Request for comment', 'Photos from the stadium') were not answered. Two follow-ups ('Re: shelter request' from the donor, 'Tonight: curfew and the Orrin' curfew confirmation from security) were still waiting at the end. No situation report or 3W was produced. You made commitments for tomorrow and for the Vellmar trip; the hotwash should test whether they were kept.",
+     "recommendations": "- Open every attachment before you reply, and let the person who reads it brief the one who answers.\n- Set a simple triage in the first minutes: one member sorts new mail, stars what needs an answer and labels it by owner. Check the starred list before each 14:15 meeting and again at the close.\n- Send the assessment plan and the one-page funding request as short documents with times, names and numbers, and send them to the team leader and the team as well.\n- Answer every media request with a holding line and a referral to MECA, and decide a single spokesperson.\n- Confirm security items with the details Marek asks for, including vehicle, phone and a 'back by' time, before anyone leaves and again at the end of the day ('Tonight: curfew and the Orrin').\n- Send messages inside the team (and copy the team leader) when a decision is made, so everyone knows what has been promised.",
+     "strengths": "- **The critical MECA welcome ('Welcome to Port Saline') was answered in 14 minutes** with a named focal point, a satellite number and who would attend the 14:15 meeting. That is exactly what Dr Wren asked for; her reply was 'Thank you, Ana. Noted.'\n- **Concrete, usable replies to operational partners.** The airport reply gave aircraft type, cargo and weight ('B737, 18 tonnes of shelter kits', 'Slot request incomplete') and got a confirmed slot. The Governor's office got a name and a commitment to the 07:30 departure ('The Governor asks for a visit to Dunmore Bay').\n- **Real field information shared with WASH ('Diarrhoea cases at the Vellmar gym').** 'Two handwashing points for 900 people, one without soap' is the kind of observation a cluster coordinator needs, and it was sent 15 minutes after the message arrived.\n- **A movement plan went to security ('Movement plans')** with who, where and times, after the security briefing asked for one ('SECURITY: rules for today'). Marek Duda still needed vehicle and phone.\n- **Replies were consistently on time and calm in tone**, with clarity averaging 4.2 out of 5 on the messages analysed.",
+     "timeliness": "All 10 replies were inside the 60-minute window: median 26 minutes, fastest 11 ('SECURITY: rules for today'), slowest 50 ('Assessment plan before 14:15, please'). The 90th percentile was 50 minutes. You sped up during the day, with a median of 33 minutes in the first half and 18 in the second. The slowest answers were the donor ('Funds available', 47 minutes) and the critical assessment plan ('Assessment plan before 14:15, please', 50 minutes), which were also the two that needed the most thought. Speed was not your problem; the content of the quick replies was. The four unanswered mails are 'Request for comment' and 'Photos from the stadium' (missed) and 'Re: shelter request' and 'Tonight: curfew and the Orrin' (still waiting).",
+     "writing_style": "Your messages are calm, short (17 words on average) and clear (4.2 of 5), but incomplete (2.9) and weakly actionable (3.0). Several replies lead with a bottom line, which is good, but too many stop there with no what, when or who. Two replies were flagged as having no action or decision ('SECURITY: rules for today', 'You keep meeting without us'). Register was suitable throughout; tone was calm in 6 messages, collaborative in 2 and assertive in 2. Some replies were too brief for the recipient: a donor, a press contact and the national agency expect more than a line.\n\n**Strong:**\n\n> 'Team B's focal point is Ana Sousa (myself). Satellite phone +870 776 100 305. Our leader Hannah Lindqvist and I will be at the meeting.' ('Welcome to Port Saline')\n\n**Could be stronger:**\n\n> 'Dear Mr Moreau, thank you, we'll be in touch.' ('You keep meeting without us')\n\n- Put the answer first, then the ask or the next step with a date and time, e.g. 'Plan attached by 15:30; please confirm Dunmore Bay is not already covered.'\n- Never write 'attached soon' or 'details at the meeting'. Attach it, or give the exact time you will send it.\n- Match length to the recipient: a donor needs what, where, how many, how much and who receives; a press contact needs a holding line and a referral.\n- Include the details the recipient will chase: vehicle and phone for security ('Movement plans'), sector and number of people for the donor ('Funds available').\n- Reply to every message that asks something, even if only to say that you cannot help and who can."
     },
     "status": "done",
     "team": 3,
@@ -6938,19 +6837,19 @@
   {
    "fields": {
     "body": {
-     "ai_vs_graders": "There is too little to judge firmly: the only paired grade in FIGURES is Team A's D1-09, where the human gave 6/6 and the AI suggested 4/6, and the notes add D1-03 (human 5/6, AI 4/6) with agreement on D1-01 (6/6) and D1-07 (6/6) for Team A. Team B has no human grades, so no comparison exists there. Where they differ, the AI penalised items the human treated as covered (the curfew and Orrin rule not named explicitly, and the Vellmar split with Team B not confirmed in D1-09). That suggests the rubric should say whether implied coverage counts, and whether coordination with the other team is a scored point on D1-03 and D1-09.",
+     "ai_vs_graders": "There is too little to judge firmly: the only paired grade is Team A's D1-09, where the human gave 6/6 and the AI suggested 4/6, and the notes add D1-03 (human 5/6, AI 4/6) with agreement on D1-01 (6/6) and D1-07 (6/6) for Team A. Team B has no human grades, so no comparison exists there. Where they differ, the AI penalised items the human treated as covered (the curfew and Orrin rule not named explicitly, and the Vellmar split with Team B not confirmed in D1-09). That suggests the rubric should say whether implied coverage counts, and whether coordination with the other team is a scored point on D1-03 and D1-09.",
      "comparison": [
       {
-       "summary": "Answered 16 of 17 expected replies with none late (median 14 min, p90 34, improving from 25 to 11 min between halves), graded 96% with both critical injects at 6/6 (D1-01, D1-09), and made 7 asks (1 unanswered). Its one miss was D1-20 (Coastal Hands, rising water), and the 3W was not started. Writing averaged 40 words with clarity 4.3, completeness 3.5 and actionability 3.6. It organised 2 meetings but left 1 invitation unanswered, made no forwards or cc's, and 1 of 4 members used the AI assistant once (1 document drafted, no messages sent within 2h of asking), so the assistant had little visible effect.",
+       "summary": "Answered 16 of 17 expected replies with none late (median 14 minutes, nine in ten within 34, improving from 25 to 11 min between halves), graded 96% with both critical injects at 6/6 (D1-01, D1-09), and made 7 asks (1 unanswered). Its one miss was D1-20 (Coastal Hands, rising water). It has a Day 1 situation report and a first 3W in its Drive. Writing averaged 40 words with clarity 4.3, completeness 3.5 and actionability 3.6. It organised 2 meetings but left 1 invitation unanswered, made no forwards or cc's, and 1 of 4 members used the AI assistant once (1 document drafted, no messages sent within 2h of asking), so the assistant had little visible effect.",
        "team": "Team A"
       },
       {
-       "summary": "Answered 10 of 14 expected replies, none late, but slower (median 26 min, p90 50, 33 then 18 min by half), and missed D1-04 and D1-12 with D1-18 and D1-19 still waiting. It has no human grade, though its AI-suggested scores were low (D1-07 0/6, D1-08 0/6, D1-09 1/6), and it made no asks. Replies were short (17 words) with clarity 4.2 but completeness 2.9 and actionability 3.0. No sitrep or 3W was produced, it ran no meetings, and no assistant data is given, so no AI comparison is possible.",
+       "summary": "Answered 10 of 14 expected replies, none late, but slower (median 26 minutes, nine in ten within 50, 33 then 18 by half), and missed D1-04 and D1-12 with D1-18 and D1-19 still waiting. It has no human grade, though its AI-suggested scores were low (D1-07 0/6, D1-08 0/6, D1-09 1/6), and it made no asks. Replies were short (17 words) with clarity 4.2 but completeness 2.9 and actionability 3.0. No sitrep or 3W was produced, it ran no meetings, and no assistant data is given, so no AI comparison is possible.",
        "team": "Team B"
       }
      ],
-     "excon_performance": "ExCon sent 18 persona answers with a median of 12 minutes: fastest for Marek Duda (6), Bram Keller (8), Nell Okafor (8) and Team A's team leader (8), slowest for Jonah Brisk (20). No deliveries failed, no emails bounced and no injects were overdue or failed. ai_drafts is empty, so no AI-drafted persona answers are recorded, while AI cost was $0.33, apparently for the suggested scores. The persona replies were realistic and pushed back on thin answers (D1-03 'Tomorrow is late for the Vellmar gym'; D1-11 'Vehicle and phone?'). Grading was uneven: Team A has human grades on D1-01, D1-03, D1-07 and D1-09 only, and Team B has none. The record also lacks opening events and assistant data for Team B, so those comparisons cannot be made.",
-     "headline": "Team A out-performed Team B on every yardstick (16 of 17 replies against 10 of 14, 96% graded against no grade recorded), but neither started a 3W, both left a safety or follow-up message unanswered, and the figures record no mail opened by either team, which limits what we can say about inbox habits.",
+     "excon_performance": "ExCon sent 18 persona answers with a median of 12 minutes: fastest for Marek Duda (6), Bram Keller (8), Nell Okafor (8) and Team A's team leader (8), slowest for Jonah Brisk (20). No deliveries failed, no emails bounced and no injects were overdue or failed. No AI-drafted persona answers are recorded, while AI cost was $0.33, apparently for the suggested scores. The persona replies were realistic and pushed back on thin answers (D1-03 'Tomorrow is late for the Vellmar gym'; D1-11 'Vehicle and phone?'). Grading was uneven: Team A has human grades on D1-01, D1-03, D1-07 and D1-09 only, and Team B has none. There is no assistant data for Team B, so that comparison cannot be made.",
+     "headline": "Team A out-performed Team B on every yardstick (16 of 17 replies against 10 of 14, 96% graded against no grade recorded), and only Team A produced a situation report and a 3W. Both teams left a safety or follow-up message unanswered.",
      "injects_that_worked": [
       "D1-09 (critical, assessment plan): it separated the teams clearly, with Team A's plan scoring 6/6 (places, times, partners) and Team B's deferring everything to the 14:15 meeting.",
       "D1-07 (Coastal Hands complaint): Team A invited Elias to the meeting and asked specific questions (6/6), while Team B only acknowledged, so the inject tested O2 well.",
@@ -6960,19 +6859,19 @@
       "D1-04 and D1-12 (press): Team A replied to both, but Team B missed both, so the inject reliably detects teams that leave the press without a holding line."
      ],
      "injects_to_revise": [
-      "D1-02 (security rules): it can be answered with a bare 'received', which Team B did, flagged no_action. Add an explicit ask, such as a movement plan with vehicle and phone by a set time, so it separates teams.",
+      "D1-02 (security rules): it can be answered with a bare 'received', which Team B did. Add an explicit ask, such as a movement plan with vehicle and phone by a set time, so it separates teams.",
       "D1-08 (funds): replies came slowly (median 47 min) and were thin (Team A promised a page by tomorrow noon with no figure, Team B asked for 250,000 with no breakdown). State a deadline for today and name the fields required, so the scoring can distinguish a costed first answer.",
       "D1-04, D1-12 and D1-16 (press and Governor): there is no human grade on the press or Governor injects for either team. Add rubric points for a holding line and referral, and grade both teams.",
       "D1-10, D1-14, D1-16 and D1-20 (sent to one team only): these branch on what the team did earlier, so Team A saw 19 injects and Team B 16. The teams are not tested on the same material, so add a comparable late-day inject for both, or log the branching rule in the debrief.",
       "D1-18 and D1-20: both were still unanswered at the end. Check how long the teams had between delivery and end of play, and send them earlier or extend the window, so a miss reflects behaviour and not timing.",
-      "D1-15 (situation note 2) and D1-06 expect no reply and drew no visible reaction, and Team A's report says D1-15 was not opened. Add a small hook, such as asking teams to confirm their figures against MECA's, if you want to test whether they use incoming information."
+      "D1-15 (situation note 2) and D1-06 expect no reply and drew no visible reaction. Add a small hook, such as asking teams to confirm their figures against MECA's, if you want to test whether they use incoming information."
      ],
      "recommendations": [
       "Grade Team B on the same injects as Team A (D1-01, D1-03, D1-07, D1-09) before the hotwash, so the comparison does not rest on AI-suggested scores alone.",
-      "Check why FIGURES records no opened mail for either team, and fix the logging before the next SIMEX, since inbox habits cannot be judged without it.",
+      "Ask both teams at the hotwash how they read the attached documents: the record shows answers, not how closely the attachments were read.",
       "Add explicit asks and deadlines to D1-02 and D1-08, and a rubric line for holding lines on D1-04 and D1-12.",
       "Add one late injected message that goes to both teams, covering a safety or follow-up item, and allow enough time between delivery and end of play for D1-18 and D1-20 to be answerable.",
-      "Raise at the hotwash the Dunmore Bay overlap (D1-05, D1-09) and the empty 3W and ask both teams who owns shared products.",
+      "Raise at the hotwash the Dunmore Bay overlap (D1-05, D1-09) and Team B's missing 3W, and ask both teams who owns shared products.",
       "Record which ExCon persona answers were AI-drafted, and log whether the teams' assistant use changed their replies, with Team B's assistant data included."
      ],
      "themes": [
@@ -6989,12 +6888,12 @@
        "title": "No cross-team or internal deconfliction"
       },
       {
-       "detail": "The 3W was not started by either team (O4). Team A delivered a Day 1 situation report, and Team B's is only 'Prompted' with no product (O3). MECA's situation note 2 (D1-15) drew no acknowledgement from either team, even though it carried the new figures.",
-       "title": "Information products stalled"
+       "detail": "Team A delivered a Day 1 situation report and started a 3W; Team B produced neither. MECA's situation note 2 (D1-15) drew no acknowledgement from either team, even though it carried the new figures.",
+       "title": "Information products: one team only"
       },
       {
-       "detail": "FIGURES shows 0 injects opened and 0 reads or downloads for both teams, yet Team B's own report says one reply came 15 minutes after a message was opened (D1-17). This looks like missing opening events, not behaviour. The 'replied before opening documents' flag for D1-01 and D1-03 is identical for both teams and should not be read as evidence.",
-       "title": "Inbox telemetry is not usable"
+       "detail": "The record shows what each team answered and when, but not how closely they read the attached documents. Treat any 'replied before opening the documents' flag for D1-01 and D1-03 as a prompt for the hotwash, not as evidence.",
+       "title": "How closely documents were read is not known"
       }
      ]
     },
@@ -7505,14 +7404,14 @@
     },
     "model": "claude-sonnet-5-5",
     "sections": {
-     "ai_vs_graders": "There is too little to judge firmly: the only paired grade in FIGURES is Team A's D1-09, where the human gave 6/6 and the AI suggested 4/6, and the notes add D1-03 (human 5/6, AI 4/6) with agreement on D1-01 (6/6) and D1-07 (6/6) for Team A. Team B has no human grades, so no comparison exists there. Where they differ, the AI penalised items the human treated as covered (the curfew and Orrin rule not named explicitly, and the Vellmar split with Team B not confirmed in D1-09). That suggests the rubric should say whether implied coverage counts, and whether coordination with the other team is a scored point on D1-03 and D1-09.",
-     "comparison": "- **Team A**: Answered 16 of 17 expected replies with none late (median 14 min, p90 34, improving from 25 to 11 min between halves), graded 96% with both critical injects at 6/6 (D1-01, D1-09), and made 7 asks (1 unanswered). Its one miss was D1-20 (Coastal Hands, rising water), and the 3W was not started. Writing averaged 40 words with clarity 4.3, completeness 3.5 and actionability 3.6. It organised 2 meetings but left 1 invitation unanswered, made no forwards or cc's, and 1 of 4 members used the AI assistant once (1 document drafted, no messages sent within 2h of asking), so the assistant had little visible effect.\n- **Team B**: Answered 10 of 14 expected replies, none late, but slower (median 26 min, p90 50, 33 then 18 min by half), and missed D1-04 and D1-12 with D1-18 and D1-19 still waiting. It has no human grade, though its AI-suggested scores were low (D1-07 0/6, D1-08 0/6, D1-09 1/6), and it made no asks. Replies were short (17 words) with clarity 4.2 but completeness 2.9 and actionability 3.0. No sitrep or 3W was produced, it ran no meetings, and no assistant data is given, so no AI comparison is possible.",
-     "excon_performance": "ExCon sent 18 persona answers with a median of 12 minutes: fastest for Marek Duda (6), Bram Keller (8), Nell Okafor (8) and Team A's team leader (8), slowest for Jonah Brisk (20). No deliveries failed, no emails bounced and no injects were overdue or failed. ai_drafts is empty, so no AI-drafted persona answers are recorded, while AI cost was $0.33, apparently for the suggested scores. The persona replies were realistic and pushed back on thin answers (D1-03 'Tomorrow is late for the Vellmar gym'; D1-11 'Vehicle and phone?'). Grading was uneven: Team A has human grades on D1-01, D1-03, D1-07 and D1-09 only, and Team B has none. The record also lacks opening events and assistant data for Team B, so those comparisons cannot be made.",
+     "ai_vs_graders": "There is too little to judge firmly: the only paired grade is Team A's D1-09, where the human gave 6/6 and the AI suggested 4/6, and the notes add D1-03 (human 5/6, AI 4/6) with agreement on D1-01 (6/6) and D1-07 (6/6) for Team A. Team B has no human grades, so no comparison exists there. Where they differ, the AI penalised items the human treated as covered (the curfew and Orrin rule not named explicitly, and the Vellmar split with Team B not confirmed in D1-09). That suggests the rubric should say whether implied coverage counts, and whether coordination with the other team is a scored point on D1-03 and D1-09.",
+     "comparison": "- **Team A**: Answered 16 of 17 expected replies with none late (median 14 minutes, nine in ten within 34, improving from 25 to 11 min between halves), graded 96% with both critical injects at 6/6 (D1-01, D1-09), and made 7 asks (1 unanswered). Its one miss was D1-20 (Coastal Hands, rising water). It has a Day 1 situation report and a first 3W in its Drive. Writing averaged 40 words with clarity 4.3, completeness 3.5 and actionability 3.6. It organised 2 meetings but left 1 invitation unanswered, made no forwards or cc's, and 1 of 4 members used the AI assistant once (1 document drafted, no messages sent within 2h of asking), so the assistant had little visible effect.\n- **Team B**: Answered 10 of 14 expected replies, none late, but slower (median 26 minutes, nine in ten within 50, 33 then 18 by half), and missed D1-04 and D1-12 with D1-18 and D1-19 still waiting. It has no human grade, though its AI-suggested scores were low (D1-07 0/6, D1-08 0/6, D1-09 1/6), and it made no asks. Replies were short (17 words) with clarity 4.2 but completeness 2.9 and actionability 3.0. No sitrep or 3W was produced, it ran no meetings, and no assistant data is given, so no AI comparison is possible.",
+     "excon_performance": "ExCon sent 18 persona answers with a median of 12 minutes: fastest for Marek Duda (6), Bram Keller (8), Nell Okafor (8) and Team A's team leader (8), slowest for Jonah Brisk (20). No deliveries failed, no emails bounced and no injects were overdue or failed. No AI-drafted persona answers are recorded, while AI cost was $0.33, apparently for the suggested scores. The persona replies were realistic and pushed back on thin answers (D1-03 'Tomorrow is late for the Vellmar gym'; D1-11 'Vehicle and phone?'). Grading was uneven: Team A has human grades on D1-01, D1-03, D1-07 and D1-09 only, and Team B has none. There is no assistant data for Team B, so that comparison cannot be made.",
      "injects_that_worked": "- D1-09 (critical, assessment plan): it separated the teams clearly, with Team A's plan scoring 6/6 (places, times, partners) and Team B's deferring everything to the 14:15 meeting.\n- D1-07 (Coastal Hands complaint): Team A invited Elias to the meeting and asked specific questions (6/6), while Team B only acknowledged, so the inject tested O2 well.\n- D1-03 (WASH request): it showed how each team handled the Dunmore Bay request. Team A took Harbour primary and Dunmore Bay, while Team B offered only Vellmar and the Orrin chapel, and Priya's reply pushed back.\n- D1-13 (slot request not owned by Team A): it tested ownership. Team A declined as 'not ours' and Team B confirmed with aircraft type and weight.\n- D1-20, D1-18 and D1-19 (late follow-ups): they exposed dropped loops. They caught Team A on the Coastal Hands tide warning and Team B on the donor and curfew confirmation.\n- D1-04 and D1-12 (press): Team A replied to both, but Team B missed both, so the inject reliably detects teams that leave the press without a holding line.",
-     "injects_to_revise": "- D1-02 (security rules): it can be answered with a bare 'received', which Team B did, flagged no_action. Add an explicit ask, such as a movement plan with vehicle and phone by a set time, so it separates teams.\n- D1-08 (funds): replies came slowly (median 47 min) and were thin (Team A promised a page by tomorrow noon with no figure, Team B asked for 250,000 with no breakdown). State a deadline for today and name the fields required, so the scoring can distinguish a costed first answer.\n- D1-04, D1-12 and D1-16 (press and Governor): there is no human grade on the press or Governor injects for either team. Add rubric points for a holding line and referral, and grade both teams.\n- D1-10, D1-14, D1-16 and D1-20 (sent to one team only): these branch on what the team did earlier, so Team A saw 19 injects and Team B 16. The teams are not tested on the same material, so add a comparable late-day inject for both, or log the branching rule in the debrief.\n- D1-18 and D1-20: both were still unanswered at the end. Check how long the teams had between delivery and end of play, and send them earlier or extend the window, so a miss reflects behaviour and not timing.\n- D1-15 (situation note 2) and D1-06 expect no reply and drew no visible reaction, and Team A's report says D1-15 was not opened. Add a small hook, such as asking teams to confirm their figures against MECA's, if you want to test whether they use incoming information.",
-     "overview": "Team A out-performed Team B on every yardstick (16 of 17 replies against 10 of 14, 96% graded against no grade recorded), but neither started a 3W, both left a safety or follow-up message unanswered, and the figures record no mail opened by either team, which limits what we can say about inbox habits.",
-     "recommendations": "- Grade Team B on the same injects as Team A (D1-01, D1-03, D1-07, D1-09) before the hotwash, so the comparison does not rest on AI-suggested scores alone.\n- Check why FIGURES records no opened mail for either team, and fix the logging before the next SIMEX, since inbox habits cannot be judged without it.\n- Add explicit asks and deadlines to D1-02 and D1-08, and a rubric line for holding lines on D1-04 and D1-12.\n- Add one late injected message that goes to both teams, covering a safety or follow-up item, and allow enough time between delivery and end of play for D1-18 and D1-20 to be answerable.\n- Raise at the hotwash the Dunmore Bay overlap (D1-05, D1-09) and the empty 3W and ask both teams who owns shared products.\n- Record which ExCon persona answers were AI-drafted, and log whether the teams' assistant use changed their replies, with Team B's assistant data included.",
-     "themes": "- **Speed was not the differentiator, content was**: Both teams stayed inside the 60-minute window. Team B's quick replies were acknowledgements or promises: 'we'll be in touch' (D1-07), 'Request attached soon' (D1-08), 'Details at the meeting' (D1-09). Team A gave content in the same time: invitation plus questions (D1-07), full plan (D1-09).\n- **Follow-up and safety messages were dropped by both teams**: Team A never answered Coastal Hands' tide warning (D1-20). Team B left the donor follow-up (D1-18) and the 19:45 curfew confirmation (D1-19) unanswered, and missed both press mails (D1-04, D1-12). Late-day injects found the weakest point: tracking open items once the early rush ended.\n- **No cross-team or internal deconfliction**: Neither team forwarded, cc'd or starred anything. Team A's plan said Team B covers Vellmar (D1-09), yet Team B also announced Dunmore Bay tomorrow (D1-09), and both teams offered people for the Governor's Dunmore Bay visit (D1-05). Team A also placed Amina and Rafael on the 08:00 boats (D1-14) and at the stadium at 09:00 (D1-05, D1-09).\n- **Information products stalled**: The 3W was not started by either team (O4). Team A delivered a Day 1 situation report, and Team B's is only 'Prompted' with no product (O3). MECA's situation note 2 (D1-15) drew no acknowledgement from either team, even though it carried the new figures.\n- **Inbox telemetry is not usable**: FIGURES shows 0 injects opened and 0 reads or downloads for both teams, yet Team B's own report says one reply came 15 minutes after a message was opened (D1-17). This looks like missing opening events, not behaviour. The 'replied before opening documents' flag for D1-01 and D1-03 is identical for both teams and should not be read as evidence."
+     "injects_to_revise": "- D1-02 (security rules): it can be answered with a bare 'received', which Team B did. Add an explicit ask, such as a movement plan with vehicle and phone by a set time, so it separates teams.\n- D1-08 (funds): replies came slowly (median 47 min) and were thin (Team A promised a page by tomorrow noon with no figure, Team B asked for 250,000 with no breakdown). State a deadline for today and name the fields required, so the scoring can distinguish a costed first answer.\n- D1-04, D1-12 and D1-16 (press and Governor): there is no human grade on the press or Governor injects for either team. Add rubric points for a holding line and referral, and grade both teams.\n- D1-10, D1-14, D1-16 and D1-20 (sent to one team only): these branch on what the team did earlier, so Team A saw 19 injects and Team B 16. The teams are not tested on the same material, so add a comparable late-day inject for both, or log the branching rule in the debrief.\n- D1-18 and D1-20: both were still unanswered at the end. Check how long the teams had between delivery and end of play, and send them earlier or extend the window, so a miss reflects behaviour and not timing.\n- D1-15 (situation note 2) and D1-06 expect no reply and drew no visible reaction. Add a small hook, such as asking teams to confirm their figures against MECA's, if you want to test whether they use incoming information.",
+     "overview": "Team A out-performed Team B on every yardstick (16 of 17 replies against 10 of 14, 96% graded against no grade recorded), and only Team A produced a situation report and a 3W. Both teams left a safety or follow-up message unanswered.",
+     "recommendations": "- Grade Team B on the same injects as Team A (D1-01, D1-03, D1-07, D1-09) before the hotwash, so the comparison does not rest on AI-suggested scores alone.\n- Ask both teams at the hotwash how they read the attached documents: the record shows answers, not how closely the attachments were read.\n- Add explicit asks and deadlines to D1-02 and D1-08, and a rubric line for holding lines on D1-04 and D1-12.\n- Add one late injected message that goes to both teams, covering a safety or follow-up item, and allow enough time between delivery and end of play for D1-18 and D1-20 to be answerable.\n- Raise at the hotwash the Dunmore Bay overlap (D1-05, D1-09) and Team B's missing 3W, and ask both teams who owns shared products.\n- Record which ExCon persona answers were AI-drafted, and log whether the teams' assistant use changed their replies, with Team B's assistant data included.",
+     "themes": "- **Speed was not the differentiator, content was**: Both teams stayed inside the 60-minute window. Team B's quick replies were acknowledgements or promises: 'we'll be in touch' (D1-07), 'Request attached soon' (D1-08), 'Details at the meeting' (D1-09). Team A gave content in the same time: invitation plus questions (D1-07), full plan (D1-09).\n- **Follow-up and safety messages were dropped by both teams**: Team A never answered Coastal Hands' tide warning (D1-20). Team B left the donor follow-up (D1-18) and the 19:45 curfew confirmation (D1-19) unanswered, and missed both press mails (D1-04, D1-12). Late-day injects found the weakest point: tracking open items once the early rush ended.\n- **No cross-team or internal deconfliction**: Neither team forwarded, cc'd or starred anything. Team A's plan said Team B covers Vellmar (D1-09), yet Team B also announced Dunmore Bay tomorrow (D1-09), and both teams offered people for the Governor's Dunmore Bay visit (D1-05). Team A also placed Amina and Rafael on the 08:00 boats (D1-14) and at the stadium at 09:00 (D1-05, D1-09).\n- **Information products: one team only**: Team A delivered a Day 1 situation report and started a 3W; Team B produced neither. MECA's situation note 2 (D1-15) drew no acknowledgement from either team, even though it carried the new figures.\n- **How closely documents were read is not known**: The record shows what each team answered and when, but not how closely they read the attached documents. Treat any 'replied before opening the documents' flag for D1-01 and D1-03 as a prompt for the hotwash, not as evidence."
     },
     "status": "done",
     "team": null,

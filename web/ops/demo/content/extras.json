@@ -163,6 +163,8 @@
         "by": "demo-a-mei",
         "at": -185,
         "name": "3W Kestrel Province.xlsx",
+        "product": true,
+        "activity": "3w",
         "sheets": {
           "3W": [
             [
@@ -255,6 +257,7 @@
         "by": "demo-a-lukas",
         "at": -30,
         "name": "MECA meeting day 1.docx",
+        "author": "Lukas Berg",
         "title": "MECA coordination meeting, day 1",
         "text": "# MECA coordination meeting, day 1, 14:15\n\nPresent: MECA (Dr Wren), WASH cluster, Coastal Hands, Team A (Samuel, Lukas), Team B (Hannah, Ana).\n\n## Points\n\n- 152,000 people affected; 21 dead; 40 centres.\n- Water is the first priority: the treatment plant is offline.\n- Team A covers Port Saline centres and Dunmore Bay; Team B Vellmar.\n- Coastal Hands joins the meeting from now on.\n\n## Actions\n\n- Team A: water figures for Dunmore Bay by tomorrow 09:00.\n- Team B: shelter needs in Vellmar.\n- All: one page each for tomorrow's meeting."
       },

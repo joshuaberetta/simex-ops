@@ -14,7 +14,7 @@
   <div class="replyblock">
     <div class="small"><a href="/replies/{{ r.id }}/">{{ r.received_at|date:"D H:i" }}</a> · {% if r.person %}{{ r.person.name }}{% else %}{{ r.from_addr }}{% endif %}
       {% if r.after is not None %} · {{ r.after }} min after delivery{% endif %} · {{ r.channel }}
-      {% if r.files %} · 📎 {% for a in r.files %}{% if r.channel == 'email' %}<a href="/response-files/{{ a.id }}/">{{ a.filename }}</a>{% else %}<a href="/inbox/file/{{ a.id }}/">{{ a.filename }}</a>{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</div>
+      {% if r.files %} · {% icon "attach" 14 %} {% for a in r.files %}{% if r.channel == 'email' %}<a href="/response-files/{{ a.id }}/">{{ a.filename }}</a>{% else %}<a href="/inbox/file/{{ a.id }}/">{{ a.filename }}</a>{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</div>
     <pre class="mailtext">{{ r.new_part }}</pre>
     {% if r.ai %}<p class="small ai-line"><span class="ai-tag">AI</span> {{ r.ai.summary }} · <i>{{ r.ai.tone }}</i>{% if r.ai.ai_written is not None and r.ai.ai_written >= 60 %} · <span class="warn">AI-written {{ r.ai.ai_written }}%</span>{% endif %}</p>{% endif %}
   </div>

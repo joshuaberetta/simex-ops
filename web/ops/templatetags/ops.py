@@ -33,6 +33,64 @@ def waited(dt):
 
 
 @register.filter
+def persona(local):
+    """A persona's name for its username ("courier-press" -> "Nell Okafor"), for ExCon's pages."""
+    if not local:
+        return ""
+    from .. import render
+    from ..models import Team
+    s, ctx = render.sender_by_local(local)
+    if not s or not s.display_name:
+        return local
+    team = Team.objects.filter(code=ctx["team"]).first() if ctx.get("team") else None
+    return render.fill(s.display_name, {**ctx, "team_name": team.name} if team else ctx)
+
+
+@register.filter
+def scenario(text):
+    """An inject's scenario time as stored ("2031-10-14T16:20") in words: "14 Oct 2031, 16:20"."""
+    from datetime import datetime
+    try:
+        d = datetime.fromisoformat(str(text).strip())
+    except (TypeError, ValueError):
+        return text or ""
+    return f"{d.day} {d.strftime('%b %Y')}, {d:%H:%M}" if "T" in str(text) or ":" in str(text) else f"{d.day} {d.strftime('%b %Y')}"
+
+
+@register.filter
+def ago(seconds):
+    """A number of seconds as a rough age: "40 seconds", "12 minutes", "3 hours", "5 days"."""
+    try:
+        n = int(seconds)
+    except (TypeError, ValueError):
+        return ""
+    for size, word in ((86400, "day"), (3600, "hour"), (60, "minute")):
+        if n >= size:
+            k = n // size
+            return f"{k} {word}{'' if k == 1 else 's'}"
+    return f"{n} second{'' if n == 1 else 's'}"
+
+
+@register.filter
+def nodot(text):
+    """A sentence without its last full stop, for a template that adds its own."""
+    return (text or "").rstrip().rstrip(".")
+
+
+@register.filter
+def mins(n):
+    """A number of minutes, short, as `waited` writes them: 45 -> "45 min", 172 -> "2 h 52"."""
+    if n in (None, ""):
+        return ""
+    n = max(0, int(n))
+    if n < 60:
+        return f"{n} min"
+    if n < 24 * 60:
+        return f"{n // 60} h {n % 60:02d}"
+    return f"{n // (24 * 60)} d"
+
+
+@register.filter
 def kb(n):
     n = n or 0
     return f"{n / 1024 / 1024:.1f} MB" if n > 1024 * 1024 else f"{max(1, round(n / 1024))} KB"
