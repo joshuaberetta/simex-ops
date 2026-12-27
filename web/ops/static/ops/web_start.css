@@ -101,3 +101,20 @@ button.ws-avatar:hover, button.ws-avatar[aria-expanded="true"] { box-shadow: 0 0
   .ws-me-panel { position: fixed; top: 64px; left: 8px; right: 8px; width: auto; }
   .ws-top-link { padding: 6px; }
 }
+
+/* A look of its own (not another search engine's): the name in one dark ink in a serif, a small
+   rule under it, a square box with its own Search button, the second action as a plain link. */
+:root { --ws-brand: #17384d; --ws-accent: #c8552b; --ws-link: #14506b; --ws-blue: #17384d; }
+.ws-c0, .ws-c1, .ws-c2, .ws-c3 { color: var(--ws-brand); }
+.ws-logo { font: 700 64px/1.05 Georgia, "Iowan Old Style", "Times New Roman", serif; letter-spacing: -1px; margin-bottom: 30px; }
+.ws-logo::after { content: ""; display: block; width: 56px; height: 4px; margin: 14px auto 0; background: var(--ws-accent); }
+.ws-logo.small { font-size: 26px; letter-spacing: -.5px; }
+.ws-logo.small::after { display: none; }
+.ws-box { border: 2px solid var(--ws-brand); border-radius: 8px; height: 48px; color: var(--ws-brand); }
+.ws-box:hover, .ws-box:focus-within { box-shadow: none; border-color: var(--ws-accent); }
+.ws-buttons { margin-top: 18px; gap: 18px; align-items: center; }
+.ws-buttons button { background: var(--ws-brand); border-color: var(--ws-brand); color: #fff; border-radius: 6px; font-weight: 600; padding: 0 22px; }
+.ws-buttons button:hover { background: #0f2a3b; border-color: #0f2a3b; box-shadow: none; }
+.ws-buttons button[name=lucky] { background: none; border: 0; color: var(--ws-link); font-weight: 400; padding: 0; height: auto; text-decoration: underline; }
+.ws-buttons button[name=lucky]:hover { background: none; color: var(--ws-accent); }
+@media (max-width: 600px) { .ws-logo { font-size: 44px; } }

@@ -267,8 +267,8 @@ def _general(key, r):
         return r["starred"]
     if key == "files":
         return r["has_files"]
-    if key == "unanswered":
-        return bool(r.get("awaiting"))
+    if key == "unanswered":  # nothing sent since the latest received, by the viewer or by a teammate
+        return bool(r.get("awaiting")) and (r.get("team_answer") or {}).get("state") != "answered"
     if key == "answered":
         return (r.get("team_answer") or {}).get("state") == "answered"
     if key == "nobody":

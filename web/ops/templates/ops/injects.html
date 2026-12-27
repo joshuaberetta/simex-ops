@@ -66,7 +66,7 @@
       {% for st, n in g.statuses %}<span class="status {{ st }}">{{ n }} {{ st }}</span>{% endfor %}
       {% if g.files %}<span class="muted">· {{ g.files }} file{{ g.files|pluralize }}</span>{% endif %}
       {% if g.replies %}<span class="muted">· {{ g.replies }} expect{{ g.replies|pluralize:"s," }} a reply</span>{% endif %}
-      {% if g.flagged %}<span class="pill failed" title="Injects with something to fix before they go out">⚠ {{ g.flagged }} need{{ g.flagged|pluralize:"s," }} attention</span>{% endif %}
+      {% if g.flagged %}<span class="pill failed" title="Injects with something to fix before they go out">{{ g.flagged }} need{{ g.flagged|pluralize:"s," }} attention</span>{% endif %}
     </span>
   </summary>
   <table class="list fixed">
@@ -74,7 +74,7 @@
     <thead><tr><th></th><th>Send</th><th>Id</th><th>Subject</th><th>From</th><th>To</th><th>Via</th><th>Att.</th><th>Status</th></tr></thead>
     <tbody>
     {% for i in g.items %}
-      <tr class="st-{{ i.status }}{% if i.flags %} flagged{% endif %}">
+      <tr class="st-{{ i.status }}{% if i.flags %} flagged{% endif %}"{% if i.id == next_id %} id="next"{% endif %}>
         <td><input type="checkbox" name="ids" value="{{ i.id }}"></td>
         <td class="nowrap">{% if i.send_at %}{{ i.send_at|date:"H:i" }}{% else %}—{% endif %}{% if i.sent_at and i.sent_at|date:"YmdHi" != i.send_at|date:"YmdHi" %}<div class="muted small">sent {{ i.sent_at|date:"H:i" }}</div>{% endif %}</td>
         <td class="nowrap"><a href="/injects/{{ i.id }}/">{{ i.mel_id }}</a></td>
@@ -85,7 +85,7 @@
         <td class="small">{% if i.delivery == 'custom' %}{{ i.delivery_label }}{% else %}{% if i.team_names %}<b>{{ i.team_names|join:", " }}</b>{% elif i.team_ids %}<b class="err">deleted teams</b>{% else %}All teams{% endif %}<div class="muted">{{ i.delivery_label }}</div>{% endif %}{% if i.to_leaders %} <span class="muted">+ team leaders</span>{% endif %}{% if i.also_email and i.effective_channel == 'inapp' %} <span class="pill" title="Also emailed to personal addresses">+ email</span>{% endif %}</td>
         <td class="small">{% if i.effective_channel == 'email' %}<span class="pill warn">email</span>{% else %}in-app{% endif %}</td>
         <td class="small">{{ i.att_count }}</td>
-        <td><span class="status {{ i.status }}">{{ i.status }}</span></td>
+        <td><span class="status {{ i.status }}">{{ i.status }}</span>{% if i.id == next_id %}<div class="small"><b>next to send</b></div>{% endif %}</td>
       </tr>
     {% endfor %}
     </tbody>

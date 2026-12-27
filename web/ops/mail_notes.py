@@ -433,8 +433,15 @@ def entries(who, team=None, scopes=None, what="all", verdict="", q="", mine=None
                         "scope": SCOPES.get(n.scope, n.scope), "edited": n.edited_at, "verdict": "", "issues": [],
                         **_mail_cols(m, who, n.about_team)})
     if what in ("all", "ai"):
-        for r in revs.order_by("-created_at")[:limit]:
+        # One message is a Mail in several mailboxes (the team inbox, members' own, the leader's),
+        # each with its reading: list it once, the team inbox's or the desk's copy first.
+        seen = set()
+        for r in sorted(revs.order_by("-created_at")[:limit], key=lambda r: r.mail.owner_id is not None):
             m = r.mail
+            copy = (m.thread, m.from_addr, m.subject, m.folder == "sent", hash(m.body))
+            if copy in seen:
+                continue
+            seen.add(copy)
             out.append({"kind": "ai", "at": r.created_at, "text": r.assessment, "by": "SimexOS AI", "scope": "",
                         "edited": None, "verdict": r.verdict, "verdict_name": VERDICTS.get(r.verdict, r.verdict),
                         "issues": r.issues, **_mail_cols(m, who, m.desk_team if m.team_id is None else m.team)})

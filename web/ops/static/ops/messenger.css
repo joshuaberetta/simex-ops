@@ -295,3 +295,4 @@ body.mx-offline .mx-room-net { display: inline; }
 /* ExCon's read-only view of a chat (templates/ops/chat_room.html) */
 .mx-excon .mx-meta { float: none; margin: 2px 0 0; }
 .mx-excon .mx-tools { display: none; }
+.mx-word { font-size: 11px; color: #5f6368; }

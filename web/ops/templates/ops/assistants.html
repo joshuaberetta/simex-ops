@@ -23,7 +23,7 @@ table.list td.n, table.list th.n { text-align: right; font-variant-numeric: tabu
   </form>
   <a href="/assistants/chats/{% if team %}?team={{ team.id }}{% endif %}" class="btn">Read the chats</a>
   <span class="small muted">{% if cfg.assistant_enabled == '1' %}<span class="pill safe">On</span>{% else %}<span class="pill warn">Off</span>{% endif %}
-    about ${{ spent|floatformat:2 }} of ${{ cfg.assistant_daily_usd }} today</span>
+    {% if not demo_mode %}about ${{ spent|floatformat:2 }} of ${{ cfg.assistant_daily_usd }} today{% endif %}</span>
 </div>
 <p class="small muted">The Assistant is the participants' own ChatGPT-style app (a tile in their app drawer): they ask SimexOS AI questions, attach files, have it search the exercise's websites and draft documents. These figures come from their chats. Team members are named here, for ExCon only.</p>
 
@@ -36,7 +36,7 @@ table.list td.n, table.list th.n { text-align: right; font-variant-numeric: tabu
   <div class="as-kpi"><b>{{ u.total.files_read }}</b><span>files and documents read</span></div>
   <div class="as-kpi"><b>{{ u.total.documents }}</b><span>documents drafted</span></div>
   <div class="as-kpi"><b>{{ u.total.saved }}</b><span>saved to a Drive</span></div>
-  <div class="as-kpi"><b>${{ u.total.cost|floatformat:2 }}</b><span>cost since the start (estimated)</span></div>
+  {% if not demo_mode %}<div class="as-kpi"><b>${{ u.total.cost|floatformat:2 }}</b><span>cost since the start (estimated)</span></div>{% endif %}
 </div>
 
 {% if not team %}

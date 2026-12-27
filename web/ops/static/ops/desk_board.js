@@ -31,11 +31,15 @@
     excon.addEventListener("change", () => { localStorage.setItem("simex-board-excon", excon.checked ? "1" : "0"); render(); });
     $$("select", $("[data-board-filters]", root)).forEach(s => s.addEventListener("change", () => s.form.submit()));
 
-    const mins = ms => Math.max(0, Math.round((Date.now() + skew - ms) / 60000));
+    // As the inbox writes it (the "waited" filter): "4 min", "1 h 05", "2 d".
+    const mins = ms => {
+      const m = Math.max(0, Math.floor((Date.now() + skew - ms) / 60000));
+      return m < 60 ? `${m} min` : m < 1440 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}` : `${Math.floor(m / 1440)} d`;
+    };
     const showErr = msg => { err.textContent = msg || ""; err.hidden = !msg; };
 
     function state(c) {
-      if (c.section === "attention") return c.waiting ? `<b class="w">waiting ${mins(c.since)} min</b>` : `<b class="w">follow-up due</b>`;
+      if (c.section === "attention") return c.waiting ? `<b class="w">waiting ${mins(c.since)}</b>` : `<b class="w">follow-up due</b>`;
       if (c.section === "quiet") return "probably no reply needed";
       if (c.section === "later") return c.follow ? `follow up at ${esc(c.follow.at)}` : "AI persona answering";
       return c.done_by ? `no reply needed (${esc(c.done_by)})` : "answered";
@@ -75,7 +79,7 @@
           `<span class="gm-label gm-persona" style="background:${esc(d.colour)};color:${esc(d.fg)}" title="${esc(d.name)}: ${esc(d.teams)}">${esc(d.name)}</span>`).join("")}</div>` : "";
         return `<section class="gm-ab-col${col.uid === 0 ? " nobody" : ""}${col.gone ? " gone" : ""}" data-uid="${col.uid}" aria-label="${col.uid ? esc(col.name) : "Not assigned"}">
           <header><div class="gm-ab-name">${col.uid && col.online ? "<i class=\"gm-ab-on\" title=\"Online\"></i>" : ""}${head}</div>
-            <div class="gm-ab-n"><b>${col.n}</b> · ${col.attention ? `<b class="w">${col.attention} need attention</b>` : "none need attention"}${col.oldest ? ` · longest ${mins(col.oldest)} min` : ""}</div>${dfl}</header>
+            <div class="gm-ab-n"><b>${col.n}</b> · ${col.attention ? `<b class="w">${col.attention} need attention</b>` : "none need attention"}${col.oldest ? ` · longest ${mins(col.oldest)}` : ""}</div>${dfl}</header>
           <div class="gm-ab-list" role="list">${col.cards.map(card).join("") || "<div class=\"gm-ab-empty\">Nothing here</div>"}</div></section>`;
       }).join("");
       selInfo.hidden = !selected.size;

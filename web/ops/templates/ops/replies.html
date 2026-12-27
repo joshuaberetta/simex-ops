@@ -65,8 +65,8 @@
   <tr><td><a href="/injects/{{ inj.id }}/">{{ inj.mel_id }}</a> <span class="small">{{ inj.subject|default:''|truncatechars:40 }}</span></td>
     {% for e in cells %}
     <td class="cell {% if e and e.bounced %}missing{% elif e and e.read %}replied{% elif e %}waiting{% endif %}">
-      {% if e %}{% if e.read %}{% if e.channel == 'inapp' %}read{% else %}opened{% endif %}{% if e.n > 1 %} {{ e.read }}/{{ e.n }}{% endif %}{% if e.minutes is not None %} · {{ e.minutes }} min{% endif %}
-        <div class="muted">{{ e.opens }}×{% if e.clicks %} · {{ e.clicks }} {% if e.channel == 'inapp' %}download{{ e.clicks|pluralize }}{% else %}click{{ e.clicks|pluralize }}{% endif %}{% endif %}</div>
+      {% if e %}{% if e.answered %}answered{% elif e.read %}{% if e.channel == 'inapp' %}read{% else %}opened{% endif %}{% if e.n > 1 %} {{ e.read }}/{{ e.n }}{% endif %}{% if e.minutes is not None %} · {{ e.minutes }} min{% endif %}
+        <div class="muted">{% if e.opens %}{{ e.opens }}×{% else %}no read recorded{% endif %}{% if e.clicks %} · {{ e.clicks }} {% if e.channel == 'inapp' %}download{{ e.clicks|pluralize }}{% else %}click{{ e.clicks|pluralize }}{% endif %}{% endif %}</div>
       {% elif e.bounced %}bounced{% else %}unread{% endif %}{% else %}<span class="muted">—</span>{% endif %}
     </td>
     {% endfor %}

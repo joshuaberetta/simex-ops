@@ -25,7 +25,7 @@ One message per team or member ticked, in SimexOS Mail or by email as the delive
     {% for e in copy_personas %}<label class="chk"><input type="checkbox" name="cc" value="{{ e.key }}" {% if e.key in form.cc %}checked{% endif %}> {{ e.name }} <span class="muted small">{{ e.addr }}</span></label>{% endfor %}
     <p class="hint">Shown on each team's message (by email, in its Cc), so a team's reply all reaches them too, and on the persona desk's copy for them (an AI persona in Cc doesn't answer).</p>
   </fieldset>{% endif %}
-  <label>Subject <input name="subject" value="{{ form.subject }}"></label>
+  <label>Subject <input name="subject" value="{{ form.subject }}" data-ask-empty="Send without a subject?"></label>
   <label>Message <textarea name="body" rows="8">{{ form.body }}</textarea></label>
   <label>Files <span class="hint">max {{ max_mb }} MB in all</span> <input type="file" name="files" multiple></label>
   {% if cfg.paused == '1' %}<p class="muted small">Sending is paused (Settings).</p>

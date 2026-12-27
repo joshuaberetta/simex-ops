@@ -26,6 +26,7 @@
       {% if cur %}{% with pk=f.name|preview_kind %}{% if pk %}<a class="gm-pill-btn" href="{{ drive_base }}/v/{{ cur.id }}/?preview=1" target="_blank" rel="noopener" data-preview="{{ drive_base }}/v/{{ cur.id }}/" data-preview-kind="{{ pk }}" data-preview-name="{{ f.name }}" data-preview-dl="{{ drive_base }}/v/{{ cur.id }}/">{% icon "eye" 18 %} Preview</a>{% endif %}{% endwith %}
       <a class="gm-pill-btn primary" href="{{ drive_base }}/v/{{ cur.id }}/">{% icon "download" 18 %} Download</a>{% endif %}
       {% if drive_write %}
+      {% if cur and not f.deleted_at %}<button type="button" class="gm-pill-btn" data-dr-mail="{{ cur.id }}" data-name="{{ f.name }}">{% icon "mail" 18 %} Send by mail</button>{% endif %}
       <form method="post" action="{{ drive_base }}/act/">{% csrf_token %}<input type="hidden" name="op" value="product"><input type="hidden" name="kind" value="file"><input type="hidden" name="id" value="{{ f.id }}"><input type="hidden" name="on" value="{% if f.product %}0{% else %}1{% endif %}"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="gm-pill-btn" title="A product is a deliverable your team hands in: ExCon sees it in its list of products">{% icon "star" 18 %} {% if f.product %}Not a product{% else %}Mark as a product{% endif %}</button></form>
       {% endif %}
     </div>

@@ -58,7 +58,7 @@ Several of you share the desk, so *read* doesn't mean *answered*. The **Inbox** 
 
 Prefer your Inbox like any email, newest at the top? Click **In sections · show newest first** above the list (and **Newest first · show in sections** to go back); your choice stays as you move around.
 
-A conversation leaves Needs attention as soon as a persona answers that team in it; a new message from the team puts it back. A blue tag on a row is what SimexOS AI reads the team asking for: a hint, check the message.
+A row shows its three most important tags (waiting, urgent or no reply needed, who has it, then the persona and the team); **+n** stands for the rest, named when you point at it, and all of them are inside the conversation. A conversation leaves Needs attention as soon as a persona answers that team in it; a new message from the team puts it back. A blue tag on a row is what SimexOS AI reads the team asking for: a hint, check the message.
 
 At the top of each conversation:
 - **I'll take it**: the others see your name on its row (**Yours** for you), so two of you don't pick up the same one. **Release** when you hand it back. Rows also show who is reading or writing in a conversation right now.
@@ -120,6 +120,9 @@ Write with the **persona selector** beside the box (it starts on the persona ask
 
 ## Alerts
 Click **Turn on alerts** on each device: a chime and a notification for each new message to a persona, even with SimexOS Mail in the background (on an iPhone, from the home-screen app: **Share → Add to Home Screen**).
+
+## Shortcuts (when you're not typing)
+`Tab` moves to the list's rows · `j` / `k` next / previous · `Enter` or `o` open · `x` tick the row · `c` compose · `/` search · `v` move to · `l` labels · `r` reply · `a` reply all · `f` forward · `e` archive · `#` delete · `u` back to the list · `Esc` close the compose window (or a popped-out reply).
 
 ## Without a connection
 What you open in SimexOS Mail is kept on your device, with the newest conversations of each list, so you can read it with no connection (a yellow bar says so). What you write offline waits in your **Outbox** and goes by itself when you're back online. Signing out deletes it all from the device.

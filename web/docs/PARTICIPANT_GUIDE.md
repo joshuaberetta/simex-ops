@@ -68,6 +68,7 @@ SimexOS Mail is your team's mailbox for the exercise. Everything here is **exerc
 The **Drive** tab is your team's shared space for files: everyone in your team and your team leader see the same Drive. Keep your team's products there (situation reports, assessments, maps, plans) and the working files you share.
 - **Upload** files, or drop them on the page. Make **folders** with **New**. A file with the same name as one already there becomes its new version: the older versions stay, on the file's page.
 - On a file's page: **Download**, **Upload a new version** (with a note of what changed), **Mark as a product** when it is something your team hands in (then choose, under it, which activity and output it is for, e.g. *First sitrep: Situation report*, so the faculty finds it), **Rename**, **Move**, **Delete** (it goes to the **Trash**, where **Put back** restores it).
+- **Send a Drive file by mail:** in a message, **From the Drive** (beside the paper clip) attaches a file from the Drive; or in the Drive, open a file's menu and choose **Send by mail**.
 - ExCon can read your team's Drive and may comment on a file: you see their comments on that file's page.
 
 ## Messenger (chat)
@@ -89,7 +90,7 @@ If ExCon has turned it on, **Assistant** is in the app drawer: SimexOS AI, as yo
 The **megaphone** at the top lists what is new in SimexOS. A small star on it means there is something new: click it to read it.
 
 ## Shortcuts (when you're not typing)
-`c` compose · `/` search · `v` move to · `l` labels · `j` / `k` next / previous · `Enter` open · `r` reply · `a` reply all · `f` forward · `e` archive · `#` delete · `u` back to the list · `Esc` close the compose window (or a popped-out reply).
+`Tab` moves to the list's rows · `j` / `k` next / previous · `Enter` or `o` open · `x` tick the row · `c` compose · `/` search · `v` move to · `l` labels · `r` reply · `a` reply all · `f` forward · `e` archive · `#` delete · `u` back to the list · `Esc` close the compose window (or a popped-out reply).
 
 ## Without a connection
 SimexOS Mail keeps what you open on your device. When the connection drops, a yellow bar says **You're offline**, and you can still read the conversations you opened, and the newest ones of your lists (they are saved in the background while you're online). You can still write: press **Send** and the message waits in your **Outbox** (the button in the yellow bar), then goes by itself as soon as you're back online. Drafts, stars, archiving and labels done offline are made then too. A page you never opened isn't saved. Signing out deletes everything saved on the device, so on a shared computer sign out when you're done; SimexOS Mail asks first if messages are still waiting to go.

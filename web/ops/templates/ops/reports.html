@@ -8,7 +8,7 @@
     <a href="/reports/?kind=test" class="{% if kind != 'live' %}on{% endif %}">Test team</a>
   </nav>
   <span class="small muted">
-    {% if not ai_available %}AI analysis: no provider configured{% elif not ai_enabled %}AI analysis is off (<a href="/settings/#ai">Settings</a>): figures only{% else %}about ${{ ai_spent|floatformat:2 }} of ${{ ai_cap|num }} today{% endif %}
+    {% if not ai_available %}AI analysis: no provider configured{% elif not ai_enabled %}AI analysis is off (<a href="/settings/#ai">Settings</a>): figures only{% else %}{% if not demo_mode %}about ${{ ai_spent|floatformat:2 }} of ${{ ai_cap|num }} today{% endif %}{% endif %}
   </span>
 </div>
 <p class="small muted">At the end of the exercise: a report for each team ({{ teams|length }}), written for the team to read at the debrief, and one for ExCon comparing the teams. The figures come from the app's records; SimexOS AI writes about them. Read and edit every section before you print. A team's report is written from that team's mail only, with the human grades (never the AI-suggested scores).</p>
@@ -18,7 +18,7 @@
   <h3>Compile the reports</h3>
   <label class="chk"><input type="checkbox" name="include_ai_written" value="1"> Include the AI-written estimate in the team reports <span class="hint">off: only ExCon sees it</span></label>
   <button class="btn primary">Compile</button>
-  <span class="hint">{% if ai_enabled %}A few minutes; roughly $1 per team report (it reads all of the team's mail). Each compile is a new version; older ones stay below.{% else %}AI analysis is off, so only the figures are compiled.{% endif %}</span>
+  <span class="hint">{% if ai_enabled %}A few minutes{% if not demo_mode %}; roughly $1 per team report (it reads all of the team's mail){% endif %}. Each compile is a new version; older ones stay below.{% else %}AI analysis is off, so only the figures are compiled.{% endif %}</span>
 </form>
 
 <h2>Compiled</h2>

@@ -5,6 +5,7 @@ import csv
 import io
 import json
 import re
+from collections import Counter
 from datetime import datetime, timedelta
 from pathlib import PurePosixPath
 
@@ -132,7 +133,11 @@ def injects(request):
         g["replies"] = sum(1 for i in items if i.expects_reply)
         times = [i.send_at for i in items if i.send_at]
         g["first"], g["last"] = (min(times), max(times)) if times else (None, None)
+    # the next one the scheduler will send: the page opens there (app.js)
+    upcoming = [i for i in rows if i.status == "scheduled" and i.send_at]
+    next_id = min(upcoming, key=lambda i: (i.send_at, i.seq)).id if upcoming else None
     return render(request, "ops/injects.html", {"tab": "injects", "groups": groups, "days": days, "day": day,
+                                                "next_id": next_id,
                                                 "status": status, "q": q, "flag": flagged, "flag_total": flag_total,
                                                 "ai_on": ai.enabled(), "ai_stats": ai_stats,
                                                 "total": len(rows), "STATUSES": STATUSES})
@@ -213,6 +218,7 @@ def inject_page(request, iid):
         "selected_teams": inj.team_ids or [t.id for t in Team.objects.filter(is_test=False)],
         "test_team_id": delivery.test_team().id, "followup_targets": targets,
         "ai_draft": ai_draft, "followup_checked": checked, "drafted_from": InjectDraft.objects.filter(created=inj).first(),
+        "typed_back": bool(typed and typed.get("id") == inj.id),
     }
     return render(request, "ops/inject.html", ctx)
 
@@ -255,6 +261,10 @@ def inject_status(request, iid):
     done, said = inject_ops.status(inj, request.POST.get("action"), _u(request))
     if said:
         (messages.success if done else messages.error)(request, said)
+    elif done and request.POST.get("action") == "schedule" and inj.status == "scheduled" and inj.send_at:
+        when = timezone.localtime(inj.send_at)
+        messages.success(request, f"Scheduled: it goes by itself on {when:%a %-d %b} at {when:%H:%M}"
+                                  + ("." if conf.get("live_armed") == "1" else ", once live sending is armed (Settings)."))
     return redirect(f"/injects/{iid}/")
 
 
@@ -1496,7 +1506,12 @@ def reply_grid(kind):
                 ts["ai_score"] += ag.total()
                 ts["ai_max"] += float(maxes[inj.id])
         matrix.append((inj, cells))
+    # every message a team wrote, the ones matched to no inject too: one count on every page
+    # (the matrix above holds only those matched to an inject)
+    written = Counter(r.team_id for r in all_in if r.status != "ignored")
     for ts in team_sum.values():
+        ts["to_injects"], ts["replies"] = ts["replies"], written.get(ts["team"].id, 0)
+        ts["waiting"] = ts["expected"] - ts["answered"]
         mins = sorted(ts["minutes"])
         ts["median"] = mins[len(mins) // 2] if mins else None
         ts["pct"] = round(100 * ts["score"] / ts["max"]) if ts["max"] else None
@@ -1531,6 +1546,12 @@ def replies_page(request):
         if m.opened_at and (e["first"] is None or m.opened_at < e["first"]):
             e["first"] = m.opened_at
         e["sent"] = min(e["sent"], m.sent_at) if e["sent"] and m.sent_at else (e["sent"] or m.sent_at)
+    # An inject the team answered was read, however it was opened (an email client records no
+    # read): the same rule as the Dashboard's funnel, so the two pages agree.
+    for r in all_in:
+        e = eng.get((r.inject_id, r.team_id))
+        if e and not e["read"] and r.status != "ignored":
+            e["read"], e["answered"] = 1, True
     eng_rows = []
     eng_injects = sorted({m.inject for m in eng_msgs}, key=lambda i: (i.send_at is None, i.send_at or timezone.now(), i.seq))
     for inj in eng_injects:

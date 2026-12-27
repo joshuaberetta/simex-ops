@@ -4,9 +4,9 @@
   <div class="rp-what">
     <a href="/inbox/rp/play/{{ s.play.id }}/" class="rp-title"><b>{{ s.play.serial }}</b> {{ s.play.title|truncatechars:90 }}</a>
     <div class="rp-meta">
-      {% if s.play.role %}<span>🎭 {{ s.play.role }}</span>{% endif %}
-      <span>👥 {% for t in s.team_list %}{{ t.name }}{% if not forloop.last %}, {% endif %}{% empty %}all teams{% endfor %}</span>
-      {% if s.play.location %}<span>📍 {{ s.play.location }}</span>{% endif %}
+      {% if s.play.role %}<span>You play: {{ s.play.role }}</span>{% endif %}
+      <span>With: {% for t in s.team_list %}{{ t.name }}{% if not forloop.last %}, {% endif %}{% empty %}all teams{% endfor %}</span>
+      {% if s.play.location %}<span>Where: {{ s.play.location }}</span>{% endif %}
       {% if s.play.method %}<span>{{ s.play.method }}</span>{% endif %}
     </div>
     {% if s.others %}<div class="rp-meta"><span>with {% for p in s.others %}{{ p.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span></div>{% endif %}

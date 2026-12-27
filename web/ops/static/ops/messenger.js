@@ -45,6 +45,15 @@
   };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
   const initial = (name) => ((name || "?").replace(/^[^A-Za-z0-9]+/, "")[0] || "?").toUpperCase();
+  // A person's colour as text: darkened until it reads on a light bubble (4.5 to 1 against white).
+  const inkOf = (colour) => {
+    const m = /^#?([0-9a-f]{6})$/i.exec(colour || "");
+    if (!m) return "#3c4043";
+    let c = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16));
+    const lum = (v) => { const f = v.map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
+    for (let i = 0; i < 12 && 1.05 / (lum(c) + 0.05) < 4.5; i++) c = c.map((x) => Math.round(x * 0.85));
+    return "#" + c.map((x) => x.toString(16).padStart(2, "0")).join("");
+  };
   const avatar = (name, colour, small) => { const a = el("span", "mx-av" + (small ? " sm" : ""), initial(name)); a.style.background = colour || "#5f6368"; return a; };
   // --- this device's copy (IndexedDB): "kv" (rooms, posts:<room>) and "outbox" ---------------------
   const OFF = !!CFG.offline && !!CFG.uid && "indexedDB" in window;
@@ -162,9 +171,9 @@
       mid.appendChild(line);
       a.appendChild(mid);
       const side = el("span", "mx-rside");
-      if (r.pinned) side.appendChild(el("span", "mx-pin", "📌"));
-      if (r.muted) side.appendChild(el("span", "mx-muted-ic", "🔕"));
-      if (r.frozen) side.appendChild(el("span", "mx-muted-ic", "🔒"));
+      if (r.pinned) side.appendChild(el("span", "mx-pin mx-word", "pinned"));
+      if (r.muted) side.appendChild(el("span", "mx-muted-ic mx-word", "muted"));
+      if (r.frozen) side.appendChild(el("span", "mx-muted-ic mx-word", "closed"));
       if (CFG.desk && r.npc) side.appendChild(el("span", "mx-owner", "AI: " + r.npc));
       if (CFG.desk && r.owner) side.appendChild(el("span", "mx-owner" + (r.mine ? " mine" : ""), r.mine ? "You" : r.owner));
       if (CFG.desk && r.section === "attention" && r.since) {
@@ -319,7 +328,7 @@
     const grouped = prev && prev.by === p.by && dayOf(prev) === p.day && p.ms - prev.ms < 5 * 60000;
     if (!p.mine && !grouped) w.appendChild(avatar(p.name, p.colour, true)); else if (!p.mine) w.appendChild(el("span", "mx-av-space"));
     const b = el("div", "mx-bubble");
-    if ((!p.mine || CFG.desk) && !grouped && openRoom && (openRoom.kind !== "direct" || CFG.desk)) { const n = el("div", "mx-pname", p.name); n.style.color = p.colour; b.appendChild(n); }
+    if ((!p.mine || CFG.desk) && !grouped && openRoom && (openRoom.kind !== "direct" || CFG.desk)) { const n = el("div", "mx-pname", p.name); n.style.color = inkOf(p.colour); b.appendChild(n); }
     if (p.reply) {
       const q = el("button", "mx-quote"); q.type = "button";
       q.appendChild(el("b", "", p.reply.name)); q.appendChild(el("span", "", p.reply.body));
@@ -350,7 +359,7 @@
     meta.appendChild(el("span", "", p.t));
     if (p.sim) { const s = el("span", "mx-sim", "◷ " + p.sim); s.title = "Scenario time"; meta.appendChild(s); }
     if (p.mine && !p.pending) meta.appendChild(el("span", "mx-tick" + (p.seen ? " seen" : ""), p.seen ? "✓✓" : "✓"));
-    if (p.pending) meta.appendChild(el("span", "mx-tick", p.failed ? "!" : "🕓"));
+    if (p.pending) meta.appendChild(el("span", "mx-tick", p.failed ? "!" : "sending…"));
     b.appendChild(meta);
     const reacts = Object.entries(p.reactions || {});
     if (reacts.length) {
@@ -551,7 +560,7 @@
   function paintFiles() {
     const a = $("[data-attached]"); a.textContent = "";
     files.forEach((f, i) => {
-      const c = el("span", "mx-chip", `📎 ${f.name} (${size(f.size)})`);
+      const c = el("span", "mx-chip", `${f.name} (${size(f.size)})`);
       const x = el("button", "", "×"); x.type = "button"; x.setAttribute("aria-label", "Remove " + f.name);
       x.onclick = () => { files.splice(i, 1); paintFiles(); };
       c.appendChild(x); a.appendChild(c);

@@ -447,3 +447,42 @@ textarea.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; fon
 .login-foot .builtby { justify-content: center; }
 .login-foot .builtby-sep { display: none; }
 .seg-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+
+/* Rows that are forms (People & logins, Senders): each box under its own small label, Delete at the far end */
+.rowform .fld { display: inline-flex; flex-direction: column; gap: 2px; font-size: 11px; font-weight: 500; color: var(--muted); }
+.rowform .fld > span:first-child { white-space: nowrap; }
+.rowform:has(.fld) { align-items: flex-end; }
+.rowform:has(.fld) .count { width: auto; }
+form.inline.del { float: right; margin-left: 20px; }
+form.inline.del .link { color: var(--err, #b42318); }
+.cols > * { min-width: 0; }
+.cols .col-main { overflow-x: auto; }
+/* a wide table beside a panel (Log): side by side only where both fit beside the menu */
+@media (max-width: 1600px) { .cols.wide { grid-template-columns: 1fr; } }
+/* One look for ExCon's filter rows and tab bars: the Files and Notes lists' own partials take
+   ExCon's boxes here (the desk and the leaders have theirs in files.css / notes.css). */
+main .fx-filters, main .nt-filters { gap: 6px; margin: 0 0 14px; }
+main .fx-filters select, main .fx-filters input[name=q], main .fx-filters input[type=date],
+main .nt-filters select, main .nt-filters input[name=q] { border: 1px solid var(--line-strong); border-radius: 4px; padding: 6px 10px; min-height: 34px; }
+main .fx-filters select, main .nt-filters select { padding-right: 28px; }
+.seg a.on { box-shadow: none; border: 1px solid var(--line); margin: -1px; }
+.seg + * { margin-top: 14px; }
+
+/* Second usability round. */
+.addr { flex-wrap: wrap; }
+.addr input { flex: 1 1 15ch; min-width: 15ch; }
+details.acct, details.dm-bar { border-top: 0; }
+details.dm-bar { padding: 0; }
+body:has(.dm-bar) .sidenav { padding-bottom: 56px; }
+main { min-width: 0; }
+.scroll.auto { max-width: 100%; }
+.scroll.auto > table { margin: 0; }
+table.list td { overflow-wrap: break-word; }
+@media (max-width: 900px) { table.list td a, table.list td code { overflow-wrap: anywhere; } }
+.flash.given-back { margin: 8px 0; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+main p code, main li code, .flash code { overflow-wrap: anywhere; }
+.rowform { max-width: 100%; }
+.rowform input, .rowform select { max-width: 100%; }
+.rowform > * { max-width: 100%; min-width: 0; }
+main select { max-width: 100%; }

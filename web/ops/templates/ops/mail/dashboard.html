@@ -8,10 +8,10 @@
   <h2>{{ team.name }}: replies</h2>
   {% if tile %}
   <div class="gm-cards">
-    <div class="gm-card"><div class="n">{{ tile.replies }}</div><div class="lab">messages written</div></div>
+    <div class="gm-card"><div class="n">{{ tile.replies }}</div><div class="lab">messages written{% if tile.to_injects != tile.replies %} · {{ tile.to_injects }} of them to an inject{% endif %}</div></div>
     <div class="gm-card"><div class="n">{{ tile.answered }}<span> / {{ tile.expected }}</span></div><div class="lab">injects answered (of those expecting a reply)</div></div>
     <div class="gm-card"><div class="n">{% if tile.median is not None %}{{ tile.median }}<span> min</span>{% else %}—{% endif %}</div><div class="lab">median time to first reply</div></div>
-    <div class="gm-card"><div class="n">{{ tile.late }}</div><div class="lab">late or still missing</div></div>
+    <div class="gm-card"><div class="n">{{ tile.late }}</div><div class="lab">answered late, or past their time with no answer{% if tile.waiting %} · {{ tile.waiting }} not answered yet{% endif %}</div></div>
   </div>
   <div class="gm-cols">
     <section>
@@ -28,11 +28,11 @@
   </div>
   {% if by_role %}
   <h2>By team role</h2>
-  <table class="gm-dtable">
+  <div class="gm-scroll"><table class="gm-dtable">
     <tr><th></th><th>members</th><th>written</th><th>share</th><th>median min to reply</th><th>read per member</th><th>documents opened</th></tr>
     {% for g in by_role %}<tr><td>{{ g.role }}</td><td>{{ g.people }}</td><td>{{ g.written }}</td><td>{% if g.share is not None %}{{ g.share }}%{% else %}—{% endif %}</td>
       <td>{% if g.median_minutes is not None %}{{ g.median_minutes|floatformat:0 }}{% else %}—{% endif %}</td><td>{{ g.read_per_person }}</td><td>{{ g.downloads }}</td></tr>{% endfor %}
-  </table>
+  </table></div>
   <p class="small muted">The team's members grouped by the team role ExCon gave them: messages written, their share of the team's, minutes from first seeing what they answer, inject messages read, documents downloaded.</p>
   {% endif %}
   {% if hours %}
@@ -47,7 +47,7 @@
     <div class="gm-card"><div class="n">{{ analysed }}<span> / {{ reps|length }}</span></div><div class="lab">replies analysed</div></div>
     <div class="gm-card"><div class="n">{{ tile.quality|default:"—" }}{% if tile.quality %}<span> / 5</span>{% endif %}</div><div class="lab">mean quality (clarity, completeness, actionability)</div></div>
     <div class="gm-card"><div class="n" style="font-size:18px">{% for tone, n in tile.tones %}{{ tone }} <span>{{ n }}</span>{% if not forloop.last %} · {% endif %}{% empty %}—{% endfor %}</div><div class="lab">tone{% if tile.sentiment_now %} · latest: {{ tile.sentiment_now }}{% endif %}</div></div>
-    <div class="gm-card"><div class="n">{{ likely }}<span> likely · {{ possibly }} possibly</span></div><div class="lab">AI-assisted{% if mean_wpm %} · {{ mean_wpm }} words/min on average{% endif %}</div></div>
+    <div class="gm-card"><div class="n">{{ likely }}<span> likely · {{ possibly }} possibly</span></div><div class="lab">replies that read as AI-assisted{% if mean_wpm %} · {{ mean_wpm }} words/min on average{% endif %}{% if doc_likely or doc_possibly %} · documents: {{ doc_likely }} likely, {{ doc_possibly }} possibly{% endif %}</div></div>
   </div>
 
   <h2>Possibly AI-written</h2>

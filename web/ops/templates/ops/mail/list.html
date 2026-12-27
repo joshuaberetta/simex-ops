@@ -56,7 +56,7 @@
     {% if sections %}{% ifchanged st.section %}{% with sec=sections|get:st.section %}
     <div class="gm-section gm-section-{{ st.section }}">
       <span>{{ sec.name }}</span> <span class="gm-section-n">{{ sec.n }}</span>
-      {% if st.section == 'attention' %}<small>oldest waiting first{% if desk_ai %} · most urgent first, as SimexOS AI reads them{% endif %}</small>
+      {% if st.section == 'attention' %}<small>{% if desk_ai %}urgent first (as SimexOS AI reads them), then longest waiting{% else %}longest waiting first{% endif %}</small>
       {% elif st.section == 'quiet' %}<small>SimexOS AI reads the team's latest message as needing no answer: check, then <b>No reply needed</b></small>
       {% elif st.section == 'later' %}<small>follow-ups not due yet, and conversations an AI persona is about to answer</small>{% endif %}
     </div>{% endwith %}{% endifchanged %}{% endif %}
@@ -76,11 +76,11 @@
         {% if r.invite %}<span class="gm-label gm-invite">{% icon "event" 14 %}Invitation</span>{% endif %}
         <span class="gm-s">{{ r.subject|default:"(no subject)" }}</span>{% if folder == 'scheduled' and st.npc %}<span class="gm-snip"> - {% if st.npc.snippet %}{{ st.npc.who }}: {{ st.npc.snippet|truncatechars:140 }}{% else %}SimexOS AI is drafting {{ st.npc.who }}'s answer…{% endif %}</span>{% else %}{% with sn=m.body|snippet_at:hl %}{% if sn %}<span class="gm-snip"> - {{ sn }}</span>{% endif %}{% endwith %}{% endif %}
       </span>
-        {% if st or r.desk %}<span class="gm-chips">{% comment %}the persona desk: a second line under the subject{% endcomment %}
+        {% if st or r.desk %}<span class="gm-chips">{% comment %}the persona desk: a second line under the subject; three shown (mail.css), the state first{% endcomment %}
+        {% if st %}{% include "ops/mail/_desk_state.html" with st=st here=r.here %}{% endif %}
+        {% if r.desk %}{% for p in r.desk.personas %}<span class="gm-label gm-persona" style="background: {{ p.colour }}; color: {{ p.fg }}" title="{{ p.addr }}">{{ p.name }}</span>{% endfor %}{% for t in r.desk.teams %}<span class="gm-label gm-teamchip">{{ t }}</span>{% endfor %}{% if r.desk.test %}<span class="gm-label test">Test</span>{% endif %}{% endif %}
         {% if r.dir and folder != 'sent' and not filters.dir %}<span class="gm-dir gm-dir-{{ r.dir }}" title="Latest message: from {{ m.from_name|default:m.from_addr }} to {{ m.to_label|name_only|default:'(no one)' }}">{% if r.dir == 'out' %}{% icon "call_made" 14 %}Sent{% else %}{% icon "call_received" 14 %}Received{% endif %}</span>{% endif %}
         {% if r.inject %}{% if r.inject.href %}<a class="gm-label gm-injectchip" href="{{ r.inject.href }}" onclick="event.stopPropagation()" title="Started by inject {{ r.inject.mel_id }}: open the inject">{% else %}<span class="gm-label gm-injectchip" title="Started by inject {{ r.inject.mel_id }}">{% endif %}{% icon "send" 12 %}Inject {{ r.inject.mel_id }}{% if r.inject.href %}</a>{% else %}</span>{% endif %}{% endif %}
-        {% if r.desk %}{% for p in r.desk.personas %}<span class="gm-label gm-persona" style="background: {{ p.colour }}; color: {{ p.fg }}" title="{{ p.addr }}">{{ p.name }}</span>{% endfor %}{% for t in r.desk.teams %}<span class="gm-label gm-teamchip">{{ t }}</span>{% endfor %}{% if r.desk.test %}<span class="gm-label test">Test</span>{% endif %}{% endif %}
-        {% if st %}{% include "ops/mail/_desk_state.html" with st=st here=r.here %}{% endif %}
         </span>{% endif %}
       </span>
       {% if v.sees_ai %}<span class="gm-aicol">{% if r.ai %}{% include "ops/mail/_ai_meter.html" with ai=r.ai %}{% endif %}</span>{% endif %}

@@ -116,6 +116,8 @@
       for (const field of ["to", "cc", "bcc"]) this.bindChips(field);
       $$("[data-show]", form).forEach((b) => b.onclick = () => { $(`[data-field="${b.dataset.show}"]`, form).hidden = false; b.hidden = true; $(`[data-chip-input="${b.dataset.show}"]`, form).focus(); });
       $("[data-files]", form).onchange = (e) => { this.files.push(...e.target.files); e.target.value = ""; this.renderFiles(); };
+      const dp = $("[data-drive-pick]", form);
+      if (dp) { dp.hidden = !CFG.drive; dp.onclick = () => drivePick(this, dp); }
       // The message itself: formatting and pictures in the text (rte.js).
       const bar = $("[data-rte-bar]", form);
       this.rte = new window.SimexEditor($("[data-rte]", form), bar, { files: (fs) => { this.files.push(...fs); this.renderFiles(); this.touch(); } });
@@ -261,7 +263,9 @@
         sel.value = d.from || fallback;
         if (!sel.value) sel.value = fallback;  // a persona no longer on the list
         // The desk's reply: the persona the team wrote to, asked about before sending as another.
-        this.wroteTo = CFG.fromDefault === "" && d.in_reply_to && d.from && sel.value === d.from ? d.from : "";
+        // (A reopened draft says so itself, wrote_to: its own From may already be another persona.)
+        this.wroteTo = CFG.fromDefault !== "" ? "" : d.wrote_to !== undefined ? d.wrote_to
+          : d.in_reply_to && d.from && sel.value === d.from ? d.from : "";
         this.paintFrom();
       }
       if (!d.id && !d.key) this.putSig(true);  // a new message, reply or forward: the signature under it
@@ -426,7 +430,7 @@
       const j = r ? await r.json().catch(() => ({})) : {};
       if (!r || !r.ok || !j.ok) { this.sending = false; snack(j.error || "Sending failed. Check your connection and try again."); return; }
       clearInterval(this.timer);
-      sessionStorage.setItem("simex-snack", j.warning ? `Message sent. ${j.warning}` : "Message sent");
+      sessionStorage.setItem("simex-snack", j.said ? `${j.said} ${j.warning || ""}`.trim() : j.warning ? `Message sent. ${j.warning}` : "Message sent");
       if (this.opts.onSent) this.opts.onSent(j);
       location.reload();
     }
@@ -435,7 +439,7 @@
     snapshot() {
       const el = this.form.elements;
       return { key: this.key, id: el.draft_id.value, in_reply_to: el.in_reply_to.value, forward_of: el.forward_of.value,
-               from: el.from ? el.from.value : "", to: this.keys.to.slice(), cc: this.keys.cc.slice(), bcc: this.keys.bcc.slice(),
+               from: el.from ? el.from.value : "", wrote_to: this.wroteTo || "", to: this.keys.to.slice(), cc: this.keys.cc.slice(), bcc: this.keys.bcc.slice(),
                subject: el.subject.value, html: this.rte.el.innerHTML, body: this.rte.text(),
                dirty: !!(this.dirty || this.saving || this.rte.pending().length), tried: !!this.tried };
     }
@@ -460,7 +464,59 @@
   }
 
   // The compose windows (several, docked at the bottom right, kept from page to page): compose_dock.js.
-  window.SimexMail = { Composer, CFG, BASE, OFF, snack, csrf };
+  // A file of the team's Drive, fetched to be attached like one picked from the device.
+  async function driveFile(vid, name) {
+    const r = await fetch(`${CFG.drive}/v/${vid}/?attach=1`, { credentials: "same-origin" });
+    if (!r.ok) throw new Error("drive");
+    const b = await r.blob();
+    return new File([b], name, { type: b.type || "application/octet-stream" });
+  }
+  // The composer's "From the Drive": a list of the team's files under the button; a click attaches one.
+  async function drivePick(c, btn) {
+    const old = $(".gm-drive-pick", c.form);
+    if (old) { old.remove(); return; }
+    const box = document.createElement("div");
+    box.className = "gm-drive-pick";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-label", "Attach from the Drive");
+    box.innerHTML = '<input type="search" placeholder="Find a file in the Drive" aria-label="Find a file in the Drive"><div class="gm-drive-list" role="listbox"><p class="gm-drive-note">Loading…</p></div>';
+    btn.parentNode.insertBefore(box, btn.nextSibling);
+    const list = $(".gm-drive-list", box), find = $("input", box);
+    const shut = (e) => { if (!e || (!box.contains(e.target) && e.target !== btn)) { box.remove(); document.removeEventListener("click", shut, true); } };
+    document.addEventListener("click", shut, true);
+    box.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); shut(); btn.focus(); } });
+    let files = [];
+    const draw = () => {
+      const q = find.value.trim().toLowerCase();
+      const shown = files.filter((f) => !q || (f.name + " " + f.where).toLowerCase().includes(q)).slice(0, 60);
+      list.innerHTML = shown.length ? "" : `<p class="gm-drive-note">${files.length ? "No file by that name." : "The Drive has no files yet."}</p>`;
+      shown.forEach((f) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.setAttribute("role", "option");
+        b.innerHTML = `<b>${esc(f.name)}</b><small>${esc(f.where || "Drive")} · ${Math.max(1, Math.round(f.size / 1024))}K${f.product ? " · product" : ""}</small>`;
+        b.onclick = async () => {
+          b.disabled = true;
+          try {
+            c.files.push(await driveFile(f.v, f.name));
+            c.renderFiles();
+            if (c.touch) c.touch();
+            shut();
+          } catch (err) { b.disabled = false; snack("That file couldn't be fetched from the Drive. Try again."); }
+        };
+        list.appendChild(b);
+      });
+    };
+    find.oninput = draw;
+    try {
+      const r = await fetch(`${CFG.drive}/pick/`, { credentials: "same-origin", headers: { "X-Requested-With": "fetch" } });
+      files = r.ok ? (await r.json()).files : [];
+      if (!r.ok) throw new Error("drive");
+      draw();
+      find.focus();
+    } catch (err) { list.innerHTML = '<p class="gm-drive-note">The Drive can\'t be reached just now.</p>'; }
+  }
+  window.SimexMail = { Composer, CFG, BASE, OFF, snack, csrf, driveFile };
   const dock = () => window.simexDock;
 
   // The toolbars' buttons (archive, delete, read, star... of the selected conversations or the open
@@ -585,6 +641,16 @@
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) { hiddenAt = Date.now(); return; }
       if (hiddenAt && Date.now() - hiddenAt > 5000 && !boxes().some((b) => b.checked) && !(dock() && dock().busy())) location.reload();
+    });
+    // Back from a conversation with the browser's Back (a phone keeps the old page as it was):
+    // reload the list, so what was just read is no longer bold and the counts are right.
+    window.addEventListener("pageshow", (e) => {
+      const nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+      if (!(e.persisted || (nav && nav.type === "back_forward"))) { sessionStorage.removeItem("simex-back"); return; }
+      if (boxes().some((b) => b.checked) || (dock() && dock().busy())) return;
+      if (sessionStorage.getItem("simex-back") === location.href) { sessionStorage.removeItem("simex-back"); return; }
+      sessionStorage.setItem("simex-back", location.href);  // once: the reload itself is a back_forward page too
+      location.reload();
     });
     window.simexListAct = (act) => { if (focus >= 0) { const b = $(`[data-row-action="${act}"]`, rows[focus]); if (b) b.click(); } };
     window.simexListToggle = () => { if (focus >= 0) { const c = $('input[name="threads"]', rows[focus]); c.checked = !c.checked; sync(); } };
@@ -1287,4 +1353,56 @@
   }
   const pending = sessionStorage.getItem("simex-snack");
   if (pending) { sessionStorage.removeItem("simex-snack"); snack(pending); }
+})();
+
+// The persona desk's list: three chips a row, in their order of importance (mail.css), the rest
+// counted in a "+n" chip that names them; all of it is inside the conversation.
+(function () {
+  "use strict";
+  const KEEP = 3;
+  document.querySelectorAll(".gm-chips").forEach((box) => {
+    const chips = Array.from(box.children).map((el, i) => ({ el, i, o: Number(getComputedStyle(el).order) || 0 }))
+      .sort((a, b) => a.o - b.o || a.i - b.i);
+    if (chips.length <= KEEP) return;
+    const off = chips.slice(KEEP);
+    off.forEach((c) => c.el.setAttribute("data-chip-off", ""));
+    const more = document.createElement("span");
+    more.className = "gm-label gm-more";
+    more.textContent = "+" + off.length;
+    more.title = off.map((c) => c.el.textContent.trim().replace(/\s+/g, " ")).join(" · ");
+    more.setAttribute("aria-label", off.length + " more: " + more.title);
+    box.appendChild(more);
+  });
+})();
+
+// The tab bar under the top bar (the desk's, a leader's, a member's): tabs that don't fit go into
+// a "More" menu at its end, so none is cut off; the open tab always stays in the bar.
+(function () {
+  "use strict";
+  const nav = document.querySelector(".gm-tabs");
+  if (!nav) return;
+  const orig = Array.from(nav.querySelectorAll(":scope > a"));
+  const last = nav.querySelector(":scope > .gm-chat-tab");
+  const more = document.createElement("details");
+  more.className = "gm-tabs-more";
+  more.innerHTML = '<summary aria-label="More tabs">More</summary><div class="gm-tabs-menu"></div>';
+  const menu = more.lastChild;
+  nav.classList.add("fitted");
+  function fit() {
+    more.open = false;
+    orig.forEach((a) => nav.insertBefore(a, last));
+    more.remove();
+    if (nav.scrollWidth <= nav.clientWidth + 1) return;
+    nav.insertBefore(more, last);
+    for (let i = orig.length - 1; i > 0 && nav.scrollWidth > nav.clientWidth + 1; i--) {
+      if (!orig[i].classList.contains("on")) menu.insertBefore(orig[i], menu.firstChild);
+    }
+    more.classList.toggle("has-new", !!menu.querySelector(".gm-tab-n:not(:empty)"));
+  }
+  let t = 0;
+  window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(fit, 80); });
+  document.addEventListener("click", (e) => { if (!more.contains(e.target)) more.open = false; });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && more.open) { more.open = false; more.firstChild.focus(); } });
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 })();
