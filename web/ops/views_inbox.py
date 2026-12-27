@@ -569,7 +569,8 @@ def _label(entries):
 
 # In a team leader's mailbox, what their team writes to the team leader persona is labelled by the
 # address it came from: the team's (written in the team inbox) or a member's own.
-AUTO_LABELS = {"team": ("Team account", "#4a86e8"), "member": ("Personal account", "#16a766")}
+AUTO_LABELS = {"team": ("From the team inbox", "#4a86e8"), "member": ("From a member's own mailbox", "#16a766")}
+OLD_AUTO_LABELS = {"team": "Team account", "member": "Personal account"}  # their names until December 2026
 
 
 def auto_label(mail, kind):
@@ -579,6 +580,10 @@ def auto_label(mail, kind):
     box = {"team_id": mail.team_id, "owner_id": mail.owner_id}
     label = (MailLabel.objects.filter(**box, auto=kind).first()
              or MailLabel.objects.filter(**box, name__iexact=name).first())
+    if label and label.auto == kind and label.name == OLD_AUTO_LABELS[kind] \
+            and not MailLabel.objects.filter(**box, name__iexact=name).exists():
+        label.name = name  # the old name said nothing of what it marks; a label the leader renamed is left
+        label.save(update_fields=["name"])
     if not label:
         try:
             with transaction.atomic():  # two members' first mails to the leader at once
@@ -1965,6 +1970,9 @@ def _send_posted(request, v):
                     delivery.copy_mail(sent, owner=v.owner, folder="sent", read_at=sent.read_at, persona=sent.persona,
                                        in_reply_to=parent, forward_of=fwd)
             _drop_draft(v, P, sent)
+            if parent and parent.folder == "inbox":  # whoever answers a message has read it, opened here or not
+                v.mails().filter(thread=parent.thread, folder="inbox", read_at__isnull=True, id__lte=parent.id) \
+                    .update(read_at=timezone.now())
     except SendFailed as e:
         return fail(str(e))
     started = MailAction.objects.filter(**v.box, action="draft", detail__draft=_id(P.get("draft_id"))).first() \
