@@ -838,11 +838,8 @@ def conversations(v, folder, q="", filters=None):
             r["state"], r["here"] = sts.get(r["thread"]), here.get(r["thread"])
         if sectioned(v, folder):
             rows.sort(key=lambda r: desk.sort_key(r["state"], r["latest"].created_at))
-    if folder == "replies":  # newest team reply first
-        last_sent = {}
-        for th, at in v.mails().filter(folder="sent", thread__in=order).values_list("thread", "created_at"):
-            last_sent[th] = max(at, last_sent.get(th, at))
-        rows.sort(key=lambda r: last_sent.get(r["thread"]) or r["latest"].created_at, reverse=True)
+    if folder == "replies":  # by the time each row shows (its latest message), newest first
+        rows.sort(key=lambda r: r["latest"].created_at, reverse=True)
     return rows
 
 
@@ -1841,11 +1838,19 @@ def _drop_draft(v, P, sent=None):
 @mailbox_view
 def draft_get(request, v, mid):
     d = get_object_or_404(v.mails(), pk=mid, folder="drafts")
+    # On the desk: the persona the mail being answered was written to, so sending the draft as
+    # another one asks, as a fresh reply does.
+    wrote_to = ""
+    if v.desk and d.in_reply_to_id:
+        src = v.mails().filter(pk=d.in_reply_to_id).first()
+        sender = rnd.sender_by_local(src.persona)[0] if src and src.persona else None
+        if sender and f"p:{sender.local_part}" in {f["key"] for f in desk_from_choices()}:
+            wrote_to = f"p:{sender.local_part}"
     return JsonResponse({"id": d.id, "to": d.recipients.get("to", []), "cc": d.recipients.get("cc", []),
                          "bcc": d.recipients.get("bcc", []), "subject": d.subject, "body": d.body, "key": d.draft_key,
                          "html": shown_html(v, d),
                          "in_reply_to": d.in_reply_to_id, "forward_of": d.forward_of_id,
-                         "from": d.recipients.get("from", "")})
+                         "from": d.recipients.get("from", ""), "wrote_to": wrote_to})
 
 
 def shown_html(v, m):
@@ -2026,9 +2031,15 @@ def _send_desk(request, v, P, to, cc, bcc, subject, body, files, parent, fwd, fa
     _drop_draft(v, P, sent)
     url = f"{v.base}/t/{sent.thread}/?folder=sent" if sent else f"{v.base}/?folder=sent"
     warning = f"Not sent to {'; '.join(errors)}" if errors else ""
+    # Say as whom and to whom: on the desk a slip of either is easy.
+    sender = rnd.sender_by_local((P.get("from") or "")[2:])[0] if (P.get("from") or "").startswith("p:") else None
+    names = [e.get("name") or e.get("label") or "" for e in to + cc if e.get("name") or e.get("label")]
+    said = "Sent" + (f" as {sender.display_name}" if sender else "") + (
+        f" to {', '.join(names[:3])}{f' and {len(names) - 3} more' if len(names) > 3 else ''}" if names and msgs else "")
+    said = (said if msgs or not errors else "Nothing sent") + "."
     if ajax:
-        return JsonResponse({"ok": True, "thread": sent.thread if sent else "", "url": url, "warning": warning})
-    messages.success(request, f"Message sent. {warning}".strip())
+        return JsonResponse({"ok": True, "thread": sent.thread if sent else "", "url": url, "warning": warning, "said": said})
+    messages.success(request, f"{said} {warning}".strip())
     return redirect(url)
 
 
@@ -2282,6 +2293,8 @@ def desk_mark(request):
             from django.utils.html import format_html
             first = Mail.objects.filter(team__isnull=True, owner__isnull=True, thread=threads[0]).order_by("id").first()
             title = (first.subject if first else "") or "(no subject)"
+            if first and first.desk_team_id:  # two teams can have a mail of the same subject
+                title = f"{title} ({first.desk_team.name})"
             if P.get("act") == "done":
                 said = format_html(
                     '“{}” marked as needing no reply. <form method="post" action="/inbox/desk/mark/" class="gm-undo">'

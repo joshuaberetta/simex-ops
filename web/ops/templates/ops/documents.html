@@ -11,7 +11,7 @@
   <form method="get"><input type="hidden" name="kind" value="{{ kind }}">
     <select name="team" onchange="this.form.submit()"><option value="">Every team</option>{% for t in teams %}<option value="{{ t.id }}" {% if t.id == team %}selected{% endif %}>{{ t.name }}</option>{% endfor %}</select></form>
   <span class="small muted">
-    {% if not ai_available %}AI analysis: no provider configured{% elif not ai_enabled %}AI analysis is off (<a href="/settings/#ai">Settings</a>){% elif not on %}Reading documents is off (<a href="/settings/#ai">Settings</a>){% else %}about ${{ ai_spent|floatformat:2 }} of ${{ ai_cap|num }} today{% if ai_pending %} · {{ ai_pending }} queued{% endif %}{% endif %}
+    {% if not ai_available %}AI analysis: no provider configured{% elif not ai_enabled %}AI analysis is off (<a href="/settings/#ai">Settings</a>){% elif not on %}Reading documents is off (<a href="/settings/#ai">Settings</a>){% else %}{% if not demo_mode %}about ${{ ai_spent|floatformat:2 }} of ${{ ai_cap|num }} today{% endif %}{% if ai_pending %} · {{ ai_pending }} queued{% endif %}{% endif %}
   </span>
 </div>
 <p class="small muted">Every file a member or team leader attached (in SimexOS Mail, to anyone, or to an email to a persona), each read once per team{% if not auto %}; automatic reading is off, so only the files you click Analyse on{% endif %}. SimexOS AI says what it is and estimates how likely it was written with an AI assistant, from its text and what the file records about itself (application, editing time, editing sessions, when it was created). Forwarded inject documents aren't the team's and are left out. An estimate to look closer, never proof; not shown to members.</p>

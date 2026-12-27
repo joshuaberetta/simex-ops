@@ -6,7 +6,7 @@
   <h1>AI personas</h1>
   <a class="btn" href="/memories/" title="What each persona remembers of each team">Memories</a>
   <span class="small muted">{% if not on %}<span class="pill warn">Off</span> nothing answers on its own (<a href="/settings/#npc">Settings</a>){% else %}<span class="pill safe">On</span> for {% if scope == 'all' %}every team{% else %}the Test team only{% endif %} (<a href="/settings/#npc">Settings</a>){% endif %}
-    · {% if not ai_available %}no AI provider configured{% elif not ai_enabled %}AI analysis is off (<a href="/settings/#ai">Settings</a>){% else %}about ${{ ai_spent|floatformat:2 }} of ${{ ai_cap|floatformat:2 }} today{% endif %}</span>
+    · {% if not ai_available %}no AI provider configured{% elif not ai_enabled %}AI analysis is off (<a href="/settings/#ai">Settings</a>){% else %}{% if not demo_mode %}about ${{ ai_spent|floatformat:2 }} of ${{ ai_cap|floatformat:2 }} today{% endif %}{% endif %}</span>
 </div>
 <p class="small muted">Personas the teams can write to that answer on their own, like non-player characters: SimexOS AI writes each answer in character from the persona's profile (who they are, what they know and may share, their limits), after a delay drawn from its timing, in the same conversation, in SimexOS Mail or by email.
 Put only what the teams may learn in a profile: never control-side material. Answers go out as the persona and are on the Replies tab; team leaders see their team's conversations with them.</p>

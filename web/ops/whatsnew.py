@@ -27,7 +27,8 @@ ENTRIES = [
      "body": "People & logins and Senders name every box, and **delete** stands apart from the other buttons. The "
              "Injects list opens at the **next to send**. On the persona desk a row shows its three most important "
              "tags (the rest behind **+n**), and tabs that don't fit are under **More**. Replies counts an inject a "
-             "team answered as read."},
+             "team answered as read. A form that is refused (a wrong confirmation, nobody ticked) comes back with "
+             "what you typed and the reason beside its button; after a send the desk says as whom and to whom."},
     {"key": "2026-12-usability", "date": date(2026, 12, 27), "who": {EXCON, DESK},
      "title": "Nothing typed is lost, and the desk asks before a slip",
      "body": "On an inject's page, **Schedule**, **Send test** and **Send to participants** now save what you typed "
@@ -130,12 +131,12 @@ ENTRIES = [
     {"key": "2026-12-switch-login", "date": date(2026, 12, 9), "who": {LEADER, DESK, EXCON},
      "title": "Switch between your logins",
      "body": "Hold more than one login (team leader, persona desk, ExCon)? No need for a second browser: open the "
-             "account menu (your initial at the top right in SIMEX Mail, your name in ExCon), choose **Add another "
+             "account menu (your initial at the top right in SimexOS Mail, your name in ExCon), choose **Add another "
              "login** and sign in. Both stay signed in on this device: switch with one click. **Sign out of all "
              "logins** when you leave a shared computer."},
     {"key": "2026-12-known-as", "date": date(2026, 12, 9), "who": {DESK, EXCON},
-     "title": "SIMEX AI checks the names in its answers",
-     "body": "When SIMEX AI writes as a persona (AI personas, **Suggest a reply**, **ChatSIMEX**) it now gets the "
+     "title": "SimexOS AI checks the names in its answers",
+     "body": "When SimexOS AI writes as a persona (AI personas, **Suggest a reply**, **AI chat**) it now gets the "
              "team's roster and who wrote and signed each message, and its answer is checked: a name of someone in "
              "another team, or a greeting to a name it can't place, shows as **Name to check**. An AI persona's "
              "answer naming someone in another team waits for a person to send it. ExCon can add the names people "
@@ -152,16 +153,16 @@ ENTRIES = [
              "`from:ocha`, `label:\"Follow up\"`, `has:file`, `after:2026-03-05`, `answered:no` in the box. Search now "
              "also finds words inside attached documents, and the words found are marked in the list and the message."},
     {"key": "2026-12-practice", "date": date(2026, 12, 9), "who": {PARTICIPANT, LEADER},
-     "title": "Practice, How SIMEX Mail works and a glossary",
+     "title": "Practice, How SimexOS Mail works and a glossary",
      "body": "Before the exercise, ExCon may turn on **practice**: a few messages starting with \"Practice:\" to try "
-             "SIMEX Mail with (open a file, reply, search). Nothing counts, and it is cleared before the exercise. "
-             "**Help** (the question mark at the top) now opens with a short **How SIMEX Mail works** and a "
+             "SimexOS Mail with (open a file, reply, search). Nothing counts, and it is cleared before the exercise. "
+             "**Help** (the question mark at the top) now opens with a short **How SimexOS Mail works** and a "
              "searchable **glossary** of the terms used in the exercise (OSOCC, 3W, sitrep...)."},
     {"key": "2026-12-practice-excon", "date": date(2026, 12, 9), "who": {EXCON, DESK},
      "title": "Practice mode before the exercise",
-     "body": "**Settings → Practice**: let the teams try SIMEX Mail during the DEX with three built-in practice messages "
-             "from the practice persona (no live arming), answered by SIMEX AI or the persona desk, and see who has "
-             "tried it. Start afresh clears it all. The same page edits the glossary on SIMEX Mail's Help page."},
+     "body": "**Settings → Practice**: let the teams try SimexOS Mail during the DEX with three built-in practice messages "
+             "from the practice persona (no live arming), answered by SimexOS AI or the persona desk, and see who has "
+             "tried it. Start afresh clears it all. The same page edits the glossary on SimexOS Mail's Help page."},
     {"key": "2026-12-compose-dock", "date": date(2026, 12, 9), "who": MAIL,
      "title": "Drafts stay open while you read your mail",
      "body": "Minimise a message you are writing and go on reading: it stays at the bottom of the screen, "
@@ -176,7 +177,7 @@ ENTRIES = [
     {"key": "2026-12-trainers", "date": date(2026, 12, 9), "who": {EXCON},
      "title": "Team trainers, attendance and mentor feedback",
      "body": "Give a person the role **Team trainer** (People & logins) and their team: their login opens a trainer's "
-             "page in SIMEX Mail with the day's meetings (mark attendance; a missed one notifies you), the team's "
+             "page in SimexOS Mail with the day's meetings (mark attendance; a missed one notifies you), the team's "
              "learning activities and products, feedback and messages to the team or to you. Each team has a "
              "**learning record** (Learning), and its end-of-exercise report a section by learning objective."},
     {"key": "2026-12-learning", "date": date(2026, 12, 9), "who": {EXCON},
@@ -190,7 +191,7 @@ ENTRIES = [
      "body": "**Dashboard → Exercise days**: set the days and their hours (08:30–17:00). Outside them nothing automatic "
              "happens: scheduled injects wait for the next morning, AI personas answer then, no reminders or waiting "
              "notices, and the simulation clock can stop too. Each day has its figures by team and a wrap-up report "
-             "SIMEX AI writes to that day's own instructions."},
+             "SimexOS AI writes to that day's own instructions."},
     {"key": "2026-12-who-answered", "date": date(2026, 12, 9), "who": {PARTICIPANT, LEADER, EXCON},
      "title": "See who in your team answered",
      "body": "A conversation someone in your team answered shows who on its row and at the top, and whether they "
@@ -219,20 +220,20 @@ ENTRIES = [
              "bookmark for each, every site at /<key>/ under it. One password opens every site that has it. Two new "
              "themes, in the style of ReliefWeb and HDX. Name the search engine on **Injects → Websites**."},
     {"key": "2026-12-websites", "date": date(2026, 12, 9), "who": {EXCON},
-     "title": "The exercise's websites, in SIMEX ops",
+     "title": "The exercise's websites, in SimexOS",
      "body": "**Injects → Websites** runs the exercise's simulated websites (a government portal, news, reports or "
              "data sites), each behind a password you give the participants. Upload a site bundle exported from the "
              "exercise repository. Pages can wait for a time or an inject, and only ExCon sees them before that."},
     {"key": "2026-12-offline-mail", "date": date(2026, 12, 8), "who": MAIL | {EXCON},
-     "title": "SIMEX Mail and Messenger work offline",
-     "body": "What you open in SIMEX Mail is kept on your device, with the newest conversations of each list, so "
+     "title": "SimexOS Mail and Messenger work offline",
+     "body": "What you open in SimexOS Mail is kept on your device, with the newest conversations of each list, so "
              "you can read it with no connection: a yellow bar says you're offline. Write and press **Send** as "
              "usual: the message waits in your **Outbox** and goes by itself as soon as you're back online. "
              "**Messenger** opens offline too, with your chats, and sends what you wrote when the connection is back; "
              "on a phone, tap a message for reactions and actions, or swipe it right to reply. "
              "Signing out deletes everything saved on the device."},
     {"key": "2026-11-messenger", "date": date(2026, 11, 27), "who": {PARTICIPANT, LEADER, DESK, EXCON},
-     "title": "SIMEX Messenger: chat inside the exercise",
+     "title": "Messenger: chat inside the exercise",
      "body": "**Messenger** in the app drawer is chat, like WhatsApp: your team's room, direct chats, groups, "
              "replies, reactions, files and photos, with the people in the exercise too. On a phone, add it to "
              "the home screen: it is an app of its own, with its own alerts. Everything sent there is part of the "
@@ -240,17 +241,17 @@ ENTRIES = [
              "**Messenger** tab."},
     {"key": "2026-11-files", "date": date(2026, 11, 27), "who": {LEADER, DESK, EXCON},
      "title": "Every file in one list",
-     "body": "The **Files** tab lists every file sent in the exercise: email, SIMEX Mail and Messenger, by team. "
+     "body": "The **Files** tab lists every file sent in the exercise: email, SimexOS Mail and Messenger, by team. "
              "Filter by direction, type, sender or inject, and open the conversation each came from."},
     {"key": "2026-11-db-dump", "date": date(2026, 11, 26), "who": {EXCON},
      "title": "The whole database in one download",
      "body": "**Settings → Database dump** downloads a `pg_dump` of the whole database as it is made, at a speed "
-             "you choose (Gentle while SIMEX Mail is in use), to restore on your own machine for analysis and the "
-             "debrief reports. **Download backup** now keeps everything, notifications and ChatSIMEX chats "
+             "you choose (Gentle while SimexOS Mail is in use), to restore on your own machine for analysis and the "
+             "debrief reports. **Download backup** now keeps everything, notifications and AI chat chats "
              "included, and a large backup can be restored from a terminal with `manage.py restore`."},
     {"key": "2026-11-mail-notes", "date": date(2026, 11, 25), "who": {LEADER, DESK, EXCON},
-     "title": "Notes beside the mail, and SIMEX AI's reading",
-     "body": "Open a conversation: a **Notes** panel on the right shows SIMEX AI's summary of it so far and, beside "
+     "title": "Notes beside the mail, and SimexOS AI's reading",
+     "body": "Open a conversation: a **Notes** panel on the right shows SimexOS AI's summary of it so far and, beside "
              "each email the team wrote, a verdict (Good, Fair, Poor) with a short comment such as *no body text, "
              "unprofessional subject line*, read again when a new email arrives. Click the comment button on an "
              "email to add your own note, like a comment in a document; the teams never see them. The **Notes** tab "
@@ -264,7 +265,7 @@ ENTRIES = [
              "tag marks every conversation an inject started."},
     {"key": "2026-11-desk-scheduled", "date": date(2026, 11, 25), "who": {DESK, EXCON},
      "title": "Scheduled: AI persona answers before they go",
-     "body": "SIMEX AI now drafts an AI persona's answer as soon as a team (or another persona) writes to it. "
+     "body": "SimexOS AI now drafts an AI persona's answer as soon as a team (or another persona) writes to it. "
              "**Scheduled**, in the side bar, lists every answer not sent yet; rows say *Kobo (AI) sends at "
              "12:23*, and **More filters → AI persona to answer** finds them in any list. At the foot of the "
              "conversation you can read the draft, edit it (your text is never rewritten), **Send now**, change "
@@ -330,7 +331,7 @@ ENTRIES = [
     {"key": "2026-11-persona-voice-role-play", "date": date(2026, 11, 25), "who": {DESK, EXCON},
      "title": "Personas sound like their role-play character",
      "body": "When a persona is also played face to face, by phone or VTC, **Suggest a reply** and "
-             "**ChatSIMEX** now take their temperament, attitude and way of speaking from the role-play script, "
+             "**AI chat** now take their temperament, attitude and way of speaking from the role-play script, "
              "so the team meets the same person in the mail and in the room. It works whoever answers the mail, "
              "and whether or not anyone is assigned to play the role play yet. Facts still come only from the "
              "sittings the team has had. ExCon can link a role play to its persona(s) on the role play's page; "
@@ -348,7 +349,7 @@ ENTRIES = [
              "desk already has it. ExCon's **Compose** has a **Cc other personas** list for the same."},
     {"key": "2026-11-rich-mail", "date": date(2026, 11, 24), "who": MAIL | {EXCON},
      "title": "Formatting and pictures in your messages",
-     "body": "Messages in SIMEX Mail can now have **bold**, *italics*, underline, colours, lists, quotes and "
+     "body": "Messages in SimexOS Mail can now have **bold**, *italics*, underline, colours, lists, quotes and "
              "links: use the formatting bar under the message (the **T** button shows or hides it) or the "
              "usual shortcuts (Ctrl+B, Ctrl+I, Ctrl+U, Ctrl+K for a link).\n\n"
              "To put a **picture in the text**, paste it, drop it on the message, or use the picture button "

@@ -459,6 +459,9 @@ class _Seed:
         folder = DriveFolder.objects.get(team=team, name=f["folder"])
         name, ctype, data = files.make(f)
         post = {"op": "upload", "files": [_upload(name, ctype, data)], "folder": folder.id, "next": "/inbox/drive/"}
+        if name.lower().endswith(".docx") and not f.get("author"):  # the story: written with the Assistant
+            from ..assistant_use import NOTE
+            post["note"] = NOTE
         if version_of:
             post["file"] = DriveFile.objects.get(team=team, name=version_of).id
         self.act.post(self.people[f["by"]].user, "/inbox/drive/act/", post, json_=False)

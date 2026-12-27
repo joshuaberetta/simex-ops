@@ -46,11 +46,11 @@
 
 <div class="cols">
 <section class="col-main">
-<form method="post" action="/injects/{{ inj.id }}/" class="card form" data-keep>{% csrf_token %}
+<form method="post" action="/injects/{{ inj.id }}/" class="card form" data-keep{% if typed_back %} data-dirty{% endif %}>{% csrf_token %}
   <div class="row">
     <label>Inject id <input name="mel_id" value="{{ inj.mel_id }}" required></label>
     <label>Send at (Africa/Nairobi) <input type="datetime-local" name="send_at" value="{{ send_at_input }}">{% if inj.sent_at %} <span class="muted small">Sent {{ inj.sent_at|date:"D j M, H:i" }}</span>{% endif %}</label>
-    <label>Scenario time <input name="scenario_dt" value="{{ inj.scenario_dt|default:'' }}" placeholder="2035-05-20T09:00"></label>
+    <label>Scenario time <input name="scenario_dt" value="{{ inj.scenario_dt|default:'' }}" placeholder="2031-10-14T09:00"></label>
   </div>
   <div class="row">
     <label>Channel
@@ -150,7 +150,7 @@
   <h3>Send a follow-up <span class="muted">in the same conversation</span></h3>
   {% if ai_draft %}<p class="small"><span class="flag ai">AI draft</span> Filled in from <a href="/injects/drafts/{{ ai_draft.id }}/">your AI draft</a>{% if ai_draft.team %}, ticked for {{ ai_draft.team.name }}{% endif %}: read it before sending.</p>
   <input type="hidden" name="ai_draft" value="{{ ai_draft.id }}">{% endif %}
-  <p class="small">A correction or a missing document after this inject went out: {{ inj.sender_local|default:"the persona" }} writes again to the recipients you tick, in their existing
+  <p class="small">A correction or a missing document after this inject went out: {% if sender %}{{ sender.display_name }}{% else %}{{ inj.sender_local|default:"the persona" }}{% endif %} writes again to the recipients you tick, in their existing
   conversation (in-app) or email thread. Replies to it count as replies to this inject. This is a live send.</p>
   <fieldset><legend>To</legend>
     {% for m in followup_targets %}<label class="chk"><input type="checkbox" name="to" value="{{ m.id }}" {% if not followup_checked or m.id in followup_checked %}checked{% endif %}> {{ m.target }}
@@ -190,7 +190,7 @@
   <input type="hidden" name="inject" value="{{ inj.id }}">
   <select name="mode"><option value="new">A new inject that follows on from this one</option>{% if followup_targets %}<option value="followup">A follow-up in this conversation</option>{% endif %}</select>
   <select name="team"><option value="">reacting to all teams</option>{% for t in teams %}{% if t.active %}<option value="{{ t.id }}">reacting to {{ t.name }}</option>{% endif %}{% endfor %}</select>
-  <textarea name="prompt" rows="3" placeholder="What should it do? e.g. the figures have changed: 3,000 more displaced in Balanjar"></textarea>
+  <textarea name="prompt" rows="3" placeholder="What should it do? e.g. the figures have changed: the meeting has moved to 15:00"></textarea>
   <button class="btn small">Draft</button> <a class="small" href="/injects/drafts/?inject={{ inj.id }}">more options</a>
   <p class="hint">Nothing is sent: you get a draft to read and edit.</p>
 </form>

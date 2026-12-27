@@ -197,3 +197,56 @@ def test_the_injects_list_marks_the_next_to_send_and_the_page_offers_senders_by_
     assert "3-02" in row[:600]
     page = excon.get(f"/injects/{nxt.id}/").content.decode()
     assert '<option value="meca" selected>Dr Talia Wren (meca)</option>' in page
+
+
+# --- the retest of 27 December (N1 to N5) ---------------------------------------------------------
+
+def test_a_refused_save_marks_the_form_changed_so_send_saves_first(excon):
+    """N1: the text given back after a refused Save was never saved: the form says so (data-dirty),
+    and app.js counts it as changed, so Send saves it first (and stops when that is refused)."""
+    Sender.objects.create(local_part="press", display_name="Press")
+    Inject.objects.create(mel_id="1-01", subject="Other", body="x", seq=1, status="draft")
+    inj = Inject.objects.create(mel_id="1-02", subject="Old subject", body="Old text", seq=2, status="draft")
+    r = excon.post(f"/injects/{inj.id}/", {"mel_id": "1-01", "subject": "New subject", "body": "New text"})
+    assert r.status_code == 302
+    html = excon.get(f"/injects/{inj.id}/").content.decode()
+    main = re.search(r'<form method="post" action="/injects/%d/"[^>]*>' % inj.id, html).group(0)
+    assert "data-dirty" in main and "New subject" in html
+    inj.refresh_from_db()
+    assert inj.subject == "Old subject"
+    assert "data-dirty" not in excon.get(f"/injects/{inj.id}/").content.decode().split("<main")[1].split("</form>")[0]
+    js = (Path(__file__).resolve().parent.parent / "static" / "ops" / "app.js").read_text()
+    assert 'hasAttribute("data-dirty")' in js and "simex-given-back" in js and "simex-typed" in js
+
+
+def test_a_reopened_desk_draft_says_which_persona_was_written_to(excon):
+    """N2: a draft's own From may already be another persona, so the draft carries the persona the
+    mail it answers was written to, and mail.js asks before sending as another."""
+    from ops.models import Mail
+    from ops.tests.test_desk import desk_client, setup, team_writes
+    from ops.tests.test_ops import deliver_now, participant
+    setup(excon)
+    d = desk_client()
+    deliver_now("3-13")
+    ta = Team.objects.get(code="a")
+    team_writes(participant("a"), ta)
+    box = Mail.objects.get(team=None, folder="inbox")
+    r = d.post("/inbox/desk/draft/", {"from": "p:cnn", "to": f"t:{ta.id}", "subject": "Re: News", "body": "Soon.",
+                                      "in_reply_to": box.id, "draft_key": "abcd1234efgh"})
+    did = r.json()["id"]
+    got = d.get(f"/inbox/desk/draft/{did}/").json()
+    assert got["from"] == "p:cnn" and got["wrote_to"] == "p:donotreply"
+    js = (Path(__file__).resolve().parent.parent / "static" / "ops" / "mail.js").read_text()
+    assert "d.wrote_to" in js and "wrote_to: this.wroteTo" in js
+
+
+def test_no_table_or_money_slips(excon):
+    """C1: a table wider than its place gets its own scroll (app.js). C5: no money in the demo."""
+    js = (Path(__file__).resolve().parent.parent / "static" / "ops" / "app.js").read_text()
+    assert 'w.className = "scroll auto"' in js
+    for name in ("documents", "dashboard", "reports", "drafts", "npc", "npcs", "assistants"):
+        t = (Path(__file__).resolve().parent.parent / "templates" / "ops" / f"{name}.html").read_text()
+        for m in re.finditer(r"\$\{\{", t):
+            before = t[:m.start()]
+            assert before.rfind("{% if not demo_mode %}") > before.rfind("{% endif %}") or "cfg.assistant_daily_usd }}\" min" in t[m.start():m.start() + 200] \
+                or "assistant_daily_usd" in t[m.start() - 80:m.start() + 80] or "r.cost" in t[m.start():m.start() + 40], (name, t[m.start() - 60:m.start() + 60])

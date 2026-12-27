@@ -56,7 +56,6 @@
     {% if whatsnew.notes %}<div class="gm-dn" data-wn-bell>{% comment %}What's new: its own button, apart from the desk's notifications bell{% endcomment %}
       <button type="button" class="gm-icon-btn" data-wn-toggle title="What's new in SimexOS" aria-label="What's new{% if whatsnew.new %} ({{ whatsnew.new }} new){% endif %}" aria-expanded="false">{% icon "campaign" 22 %}{% if whatsnew.new %}<span class="wn-dot" data-wn-dot></span>{% endif %}</button>
       <div class="gm-dn-panel" data-wn-panel hidden>
-        <div class="gm-dn-head"><b>What's new</b></div>
         {% include "ops/_whatsnew.html" with url="/inbox/whatsnew/seen/" toggle="[data-wn-toggle]" %}
       </div>
     </div>{% endif %}

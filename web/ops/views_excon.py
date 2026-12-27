@@ -218,6 +218,7 @@ def inject_page(request, iid):
         "selected_teams": inj.team_ids or [t.id for t in Team.objects.filter(is_test=False)],
         "test_team_id": delivery.test_team().id, "followup_targets": targets,
         "ai_draft": ai_draft, "followup_checked": checked, "drafted_from": InjectDraft.objects.filter(created=inj).first(),
+        "typed_back": bool(typed and typed.get("id") == inj.id),
     }
     return render(request, "ops/inject.html", ctx)
 
@@ -260,6 +261,10 @@ def inject_status(request, iid):
     done, said = inject_ops.status(inj, request.POST.get("action"), _u(request))
     if said:
         (messages.success if done else messages.error)(request, said)
+    elif done and request.POST.get("action") == "schedule" and inj.status == "scheduled" and inj.send_at:
+        when = timezone.localtime(inj.send_at)
+        messages.success(request, f"Scheduled: it goes by itself on {when:%a %-d %b} at {when:%H:%M}"
+                                  + ("." if conf.get("live_armed") == "1" else ", once live sending is armed (Settings)."))
     return redirect(f"/injects/{iid}/")
 
 

@@ -5,8 +5,8 @@
   <h1><a href="/settings/" class="muted">Settings</a> / Practice</h1>
   <span class="small">{% if on %}<span class="status ok">practice is on</span>{% else %}<span class="muted">off</span>{% endif %}</span>
 </div>
-<p class="muted small">Before the exercise (during the DEX), let the teams try SimexOS Mail: they sign in with their login slips, set up their phones (Add to Home Screen, alerts) and get a few built-in practice messages from the practice persona, <b>{{ persona.display_name|default:"SIMEX Practice" }}</b>: a welcome, one with a file and one asking for a reply.
-While practice is on, SimexOS Mail shows the teams and their leaders a "Practice time" bar, and the setup page lists the steps to try. Practice messages always go in SimexOS Mail (whatever the delivery channel), need no live arming and never touch the injects or the schedule. Their subjects start with "Practice:".
+<p class="muted small">Before the exercise (for example on the day before it starts), let the teams try SimexOS Mail: they sign in with their login slips, set up their phones (Add to Home Screen, alerts) and get a few built-in practice messages from the practice persona, <b>{{ persona.display_name|default:"SIMEX Practice" }}</b>: a welcome, one with a file and one asking for a reply.
+While practice is on, SimexOS Mail shows the teams and their leaders a "Practice time" bar, and the setup page lists the steps to try. Practice messages always go in SimexOS Mail (whatever the delivery channel), go even while sending to participants is off, and never touch the injects or the schedule. Their subjects start with "Practice:".
 The teams' answers to the practice persona stay out of the Replies tab, SimexOS AI's analyses and every figure. <b>Start afresh</b> (Settings) clears all of it, removes the practice persona and turns practice off.</p>
 <div class="cols">
 <section class="col-main">

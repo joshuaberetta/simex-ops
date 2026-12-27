@@ -263,7 +263,9 @@
         sel.value = d.from || fallback;
         if (!sel.value) sel.value = fallback;  // a persona no longer on the list
         // The desk's reply: the persona the team wrote to, asked about before sending as another.
-        this.wroteTo = CFG.fromDefault === "" && d.in_reply_to && d.from && sel.value === d.from ? d.from : "";
+        // (A reopened draft says so itself, wrote_to: its own From may already be another persona.)
+        this.wroteTo = CFG.fromDefault !== "" ? "" : d.wrote_to !== undefined ? d.wrote_to
+          : d.in_reply_to && d.from && sel.value === d.from ? d.from : "";
         this.paintFrom();
       }
       if (!d.id && !d.key) this.putSig(true);  // a new message, reply or forward: the signature under it
@@ -428,7 +430,7 @@
       const j = r ? await r.json().catch(() => ({})) : {};
       if (!r || !r.ok || !j.ok) { this.sending = false; snack(j.error || "Sending failed. Check your connection and try again."); return; }
       clearInterval(this.timer);
-      sessionStorage.setItem("simex-snack", j.warning ? `Message sent. ${j.warning}` : "Message sent");
+      sessionStorage.setItem("simex-snack", j.said ? `${j.said} ${j.warning || ""}`.trim() : j.warning ? `Message sent. ${j.warning}` : "Message sent");
       if (this.opts.onSent) this.opts.onSent(j);
       location.reload();
     }
@@ -437,7 +439,7 @@
     snapshot() {
       const el = this.form.elements;
       return { key: this.key, id: el.draft_id.value, in_reply_to: el.in_reply_to.value, forward_of: el.forward_of.value,
-               from: el.from ? el.from.value : "", to: this.keys.to.slice(), cc: this.keys.cc.slice(), bcc: this.keys.bcc.slice(),
+               from: el.from ? el.from.value : "", wrote_to: this.wroteTo || "", to: this.keys.to.slice(), cc: this.keys.cc.slice(), bcc: this.keys.bcc.slice(),
                subject: el.subject.value, html: this.rte.el.innerHTML, body: this.rte.text(),
                dirty: !!(this.dirty || this.saving || this.rte.pending().length), tried: !!this.tried };
     }

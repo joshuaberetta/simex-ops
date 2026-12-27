@@ -467,3 +467,22 @@ main .nt-filters select, main .nt-filters input[name=q] { border: 1px solid var(
 main .fx-filters select, main .nt-filters select { padding-right: 28px; }
 .seg a.on { box-shadow: none; border: 1px solid var(--line); margin: -1px; }
 .seg + * { margin-top: 14px; }
+
+/* Second usability round. */
+.addr { flex-wrap: wrap; }
+.addr input { flex: 1 1 15ch; min-width: 15ch; }
+details.acct, details.dm-bar { border-top: 0; }
+details.dm-bar { padding: 0; }
+body:has(.dm-bar) .sidenav { padding-bottom: 56px; }
+main { min-width: 0; }
+.scroll.auto { max-width: 100%; }
+.scroll.auto > table { margin: 0; }
+table.list td { overflow-wrap: break-word; }
+@media (max-width: 900px) { table.list td a, table.list td code { overflow-wrap: anywhere; } }
+.flash.given-back { margin: 8px 0; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+main p code, main li code, .flash code { overflow-wrap: anywhere; }
+.rowform { max-width: 100%; }
+.rowform input, .rowform select { max-width: 100%; }
+.rowform > * { max-width: 100%; min-width: 0; }
+main select { max-width: 100%; }

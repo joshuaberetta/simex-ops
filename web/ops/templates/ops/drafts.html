@@ -4,7 +4,7 @@
 <div class="bar">
   <h1><a href="/injects/" class="muted">Injects</a> / Draft with AI</h1>
   <span class="small muted">
-    {% if not ai_available %}AI analysis: no provider configured{% elif not ai_enabled %}AI analysis is off (<a href="/settings/#ai">Settings</a>){% else %}about ${{ ai_spent|floatformat:2 }} of ${{ ai_cap|floatformat:2 }} today{% endif %}
+    {% if not ai_available %}AI analysis: no provider configured{% elif not ai_enabled %}AI analysis is off (<a href="/settings/#ai">Settings</a>){% else %}{% if not demo_mode %}about ${{ ai_spent|floatformat:2 }} of ${{ ai_cap|floatformat:2 }} today{% endif %}{% endif %}
   </span>
 </div>
 <p class="small muted">SimexOS AI drafts a message from the injects, the personas and what the teams have written. Nothing is sent: you get a draft to edit, then make it a draft inject (or copy it into the follow-up or answer form) and send it as usual. It only knows what this app holds, so check any new fact it lists against the scenario.</p>

@@ -294,6 +294,53 @@ if (sideNav) {
   }
 }
 
+// One way to give typed text back (every ExCon form that posts): what a form held when it was sent
+// is kept in this tab; if the page that comes back says it was refused (a red or yellow notice),
+// the form is filled again as it was (files can't be), the reason is repeated beside its button
+// and the form is brought on screen. A page that comes back without a refusal forgets it.
+(() => {
+  const KEY = "simex-typed", SKIP = /^(csrfmiddlewaretoken|confirm)$|pass|secret|token/i;
+  const fields = (f) => [...f.elements].filter((el) => el.name && !SKIP.test(el.name)
+    && !["file", "hidden", "password", "submit", "button"].includes(el.type));
+  const idOf = (f) => (f.getAttribute("action") || location.pathname).split("#")[0];
+  let was = null;
+  try { was = JSON.parse(sessionStorage.getItem(KEY) || "null"); sessionStorage.removeItem(KEY); } catch (e) { /* no storage */ }
+  const refused = [...document.querySelectorAll(".flash.error, .flash.warn")];
+  const form = was && Date.now() - was.at < 120000 && [...document.forms].find((f) => idOf(f) === was.action && (f.method || "").toLowerCase() === "post");
+  if (form && (refused.length || form.hasAttribute("data-dirty"))) {
+    fields(form).forEach((el) => {
+      const v = was.values[el.name];
+      if (v === undefined) { if (el.type === "checkbox" || el.type === "radio") el.checked = false; return; }
+      if (el.type === "checkbox" || el.type === "radio") el.checked = v.includes(el.value);
+      else if (el.multiple) [...el.options].forEach((o) => { o.selected = v.includes(o.value); });
+      else el.value = v[0];
+    });
+    const btn = form.querySelector("button:not([type=button]), input[type=submit]");
+    if (refused.length && btn) {
+      const why = document.createElement("div");
+      why.className = "flash error given-back";
+      why.setAttribute("role", "alert");
+      const said = refused.map((x) => x.textContent.trim()).join(" ");
+      why.textContent = said + (/What you typed/.test(said) ? "" : form.querySelector("input[type=file]") ? " What you typed is back; choose any files again." : " What you typed is back.");
+      btn.before(why);
+    }
+    const open = form.closest("details"); if (open) open.open = true;
+    form.dispatchEvent(new CustomEvent("simex-given-back", { bubbles: true }));
+    setTimeout(() => (form.querySelector(".given-back") || form).scrollIntoView({ block: "center" }), 0);
+  }
+  document.addEventListener("submit", (e) => {
+    const f = e.target;
+    if (!f || (f.method || "").toLowerCase() !== "post" || f.hasAttribute("data-no-giveback")) return;
+    const values = {};
+    fields(f).forEach((el) => {
+      if ((el.type === "checkbox" || el.type === "radio") && !el.checked) { values[el.name] = values[el.name] || []; return; }
+      if (el.multiple) { values[el.name] = [...el.selectedOptions].map((o) => o.value); return; }
+      (values[el.name] = values[el.name] || []).push(el.value);
+    });
+    try { sessionStorage.setItem(KEY, JSON.stringify({ action: idOf(f), at: Date.now(), values })); } catch (err) { /* too large or no storage: nothing kept */ }
+  }, true);
+})();
+
 // Text typed into a form marked data-keep isn't lost by another button on the page: a form marked
 // data-saves-first (Schedule, Send, Send test) saves it first and then acts on what was saved; any
 // other form asks; leaving the page asks too.
@@ -303,6 +350,10 @@ if (sideNav) {
   const dirty = new Set();
   let leaving = false;
   keep.forEach((f) => ["input", "change"].forEach((ev) => f.addEventListener(ev, () => dirty.add(f))));
+  // Text given back after a refused save (the server's data-dirty, or simexGiveBack below) is
+  // typed text too: it was never saved.
+  keep.forEach((f) => { if (f.hasAttribute("data-dirty")) dirty.add(f); });
+  document.addEventListener("simex-given-back", (e) => { if (keep.includes(e.target)) dirty.add(e.target); });
   document.addEventListener("submit", (e) => {
     const f = e.target;
     if (e.defaultPrevented) return;
@@ -338,3 +389,27 @@ if (sideNav) {
   var r = next.getBoundingClientRect();
   if (r.bottom > window.innerHeight) window.scrollTo(0, window.scrollY + r.top - window.innerHeight / 3);
 })();
+
+// A table wider than its place gets a scroll of its own (.scroll), so the page never scrolls
+// sideways: checked on load and when the window changes.
+(function () {
+  function fit() {
+    document.querySelectorAll("main table").forEach(function (t) {
+      if (t.closest(".scroll") || t.closest("table") !== t) return;
+      var box = t.parentElement;
+      if (t.scrollWidth <= box.clientWidth + 1 && t.getBoundingClientRect().right <= document.documentElement.clientWidth) return;
+      var w = document.createElement("div");
+      w.className = "scroll auto";
+      t.before(w); w.append(t);
+    });
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  window.addEventListener("load", fit);
+})();
+
+// A box marked data-ask-empty asks before its form is sent with it empty (Compose's subject).
+document.addEventListener("submit", function (e) {
+  var el = e.target.querySelector && e.target.querySelector("[data-ask-empty]");
+  if (el && !el.value.trim() && !confirm(el.getAttribute("data-ask-empty"))) { e.preventDefault(); e.stopImmediatePropagation(); el.focus(); }
+}, true);

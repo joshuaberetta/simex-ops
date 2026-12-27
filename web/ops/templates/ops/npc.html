@@ -5,7 +5,7 @@
 <div class="bar">
   <h1><a href="/npcs/" class="muted">AI personas</a> / {{ s.display_name|default:s.local_part }}</h1>
   <span class="small muted">{% if not on %}<span class="pill warn">AI personas are off</span> (<a href="/settings/#npc">Settings</a>){% elif scope != 'all' %}Test team only (<a href="/settings/#npc">Settings</a>){% endif %}
-    · {% if not ai_enabled %}AI analysis is off (<a href="/settings/#ai">Settings</a>){% else %}about ${{ ai_spent|floatformat:2 }} of ${{ ai_cap|floatformat:2 }} today{% endif %}</span>
+    · {% if not ai_enabled %}AI analysis is off (<a href="/settings/#ai">Settings</a>){% else %}{% if not demo_mode %}about ${{ ai_spent|floatformat:2 }} of ${{ ai_cap|floatformat:2 }} today{% endif %}{% endif %}</span>
 </div>
 
 {% if p.gen_status == 'running' %}

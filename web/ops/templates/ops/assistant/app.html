@@ -24,7 +24,7 @@
     {% if sim.on %}<div class="as-clock" title="{% if sim.both %}Simulation time (what the teams see){% else %}Date and time in the exercise scenario{% endif %}"><b>{{ sim.now|date:"H:i" }}</b><small>{{ sim.now|date:"D j M" }}</small></div>{% endif %}
     {% if whatsnew.notes %}<div class="gm-dn" data-wn-bell>
       <button type="button" class="as-icon-btn" data-wn-toggle title="What's new" aria-label="What's new" aria-expanded="false">{% icon "campaign" 22 %}{% if whatsnew.new %}<span class="wn-dot" data-wn-dot></span>{% endif %}</button>
-      <div class="gm-dn-panel" data-wn-panel hidden><div class="gm-dn-head"><b>What's new</b></div>
+      <div class="gm-dn-panel" data-wn-panel hidden>
         {% include "ops/_whatsnew.html" with url="/inbox/whatsnew/seen/" toggle="[data-wn-toggle]" %}</div>
     </div>{% endif %}
     {% include "ops/mail/_apps.html" %}

@@ -120,7 +120,7 @@ SUBMIT = {
     "input_schema": {
         "type": "object",
         "properties": {
-            "asks": {"type": "string", "description": "What the team asks for, in a line."},
+            "asks": {"type": "string", "description": "What the team asks for, in a line, described from outside (\"The team asks whether ...\"), never words addressed to the team."},
             "body": {"type": "string", "description": "The persona's answer, ready to send."},
             "facts": {"type": "array", "items": {"type": "object", "properties": {
                 "fact": {"type": "string"}, "source": {"type": "string"}},
