@@ -79,8 +79,11 @@ def bursts(injects=None):
                     seen = {x.id for x in found[-1]["injects"]}
                     found[-1]["injects"] += [x for x, _ in group if x.id not in seen]
                     found[-1]["end"] = max(found[-1]["end"], group[-1][1])
+                    if len(group) > found[-1]["peak"]:
+                        found[-1]["peak"], found[-1]["peak_at"] = len(group), group[0][1]
                 else:
-                    found.append({"team": t, "start": group[0][1], "end": group[-1][1], "injects": [x for x, _ in group]})
+                    found.append({"team": t, "start": group[0][1], "end": group[-1][1], "injects": [x for x, _ in group],
+                                  "peak": len(group), "peak_at": group[0][1]})  # the busiest window, and when it starts
         for b in found:
             b["demanding"] = len(b["injects"])
             b["unsent"] = [x for x in b["injects"] if x.status not in SENT]
@@ -96,8 +99,15 @@ def flags(injects, found=None):
     for b in found:
         names = ", ".join(x.mel_id for x in b["injects"])
         span = f"{timezone.localtime(b['start']):%a %H:%M}–{timezone.localtime(b['end']):%H:%M}"
-        detail = (f"{b['team'].name} gets {b['demanding']} injects needing an answer within {window} minutes "
-                  f"({span}: {names}); the pacing limit is {most}. Spread them out if the pressure isn't meant.")
+        peak_end = b["peak_at"] + timedelta(minutes=window)
+        busiest = f"{timezone.localtime(b['peak_at']):%H:%M}–{timezone.localtime(peak_end):%H:%M}"
+        if b["peak"] == b["demanding"]:
+            detail = (f"{b['team'].name} gets {b['demanding']} injects needing an answer within {window} minutes "
+                      f"({span}: {names}); the pacing limit is {most}. Spread them out if the pressure isn't meant.")
+        else:  # several busy windows run into one another: say how many at its busiest, not the whole stretch's
+            detail = (f"{b['team'].name} gets up to {b['peak']} injects needing an answer within {window} minutes "
+                      f"(busiest {busiest}), {b['demanding']} over {span} ({names}); the pacing limit is {most}. "
+                      "Spread them out if the pressure isn't meant.")
         for x in b["unsent"]:
             mine = out.setdefault(x.id, [])
             if not any(d == detail for _, _, d in mine):

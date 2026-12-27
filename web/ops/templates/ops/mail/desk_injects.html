@@ -28,7 +28,7 @@
   <h2>{{ g.label }}</h2>
   <table class="gm-dtable gm-dinj-table">
     {% for i in g.items %}<tr class="{% if i.is_next %}gm-dinj-next{% endif %}{% if i.status == 'draft' or i.status == 'cancelled' %} gm-dinj-off{% endif %}">
-      <td class="nowrap"><b>{% if i.send_at %}{{ i.send_at|time:"H:i" }}{% else %}—{% endif %}</b>
+      <td class="nowrap"><b>{% if i.send_at %}{{ i.send_at|time:"H:i" }}{% else %}—{% endif %}</b>{% if i.sent_at and i.sent_at|date:"YmdHi" != i.send_at|date:"YmdHi" %}<div class="muted small">sent {{ i.sent_at|date:"H:i" }}</div>{% endif %}
         {% if i.when %}<div class="{% if i.is_next %}gm-dinj-soon{% else %}muted{% endif %}">{% if i.is_next %}Next · {% endif %}{{ i.when }}</div>{% endif %}
         {% if i.scenario_dt %}<div class="muted" title="Scenario time">◷ {{ i.scenario_dt }}</div>{% endif %}</td>
       <td class="nowrap"><a href="/inbox/desk/injects/{{ i.id }}/"><b>{{ i.mel_id }}</b></a>

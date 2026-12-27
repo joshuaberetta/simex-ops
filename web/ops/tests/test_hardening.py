@@ -196,6 +196,6 @@ def test_the_demo_tour_doesnt_count_the_storys_own_reports(db):
     from ops.models import ExerciseReport
     t0 = timezone.now()
     ExerciseReport.objects.create(user="seed")
-    assert not dict(bar.tour(t0))["As ExCon: open the Network, the Dashboard, and compile the reports."]
+    assert not dict(bar.tour(t0))["As ExCon: open the Network, the Dashboard and the reports."]
     ExerciseReport.objects.create(user="demo-excon")
-    assert dict(bar.tour(t0))["As ExCon: open the Network, the Dashboard, and compile the reports."]
+    assert dict(bar.tour(t0))["As ExCon: open the Network, the Dashboard and the reports."]

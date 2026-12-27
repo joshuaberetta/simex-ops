@@ -30,7 +30,7 @@
   const open = (yes) => {
     box.hidden = !yes; toggle.setAttribute("aria-expanded", yes ? "true" : "false"); toggle.classList.toggle("on", yes);
     document.body.classList.toggle("cx-open", yes);
-    try { localStorage.setItem(OPEN, yes ? "1" : ""); } catch (e) { /* private mode */ }
+    try { sessionStorage.setItem(OPEN, yes ? "1" : ""); } catch (e) { /* private mode */ }
     if (yes) { load(); setTimeout(() => q.focus(), 50); }
   };
   toggle.addEventListener("click", () => open(box.hidden));
@@ -278,8 +278,11 @@
   });
   q.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
 
+  // Left open, it comes back on the next page of this visit (not days later, in another tab or
+  // on someone's first look), and never by itself over the notes beside a conversation, the
+  // Assign board or Messenger, which need the room it takes.
   let wasOpen = "";
-  try { wasOpen = localStorage.getItem(OPEN); } catch (e) { /* private mode */ }
+  try { wasOpen = sessionStorage.getItem(OPEN); localStorage.removeItem(OPEN); } catch (e) { /* private mode */ }
   showScope();
-  if (wasOpen) open(true);
+  if (wasOpen && !document.querySelector("[data-nt-inner], [data-board], [data-mx]")) open(true);
 })();

@@ -241,6 +241,15 @@ def _clip(text, n):
     return text if len(text) <= n else text[:n] + " [...]"
 
 
+def _short(text, n):
+    """A title or label within n characters, cut at a word and marked as cut."""
+    text = " ".join((text or "").split())
+    if len(text) <= n:
+        return text
+    cut = text[:n - 1]
+    return (cut.rsplit(" ", 1)[0] if " " in cut[n // 2:] else cut).rstrip(" ,;:.") + "…"
+
+
 def _hm(dt):
     return timezone.localtime(dt).strftime("%a %d %b %H:%M") if dt else "?"
 
@@ -590,7 +599,7 @@ def run_tool(sc, turn, name, args):
 def trace_of(name, args, titles=None):
     ref = str(args.get("ref") or "")
     detail = args.get("query") or (titles or {}).get(ref) or ref or args.get("title") or ""
-    return {"tool": name, "label": TOOL_NAMES.get(name, name), "detail": str(detail)[:160]}
+    return {"tool": name, "label": TOOL_NAMES.get(name, name), "detail": _short(str(detail), 160)}
 
 
 def tools_for():
@@ -813,7 +822,7 @@ def start(chat, question, files=()):
         f.turn = turn
         f.save(update_fields=["turn"])
     if not chat.title:
-        chat.title = " ".join(question.split())[:80] or (files[0].filename if files else "New chat")
+        chat.title = _short(question, 80) or (files[0].filename if files else "New chat")
     chat.updated_at = timezone.now()
     chat.save(update_fields=["title", "updated_at"])
     if RUN_INLINE:

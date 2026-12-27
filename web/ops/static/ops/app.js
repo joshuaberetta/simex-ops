@@ -213,16 +213,17 @@ if (window.simexNotify && panel) {
   if (pinned()) setPinned(true);
   setInterval(render, 30000);  // "3 min ago"
 
-  function toast(n) {
+  function toast(n, more) {
     if (isOpen()) return;
     const el = document.createElement(n.url ? "a" : "div");
     el.className = "toast " + n.kind;
     if (n.url) el.href = n.url;
     el.innerHTML = `<b>${esc(n.title)}</b>${n.body ? `<div>${esc(n.body)}</div>` : ""}${n.note ? `<div class="muted">${esc(n.note)}</div>` : ""}`
+      + (more ? `<div class="muted more">and ${more} more in Notifications</div>` : "")
       + '<button type="button" class="x" aria-label="Close">✕</button>';
     el.querySelector(".x").onclick = (e) => { e.preventDefault(); e.stopPropagation(); el.remove(); };
     box.prepend(el);
-    while (box.children.length > 3) box.lastChild.remove();
+    while (box.children.length > 2) box.lastChild.remove();
     setTimeout(() => el.remove(), 6000);
   }
 
@@ -236,7 +237,7 @@ if (window.simexNotify && panel) {
     const fresh = items.filter((n) => n.id > Number(seen) && !n.read);
     if (max > Number(seen)) localStorage.setItem(SEEN, max);
     if (!fresh.length) return;
-    fresh.slice(0, 3).reverse().forEach(toast);
+    toast(fresh[0], fresh.length - 1);  // one card for the newest, with a count: never a stack over the page
     const loud = fresh.filter((n) => n.kind !== "system" || n.title.startsWith("The scheduler"));
     const first = ["flag", "delivery", "reply", "system"].map((k) => loud.find((n) => n.kind === k)).find(Boolean);
     if (first) N.alert({ title: first.title + (loud.length > 1 ? ` (+${loud.length - 1})` : ""), body: first.body,
