@@ -52,6 +52,7 @@ def counted(injects):
             continue
         reach = [t for t in ids if not inj.team_ids or t in inj.team_ids]
         if reach:
+            inj.paced_at = at  # the time the page shows: when it went, if it went early or late
             out.append((inj, at, reach))
     out.sort(key=lambda x: (x[1], x[0].seq))
     return out, teams

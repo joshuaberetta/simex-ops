@@ -468,6 +468,14 @@ def _parts(text, part):
     return text[(part - 1) * PART:part * PART], part, n
 
 
+def _box_base(sc, m):
+    """Where the person opens that mail themselves: their own mailbox or the team inbox (a leader's
+    own is /inbox, and the team's inbox is theirs to read at /inbox/team)."""
+    if sc.leader:
+        return "/inbox" if m.owner_id else "/inbox/team"
+    return "/inbox/me" if m.owner_id else "/inbox"
+
+
 def _opened(sc, ref, title, url="", kind=""):
     if not any(o["ref"] == ref for o in sc.opened):
         sc.opened.append({"ref": ref, "title": (title or ref)[:200], "url": url, "kind": kind})
@@ -535,7 +543,7 @@ def tool_read(sc, ref, part=1):
         ver = DriveVersion.objects.filter(file=f).order_by("-id").first() if f else None
         if not ver:
             return f"No file {ref} in the team's Drive."
-        _opened(sc, ref, f.name, "", "drive")
+        _opened(sc, ref, f.name, f"/inbox/drive/f/{f.id}/", "drive")
         return _file_result(sc, ref, f.name, ver.content_type, ver.content(), part, "the team's Drive")
     if kind == "doc":
         d = KbDocument.objects.filter(key=key).first()
@@ -549,7 +557,7 @@ def tool_read(sc, ref, part=1):
         m = sc.mail(key)
         if not m:
             return f"No mail {ref} the person can see."
-        _opened(sc, ref, m.subject or "(no subject)", "", "mail")
+        _opened(sc, ref, m.subject or "(no subject)", f"{_box_base(sc, m)}/t/{m.thread}/", "mail")
         files = [f"mailfile:{a.id} {a.filename}" for a in m.files.all() if not a.cid]
         lines = [mail_line(sc, m), f"From: {m.from_name or ''} <{m.from_addr or ''}>", f"To: {m.to_label or ''}"]
         if files:
@@ -559,7 +567,7 @@ def tool_read(sc, ref, part=1):
         a = MailAttachment.objects.filter(pk=int(key), mail__in=sc.mails()).first() if key.isdigit() else None
         if not a:
             return f"No attachment {ref} in the person's mail."
-        _opened(sc, ref, a.filename, "", "mailfile")
+        _opened(sc, ref, a.filename, f"{_box_base(sc, a.mail)}/file/{a.id}/", "mailfile")
         return _file_result(sc, ref, a.filename, a.content_type or "", a.content(), part, "an attachment in their mail")
     return f"Unknown ref {ref!r}: use page:<id>, upload:<id>, drive:<id>, doc:<key>, mail:<id> or mailfile:<id>."
 

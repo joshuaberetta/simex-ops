@@ -46,6 +46,53 @@ def persona(local):
     return render.fill(s.display_name, {**ctx, "team_name": team.name} if team else ctx)
 
 
+KIND_WORDS = {"live": "Inject", "test": "Test send", "oneoff": "One-off", "reply": "Answer", "followup": "Follow-up",
+              "leader": "Team leader", "desk": "Persona desk", "tl": "To a team leader", "persona": "Between personas",
+              "login": "Login email", "chat": "Messenger", "practice": "Practice", "trainer": "Team trainer",
+              "rp": "Role play reminder"}
+CHANNEL_WORDS = {"inapp": "SimexOS Mail", "email": "Email", "chat": "Messenger"}
+
+
+@register.filter
+def method_word(method):
+    """How a role play is played, in words, for the people who play or attend it: "F2F" -> "Face to face"."""
+    return {"f2f": "Face to face", "vtc": "Video call", "ms teams": "Video call (Teams)"}.get(str(method or "").strip().lower(), method)
+
+
+@register.filter
+def kind_word(kind):
+    """What a message is, in words (the Log): "followup" -> "Follow-up"."""
+    return KIND_WORDS.get(kind, kind)
+
+
+@register.filter
+def channel_word(channel):
+    return CHANNEL_WORDS.get(channel, channel)
+
+
+@register.filter
+def target_words(target):
+    """Who a message went to, in names: the address-book keys a desk message keeps ("m:5, p:cnn")
+    become the people's, teams' and personas' names; anything else stays as it is."""
+    from ..models import Person, Team
+    out = []
+    for part in [x.strip() for x in str(target or "").split(",") if x.strip()]:
+        kind, _, ref = part.partition(":")
+        if kind in ("m", "l") and ref.isdigit():
+            p = Person.objects.filter(pk=int(ref)).first()
+            out.append(p.name if p else part)
+        elif kind == "t" and ref.isdigit():
+            t = Team.objects.filter(pk=int(ref)).first()
+            out.append(t.name if t else part)
+        elif kind == "p" and ref:
+            out.append(persona(ref))
+        elif part == "g:teams":
+            out.append("All teams")
+        else:
+            out.append(part)
+    return ", ".join(out)
+
+
 @register.filter
 def scenario(text):
     """An inject's scenario time as stored ("2031-10-14T16:20") in words: "14 Oct 2031, 16:20"."""
@@ -275,6 +322,13 @@ def snippet_at(text, terms, n=140):
     start = max(0, at - 40)
     start = t.rfind(" ", 0, start) + 1 if " " in t[:start] else start
     return "…" + t[start:start + n] + ("…" if start + n < len(t) else "")
+
+
+@register.filter
+def no_username(label):
+    """'Dr Talia Wren (meca-director)' -> 'Dr Talia Wren': a report written for a team names a
+    persona as the team knows it, never by its username."""
+    return re.sub(r"\s*\([a-z0-9][a-z0-9{}._-]*\)$", "", label or "")
 
 
 @register.filter

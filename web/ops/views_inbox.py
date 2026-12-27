@@ -78,6 +78,14 @@ class ThrottledLogin(LoginView):
     def get_template_names(self):
         return ["ops/mail/login.html" if getattr(self.request, "mail_host", False) else "ops/login.html"]
 
+    def dispatch(self, request, *args, **kwargs):
+        # A demo visitor has no password: signed out (a session that ended), they go back to the
+        # role picker, where one click signs them in again and nothing is lost.
+        if settings.DEMO_MODE and request.method == "GET" and not request.user.is_authenticated and request.GET.get("add") != "1":
+            root = settings.PUBLIC_URL.rstrip("/") if getattr(request, "mail_host", False) else ""
+            return redirect(f"{root}/demo/roles/?m=out")
+        return super().dispatch(request, *args, **kwargs)
+
     def get_success_url_allowed_hosts(self):
         # The scenario websites' start page sends Sign in here and asks to come back (views_website._account).
         return {*super().get_success_url_allowed_hosts(), *settings.WEB_HOSTS}

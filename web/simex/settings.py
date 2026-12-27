@@ -145,7 +145,7 @@ MIDDLEWARE = [
     "ops.reqcache.Middleware",  # a memo for one request (ops/reqcache.py)
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
-    "django.contrib.sessions.middleware.SessionMiddleware",
+    "ops.middleware.Sessions",  # Django's, but a dead session's request never deletes the cookie
     "django.middleware.common.CommonMiddleware",
     "ops.middleware.Landing",
     "ops.middleware.SiteHost",

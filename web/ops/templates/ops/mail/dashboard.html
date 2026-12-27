@@ -63,9 +63,9 @@
   <h2>Documents your team sent</h2>
   <table class="gm-dtable">
     {% for d in docs %}<tr><td class="nowrap">{{ d.sent_at|date:"D H:i" }}</td>
-      <td class="nowrap">{{ d.person.name|default:"" }}<div class="muted">{{ d.band|default:"" }}</div></td>
-      <td><b>{{ d.filename }}</b> <span class="muted">{{ d.doc_type }}{% if d.words %} · {{ d.words }} words{% endif %} · AI-written {{ d.ai_written }}%</span>
-        <details><summary>SimexOS AI's reading</summary><p>{{ d.summary }}</p>{% if d.band and d.ai_signals %}<p><b>Why it may be AI-written:</b> {{ d.ai_signals }}</p>{% endif %}
+      <td class="nowrap">{{ d.person.name|default:"" }}<div class="muted">{% if d.asst %}Made with the Assistant{% else %}{{ d.band|default:"" }}{% endif %}</div></td>
+      <td><b>{{ d.filename }}</b> <span class="muted">{{ d.doc_type }}{% if d.words %} · {{ d.words }} words{% endif %}{% if not d.asst %} · AI-written {{ d.ai_written }}%{% endif %}</span>
+        <details><summary>SimexOS AI's reading</summary><p>{{ d.summary }}</p>{% if d.band and d.ai_signals and not d.asst %}<p><b>Why it may be AI-written:</b> {{ d.ai_signals }}</p>{% endif %}
         {% for p in d.passages %}<p class="muted"><q>{{ p.quote }}</q> {{ p.why }}</p>{% endfor %}</details></td></tr>
     {% empty %}<tr><td class="muted">None read yet.</td></tr>{% endfor %}
   </table>
@@ -81,7 +81,7 @@
   <div class="gm-cols">
     <section>
       <h2>What the team is asking for</h2>
-      <table class="gm-dtable">{% for r, x in asks %}<tr><td class="nowrap">{{ r.received_at|date:"D H:i" }}</td><td>{{ x }}{% if r.persona %} <span class="muted">→ {{ r.persona }}</span>{% endif %}</td></tr>
+      <table class="gm-dtable">{% for r, x in asks %}<tr><td class="nowrap">{{ r.received_at|date:"D H:i" }}</td><td>{{ x }}{% if r.persona %} <span class="muted">→ {{ r.persona|persona }}</span>{% endif %}</td></tr>
         {% empty %}<tr><td class="muted">Nothing yet.</td></tr>{% endfor %}</table>
     </section>
     <section>

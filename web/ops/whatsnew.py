@@ -17,6 +17,16 @@ EVERYONE = {PARTICIPANT, LEADER, DESK, RP, EXCON}
 SHOWN = 8  # notes listed in the drawer (the newest)
 
 ENTRIES = [
+    {"key": "2026-12-assistant-sources", "date": date(2026, 12, 27), "who": {PARTICIPANT, LEADER},
+     "title": "Open what the Assistant read",
+     "body": "Under an answer, the Assistant's sources from your mail and your team's Drive now open too, like "
+             "the web pages, and those that open come first."},
+    {"key": "2026-12-names-not-codes", "date": date(2026, 12, 27), "who": {EXCON},
+     "title": "Names in place of codes",
+     "body": "The Log and Compose name the people, teams and personas a message went to, and say **Follow-up** "
+             "or **SimexOS Mail** in words. On an inject, the sender's list and its username box always say the "
+             "same. After a follow-up or an invitation, the green line is repeated beside the form and names "
+             "the team. Pacing shows when an inject really went."},
     {"key": "2026-12-drive-attach", "date": date(2026, 12, 27), "who": {PARTICIPANT, LEADER},
      "title": "Attach a file from the Drive",
      "body": "When you write a message, **From the Drive** (beside the paper clip) attaches one of your team's "

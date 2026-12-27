@@ -113,7 +113,9 @@ def dashboard_data(kind, team=None):
     ai_written = sorted([r for r in reps if r.ai and (r.ai.ai_written or 0) >= 60],
                         key=lambda r: -(r.ai.ai_written or 0))[:30]
     commitments = [(r, c) for r in reversed(reps) if r.ai for c in r.ai.commitments][:30]
-    asks = [(r, c) for r in reversed(reps) if r.ai for c in r.ai.asks][:30]
+    # A calendar invitation asks only for a Yes, Maybe or No: the calendar's own text, not the team's.
+    invites = set(Mail.objects.filter(pk__in=[r.mail_id for r in reps if r.mail_id]).exclude(invite="").values_list("pk", flat=True))
+    asks = [(r, c) for r in reversed(reps) if r.ai and r.mail_id not in invites for c in r.ai.asks][:30]
     documents = list(ai_docs.readings([t.id for t in teams], kind))
     for d in documents:
         d.band = ai_docs.band(d.ai_written)

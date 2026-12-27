@@ -16,9 +16,9 @@
 <table class="list small">
   <thead><tr><th>Created</th><th>Kind</th><th>Via</th><th>Inject</th><th>Target</th><th>To</th><th>Subject</th><th>Status</th></tr></thead>
   {% for m in msgs %}
-  <tr><td class="nowrap"><a href="/log/{{ m.id }}/">{{ m.created_at|date:"d M H:i:s" }}</a></td><td>{{ m.kind }}</td><td>{{ m.channel }}</td>
-    <td>{% if m.inject %}<a href="/injects/{{ m.inject.id }}/">{{ m.inject.mel_id }}</a>{% endif %}</td><td>{{ m.target }}</td>
-    <td>{{ m.to|joinlist }}{% if m.bcc %} <span class="muted">+{{ m.bcc|length }} bcc</span>{% endif %}</td><td>{{ m.subject }}</td>
+  <tr><td class="nowrap"><a href="/log/{{ m.id }}/">{{ m.created_at|date:"d M H:i:s" }}</a></td><td>{{ m.kind|kind_word }}</td><td>{{ m.channel|channel_word }}</td>
+    <td>{% if m.inject %}<a href="/injects/{{ m.inject.id }}/">{{ m.inject.mel_id }}</a>{% endif %}</td><td>{{ m.target|target_words }}</td>
+    <td>{{ m.to|joinlist|target_words }}{% if m.bcc %} <span class="muted">+{{ m.bcc|length }} bcc</span>{% endif %}</td><td>{{ m.subject }}</td>
     <td><span class="status {{ m.status }}">{{ m.status }}</span>{% if m.delivery and m.channel == 'email' %} <span class="muted">{{ m.delivery }}</span>{% endif %}{% if m.error %}<div class="err">{{ m.error|truncatechars:140 }}</div>{% endif %}</td></tr>
   {% empty %}<tr><td colspan="8" class="muted">Nothing delivered yet.</td></tr>{% endfor %}
 </table>

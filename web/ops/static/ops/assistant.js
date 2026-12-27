@@ -89,9 +89,12 @@
         `</div><div class="as-md as-doc-body">${d.html}</div></div>`;
     }
     if (t.sources.length) {
-      h += `<div class="as-sources">${t.sources.map((s) => s.url
-        ? `<a class="as-chip" data-src href="${esc(s.url)}" target="_blank" rel="noopener"><b>web</b>${esc(s.title)}</a>`
-        : `<span class="as-chip"><b>${esc({ upload: "file", drive: "drive", doc: "library", mail: "mail", mailfile: "file" }[s.kind] || "")}</b>${esc(s.title)}</span>`).join("")}</div>`;
+      // Those that open (a page, a mail, a Drive file) first; the kind of each in a word.
+      const word = (s) => ({ page: "web", upload: "file", drive: "drive", doc: "library", mail: "mail", mailfile: "file" }[s.kind] || (s.url ? "web" : ""));
+      const srcs = t.sources.filter((s) => s.url).concat(t.sources.filter((s) => !s.url));
+      h += `<div class="as-sources">${srcs.map((s) => s.url
+        ? `<a class="as-chip" data-src href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.title)}"><b>${esc(word(s))}</b><span>${esc(s.title)}</span></a>`
+        : `<span class="as-chip" title="${esc(s.title)}"><b>${esc(word(s))}</b><span>${esc(s.title)}</span></span>`).join("")}</div>`;
     }
     if (t.status === "failed") h += `<p class="as-err">${esc(t.error || "Something went wrong.")} </p>`;
     if (t.status === "stopped") h += `<p class="as-muted as-err" style="color:#646b75">Stopped.</p>`;
@@ -225,7 +228,7 @@
   const opened = (e) => {  // a source chip or a link in the answer's text (a middle click too)
     const a = e.target.closest && e.target.closest("[data-turn] a[href^='http']");
     if (!a || a.closest(".as-doc-head")) return;
-    tell(a.closest("[data-turn]").dataset.turn, "source", { url: a.href, title: (a.textContent || "").replace(/^web/, "").trim().slice(0, 200), where: a.matches("[data-src]") ? "chip" : "text" });
+    tell(a.closest("[data-turn]").dataset.turn, "source", { url: a.href, title: ((a.querySelector("span") || a).textContent || "").replace(/^web/, "").trim().slice(0, 200), where: a.matches("[data-src]") ? "chip" : "text" });
   };
   root.addEventListener("click", opened, true);
   root.addEventListener("auxclick", (e) => { if (e.button === 1) opened(e); }, true);

@@ -13,7 +13,7 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
-from . import ai, conf, npc, push, suggest_leader
+from . import ai, assistant_use, conf, npc, push, suggest_leader
 from .access import leader_required, leader_of
 from .models import Event, LeaderSuggestion, Mail, NpcProfile, PushSubscription, Response
 from .views_ai import dashboard_data
@@ -48,16 +48,20 @@ def dashboard(request):
     possibly = sum(1 for r in analysed if 40 <= (r.ai.ai_written or 0) < 70)
     wpm = [r.ai.wpm for r in analysed if r.ai.wpm]
     ai_list = sorted([r for r in analysed if r.band], key=lambda r: -(r.ai.ai_written or 0))[:30]
+    # A file the Assistant wrote says so, as on ExCon's Documents page: never an estimate beside it.
+    docs = list(data["documents"])
+    for d in docs:
+        d.asst = assistant_use.made_document(d)
     return render(request, "ops/mail/dashboard.html", {
         "team": team, "me": lead, "base": "/inbox", "readonly": True, "leader_tabs": leader_tabs(lead, "dashboard"),
         "box": box_theme(kind="leader", title="Team leader", sub=f"{lead.name} · {team.name} · Dashboard"),
         "tile": tile, "reps": reps, "members": [(name, role, n) for (name, role), n in by_member.most_common()],
         "by_role": data["by_role"], "hours": hours,
         "analysed": len(analysed), "likely": likely, "possibly": possibly,
-        "doc_likely": sum(1 for d in data["documents"] if (d.ai_written or 0) >= 70),
-        "doc_possibly": sum(1 for d in data["documents"] if 40 <= (d.ai_written or 0) < 70),
+        "doc_likely": sum(1 for d in docs if not d.asst and (d.ai_written or 0) >= 70),
+        "doc_possibly": sum(1 for d in docs if not d.asst and 40 <= (d.ai_written or 0) < 70),
         "mean_wpm": round(sum(wpm) / len(wpm)) if wpm else None, "ai_list": ai_list,
-        "docs": sorted(data["documents"], key=lambda d: -(d.ai_written or 0))[:30],
+        "docs": sorted(docs, key=lambda d: (d.asst, -(d.ai_written or 0)))[:30],
         "flagged": data["flagged"], "commitments": data["commitments"], "asks": data["asks"],
         "t0": data["t0"], "t1": data["t1"], "ai_enabled": ai.enabled(), "now": timezone.now(),
         "simex_js": stub_js("/inbox", team.name, leader=True, vapid=push.public_key())})

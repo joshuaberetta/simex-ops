@@ -438,7 +438,8 @@ def entries(who, team=None, scopes=None, what="all", verdict="", q="", mine=None
         seen = set()
         for r in sorted(revs.order_by("-created_at")[:limit], key=lambda r: r.mail.owner_id is not None):
             m = r.mail
-            copy = (m.thread, m.from_addr, m.subject, m.folder == "sent", hash(m.body))
+            # (The sender's Sent copy and the receiver's Inbox copy are the same message too.)
+            copy = (m.thread, m.subject, hash(m.body))
             if copy in seen:
                 continue
             seen.add(copy)

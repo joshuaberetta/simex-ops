@@ -254,7 +254,14 @@
     if (d.inline && d.inline.length) { w.c.rte.adopt(d.inline); w.c.dirty = true; }  // its pictures, which only the Outbox had
     title(w);
     set(w, "open");
-    setTimeout(() => $('[data-chip-input="to"]', w.el).focus(), 30);
+    // The cursor goes where the writing goes on: To when nobody is in it yet (a new message), else
+    // the Subject if it is empty, else the text (the address list never opens over a filled To).
+    setTimeout(() => {
+      const subject = w.c.form.elements.subject;
+      if (!(w.c.keys.to || []).length) $('[data-chip-input="to"]', w.el).focus();
+      else if (subject && !subject.value.trim() && !subject.readOnly) subject.focus();
+      else w.c.rte.focus();
+    }, 30);
   }
 
   window.simexDock = {

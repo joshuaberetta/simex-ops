@@ -234,6 +234,37 @@ def test_start_choose_a_role_and_switch(built, client):
     assert client.post("/demo/as/undac/").status_code == 404  # only the role logins, by their fixed usernames
 
 
+def test_a_role_change_never_signs_the_visitor_out(built, client):
+    """P1: signing in as another role ends the old session. A request still on its way from another
+    tab arrives with the old key: its answer must not delete the session cookie (by then the new
+    session's). The new login is remembered, and a signed-out visitor lands on the role picker."""
+    from django.conf import settings
+    from django.test import Client
+
+    from ops import accounts
+    name = settings.SESSION_COOKIE_NAME
+    client.post("/demo/", {"action": "start"})
+    client.post("/demo/as/leader/")
+    old = client.cookies[name].value
+    client.post("/demo/as/member/")
+    new = client.cookies[name].value
+    assert new and new != old
+    late = Client()  # the other tab's poll, sent before the change
+    for k, m in client.cookies.items():
+        late.cookies[k] = old if k == name else m.value
+    r = late.get("/inbox/poll/", headers={"x-requested-with": "fetch"})
+    assert name not in r.cookies, "a dead session's request deleted the session cookie"
+    assert client.get("/inbox/").status_code == 200
+    # The new session is the one remembered for this login ("Continue as" would work).
+    remembered = accounts._read(client.get("/inbox/").wsgi_request)
+    assert any(e[0] == new for e in remembered)
+    # Signing out still deletes the cookie; and the sign-in page sends a demo visitor to the roles.
+    out = Client()
+    r = out.get("/login/?next=/inbox/")
+    assert r.status_code == 302 and r["Location"] == "/demo/roles/?m=out"
+    assert b"You were signed out" in client.get("/demo/roles/?m=out").content
+
+
 def test_the_bar_is_on_every_base_and_light(built, client):
     from pathlib import Path
     tpl = Path(__file__).resolve().parent.parent / "templates"

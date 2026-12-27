@@ -467,6 +467,7 @@ main .nt-filters select, main .nt-filters input[name=q] { border: 1px solid var(
 main .fx-filters select, main .nt-filters select { padding-right: 28px; }
 .seg a.on { box-shadow: none; border: 1px solid var(--line); margin: -1px; }
 .seg + * { margin-top: 14px; }
+.bar > .seg + *, .rp-bar > .seg + * { margin-top: 0; }  /* in a row, what follows the tabs stays level */
 
 /* Second usability round. */
 .addr { flex-wrap: wrap; }
@@ -479,6 +480,14 @@ main { min-width: 0; }
 .scroll.auto > table { margin: 0; }
 table.list td { overflow-wrap: break-word; }
 @media (max-width: 900px) { table.list td a, table.list td code { overflow-wrap: anywhere; } }
+/* ...but a name never in strips of three letters: its cell keeps room for a word or two. */
+@media (max-width: 900px) { table.list td:has(a):not(.nowrap), table.list td:has(code):not(.nowrap) { min-width: 9em; } }
+/* A phone's top bar: the bell alone, so two digits beside it never push the page sideways. */
+.nt-bell { display: none; }
+@media (max-width: 600px) {
+  .nt-word { display: none; } .nt-bell { display: inline-flex; }
+  .top { gap: 8px; padding: 0 10px; } .top .nt-toggle, .top .help { padding: 6px 7px; }
+}
 .flash.given-back { margin: 8px 0; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 main p code, main li code, .flash code { overflow-wrap: anywhere; }

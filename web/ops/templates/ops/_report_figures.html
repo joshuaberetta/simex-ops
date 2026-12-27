@@ -5,7 +5,7 @@
   <div><span class="stat">{% if f.time_to_reply.median_minutes_from_delivery is not None %}{{ f.time_to_reply.median_minutes_from_delivery }}<span class="of"> min</span>{% else %}—{% endif %}</span><span class="lab">median time to reply{% if f.time_to_reply.median_minutes_from_first_open is not None %} ({{ f.time_to_reply.median_minutes_from_first_open|num }} from opening){% endif %}</span></div>
   <div><span class="stat">{% if f.grades.percent is not None %}{{ f.grades.percent }}<span class="of">%</span>{% else %}—{% endif %}</span><span class="lab">score{% if f.grades.max %} ({{ f.grades.score|num }}/{{ f.grades.max|num }}){% endif %}</span></div>
 </div>
-<p class="small">{{ f.delivery.injects_delivered }} inject{{ f.delivery.injects_delivered|pluralize }} received, {{ f.delivery.opened }} opened{% if f.delivery.median_minutes_to_open is not None %} (median {{ f.delivery.median_minutes_to_open|num }} min after arriving){% endif %}; {{ f.replies.messages_sent }} message{{ f.replies.messages_sent|pluralize }} sent.
+<p class="small">{{ f.delivery.injects_delivered }} inject{{ f.delivery.injects_delivered|pluralize }} received, {% if f.delivery.opened %}{{ f.delivery.opened }} opened{% else %}none recorded as opened{% endif %}{% if f.delivery.median_minutes_to_open is not None %} (median {{ f.delivery.median_minutes_to_open|num }} min after arriving){% endif %}; {{ f.replies.messages_sent }} message{{ f.replies.messages_sent|pluralize }} sent.
 {% if f.time_to_reply.median_first_half is not None and f.time_to_reply.median_second_half is not None %}Median time to reply: {{ f.time_to_reply.median_first_half }} min in the first half of the exercise, {{ f.time_to_reply.median_second_half }} min in the second.{% endif %}
 {% if f.time_to_reply.fastest_minutes is not None %}Fastest {{ f.time_to_reply.fastest_minutes }} min, slowest {{ f.time_to_reply.slowest_minutes }} min.{% endif %}</p>
 
@@ -27,7 +27,7 @@
 {% if f.asks %}<h4>What you asked for</h4>
 <table class="list small fig">
   <thead><tr><th>Ask</th><th>To</th><th>Inject</th><th>Answer</th></tr></thead>
-  <tbody>{% for a in f.asks %}<tr><td>{{ a.ask }}</td><td>{{ a.to }}</td><td class="nowrap">{{ a.inject|default:"—" }}</td>
+  <tbody>{% for a in f.asks %}<tr><td>{{ a.ask }}</td><td>{{ a.to|no_username }}</td><td class="nowrap">{{ a.inject|default:"—" }}</td>
     <td class="nowrap">{% if a.answered %}after {{ a.answer_minutes }} min{% else %}<span class="muted">no answer</span>{% endif %}</td></tr>{% endfor %}</tbody>
 </table>{% endif %}
 
@@ -38,7 +38,7 @@
 {% if f.personas %}<h4>Who you corresponded with</h4>
 <table class="list small fig">
   <thead><tr><th>Persona</th><th>Messages to you</th><th>Your messages</th></tr></thead>
-  <tbody>{% for p in f.personas %}<tr><td>{{ p.persona }}</td><td>{{ p.wrote_to_team }}</td><td>{{ p.team_wrote }}</td></tr>{% endfor %}</tbody>
+  <tbody>{% for p in f.personas %}<tr><td>{{ p.persona|no_username }}</td><td>{{ p.wrote_to_team }}</td><td>{{ p.team_wrote }}</td></tr>{% endfor %}</tbody>
 </table>{% endif %}
 
 {% with b=f.inbox %}{% if b %}<h4>How you managed your inbox</h4>

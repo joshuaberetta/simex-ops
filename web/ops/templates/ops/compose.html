@@ -1,4 +1,4 @@
-{% extends "ops/base.html" %}
+{% extends "ops/base.html" %}{% load ops %}
 {% block title %}Compose · SimexOS{% endblock %}
 {% block body %}
 <h1>Compose</h1>
@@ -62,7 +62,7 @@ One message per team or member ticked, in SimexOS Mail or by email as the delive
 <table class="list">
   <thead><tr><th>Sent</th><th>From</th><th>To</th><th>Subject</th><th>By</th><th>Status</th></tr></thead>
   {% for m in recent %}
-  <tr><td class="small">{{ m.sent_at|default:m.created_at|date:"D H:i" }}</td><td>{{ m.persona }}</td><td>{{ m.target }}</td>
+  <tr><td class="small">{{ m.sent_at|default:m.created_at|date:"D H:i" }}</td><td>{{ m.persona|persona }}</td><td>{{ m.target|target_words }}</td>
     <td><a href="/log/{{ m.id }}/">{{ m.subject|default:"(no subject)" }}</a></td><td class="small">{% if m.author %}{{ m.author.name }}{% else %}ExCon{% endif %}</td>
     <td class="small">{{ m.status }}{% if m.error %} <span class="muted">{{ m.error }}</span>{% endif %}</td></tr>
   {% endfor %}

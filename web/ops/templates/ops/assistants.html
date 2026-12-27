@@ -42,11 +42,11 @@ table.list td.n, table.list th.n { text-align: right; font-variant-numeric: tabu
 {% if not team %}
 <h2>Teams</h2>
 <table class="list">
-  <thead><tr><th>Team</th><th class="n">People</th><th class="n">Questions</th><th class="n">Chats</th><th class="n">Web searches</th><th class="n">Files attached</th><th class="n">Documents</th><th class="n">Saved to Drive</th><th class="n">Cost</th><th>Last question</th></tr></thead>
+  <thead><tr><th>Team</th><th class="n">People</th><th class="n">Questions</th><th class="n">Chats</th><th class="n">Web searches</th><th class="n">Files attached</th><th class="n">Documents</th><th class="n">Saved to Drive</th>{% if not demo_mode %}<th class="n">Cost</th>{% endif %}<th>Last question</th></tr></thead>
   <tbody>{% for r in u.teams %}
   <tr><td><a href="?team={{ r.team.id }}"><b>{{ r.team.name }}</b></a>{% if r.team.is_test %} <span class="badge">test</span>{% endif %}</td>
     <td class="n">{{ r.people }}</td><td class="n">{{ r.questions }}</td><td class="n">{{ r.chats }}</td><td class="n">{{ r.web }}</td>
-    <td class="n">{{ r.uploads }}</td><td class="n">{{ r.documents }}</td><td class="n">{{ r.saved }}</td><td class="n">${{ r.cost|floatformat:2 }}</td>
+    <td class="n">{{ r.uploads }}</td><td class="n">{{ r.documents }}</td><td class="n">{{ r.saved }}</td>{% if not demo_mode %}<td class="n">${{ r.cost|floatformat:2 }}</td>{% endif %}
     <td><small>{{ r.last|date:"D j M H:i" }}</small></td></tr>
   {% empty %}<tr><td colspan="10" class="muted">Nobody has used the Assistant yet.</td></tr>{% endfor %}</tbody>
 </table>
