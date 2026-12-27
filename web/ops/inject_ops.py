@@ -3,11 +3,12 @@
 Each takes the username for the audit trail and returns an error sentence or None."""
 import re
 
+from django.db import transaction
 from django.db.models import Max
 from django.utils import timezone
 
 from . import conf, delivery
-from .models import CHANNELS, DELIVERY_MODES, Inject, Team, audit
+from .models import CHANNELS, DELIVERY_MODES, Attachment, Inject, RubricCriterion, Team, audit
 
 TEXT_LIMITS = {"from_name": 200, "reply_to": 320, "scenario_dt": 20}  # the columns' lengths (Postgres refuses more)
 TEXT_FIELDS = ("from_name", "reply_to", "to_extra", "cc", "bcc", "subject", "scenario_dt")
@@ -102,3 +103,58 @@ def status(inj, action, user=""):
     inj.save()
     audit(f"inject_{action}", inj.mel_id, user)
     return True, ""
+
+
+COPY_FIELDS = ("method", "mailbox", "scenario_dt", "send_at", "channel", "sender_local", "from_name", "reply_to",
+               "delivery", "team_ids", "to_extra", "cc", "bcc", "recipients_label", "subject", "body", "footer_mode",
+               "footer", "supporting_documents", "expects_reply", "critical", "to_leaders", "also_email",
+               "reply_due_minutes")
+
+
+def _copy_id(base, team=None):
+    """A free inject id for a copy: 1-12-A for Team A's, else 1-12.2, 1-12.3..."""
+    if team:
+        cand = f"{base}-{team.code.upper()}"[:40]
+        if not Inject.objects.filter(mel_id=cand).exists():
+            return cand
+        base = cand
+    n = 2
+    while Inject.objects.filter(mel_id=f"{base}.{n}"[:40]).exists():
+        n += 1
+    return f"{base}.{n}"[:40]
+
+
+def duplicate(inj, team=None, remove_team=False, user=""):
+    """A copy of an inject as a draft (its files and rubric too), for the same teams or one team,
+    so each team can get its own version. remove_team: the original no longer goes to that team
+    (unless it has gone out, or that is its only team). Returns (the copy, a note or "")."""
+    from . import importer
+    note = ""
+    with transaction.atomic():
+        copy = Inject(mel_id=_copy_id(inj.mel_id, team), status="draft",
+                      seq=(Inject.objects.aggregate(m=Max("seq"))["m"] or 0) + 1)
+        for f in COPY_FIELDS:
+            setattr(copy, f, getattr(inj, f))
+        if team:
+            copy.team_ids = [team.id]
+        copy.save()
+        for a in inj.attachments.all():
+            Attachment.objects.create(inject=copy, filename=a.filename, content_type=a.content_type, size=a.size,
+                                      **a.file_fields())
+        for c in inj.rubric.all():
+            RubricCriterion.objects.create(inject=copy, label=c.label, description=c.description,
+                                           max_points=c.max_points, sort=c.sort, critical=c.critical)
+        if team and remove_team:
+            if inj.status in importer.LOCKED:
+                note = f" {inj.mel_id} has gone out, so it still lists {team.name}."
+            else:
+                ids = inj.team_ids or list(Team.objects.filter(active=True, is_test=False).values_list("id", flat=True))
+                rest = [i for i in ids if i != team.id]
+                if not rest:
+                    note = f" {team.name} is the only team on {inj.mel_id}, so it stays there."
+                elif rest != ids:
+                    inj.team_ids = rest
+                    inj.save()
+                    note = f" {inj.mel_id} no longer goes to {team.name}."
+    audit("inject_duplicate", f"{inj.mel_id} -> {copy.mel_id}", user)
+    return copy, note
