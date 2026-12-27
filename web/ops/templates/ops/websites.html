@@ -38,10 +38,11 @@
   {% if mcp_new_key %}<div class="flash warn">Your new key, shown only now: copy it into your AI app. <code style="user-select: all">{{ mcp_new_key }}</code></div>{% endif %}
   <form method="post" class="rowform">{% csrf_token %}
     <label>A new key for <input name="mcp_new" placeholder="Claude on my laptop" maxlength="80"></label>
+    <label class="small"><input type="checkbox" name="mcp_sim" value="1"> may also run the exercise (monitor it, write and send injects, answer as the personas: each send is shown to you first)</label>
     <button class="btn">Make a key</button>
   </form>
   <table class="list">{% for k in mcp_keys %}
-    <tr><td class="small"><code>{{ k.prefix }}…</code> {{ k.name }}</td><td class="small muted">{{ k.user.username }} · {% if k.client %}signed in from the app{% else %}made{% endif %} {{ k.created_at|date:"j M H:i" }}{% if k.last_used_at %} · used {{ k.last_used_at|date:"j M H:i" }}{% else %} · never used{% endif %}</td>
+    <tr><td class="small"><code>{{ k.prefix }}…</code> {{ k.name }}{% if "simulation" in k.scopes %} · <b>runs the exercise</b>{% endif %}</td><td class="small muted">{{ k.user.username }} · {% if k.client %}signed in from the app{% else %}made{% endif %} {{ k.created_at|date:"j M H:i" }}{% if k.last_used_at %} · used {{ k.last_used_at|date:"j M H:i" }}{% else %} · never used{% endif %}</td>
       <td><form method="post">{% csrf_token %}<button class="btn small" name="mcp_revoke" value="{{ k.id }}">Revoke</button></form></td></tr>
   {% empty %}<tr><td class="small muted">No keys yet.</td></tr>{% endfor %}</table>
 </div>

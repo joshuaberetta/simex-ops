@@ -419,8 +419,9 @@ def admin(request):
         return redirect(f"/websites/{s.key}/")
     if request.method == "POST" and request.POST.get("mcp_new") is not None:
         from . import mcp
-        key, t = mcp.new_token(request.user, request.POST.get("mcp_new", "").strip() or "AI app")
-        audit("mcp_key_new", json.dumps({"name": t.name, "prefix": t.prefix}), request.user.username)
+        key, t = mcp.new_token(request.user, request.POST.get("mcp_new", "").strip() or "AI app",
+                               ["websites"] + (["simulation"] if request.POST.get("mcp_sim") == "1" else []))
+        audit("mcp_key_new", json.dumps({"name": t.name, "prefix": t.prefix, "scopes": t.scopes}), request.user.username)
         request.session["mcp_new_key"] = key
         return redirect("/websites/#ai-apps")
     if request.method == "POST" and request.POST.get("mcp_revoke"):

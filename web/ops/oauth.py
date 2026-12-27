@@ -26,7 +26,7 @@ from django.utils import timezone
 from django.utils.crypto import constant_time_compare
 from django.views.decorators.csrf import csrf_exempt
 
-from .access import is_excon
+from . import mcp
 from .models import McpToken, OAuthClient, OAuthCode, audit
 
 ACCESS_HOURS = 8
@@ -36,7 +36,6 @@ REGISTER_PER_HOUR = 30  # per address
 MAX_UNCLAIMED = 200  # apps registered that nobody has signed in yet, in all
 UNCLAIMED_MINUTES = 24 * 60  # ... and how long one is kept: an app signs in when its user gets to it, and
 # few register again if their client id is gone (MAX_UNCLAIMED is what bounds the table)
-SCOPE = "websites"
 
 
 def _sha(v):
@@ -74,8 +73,8 @@ def _error(code, description, status=400):
 def protected_resource(request):
     if request.method == "OPTIONS":
         return _cors(HttpResponse(status=204))
-    return _json({"resource": resource(), "authorization_servers": [issuer()], "scopes_supported": [SCOPE],
-                  "bearer_methods_supported": ["header"], "resource_name": "SimexOS websites"})
+    return _json({"resource": resource(), "authorization_servers": [issuer()], "scopes_supported": list(mcp.SCOPES),
+                  "bearer_methods_supported": ["header"], "resource_name": "SimexOS"})
 
 
 def server_metadata(request):
@@ -85,7 +84,7 @@ def server_metadata(request):
     return _json({"issuer": base, "authorization_endpoint": base + "/oauth/authorize",
                   "token_endpoint": base + "/oauth/token", "registration_endpoint": base + "/oauth/register",
                   "response_types_supported": ["code"], "grant_types_supported": ["authorization_code", "refresh_token"],
-                  "code_challenge_methods_supported": ["S256"], "scopes_supported": [SCOPE],
+                  "code_challenge_methods_supported": ["S256"], "scopes_supported": list(mcp.SCOPES),
                   "token_endpoint_auth_methods_supported": ["none", "client_secret_post", "client_secret_basic"]})
 
 
@@ -159,8 +158,9 @@ def authorize(request):
     # even with an error, before an ExCon login is signed in: this is no open redirect.
     if not request.user.is_authenticated:
         return redirect_to_login(request.get_full_path())
-    if not is_excon(request.user):
-        return render(request, "ops/oauth_error.html", {"why": "Only ExCon logins can let an app change the websites."},
+    may = mcp.allowed_scopes(request.user)
+    if not may:
+        return render(request, "ops/oauth_error.html", {"why": "Only ExCon and persona desk logins can connect an app."},
                       status=403)
     if q.get("response_type") != "code":
         return back(error="unsupported_response_type")
@@ -172,11 +172,17 @@ def authorize(request):
         if request.POST.get("allow") != "1":
             return back(error="access_denied")
         code = secrets.token_urlsafe(32)
-        OAuthCode.objects.create(digest=_sha(code), client=client, user=request.user, redirect_uri=uri,
+        # What the person ticked on the consent page, within what their login may give: never
+        # what the app asked for by itself.
+        scopes = mcp.clean_scopes(request.user, request.POST.getlist("allow_scope"))
+        OAuthCode.objects.create(digest=_sha(code), client=client, user=request.user, redirect_uri=uri, scopes=scopes,
                                  challenge=q["code_challenge"], expires_at=timezone.now() + timedelta(minutes=CODE_MINUTES))
-        audit("mcp_oauth_allow", json.dumps({"client": client.name, "client_id": client.client_id}), request.user.username)
+        audit("mcp_oauth_allow", json.dumps({"client": client.name, "client_id": client.client_id, "scopes": scopes}),
+              request.user.username)
         return back(code=code)
+    asked = (q.get("scope") or "").split()
     return render(request, "ops/oauth_consent.html", {
+        "scopes": [(k, label, k in asked or (not [a for a in asked if a in may] and k == may[0])) for k, label in mcp.SCOPES.items() if k in may],
         "client": client, "params": [(k, q.get(k)) for k in ("client_id", "redirect_uri", "response_type", "state",
                                                              "code_challenge", "code_challenge_method", "scope", "resource")
                                      if q.get(k) is not None],
@@ -198,14 +204,15 @@ def _client_auth(request):
     return c
 
 
-def _issue(client, user, name=""):
+def _issue(client, user, name="", scopes="websites"):
     access, refresh = "smx_" + secrets.token_urlsafe(32), "smr_" + secrets.token_urlsafe(32)
     now = timezone.now()
-    McpToken.objects.create(user=user, client=client, name=(name or client.name)[:80], prefix=access[:10],
+    scopes = " ".join(s for s in scopes.split() if s in mcp.allowed_scopes(user))
+    McpToken.objects.create(user=user, client=client, name=(name or client.name)[:80], prefix=access[:10], scopes=scopes,
                             digest=_sha(access), expires_at=now + timedelta(hours=ACCESS_HOURS),
                             refresh_digest=_sha(refresh), refresh_expires_at=now + timedelta(days=REFRESH_DAYS))
     return _json({"access_token": access, "token_type": "Bearer", "expires_in": ACCESS_HOURS * 3600,
-                  "refresh_token": refresh, "scope": SCOPE})
+                  "refresh_token": refresh, "scope": scopes})
 
 
 @csrf_exempt
@@ -228,16 +235,16 @@ def token(request):
         OAuthCode.objects.filter(id=code.id).update(used=True)
         if not verifier or not constant_time_compare(expect, code.challenge):
             return _error("invalid_grant", "the code_verifier doesn't match")
-        if not is_excon(code.user):
-            return _error("invalid_grant", "that login is no longer ExCon's")
-        return _issue(client, code.user)
+        if not [s for s in code.scopes.split() if s in mcp.allowed_scopes(code.user)]:
+            return _error("invalid_grant", "that login may no longer connect an app")
+        return _issue(client, code.user, scopes=code.scopes)
     if grant == "refresh_token":
         t = McpToken.objects.filter(refresh_digest=_sha(request.POST.get("refresh_token", "")), client=client,
                                     revoked_at__isnull=True).select_related("user").first()
-        if not t or (t.refresh_expires_at and t.refresh_expires_at < now) or not is_excon(t.user):
+        if not t or (t.refresh_expires_at and t.refresh_expires_at < now) or not mcp.scopes_of(t):
             return _error("invalid_grant", "the refresh token is unknown, revoked or out of date")
         McpToken.objects.filter(id=t.id).update(revoked_at=now, refresh_digest=None)  # rotated
-        return _issue(client, t.user, t.name)
+        return _issue(client, t.user, t.name, scopes=t.scopes)
     return _error("unsupported_grant_type", "authorization_code or refresh_token")
 
 
