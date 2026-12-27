@@ -116,7 +116,7 @@ if (window.simexNotify && panel) {
   const paint = () => {
     if (!btn) return;
     const on = N.enabled(), denied = N.permission() === "denied";
-    btn.textContent = on ? "🔔 Alerts on" : "🔕 Alerts off";
+    btn.textContent = on ? "Alerts on" : "Alerts off";
     btn.classList.toggle("primary", on && N.permission() === "granted");
     btn.title = !on ? "Click to turn on sound and desktop notifications for new replies"
       : denied ? "Sound on; desktop notifications are blocked in this browser's site settings"
