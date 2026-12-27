@@ -12,6 +12,9 @@ DEMO_URL = "https://demo.humex.org/demo/"
 
 ROADMAP = [
     ("Next", [
+        ("Run it by voice", "Run the exercise from a conversation with your own AI app: what needs attention, "
+                            "injects, persona answers and notifications, within what your login allows and with "
+                            "a check before anything is sent."),
         ("Run it at the venue", "A local server for exercises with no reliable internet: the whole system on one "
                                 "machine in the training room."),
         ("Story library", "A library of stories and curveballs, and a composer that helps script writers build "
