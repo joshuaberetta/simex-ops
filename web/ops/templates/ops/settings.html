@@ -116,8 +116,8 @@
     <label>Daily spending cap (USD, estimated) <input type="number" name="ai_daily_usd" value="{{ cfg.ai_daily_usd }}" min="0" step="0.5" class="narrow"{% if demo_mode %} readonly title="Set for the whole demo"{% endif %}></label>
     <button class="btn small">Save</button>
   </form>
-  <p class="small muted">Today: {{ ai_calls_today }} call{{ ai_calls_today|pluralize }}{% if ai_failed_today %}, <span class="err">{{ ai_failed_today }} failed</span>{% endif %},
-    about ${{ ai_spent|floatformat:2 }} of ${{ cfg.ai_daily_usd }}.{% if ai_pending %} {{ ai_pending }} queued.{% endif %}</p>
+  <p class="small muted">Today: {{ ai_calls_today }} call{{ ai_calls_today|pluralize }}{% if ai_failed_today %}, <span class="err">{{ ai_failed_today }} failed</span>{% endif %}{% if not demo_mode %},
+    about ${{ ai_spent|floatformat:2 }} of ${{ cfg.ai_daily_usd }}{% endif %}.{% if ai_pending %} {{ ai_pending }} queued.{% endif %}</p>
   {% if ai_last_error %}<p class="small err">Last error ({{ ai_last_error.at|date:"H:i" }}): {{ ai_last_error.error|truncatechars:200 }}</p>{% endif %}
 </div>
 <div class="card" id="npc">

@@ -236,3 +236,24 @@ class UploadCap:
                         return JsonResponse({"error": msg}, status=413)
                     return HttpResponse(msg, status=413, content_type="text/plain; charset=utf-8")
         return self.get_response(request)
+
+
+from django.conf import settings as _settings  # noqa: E402
+from django.contrib.sessions.middleware import SessionMiddleware  # noqa: E402
+from django.utils.cache import patch_vary_headers  # noqa: E402
+
+
+class Sessions(SessionMiddleware):
+    """Django's session middleware, but a request that arrived with an already ended session never
+    deletes the session cookie. Signing in as another login ends the old session (a role change in
+    the demo, a switch of logins): a request still on its way from another tab (mail.js polls) then
+    arrives with the old key, finds nothing, and Django's answer would delete the cookie, which by
+    then is the new session's, signing the person out. Signing out still deletes it (that request
+    changed the session itself)."""
+
+    def process_response(self, request, response):
+        s = getattr(request, "session", None)
+        if s is not None and _settings.SESSION_COOKIE_NAME in request.COOKIES and s.accessed and not s.modified and s.is_empty():
+            patch_vary_headers(response, ("Cookie",))
+            return response
+        return super().process_response(request, response)

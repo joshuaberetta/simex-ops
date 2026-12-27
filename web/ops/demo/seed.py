@@ -558,6 +558,9 @@ class _Seed:
         play.players.add(self.people[spec["player"]])
         slot = RolePlaySlot.objects.create(play=play, start=self.clock.real(spec["start"]), minutes=spec["minutes"])
         slot.teams.set([self.teams[spec["team"]]])
+        from .. import conf
+        conf.put("rp_briefing", spec["briefing"])  # the role players' Briefing & FAQ page
+        conf.put("rp_faq", spec["faq"])
         roleplay.bump()
 
     # --- the end of the story: what people read, and what is still to come --------------------

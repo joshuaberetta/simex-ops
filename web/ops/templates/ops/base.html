@@ -23,7 +23,7 @@
   </nav>
   {% else %}<div class="brand">SimexOS</div>{% endif %}
   {% if user.is_authenticated %}
-  <div class="logout">{% if excon %}<button type="button" class="nt-toggle" data-nt-toggle aria-controls="notices" aria-expanded="false" title="Notifications">Notifications <span class="badge" data-nt-count hidden></span>{% if whatsnew.new %}<span class="wn-dot" data-wn-dot title="What's new"></span>{% endif %}</button><a href="/help/" class="help{% if tab == 'help' %} on{% endif %}">Help</a>{% endif %}
+  <div class="logout">{% if excon %}<button type="button" class="nt-toggle" data-nt-toggle aria-controls="notices" aria-expanded="false" title="Notifications" aria-label="Notifications"><span class="nt-word">Notifications</span><span class="nt-bell" aria-hidden="true">{% icon "bell" 18 %}</span> <span class="badge" data-nt-count hidden></span>{% if whatsnew.new %}<span class="wn-dot" data-wn-dot title="What's new"></span>{% endif %}</button><a href="/help/" class="help{% if tab == 'help' %} on{% endif %}">Help</a>{% endif %}
     <details class="acct">{% comment %}the account menu: other logins in this browser (ops/accounts.py){% endcomment %}
       <summary class="who" title="Switch login or log out">{% if participant %}{{ participant.name }}{% else %}{{ user.get_username }}{% endif %}{% if other_logins %} <span class="acct-n">+{{ other_logins|length }}</span>{% endif %}</summary>
       <div class="acct-menu">

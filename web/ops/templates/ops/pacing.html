@@ -35,7 +35,7 @@ table.pace .day th{color:#5f6368;font-weight:500;border-bottom:1px solid #dadce0
   <tbody>
   {% for row in grid.teams %}
     <tr><th class="team">{{ row.team.name }}</th>
-    {% for c in row.cells %}<td class="{% if c.n %}has{% endif %}{% if c.burst %} burst{% endif %}"{% if c.bg %} style="background:{{ c.bg }};color:{{ c.ink }}"{% endif %}{% if c.n %} title="{% for i in c.injects %}{{ i.mel_id }} {{ i.send_at|date:'H:i' }}{% if i.expects_reply or i.critical %} (needs an answer){% endif %} · {{ i.subject|truncatechars:60 }}&#10;{% endfor %}"{% endif %}>{% if c.n %}{{ c.demanding }}<span style="font-weight:400">/{{ c.n }}</span>{% endif %}</td>{% endfor %}</tr>
+    {% for c in row.cells %}<td class="{% if c.n %}has{% endif %}{% if c.burst %} burst{% endif %}"{% if c.bg %} style="background:{{ c.bg }};color:{{ c.ink }}"{% endif %}{% if c.n %} title="{% for i in c.injects %}{{ i.mel_id }} {{ i.paced_at|default:i.send_at|date:'H:i' }}{% if i.expects_reply or i.critical %} (needs an answer){% endif %} · {{ i.subject|truncatechars:60 }}&#10;{% endfor %}"{% endif %}>{% if c.n %}{{ c.demanding }}<span style="font-weight:400">/{{ c.n }}</span>{% endif %}</td>{% endfor %}</tr>
   {% endfor %}
   </tbody>
 </table>
@@ -49,7 +49,7 @@ table.pace .day th{color:#5f6368;font-weight:500;border-bottom:1px solid #dadce0
   <thead><tr><th>Team</th><th>When</th><th>Injects needing an answer</th></tr></thead>
   {% for b in bursts %}
   <tr><td>{{ b.team.name }}</td><td class="small">{{ b.start|date:"D j M H:i" }}–{{ b.end|date:"H:i" }}</td>
-    <td class="small">{% for i in b.injects %}<a href="/injects/{{ i.id }}/">{{ i.mel_id }}</a>{% if i.critical %} <span class="flag err">critical</span>{% endif %} <span class="muted">{{ i.send_at|date:"H:i" }}{% if i.status == "sent" or i.status == "partial" %} sent{% endif %}</span>{% if not forloop.last %} · {% endif %}{% endfor %}</td></tr>
+    <td class="small">{% for i in b.injects %}<a href="/injects/{{ i.id }}/">{{ i.mel_id }}</a>{% if i.critical %} <span class="flag err">critical</span>{% endif %} <span class="muted">{{ i.paced_at|default:i.send_at|date:"H:i" }}{% if i.status == "sent" or i.status == "partial" %} sent{% endif %}</span>{% if not forloop.last %} · {% endif %}{% endfor %}</td></tr>
   {% endfor %}
 </table>
 <p class="small muted">{{ unsent }} of these inject{{ unsent|pluralize }} {{ unsent|pluralize:"is,are" }} still to send: move one with its send time, or several with Injects → select → Shift.</p>

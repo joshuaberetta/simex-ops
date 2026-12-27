@@ -328,6 +328,21 @@ if (sideNav) {
     form.dispatchEvent(new CustomEvent("simex-given-back", { bubbles: true }));
     setTimeout(() => (form.querySelector(".given-back") || form).scrollIntoView({ block: "center" }), 0);
   }
+  // Accepted, and the page came back at a form far down it (a follow-up, an invitation): the green
+  // line is at the top, off screen, so it is repeated beside the form's button.
+  const done = [...document.querySelectorAll(".flash.ok")];
+  if (form && !refused.length && done.length && !form.hasAttribute("data-dirty")) {
+    const btn = form.querySelector("button:not([type=button]), input[type=submit]");
+    const far = form.getBoundingClientRect().top + window.scrollY > window.innerHeight;
+    if (btn && (far || (location.hash && form.id === location.hash.slice(1)))) {
+      const ok = document.createElement("div");
+      ok.className = "flash ok given-back";
+      ok.setAttribute("role", "status");
+      ok.textContent = done.map((x) => x.textContent.trim()).join(" ");
+      btn.before(ok);
+      setTimeout(() => ok.scrollIntoView({ block: "center" }), 0);
+    }
+  }
   document.addEventListener("submit", (e) => {
     const f = e.target;
     if (!f || (f.method || "").toLowerCase() !== "post" || f.hasAttribute("data-no-giveback")) return;
@@ -413,3 +428,32 @@ document.addEventListener("submit", function (e) {
   var el = e.target.querySelector && e.target.querySelector("[data-ask-empty]");
   if (el && !el.value.trim() && !confirm(el.getAttribute("data-ask-empty"))) { e.preventDefault(); e.stopImmediatePropagation(); el.focus(); }
 }, true);
+
+// The inject page's sender: the list (by name) and the username box always say the same, whichever
+// was changed and whatever a refused save gave back; the grey Sender name and the SimexOS Mail
+// address follow at once.
+(() => {
+  const pick = document.querySelector("[data-sender-pick]");
+  if (!pick) return;
+  const box = pick.form.elements.sender_local, name = pick.form.querySelector("[data-sender-name]"),
+    inapp = pick.form.querySelector("[data-sender-inapp]");
+  const sync = () => {
+    const v = box.value.trim().toLowerCase();
+    const o = [...pick.options].find((x) => x.value && x.value.toLowerCase() === v);
+    pick.value = o ? o.value : "";
+    if (name) name.placeholder = o ? o.dataset.name || o.value : "from the Senders list";
+    if (inapp) {
+      inapp.hidden = !o || !o.dataset.inapp || inapp.hasAttribute("data-off");
+      inapp.querySelector("span").textContent = o ? o.dataset.inapp || "" : "";
+    }
+  };
+  pick.addEventListener("change", () => {
+    if (!pick.value) return;
+    box.value = pick.value;
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  box.addEventListener("input", sync);
+  box.addEventListener("change", sync);
+  document.addEventListener("simex-given-back", sync);
+  sync(); setTimeout(sync, 0);  // also after the browser's own refill of the form
+})();

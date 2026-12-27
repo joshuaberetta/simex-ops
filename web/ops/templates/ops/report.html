@@ -31,7 +31,7 @@ Figures as of {{ ex.created_at|date:"D d M H:i" }}{% if rep.model %}; written by
 {% endfor %}
 {% if ai_enabled %}<form method="post" action="/reports/part/{{ rep.id }}/rewrite/" class="inline">{% csrf_token %}
   <button class="btn" {% if busy %}disabled{% endif %} data-confirm="Write the whole report again? Your edits to it are replaced.">Write it again</button>
-  <span class="hint">same figures; {% if rep.team %}about $1{% else %}reads the team reports as they are now{% endif %}</span>
+  <span class="hint">same figures; {% if rep.team %}{% if demo_mode %}one of the demo's AI answers{% else %}about $1{% endif %}{% else %}reads the team reports as they are now{% endif %}</span>
 </form>{% endif %}
 </section>
 

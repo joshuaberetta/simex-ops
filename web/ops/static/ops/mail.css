@@ -1244,3 +1244,6 @@ a.gm-label.gm-injectchip:hover { background: #f3e8fd; }
 .gm-chips > .gm-st-ask { order: 9; }
 .gm-chips > .gm-more { order: 10; background: #eef0f2; color: #3c4043; cursor: default; }
 .gm-chips > [data-chip-off] { display: none; }
+
+/* The demo's button (bottom left) never covers the side bar's last line. */
+body:has(.dm-bar) .gm-side { padding-bottom: 56px; }

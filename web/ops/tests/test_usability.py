@@ -196,7 +196,7 @@ def test_the_injects_list_marks_the_next_to_send_and_the_page_offers_senders_by_
     row = html[html.index('id="next"'):]
     assert "3-02" in row[:600]
     page = excon.get(f"/injects/{nxt.id}/").content.decode()
-    assert '<option value="meca" selected>Dr Talia Wren (meca)</option>' in page
+    assert re.search(r'<option value="meca"[^>]* selected>Dr Talia Wren \(meca\)</option>', page)
 
 
 # --- the retest of 27 December (N1 to N5) ---------------------------------------------------------
@@ -250,3 +250,35 @@ def test_no_table_or_money_slips(excon):
             before = t[:m.start()]
             assert before.rfind("{% if not demo_mode %}") > before.rfind("{% endif %}") or "cfg.assistant_daily_usd }}\" min" in t[m.start():m.start() + 200] \
                 or "assistant_daily_usd" in t[m.start() - 80:m.start() + 80] or "r.cost" in t[m.start():m.start() + 40], (name, t[m.start() - 60:m.start() + 60])
+
+
+def test_codes_are_shown_as_words_and_names(excon):
+    """The fourth list (C4): the Log and Compose name people, teams and personas, never their keys;
+    a report for a team never gives a persona's username; one persona per team reads as such."""
+    from ops.models import Person
+    from ops.templatetags import ops as tags
+    from ops.views_excon import _sender_choices
+    team = Team.objects.create(code="zq", name="Team A")
+    p = Person.objects.create(name="Amina Okello", email="amina@example.org", team=team)
+    Sender.objects.create(local_part="courier-press", display_name="Nell Okafor")
+    Sender.objects.create(local_part="tl-{team}", display_name="{team_name} Team Leader")
+    assert tags.target_words(f"m:{p.id}, p:courier-press, t:{team.id}, g:teams") == "Amina Okello, Nell Okafor, Team A, All teams"
+    assert tags.target_words("someone@example.org") == "someone@example.org"
+    assert tags.kind_word("followup") == "Follow-up" and tags.channel_word("inapp") == "SimexOS Mail"
+    assert tags.no_username("Dr Talia Wren (meca-director)") == "Dr Talia Wren"
+    assert tags.no_username("Dr Talia Wren (the director)") == "Dr Talia Wren (the director)"
+    assert tags.method_word("F2F") == "Face to face"
+    choices = {x.local_part: x.choice for x in _sender_choices()}
+    assert choices["tl-{team}"] == "Each team's Team Leader" and choices["courier-press"] == "Nell Okafor (courier-press)"
+    assert excon.get("/log/").status_code == 200 and excon.get("/compose/").status_code == 200
+
+
+def test_the_sender_list_and_the_username_box_say_the_same(excon):
+    """P3: the list carries each persona's name and SimexOS Mail address, and app.js keeps it in step
+    with the box (no inline handler that only copies one way)."""
+    Sender.objects.create(local_part="courier-press", display_name="Nell Okafor")
+    inj = Inject.objects.create(mel_id="D1-01", seq=1, subject="S", body="B", sender_local="courier-press")
+    page = excon.get(f"/injects/{inj.id}/").content.decode()
+    assert "data-sender-pick" in page and 'data-name="Nell Okafor"' in page and "onchange=" not in page.split("data-sender-pick")[1][:200]
+    js = (Path(__file__).resolve().parent.parent / "static/ops/app.js").read_text()
+    assert "[data-sender-pick]" in js and "simex-given-back" in js

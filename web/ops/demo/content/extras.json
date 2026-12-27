@@ -347,7 +347,9 @@
     "personas": [],
     "player": "demo-rp",
     "script": "You are the Mayor of Dunmore Bay. You are exhausted and angry: nobody has brought water to the stadium. You want the team to promise water today. You calm down if they explain what the WASH cluster is doing and when.",
-    "outcomes": "The team listens, doesn't promise what it can't deliver, and tells the mayor who to contact."
+    "outcomes": "The team listens, doesn't promise what it can't deliver, and tells the mayor who to contact.",
+    "briefing": "You play a character the teams meet face to face, by phone or on a video call. Stay in character for the whole sitting, and keep to the script: what it says is all your character knows.\n\n- Be in place five minutes early and tap **I'm in position**.\n- Let the team lead the conversation. Answer what they ask; don't volunteer what they haven't asked for.\n- If a team asks for something the script doesn't cover, say you will come back to them, and tell Exercise Control.\n- When the sitting is over, tap **Done** and note anything the team promised.",
+    "faq": "**A team is late. What do I do?** Wait ten minutes, then tell Exercise Control.\n\n**May I show the team the script?** Never. It is for you and Exercise Control only."
   },
   "learning": {
     "areas": [

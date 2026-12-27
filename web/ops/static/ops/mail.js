@@ -8,7 +8,7 @@
   // The cookie first: signing in again (in another tab) rotates the token and the page's copy goes stale.
   const csrf = () => (document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/) || [])[1] || ($('[name="csrfmiddlewaretoken"]') || {}).value || "";
   // A fetch that ended on the sign-in page (the session ended with the page open).
-  const signedOut = (r) => r && (r.redirected && /\/login\//.test(r.url) || r.status === 401);
+  const signedOut = (r) => r && (r.redirected && /\/login\/|\/demo\/roles\//.test(r.url) || r.status === 401);
   const signInAgain = () => snack("You are signed out. Sign in again (in a new tab), then come back: what you wrote is still here.",
     { label: "Sign in", run: () => window.open("/login/", "_blank") }, true);
   const BOOK = CFG.book || [];
@@ -1267,13 +1267,15 @@
 
   const seenKey = `simex-latest:${BASE}`;
   let latest = localStorage.getItem(seenKey) === null ? null : Number(localStorage.getItem(seenKey));
-  let pollSignedOut = false, pollHash = "";
+  let pollSignedOut = 0, pollHash = "";
   async function poll() {
     try {
       const q = latest === null ? "" : `?since=${latest}${pollHash ? `&h=${pollHash}` : ""}`;
       const r = await fetch(`${BASE}/poll/${q}`, { credentials: "same-origin", headers: { "X-Requested-With": "fetch" } });
-      if (signedOut(r)) { if (!pollSignedOut) signInAgain(); pollSignedOut = true; return; }
-      pollSignedOut = false;
+      // Twice running: one such answer can be a request that was on its way while another tab
+      // changed login (the old session had just ended), and the next one is fine.
+      if (signedOut(r)) { pollSignedOut += 1; if (pollSignedOut === 2) signInAgain(); return; }
+      pollSignedOut = 0;
       if (r.status === 204) return true;  // nothing changed since the last answer (h): no body
       if (!r.ok) return false;
       const j = await r.json();
@@ -1283,8 +1285,10 @@
       $$("[data-unread-count]").forEach((el) => el.textContent = n ? n : "");
       const inboxLink = $('[data-folder="inbox"]'); if (inboxLink) inboxLink.classList.toggle("bold", n > 0);
       if (j.me_unread !== undefined) {  // a member's tab bar: the team inbox and their own mailbox
-        $$("[data-tab-me]").forEach((el) => el.textContent = j.me_unread && !BASE.endsWith("/me") ? j.me_unread : "");
-        $$("[data-tab-teambox]").forEach((el) => el.textContent = j.team_unread && BASE.endsWith("/me") ? j.team_unread : "");
+        // As the page first shows them: on every tab but the mailbox's own (Calendar and Drive too).
+        const open = (el) => { const tab = el.closest("a"); return tab && tab.classList.contains("on"); };
+        $$("[data-tab-me]").forEach((el) => el.textContent = j.me_unread && !open(el) ? j.me_unread : "");
+        $$("[data-tab-teambox]").forEach((el) => el.textContent = j.team_unread && !open(el) ? j.team_unread : "");
       }
       if (j.dn) dn.update(j.dn);  // the persona desk's bell
       if (j.cal) calSync(j.cal);  // SimexOS Calendar: events about to start, invitations to answer

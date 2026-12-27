@@ -18,7 +18,7 @@
       <a class="btn small" href="/assistants/turn/{{ t.id }}/doc/{{ d.id }}/">Word</a>
       <a class="btn small" href="/assistants/turn/{{ t.id }}/doc/{{ d.id }}/?format=md">Markdown</a></div>
       <div class="as-md as-doc-body">{{ d.html|safe }}</div></div>{% endfor %}
-    {% if t.sources %}<div class="as-sources">{% for s in t.sources %}{% if s.url %}<a class="as-chip" href="{{ s.url }}" target="_blank" rel="noopener">{{ s.title }}</a>{% else %}<span class="as-chip">{{ s.title }}</span>{% endif %}{% endfor %}</div>{% endif %}
+    {% if t.sources %}<div class="as-sources">{% for s in t.sources %}{% if s.url and s.kind == 'page' %}<a class="as-chip" href="{{ s.url }}" target="_blank" rel="noopener">{{ s.title }}</a>{% else %}<span class="as-chip">{{ s.title }}</span>{% endif %}{% endfor %}</div>{% endif %}
     {% if t.did.opened or t.did.copied or t.did.downloaded or t.did.rating %}<p class="small muted">What they did with it:{% if t.did.opened %} opened {{ t.did.opened|join:", " }};{% endif %}{% if t.did.copied %} copied it{% if t.did.copied > 1 %} {{ t.did.copied }} times{% endif %};{% endif %}{% if t.did.downloaded %} downloaded a document{% if t.did.downloaded > 1 %} {{ t.did.downloaded }} times{% endif %};{% endif %}{% if t.did.rating > 0 %} rated it helpful{% elif t.did.rating < 0 %} rated it not helpful{% endif %}</p>{% endif %}
     {% if t.saved %}<p class="small muted">Saved to the team's Drive: {{ t.saved|length }} document{{ t.saved|length|pluralize }}.</p>{% endif %}
     <p class="small muted">{{ t.status }}{% if t.error %}: {{ t.error }}{% endif %} · {{ t.obj.model }} · {{ t.obj.steps }} step{{ t.obj.steps|pluralize }} · ${{ t.obj.cost_usd|floatformat:3 }}</p>

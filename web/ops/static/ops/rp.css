@@ -7,12 +7,13 @@ body { margin: 0; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, 
        background: var(--bg); -webkit-font-smoothing: antialiased; padding-bottom: env(safe-area-inset-bottom); }
 a { color: var(--accent); text-decoration: none; }
 .rp-top { display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
-          background: #1f2937; color: #fff; position: sticky; top: 0; z-index: 2; }
-.rp-brand { color: #fff; font-size: 17px; }
+          background: #fff; color: var(--ink); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 2; }
+.rp-brand { color: var(--ink); font-size: 17px; }
 .rp-brand b { font-weight: 700; }
 .rp-me { margin-left: auto; font-size: 14px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rp-bell { background: none; border: 0; font-size: 20px; cursor: pointer; padding: 2px 4px; }
-.rp-bell.off { filter: grayscale(1); opacity: .6; }
+.rp-bell { background: none; border: 0; font-size: 20px; cursor: pointer; padding: 6px; border-radius: 6px; color: var(--ink); display: inline-flex; }
+.rp-bell:hover { background: var(--bg); }
+.rp-bell.off { opacity: .5; }
 .rp-tabs { display: flex; gap: 4px; padding: 8px 10px; background: #fff; border-bottom: 1px solid var(--line); overflow-x: auto; }
 .rp-tabs a { padding: 6px 12px; border-radius: 999px; color: var(--muted); font-size: 15px; white-space: nowrap; }
 .rp-tabs a.on { background: #e8f0fe; color: var(--accent); font-weight: 600; }

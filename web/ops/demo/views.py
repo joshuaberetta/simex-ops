@@ -156,7 +156,7 @@ def roles(request):
         return redirect("/demo/")
     groups = [(title, [{"key": k, "label": BY_KEY[k][1], "what": BY_KEY[k][4], "try": BY_KEY[k][5],
                         "name": PEOPLE[k][0], "where": PEOPLE[k][1]} for k in keys]) for title, keys in GROUPS]
-    return render(request, "ops/demo/roles.html", {"groups": groups, "roles": ROLES, "again": request.GET.get("m") == "again",
+    return render(request, "ops/demo/roles.html", {"groups": groups, "roles": ROLES, "again": request.GET.get("m") == "again", "out": request.GET.get("m") == "out",
                                                    "row": current_row(request) if sandboxes_on() else None})
 
 

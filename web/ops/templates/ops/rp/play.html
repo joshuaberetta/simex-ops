@@ -6,7 +6,7 @@
 <div class="rp-meta big">
   {% if play.role %}<span>You play: <b>{{ play.role }}</b></span>{% endif %}
   {% if play.location %}<span>Where: {{ play.location }}</span>{% endif %}
-  {% if play.method %}<span>{{ play.method }}</span>{% endif %}
+  {% if play.method %}<span>{{ play.method|method_word }}</span>{% endif %}
   {% if play.duration %}<span>⏱ {{ play.duration }}</span>{% endif %}
   {% if play.optional %}<span>optional</span>{% endif %}
 </div>

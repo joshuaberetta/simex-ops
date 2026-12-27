@@ -56,7 +56,7 @@
     {% if sections %}{% ifchanged st.section %}{% with sec=sections|get:st.section %}
     <div class="gm-section gm-section-{{ st.section }}">
       <span>{{ sec.name }}</span> <span class="gm-section-n">{{ sec.n }}</span>
-      {% if st.section == 'attention' %}<small>{% if desk_ai %}urgent first (as SimexOS AI reads them), then longest waiting{% else %}longest waiting first{% endif %}</small>
+      {% if st.section == 'attention' %}<small>urgent first (as SimexOS AI reads them), then longest waiting</small>
       {% elif st.section == 'quiet' %}<small>SimexOS AI reads the team's latest message as needing no answer: check, then <b>No reply needed</b></small>
       {% elif st.section == 'later' %}<small>follow-ups not due yet, and conversations an AI persona is about to answer</small>{% endif %}
     </div>{% endwith %}{% endifchanged %}{% endif %}

@@ -206,11 +206,14 @@ def inject_page(request, iid):
     ctx = {
         "tab": "injects", "inj": inj, "drafts": drafts, "warnings": warnings,
         "msgs": Message.objects.filter(inject=inj)[:100], "teams": Team.objects.filter(is_test=False),
-        "senders": Sender.objects.filter(active=True), "sender": rnd.sender_for(inj), "atts": atts,
+        "senders": _sender_choices(), "sender": rnd.sender_for(inj), "atts": atts,
         "sender_inapp": rnd.sender_for(inj).inapp_address if rnd.sender_for(inj) and inj.effective_channel == "inapp" else "",
+        "show_inapp": inj.effective_channel == "inapp",
         "missing_docs": documents.missing_docs(inj, names),
         "flags": checks.inject_flags(inj, names, senders), "review": review, "ai_on": ai.enabled(),
-        "review_current": bool(review and ai.current_review(inj, names, senders, {inj.id: review})),
+        # A refused save changed nothing: the review is compared with the inject as it is kept.
+        "review_current": bool(review and ai.current_review(
+            Inject.objects.get(pk=inj.id) if typed and typed.get("id") == inj.id else inj, names, senders, {inj.id: review})),
         "ISSUE_KINDS": ai.ISSUE_KINDS,
         "rubric": inj.rubric.all(), "reply_count": inj.responses.exclude(status="ignored").count(),
         "with_rubric": Inject.objects.filter(rubric__isnull=False).exclude(pk=iid).distinct().order_by("mel_id"),
@@ -295,6 +298,20 @@ def inject_send(request, iid):
     return redirect(f"/injects/{iid}/")
 
 
+def _sender_choices():
+    """The active senders for the inject page's Sender list, each with the name the list shows: a
+    persona that is one per team ("{team_name} Team Leader") reads "Each team's Team Leader"."""
+    out = []
+    for x in Sender.objects.filter(active=True):
+        name = x.display_name or x.local_part
+        if "{" in name:
+            name = re.sub(r"^\{\w+\}(?:'s)?\s*", "Each team's ", name)
+            name = re.sub(r"\{\w+\}", "the team", name)
+        x.choice = name if "{" in x.local_part else f"{name} ({x.local_part})"
+        out.append(x)
+    return out
+
+
 @excon_required
 @require_POST
 def inject_followup(request, iid):
@@ -323,10 +340,13 @@ def inject_followup(request, iid):
     if err:
         messages.error(request, err)
     elif any(m.channel == "email" for m in msgs):
-        messages.success(request, f"Follow-up queued for {len(msgs)} recipient(s): the scheduler sends it within a few "
-                                  "seconds. Refresh to see progress.")
+        messages.success(request, f"Follow-up queued for {len(msgs)} recipient{'s' if len(msgs) != 1 else ''}: it is sent "
+                                  "within a few seconds. Refresh to see progress.")
     else:
-        messages.success(request, f"Follow-up delivered to {len(msgs)} inbox(es).")
+        names = sorted({m.team.name for m in msgs if m.team_id})
+        to = (", ".join(names[:-1]) + " and " + names[-1]) if len(names) > 1 else (names[0] if names else "")
+        messages.success(request, f"Follow-up delivered to {to}." if to and len(names) <= 6
+                         else f"Follow-up delivered to {len(msgs)} inbox{'es' if len(msgs) != 1 else ''}.")
     return redirect(back)
 
 

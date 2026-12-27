@@ -62,6 +62,8 @@ def remember(request, user=None, key=None):
     """Remember this login (by default the signed-in one, its current session) first in the list."""
     user = user or getattr(request, "user", None)
     session = getattr(request, "session", None)
+    if key is None and session is not None and not session.session_key and user and user.is_authenticated:
+        session.save()  # signing in over another login flushed the old session: the new one has no key yet
     key = key or (session.session_key if session is not None else None)
     if not user or not user.is_authenticated or not key:
         return
