@@ -549,6 +549,20 @@ Viewing a team from ExCon, the drawer also has that mailbox's mail and calendar,
 - **A persona's meeting with nobody on the desk.** When a persona's accepted meeting starts within the reminder time and nobody on the persona desk has its conversation, ExCon's Notifications panel says so, once per meeting. That is the cue to give it to someone (Assign) to play the persona at that time.
 - What members do on their calendars (adding, changing, deleting events) shows in each person's activity (People & logins). It isn't counted as inbox management in the reports or on the Dashboard. **Clear mailboxes** also clears those mailboxes' calendars, **Start afresh** clears every calendar, and backups keep them.
 
+#### One SimexOS app on the home screen
+
+People add a single app, **SimexOS**, to their phone's home screen. Untick **Settings → Phones → one SimexOS app on the home screen** (on by default) and Mail, Messenger and the Assistant are each added by themselves instead, as before.
+
+![The SimexOS app on a phone: adding it, turning on alerts, its opening page, and Mail opened from it](../ops/static/ops/manual/simexos-app.webp)
+
+- It opens on a page of the person's own apps, the same as in the app drawer, with their counts. Tap one to open it. The **grid button** at the top of every app comes back to this page.
+- **Alerts are allowed once**, for mail, Messenger, the calendar and role plays. Tapping an alert opens its conversation. What a Messenger alert shows is still set under **Settings → Messenger**.
+- **Login slips and login emails lead to it**: the QR code signs the person in and shows the one step their phone still needs (on an iPhone, **Share → Add to Home Screen** first, then **Turn on alerts** in the app).
+- It works for team members, team leaders, the persona desk, role players and team trainers.
+- **Apps people already added keep working.** On an iPhone, someone who adds SimexOS should delete the older icons, or the same alert comes twice.
+- **If you switch it off later**, a SimexOS icon someone already added opens their Mail (or the desk, role plays or trainer page).
+- The **Web** app opens the scenario websites, which are on an address of their own, so a phone shows them in a browser view with its own way back.
+
 ### 5.15 Notes on the mail, and SimexOS AI's reading of a conversation
 Beside each conversation on the **persona desk**, in a **team leader's** mailboxes (their own, the team inbox and their members', read-only ones included) and in ExCon's **View as team**, a **Notes** panel sits on the right, like comments in the margin of a document: the comment button at the top right of the conversation shows or hides it (remembered on that browser; on a narrow window it opens as a drawer). Never shown to the teams' members, nor to another team's leader.
 - **SimexOS AI, first** (Settings → AI analysis, *beside each conversation … a summary of it to date and an assessment of each email the team wrote*, on by default while AI analysis is on): at the top, **The conversation so far** (who wrote what, where it stands) and **Still open**; beside each email the team side wrote (on the desk, the teams' messages to the personas; in a team's mailboxes, those its members and leader wrote), a verdict (**Good**, **Fair**, **Poor**), a margin comment such as *Poorly structured email: no body text, attachments forwarded without explanation, unprofessional subject line* and short issues. It is read again when a new email arrives (automatically for conversations with recent mail on the desk, in the team inboxes and in the leaders' mailboxes; any other one, a member's own mailbox for instance, when someone opens it, within about 15 seconds). **Read again** asks for a fresh reading. It reads only that mailbox's conversation (fast model, AiCall *review*, under the daily cap; its instructions under Settings → AI instructions), and it is a hint for reviewers, never a grade.

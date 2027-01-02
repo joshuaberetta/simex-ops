@@ -204,7 +204,8 @@
   function badge() {
     const n = CFG.desk ? rooms.filter((r) => r.section === "attention").length : rooms.filter((r) => r.unread && !r.muted).length;
     document.title = (n ? `(${n}) ` : "") + document.title.replace(/^\(\d+\) /, "");
-    if (navigator.setAppBadge && !CFG.readonly) { try { n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch (e) { /* none */ } }
+    const all = window.simexBadge ? window.simexBadge("/chat/", n) : n;  // the one SimexOS app's icon: every app's
+    if (navigator.setAppBadge && !CFG.readonly) { try { all ? navigator.setAppBadge(all) : navigator.clearAppBadge(); } catch (e) { /* none */ } }
   }
   $("[data-search]").addEventListener("input", paintRooms);
 
@@ -927,7 +928,8 @@
   function paintAlerts() {
     if (CFG.readonly || !CFG.vapid) { bar.hidden = true; $("[data-alerts]").hidden = true; return; }
     if (ios && !standalone) {
-      $("[data-alerts-text]").textContent = "Tap Share, then Add to Home Screen, and open Messenger from your home screen: it is an app of its own, beside Mail.";
+      $("[data-alerts-text]").textContent = CFG.oneApp ? "Tap Share, then Add to Home Screen, and open SimexOS from your home screen: Messenger is in it, beside Mail."
+        : "Tap Share, then Add to Home Screen, and open Messenger from your home screen: it is an app of its own, beside Mail.";
       $("[data-alerts-on]").hidden = true;
       bar.hidden = localStorage.getItem("simex-chat-install") === "1";
       return;

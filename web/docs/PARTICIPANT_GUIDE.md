@@ -21,6 +21,7 @@ SimexOS Mail is your team's mailbox for the exercise. Everything here is **exerc
 - You are alerted to both: new mail for the team and mail to you personally, whichever tab is open.
 - **Notifications with SimexOS Mail closed:** once you have turned on alerts, new mail is announced on your computer or phone even when SimexOS Mail isn't open (Chrome, Edge, Firefox, Android).
 - **On an iPhone or iPad,** notifications only work from the home screen: in Safari tap **Share** (the square with an arrow), then **Add to Home Screen**, then **Add**. Open **SimexOS Mail** from your home screen (if you scanned your slip, you're signed in already; otherwise sign in), and tap **Turn on alerts**, then **Allow**. You then get a notification for every new message, like a mail app. Focus / Do Not Disturb can hide them.
+- **If your phone offers to add SimexOS** (not SimexOS Mail), it is one app for everything: Mail, Messenger, the Calendar, the Drive and the Assistant, with the alerts of all of them. The grid button at the top of each app goes back to its opening page.
 
 ## Reading
 - **Inbox** lists conversations, newest first. **Bold** = unread. A number after the sender = messages in the conversation. A paperclip = attachments.

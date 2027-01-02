@@ -8,9 +8,7 @@
 <link rel="stylesheet" href="{% static 'ops/apps.css' %}">
 <link rel="stylesheet" href="{% static 'ops/whatsnew.css' %}">
 <link rel="stylesheet" href="{% static 'ops/mail_search.css' %}">
-<link rel="manifest" href="/inbox/manifest.webmanifest">
-<link rel="apple-touch-icon" href="{% static 'ops/icon-180.png' %}">
-<meta name="apple-mobile-web-app-title" content="SimexOS Mail">
+{% include "ops/_install.html" with manifest="/inbox/manifest.webmanifest" icon="ops/icon-180.png" name="SimexOS Mail" %}
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="{{ box.colour|default:'#f6f8fc' }}">
 {% block head %}{% endblock %}
@@ -131,7 +129,7 @@
   <button type="button" class="gm-pill-btn" data-alerts-later>Not now</button>
 </div>
 <div class="gm-alerts" id="gm-install" hidden>
-  {% icon "bell" 20 %} <span><b>Get new-mail notifications on this device.</b> Tap <b>Share</b> <svg class="gm-share" width="16" height="16" viewBox="0 0 24 24" aria-label="(the square with an arrow)"><path fill="currentColor" d="M12 2l4 4-1.4 1.4L13 5.8V15h-2V5.8L9.4 7.4 8 6zM5 10h3v2H6v8h12v-8h-2v-2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1z"/></svg>, then <b>Add to Home Screen</b>, and open SimexOS Mail from your home screen. Then tap <b>Turn on alerts</b> there.</span>
+  {% icon "bell" 20 %} <span><b>Get new-mail notifications on this device.</b> Tap <b>Share</b> <svg class="gm-share" width="16" height="16" viewBox="0 0 24 24" aria-label="(the square with an arrow)"><path fill="currentColor" d="M12 2l4 4-1.4 1.4L13 5.8V15h-2V5.8L9.4 7.4 8 6zM5 10h3v2H6v8h12v-8h-2v-2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1z"/></svg>, then <b>Add to Home Screen</b>, and open {% if one_app %}SimexOS{% else %}SimexOS Mail{% endif %} from your home screen. Then tap <b>Turn on alerts</b> there.</span>
   <button type="button" class="gm-pill-btn" data-install-ok>OK</button>
 </div>
 {% if practice %}<div class="gm-dayover gm-practice" role="status" style="background:#fff3cd;color:#5f4300">{% icon "info" 20 %}<span><b>Practice time.</b> Try Mail now: nothing counts, and it is all cleared before the exercise. <a class="gm-link" href="{{ base }}/help/#how">How Mail works</a></span></div>{% endif %}

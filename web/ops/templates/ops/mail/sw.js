@@ -12,6 +12,7 @@ const VERSION = "{{ version }}";
 const STATIC = `simex-mail-static-${VERSION}`;
 const PAGES = "simex-mail-pages";   // + "-" + user id
 const META = "simex-mail-meta";
+const ONE_APP = {{ one_app|yesno:'true,false' }};  // Settings one_app (ops/launcher.py)
 const ASSETS = [{% for a in assets %}"{{ a|escapejs }}"{% if not forloop.last %}, {% endif %}{% endfor %}];
 const NAV_WAIT = 4000;              // ms before a slow network gives way to the copy on the device
 const MAX_PAGES = 400;              // pages and files kept per login, oldest out first
@@ -64,6 +65,11 @@ async function saved(uid, url, home) {
   const c = await pagesOf(uid);
   const u = new URL(url);
   const start = u.pathname === "/inbox/" || u.pathname.startsWith("/inbox/go/");
+  // The SimexOS app's start link: its launcher, as last seen.
+  if (u.pathname.startsWith("/inbox/go/") && u.searchParams.get("app") === "simexos") {
+    const la = await c.match(new URL("/inbox/apps/", u).href);
+    if (isPage(la)) return la;
+  }
   const hit = (await c.match(url)) ||
     // a conversation saved from another folder's list, or the home-screen app's sign-in link
     (u.pathname.includes("/t/") ? await c.match(url, { ignoreSearch: true }) : null) ||
@@ -222,7 +228,8 @@ self.addEventListener("push", (e) => {
     // Open windows refresh their count and chime straight away instead of at the next poll.
     for (const c of await self.clients.matchAll({ type: "window" })) c.postMessage({ type: "simex-push" });
     if (self.navigator.setAppBadge) {
-      const n = (await self.registration.getNotifications()).length;
+      let n = (await self.registration.getNotifications()).length;
+      if (ONE_APP) n = await fetch("/inbox/apps/counts/", { credentials: "same-origin" }).then((r) => r.json()).then((j) => j.badge).catch(() => n);
       try { await self.navigator.setAppBadge(n); } catch (err) { /* no badge support */ }
     }
     // The new mail is saved on the device at once, to read even if the signal is gone by then.
@@ -236,6 +243,16 @@ self.addEventListener("notificationclick", (e) => {
   const url = new URL((e.notification.data && e.notification.data.url) || "/inbox/", self.location.origin).href;
   e.waitUntil((async () => {
     const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    if (ONE_APP) {  // one installed app holds every SimexOS app: its window goes where the alert points
+      const own = new Set((await self.clients.matchAll({ type: "window" })).map((c) => c.id));
+      const c = wins.find((w) => new URL(w.url).origin === self.location.origin);
+      if (c) {
+        // A page of another app isn't this worker's to steer: it is told where to go (apps.js).
+        try { await c.focus(); if (own.has(c.id)) await c.navigate(url); else c.postMessage({ type: "simex-open", url }); return; }
+        catch (err) { /* gone meanwhile: open a new one */ }
+      }
+      return self.clients.openWindow(url);
+    }
     for (const c of wins) {
       if (new URL(c.url).origin !== self.location.origin) continue;
       try { await c.focus(); await c.navigate(url); return; } catch (err) { /* not ours to steer: open a new one */ }

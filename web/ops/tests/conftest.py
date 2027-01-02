@@ -29,6 +29,10 @@ def _setup(db, settings, tmp_path):
     # SimexOS AI's reading of conversations (ops/mail_notes.py) adds model calls to every AI tick:
     # off here, on in its own tests (test_mail_notes.py).
     conf.put("mail_review", "0")
+    # One SimexOS app on the home screen (ops/launcher.py) is on by default: off here, so that every
+    # other test also shows that switching it off leaves the apps as they were; on in
+    # test_launcher.py. SIMEX_TEST_ONE_APP=1 runs the whole suite with it on.
+    conf.put("one_app", os.environ.get("SIMEX_TEST_ONE_APP", "0"))
     # Who is writing (ops/answered.py) is in a file cache: the test's own directory here.
     settings.CACHES = {**settings.CACHES, "shared": {"BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
                                                     "LOCATION": str(tmp_path / "cache")}}

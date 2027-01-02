@@ -121,6 +121,8 @@ Write with the **persona selector** beside the box (it starts on the persona ask
 ## Alerts
 Click **Turn on alerts** on each device: a chime and a notification for each new message to a persona, even with SimexOS Mail in the background (on an iPhone, from the home-screen app: **Share → Add to Home Screen**).
 
+If your phone offers to add **SimexOS** instead of SimexOS Mail, it is one app for everything on the desk; the grid button goes back to its opening page.
+
 ## Shortcuts (when you're not typing)
 `Tab` moves to the list's rows · `j` / `k` next / previous · `Enter` or `o` open · `x` tick the row · `c` compose · `/` search · `v` move to · `l` labels · `r` reply · `a` reply all · `f` forward · `e` archive · `#` delete · `u` back to the list · `Esc` close the compose window (or a popped-out reply).
 

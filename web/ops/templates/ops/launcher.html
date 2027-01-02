@@ -1,0 +1,65 @@
+{% load static ops %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SimexOS</title>
+<link rel="stylesheet" href="{% static 'ops/apps.css' %}">
+<link rel="stylesheet" href="{% static 'ops/whatsnew.css' %}">
+<link rel="stylesheet" href="{% static 'ops/launcher.css' %}">
+<link rel="icon" href="{% static 'ops/simexos.svg' %}" type="image/svg+xml">
+{% include "ops/_install.html" %}
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f6f8fc">
+<meta name="csrf-token" content="{{ csrf_token }}">
+</head>
+<body class="la">
+<header class="la-top">
+  <span class="la-brand"><img src="{% static 'ops/simexos.svg' %}" width="32" height="32" alt=""> SimexOS</span>
+  {% if whatsnew.notes %}<div class="la-wn" data-wn-bell>
+    <button type="button" class="la-icon-btn" data-wn-toggle title="What's new" aria-label="What's new" aria-expanded="false">{% icon "campaign" 22 %}{% if whatsnew.new %}<span class="wn-dot" data-wn-dot></span>{% endif %}</button>
+    <div class="la-panel" data-wn-panel hidden>{% include "ops/_whatsnew.html" with url="/inbox/whatsnew/seen/" toggle="[data-wn-toggle]" %}</div>
+  </div>{% endif %}
+  <details class="la-acct"><summary aria-label="Account"><span class="gm-avatar" style="background: {{ me.name|avatar_colour }}">{{ me.name|initial }}</span></summary>
+    <div class="la-panel"><b>{{ me.name }}</b>{% if team %}<small>{{ team.name }}</small>{% endif %}
+      <form method="post" action="/logout/">{% csrf_token %}<button class="la-btn">Sign out</button></form>
+      {% include "ops/mail/_accounts.html" %}
+      {% if other_logins %}<form method="post" action="/logout/">{% csrf_token %}<input type="hidden" name="all" value="1"><button class="la-link">Sign out of all logins</button></form>{% endif %}
+    </div></details>
+</header>
+<main class="la-main">
+  <p class="la-offline" data-offline role="status" hidden>You're offline. Mail and Messenger show what is saved on this device.</p>
+  <h1>{% if setup %}Welcome, {{ me.name }}{% else %}{{ me.name }}{% endif %}</h1>
+  <p class="la-sub">{% if team %}{{ team.name }}{% if setup %} · {% endif %}{% endif %}{% if setup %}You're signed in on this device.{% endif %}</p>
+  <section class="la-step" data-step="install" hidden>
+    <h2>Add SimexOS to your home screen</h2>
+    <p>One app for everything below, with its alerts. Tap <b>Share</b> <svg width="16" height="16" viewBox="0 0 24 24" aria-label="(the square with an arrow)"><path fill="currentColor" d="M12 2l4 4-1.4 1.4L13 5.8V15h-2V5.8L9.4 7.4 8 6zM5 10h3v2H6v8h12v-8h-2v-2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1z"/></svg>, then <b>Add to Home Screen</b>, then <b>Add</b>. Open <b>SimexOS</b> from there: on an iPhone, alerts only work from the home screen.</p>
+    <p class="la-old">Had SimexOS Mail, Messenger or the Assistant there already? Delete those icons, or the same alert comes twice.</p>
+  </section>
+  <section class="la-step" data-step="prompt" hidden>
+    <h2>Add SimexOS to your home screen</h2>
+    <p>One app for everything below.</p>
+    <button type="button" class="la-btn primary" data-install>Add SimexOS</button> <button type="button" class="la-link" data-install-later>Not now</button>
+  </section>
+  <section class="la-step" data-step="alerts" hidden>
+    <h2>Turn on alerts</h2>
+    <p>Once, for all your SimexOS apps, even with the screen locked. Press the button, then <b>Allow</b>.</p>
+    <button type="button" class="la-btn primary" data-alerts-on>Turn on alerts</button>
+  </section>
+  <section class="la-step" data-step="blocked" hidden>
+    <h2>Alerts are blocked</h2>
+    <p>Notifications are off for SimexOS on this device. Allow them in the phone's settings (Settings → Notifications) or the browser's site settings, then open SimexOS again.</p>
+  </section>
+  <p class="la-done" data-alerts-done role="status" hidden>Alerts are on for this device.</p>
+  {% mail_apps as A %}<nav aria-label="SimexOS apps"><ul class="la-grid">{% include "ops/mail/_app_tiles.html" with plain=1 %}</ul></nav>
+  {% include "ops/mail/_practice_tips.html" %}
+</main>
+<footer class="la-foot"><a href="{{ PRIVACY_URL }}">Privacy</a> · <a href="{{ SOURCE_URL }}" target="_blank" rel="noopener">Source code</a> (AGPL-3.0)</footer>
+{{ cfg|json_script:"simex-launcher" }}
+<script src="{% static 'ops/accounts.js' %}" defer></script>
+<script src="{% static 'ops/apps.js' %}" defer></script>
+<script src="{% static 'ops/launcher.js' %}" defer></script>
+<script src="{% static 'ops/whatsnew.js' %}" defer></script>
+{% include "ops/demo/_bar.html" %}
+</body>
+</html>

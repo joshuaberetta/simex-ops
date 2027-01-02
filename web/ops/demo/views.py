@@ -160,6 +160,38 @@ def roles(request):
                                                    "row": current_row(request) if sandboxes_on() else None})
 
 
+APP_SALT = "simex-demo-app"
+
+
+def app_link(request):
+    """Where the SimexOS home-screen app starts in the demo (ops/launcher.py): an iPhone's app has
+    its own cookies, so the link carries the visitor's sandbox (their own secret, good only while it
+    lives) and role. "" without sandboxes."""
+    sid, secret = middleware.read_cookie(request)
+    if _needs_sandbox(request) or not sandboxes_on() or not sid:
+        return ""
+    role = next((k for k, *_r in ROLES if _r[1] == request.user.username), "")
+    return f"/demo/app/{signing.dumps({'s': sid, 'k': secret, 'r': role}, salt=APP_SALT, compress=True)}/" if role else ""
+
+
+@demo_only
+def app_start(request, token):
+    """The home-screen app starting: whoever is signed in on it goes on; else (its first start) its
+    sandbox's cookie is set and the role signed in. A sandbox that ended: the demo's first page."""
+    from .. import launcher
+    try:
+        data = signing.loads(token, salt=APP_SALT, max_age=timedelta(hours=settings.DEMO_MAX_HOURS))
+    except signing.BadSignature:
+        return redirect("/demo/?m=link")
+    row = registry.live(data.get("s") or "", data.get("k") or "") if sandboxes_on() else None
+    if not row or data.get("r") not in BY_KEY:
+        return redirect("/demo/")
+    if getattr(request, "demo_sandbox", None) == row["id"] and request.user.is_authenticated:
+        return redirect((settings.MAIL_URL or "") + launcher.HOME)
+    resp = redirect(f"/demo/join-as/{data['r']}/")
+    return _set_cookie(resp, row["id"], data["k"], max(0.1, (row["expires_at"] - timezone.now()).total_seconds() / 3600))
+
+
 def _sign_in(request, key):
     user = get_user_model().objects.filter(username=BY_KEY[key][2], is_active=True).first()
     if user is None:
@@ -248,7 +280,11 @@ def join_as(request, role):
     """The phone, its sandbox cookie set by join: signed in as the role on the computer."""
     if role not in BY_KEY or _needs_sandbox(request):
         return redirect("/demo/")
-    return _sign_in(request, role)
+    resp = _sign_in(request, role)
+    from .. import launcher
+    if launcher.on() and role != "excon":  # one SimexOS app (Settings): its setup, then its launcher
+        return redirect((settings.MAIL_URL or "") + launcher.SETUP)
+    return resp
 
 
 # --- the operator's page (§10) --------------------------------------------------------------------

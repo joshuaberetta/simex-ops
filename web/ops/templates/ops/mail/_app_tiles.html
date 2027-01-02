@@ -1,0 +1,3 @@
+{% comment %}The apps of this login, as the app drawer and the SimexOS launcher show them. A: mail_apps; plain: no tile marked open.{% endcomment %}{% for t in A.tiles %}<li role="none"><a href="{{ t.url }}" class="sx-app{% if t.on and not plain %} on{% endif %}"{% if not plain %} role="menuitem"{% endif %}{% if t.on and not plain %} aria-current="page"{% endif %} data-app="{{ t.key }}">
+        <span class="sx-app-ic">{% include "ops/mail/_app_icon.html" with icon=t.icon %}{% if t.n %}<span class="sx-app-n" aria-label="{{ t.n }} unread">{{ t.n }}</span>{% endif %}</span>
+        <span class="sx-app-name">{{ t.name }}</span></a></li>{% endfor %}

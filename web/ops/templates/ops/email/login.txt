@@ -9,7 +9,7 @@ Username: {{ username }}
 Password: {{ password }}
 
 GETTING STARTED
-{% if link %}1. On your phone: scan the QR code in this email with the camera (or, reading this on your phone, open this link: {{ link }} ). It signs you in and turns on alerts for new mail. On an iPhone, add SimexOS Mail to your Home Screen when it asks: alerts only work from there.
+{% if link %}1. On your phone: scan the QR code in this email with the camera (or, reading this on your phone, open this link: {{ link }} ). It signs you in and turns on alerts for new mail. On an iPhone, add {% if one_app %}SimexOS{% else %}SimexOS Mail{% endif %} to your Home Screen when it asks: alerts only work from there.
 2. On a laptop: go to {{ site }} and sign in with your username and password.
 3. Use as many devices as you like. The QR code and link work until {{ expires|date:"j F Y" }}; the password keeps working.
 {% else %}Go to {{ site }} and sign in with your username and password, on as many devices as you like.

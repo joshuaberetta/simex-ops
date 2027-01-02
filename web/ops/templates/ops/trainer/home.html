@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="{% static 'ops/apps.css' %}">
 <link rel="stylesheet" href="{% static 'ops/whatsnew.css' %}">
 <link rel="stylesheet" href="{% static 'ops/trainer.css' %}">
-<link rel="manifest" href="/inbox/manifest.webmanifest">
+{% include "ops/_install.html" with manifest="/inbox/manifest.webmanifest" %}
 <meta name="theme-color" content="#ffffff">
 {% include "ops/_favicon.html" %}</head>
 <body data-rp data-vapid="{{ vapid }}">

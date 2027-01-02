@@ -11,6 +11,8 @@
   box-shadow: 0 4px 8px 3px rgba(60, 64, 67, .15), 0 1px 3px rgba(60, 64, 67, .3); }
 .sx-apps-panel[hidden] { display: none; }
 .sx-apps-head { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px 10px; font-size: 16px; }
+.sx-apps-home { margin-left: auto; font-size: 14px; color: #0b57d0; text-decoration: none; }
+.sx-apps-home:hover { text-decoration: underline; }
 .sx-apps-close { display: none; border: 0; background: none; font-size: 26px; line-height: 1; color: #444746; cursor: pointer; }
 .sx-apps-grid { list-style: none; margin: 0; padding: 8px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
   background: #fff; border-radius: 18px; }

@@ -1,0 +1,5 @@
+{% if practice_tips %}<section class="gm-practice-tips" data-practice-tips>
+    <h2>Practice: try SimexOS Mail now</h2>
+    <p>Before the exercise you can try everything. Nothing counts, and it is all cleared before the exercise starts.{% if not practice_tips.any %} The practice messages haven't arrived yet: they will soon.{% endif %}</p>
+    <ol>{% for s in practice_tips.steps %}<li{% if s.done %} class="done"{% endif %}>{% if s.done %}<b aria-label="Done">✓</b> {% endif %}{{ s.text }}{% if s.wait and not s.done %} <span class="muted">(not here yet)</span>{% endif %}</li>{% endfor %}</ol>
+  </section>{% endif %}

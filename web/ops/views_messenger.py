@@ -14,7 +14,7 @@ from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from . import conf, demo, push, signin
+from . import conf, demo, launcher, push, signin
 from . import messenger as mx
 from . import messenger_desk
 from .access import desk_of, excon_required, is_excon, leader_of, leader_required, login_required_any, participant_of, rp_of
@@ -74,7 +74,7 @@ def _config(request, v, room_id=None):
             "maxMb": int(conf.get("max_upload_mb") or 10), "vapid": push.public_key() if not (v.readonly or v.desk) else "",
             "team": v.team.name if v.team else "", "canGroup": bool(not v.readonly and not v.desk and
                                                                     (v.leader or conf.flag("chat_groups"))),
-            "mailUrl": "/inbox/desk/" if v.desk else "/inbox/", "sw": "/chat/sw.js",
+            "mailUrl": "/inbox/desk/" if v.desk else "/inbox/", "sw": "/chat/sw.js", "oneApp": launcher.on(),
             "sections": dict(messenger_desk.SECTIONS) if v.desk else {},
             # Offline (chat/sw.js, messenger.js): this login's chats kept on the device, an outbox.
             "uid": demo.offline_uid(request.user.id), "offline": conf.flag("offline_mail") and not v.readonly and not v.desk}
@@ -349,7 +349,7 @@ def service_worker(request):
                                   "ops/whatsnew.css", "ops/whatsnew.js", "ops/apps.js", "ops/icons.svg")]
     import hashlib
     version = hashlib.sha1("|".join(assets).encode()).hexdigest()[:12]  # hashed names: a new release, a new cache
-    resp = render(request, "ops/chat/sw.js", {"icon": static("ops/chat-192.png"), "assets": assets, "version": version},
+    resp = render(request, "ops/chat/sw.js", {"icon": static("ops/chat-192.png"), "assets": assets, "version": version, "one_app": launcher.on()},
                   content_type="application/javascript")
     resp["Cache-Control"] = "no-cache"
     resp["Service-Worker-Allowed"] = "/chat/"

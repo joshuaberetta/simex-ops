@@ -192,7 +192,7 @@ def test_a_visitor_starts_plays_hands_off_and_ends(demo):
     phone = Client()
     r = phone.get(link)
     assert r["Location"] == "/demo/join-as/member/"
-    assert phone.get("/demo/join-as/member/")["Location"].endswith("/inbox/")
+    assert phone.get("/demo/join-as/member/")["Location"].endswith("/inbox/apps/setup/")  # one SimexOS app, on by default
     assert phone.get("/inbox/").status_code == 200
     assert Client().get(link)["Location"].startswith("/demo/?m=link")
     assert c.get("/inbox/").status_code == 200  # the computer still in
@@ -217,7 +217,7 @@ def test_start_over_gives_a_new_sandbox_and_drops_the_old(demo):
     first = sid_of(c.post("/demo/", {"action": "start"}))
     assert c.post("/demo/as/excon/").status_code == 302
     r = c.post("/demo/", {"action": "start"})
-    assert r.status_code == 302 and r["Location"] == "/demo/roles/"
+    assert r.status_code == 302 and r["Location"] == "/demo/roles/?m=again"
     second = sid_of(r)
     assert second != first and registry.get(first) is None and registry.get(second)["state"] == "live"
     assert c.post("/demo/as/member/")["Location"].endswith("/inbox/")
@@ -255,3 +255,34 @@ def test_a_visitor_whose_sandbox_ended_gets_the_start_page(demo):
     assert r.status_code == 200 and b"Start" in r.content
     assert r.cookies[dj_settings.SESSION_COOKIE_NAME].value == ""  # forgotten
     assert c.get("/inbox/")["Location"].endswith("/demo/")
+
+
+def test_the_home_screen_app_brings_its_sandbox(demo):
+    """One SimexOS app (Settings one_app): on an iPhone it has no cookies of its own, so its start
+    link carries the visitor's sandbox and role, and only while that sandbox lives."""
+    import re
+    from django.contrib.auth import get_user_model
+    from django.test import Client
+    from ops import conf
+    from ops.demo import middleware, sandbox, use
+    sid = claimed("mine")
+    c = Client()
+    c.cookies[dj_settings.DEMO_COOKIE] = middleware.cookie_value(sid, "mine")
+    with use(sid):
+        conf.put("one_app", "1")
+        c.force_login(get_user_model().objects.get(username="demo-a-amina"))
+    join = re.search(r"/demo/join/[^/\"]+/", c.get("/demo/phone/").content.decode()).group(0)
+    phone = Client()
+    assert phone.get(join)["Location"] == "/demo/join-as/member/"
+    assert phone.get("/demo/join-as/member/")["Location"].endswith("/inbox/apps/setup/")
+    assert phone.get("/inbox/apps/setup/").status_code == 200
+    start = phone.get("/inbox/apps/manifest.webmanifest").json()["start_url"]
+    assert start.startswith("/demo/app/")
+    app = Client()  # the installed app
+    assert app.get(start)["Location"] == "/demo/join-as/member/"
+    app.get("/demo/join-as/member/")
+    assert app.get("/inbox/apps/").status_code == 200
+    assert app.get(start)["Location"].endswith("/inbox/apps/")  # signed in already
+    assert Client().get(start[:-4] + "xxx/")["Location"] == "/demo/?m=link"
+    sandbox.drop(sid)
+    assert Client().get(start)["Location"] == "/demo/"

@@ -7,6 +7,7 @@
 const CACHE = "simex-messenger-{{ version }}";
 const PAGES = "simex-chat-pages";  // + "-" + user id
 const META = "simex-chat-meta";
+const ONE_APP = {{ one_app|yesno:'true,false' }};  // Settings one_app (ops/launcher.py)
 const ASSETS = [{% for a in assets %}"{{ a|escapejs }}"{% if not forloop.last %}, {% endif %}{% endfor %}];
 const SHELL = /^\/chat\/(r\/\d+\/)?$/;  // the app's page (a room's address is the same app)
 const FILE = /^\/chat\/f\/\d+\/$/;
@@ -141,9 +142,10 @@ self.addEventListener("push", (e) => {
       body: d.body || "New message", tag: d.tag || "simex-chat", renotify: true, data: { url: d.url || "/chat/" },
       icon: "{{ icon }}", badge: "{{ icon }}",
     });
-    for (const c of await self.clients.matchAll({ type: "window" })) c.postMessage({ type: "simex-push" });
+    for (const c of await self.clients.matchAll({ type: "window", includeUncontrolled: ONE_APP })) c.postMessage({ type: "simex-push" });  // the launcher's counts too
     if (self.navigator.setAppBadge) {
-      const n = (await self.registration.getNotifications()).length;
+      let n = (await self.registration.getNotifications()).length;
+      if (ONE_APP) n = await fetch("/inbox/apps/counts/", { credentials: "same-origin" }).then((r) => r.json()).then((j) => j.badge).catch(() => n);
       try { await self.navigator.setAppBadge(n); } catch (err) { /* no badge support */ }
     }
     await keepRoom(d.url).catch(() => null);  // to read it even if the signal is gone when the alert is tapped
@@ -155,6 +157,16 @@ self.addEventListener("notificationclick", (e) => {
   const url = new URL((e.notification.data && e.notification.data.url) || "/chat/", self.location.origin).href;
   e.waitUntil((async () => {
     const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    if (ONE_APP) {  // one installed app holds every SimexOS app: its window goes where the alert points
+      const own = new Set((await self.clients.matchAll({ type: "window" })).map((c) => c.id));
+      const c = wins.find((w) => new URL(w.url).origin === self.location.origin);
+      if (c) {
+        // A page of another app isn't this worker's to steer: it is told where to go (apps.js).
+        try { await c.focus(); if (own.has(c.id)) await c.navigate(url); else c.postMessage({ type: "simex-open", url }); return; }
+        catch (err) { /* gone meanwhile: open a new one */ }
+      }
+      return self.clients.openWindow(url);
+    }
     for (const c of wins) {
       if (!new URL(c.url).pathname.startsWith("/chat/")) continue;
       try { await c.focus(); await c.navigate(url); return; } catch (err) { /* open a new one */ }

@@ -1951,7 +1951,7 @@ EDITABLE = ["footer", "subject_prefix", "default_reply_to", "excon_bcc", "test_a
 
 
 # The main form's switches, by their Setting key (its "was" snapshot: what the page showed).
-SWITCHES = ["team_to_team", "personal_mailboxes", "team_inbox", "offline_mail", "drive_enabled", "subject_inject_code",
+SWITCHES = ["team_to_team", "personal_mailboxes", "team_inbox", "offline_mail", "drive_enabled", "one_app", "subject_inject_code",
             "desk_injects", "chat_enabled", "chat_direct", "chat_groups", "chat_personas", "chat_push_preview"]
 
 
@@ -1995,6 +1995,7 @@ def settings_page(request):
         put("team_inbox", "0" if P.get("single_mailbox") == "1" else "1")
         put("offline_mail", "1" if P.get("offline_mail") == "1" else "0")
         put("drive_enabled", "1" if P.get("drive_enabled") == "1" else "0")
+        put("one_app", "1" if P.get("one_app") == "1" else "0")
         put("subject_inject_code", "1" if P.get("subject_inject_code") == "1" else "0")
         put("desk_injects", "1" if P.get("desk_injects") == "1" else "0")
         for k in ("chat_enabled", "chat_direct", "chat_groups", "chat_personas", "chat_push_preview"):  # SimexOS Messenger

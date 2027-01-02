@@ -40,7 +40,7 @@ from django.utils.http import content_disposition_header
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from . import (addresses, answered, conf, delivery, demo, desk, desk_ai, inbound, mail_filters, mail_search, push, render as rnd, richtext, signatures, signin,
+from . import (addresses, answered, conf, delivery, demo, desk, desk_ai, inbound, launcher, mail_filters, mail_search, push, render as rnd, richtext, signatures, signin,
                simclock, suggest_leader)
 from .access import desk_of, is_excon, leader_of, login_required_any, participant_of, rp_of, trainer_of
 from .models import (CalendarEvent, Mail, MailAction, MailAttachment, MailLabel, MessageAttachment, Person, PushSubscription, Response,
@@ -175,8 +175,10 @@ def signin_link(request, token):
     chat = request.GET.get("app") == "chat"  # SimexOS Messenger's home-screen app (views_messenger.manifest)
     if request.GET.get("app") == "assistant":  # the Assistant's (views_assistant.manifest)
         chat = "assistant"
+    if request.GET.get("app") == "simexos":  # the one SimexOS app (ops/launcher.py), also once it is switched off again
+        chat = "simexos"
     app = request.GET.get("app") == "1" or bool(chat)
-    home = "/assistant/" if chat == "assistant" else "/chat/" if chat else "/inbox/"
+    home = launcher.HOME if chat == "simexos" else "/assistant/" if chat == "assistant" else "/chat/" if chat else "/inbox/"
     if app and (request.user == user or request.COOKIES.get(SIGNED_OUT)):
         user = None
     if not user:
@@ -190,7 +192,8 @@ def signin_link(request, token):
         request.signin_method = "qr"
         login(request, user, backend=settings.AUTHENTICATION_BACKENDS[0])
         audit("signin_qr", user.username, user.username)
-    resp = redirect(home if chat else signin.setup_path(user))
+    # An app added as SimexOS Mail before there was one SimexOS app opens Mail, not SimexOS's setup.
+    resp = redirect(home if chat or app and launcher.on() else signin.setup_path(user))
     resp.delete_cookie(SIGNED_OUT, domain=settings.SESSION_COOKIE_DOMAIN)
     return resp
 
@@ -1612,6 +1615,8 @@ def lookup(request, v):
 def setup(request, v):
     """After a QR sign-in: turn on alerts here (on an iPhone, first add SimexOS Mail to the home
     screen: the app then starts at this person's sign-in link, as it doesn't share Safari's)."""
+    if launcher.on():  # one SimexOS app on the home screen: its own setup
+        return redirect(launcher.SETUP)
     from . import practice
     return render(request, "ops/mail/setup.html", _ctx(v, folder="", app_url=signin.path(request.user) + "?app=1",
                                                        practice_tips=practice.tips(v)))
@@ -2457,7 +2462,7 @@ def push_subscribe(request, v):
 MAIL_ASSETS = ("ops/mail.css", "ops/apps.css", "ops/whatsnew.css", "ops/mail_search.css", "ops/mail_search.js", "ops/notify.js", "ops/rte.js", "ops/mail_offline.js",
                "ops/mail.js", "ops/apps.js", "ops/whatsnew.js", "ops/icon-192.png", "ops/drive.css", "ops/drive.js",
                "ops/icons.svg", "ops/accounts.js", "ops/preview.js", "ops/preview.css", "ops/compose_dock.js",
-               "ops/brand/kobo.webp")
+               "ops/brand/kobo.webp", "ops/launcher.css", "ops/launcher.js", "ops/simexos.svg")
 
 
 def service_worker(request):
@@ -2469,7 +2474,7 @@ def service_worker(request):
     from django.templatetags.static import static
     assets = [static(f) for f in MAIL_ASSETS]
     version = hashlib.sha1("|".join(assets).encode()).hexdigest()[:12]  # hashed names: a new release, a new cache
-    resp = render(request, "ops/mail/sw.js", {"icon": static("ops/icon-192.png"), "assets": assets, "version": version},
+    resp = render(request, "ops/mail/sw.js", {"icon": static("ops/icon-192.png"), "assets": assets, "version": version, "one_app": launcher.on()},
                   content_type="application/javascript")
     resp["Cache-Control"] = "no-cache"
     return resp

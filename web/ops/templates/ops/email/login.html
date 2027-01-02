@@ -12,7 +12,7 @@
 <table cellpadding="0" cellspacing="0"><tr>
 {% if not redacted %}<td style="vertical-align:top;padding-right:16px"><img src="cid:signin-qr" alt="QR code: scan to sign in" width="160" height="160" style="display:block;border:1px solid #ddd"></td>{% endif %}
 <td style="vertical-align:top">
-<p style="margin:0 0 8px"><b>On your phone:</b> scan this QR code with the camera. It signs you in and turns on alerts for new mail. On an iPhone, add SimexOS Mail to your Home Screen when it asks: alerts only work from there.</p>
+<p style="margin:0 0 8px"><b>On your phone:</b> scan this QR code with the camera. It signs you in and turns on alerts for new mail. On an iPhone, add {% if one_app %}SimexOS{% else %}SimexOS Mail{% endif %} to your Home Screen when it asks: alerts only work from there.</p>
 <p style="margin:0 0 8px">Reading this on your phone? {% if not redacted %}<a href="{{ link }}" style="display:inline-block;background:#1a56db;color:#fff;text-decoration:none;padding:6px 12px;border-radius:4px">Sign in on this phone</a>{% else %}The sign-in link is {{ link }}{% endif %}</p>
 </td></tr></table>
 <p><b>On a laptop:</b> go to <a href="{{ site }}">{{ site }}</a> and sign in with your username and password.</p>

@@ -47,6 +47,9 @@ DEFAULTS = {
     "offline_mail": "1",
     # The teams' Drive (ops/drive.py): a shared space per team for its products and working files.
     "drive_enabled": "1",
+    # One SimexOS app on the home screen (ops/launcher.py): a launcher with every app and its alerts,
+    # in place of installing Mail, Messenger and the Assistant one by one.
+    "one_app": "1",
     "offline_prefetch": "20",
     # How injects are delivered: "email" (Resend, the main flow), "inapp" (SimexOS Mail, the
     # backup if email has problems) or "per_inject" (each inject's own channel field).

@@ -17,6 +17,11 @@ EVERYONE = {PARTICIPANT, LEADER, DESK, RP, EXCON}
 SHOWN = 8  # notes listed in the drawer (the newest)
 
 ENTRIES = [
+    {"key": "2027-01-one-app", "date": date(2027, 1, 2), "who": {EXCON},
+     "title": "One SimexOS app on the home screen",
+     "body": "People can add a single app, **SimexOS**, to their phone in place of Mail, Messenger and the Assistant one "
+             "by one: it opens on their apps and gets the alerts of all of them. To go back to separate "
+             "apps, untick it under **Settings → Phones**."},
     {"key": "2026-12-assistant-sources", "date": date(2026, 12, 27), "who": {PARTICIPANT, LEADER},
      "title": "Open what the Assistant read",
      "body": "Under an answer, the Assistant's sources from your mail and your team's Drive now open too, like "

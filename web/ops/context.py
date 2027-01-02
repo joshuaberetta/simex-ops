@@ -47,6 +47,14 @@ def accounts(request):
     return {"other_logins": SimpleLazyObject(lambda: acc.others(request))}
 
 
+def one_app(request):
+    """Whether SimexOS is one app on the home screen (Settings one_app, ops/launcher.py): what each
+    page offers to install."""
+    from . import launcher
+    from django.utils.functional import SimpleLazyObject
+    return {"one_app": SimpleLazyObject(launcher.on)}
+
+
 def status(request):
     user = getattr(request, "user", None)
     if not user or not user.is_authenticated:
