@@ -5,9 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SimexOS Mail</title>
 <link rel="stylesheet" href="{% static 'ops/mail-login.css' %}">
-<link rel="manifest" href="/inbox/manifest.webmanifest">
-<link rel="apple-touch-icon" href="{% static 'ops/icon-180.png' %}">
-<meta name="apple-mobile-web-app-title" content="SimexOS Mail">
+{% include "ops/_install.html" with manifest="/inbox/manifest.webmanifest" icon="ops/icon-180.png" name="SimexOS Mail" %}
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#f6f8fc">
 <script>document.documentElement.className = "js";</script>
@@ -71,7 +69,9 @@
 <script>
 (function () {
   var card = document.querySelector(".sl-card"), form = card.querySelector("form");
-  var user = form.querySelector("#id_username"), pass = form.querySelector("#id_password");
+{% if one_app %}  // Signing in again inside the installed SimexOS app: back to its launcher (ops/launcher.py).
+  if (!form.next.value && localStorage.getItem("simex-one-app") === "1" && (navigator.standalone || matchMedia("(display-mode: standalone)").matches)) form.next.value = "/inbox/apps/";
+{% endif %}  var user = form.querySelector("#id_username"), pass = form.querySelector("#id_password");
   function step(s) {
     card.dataset.step = s;
     (s === "username" ? user : pass).focus();

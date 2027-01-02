@@ -154,6 +154,13 @@ class MailHost:
     def __init__(self, get_response):
         self.get_response = get_response
 
+    @staticmethod
+    def _one_app():
+        """One SimexOS app on the home screen (ops/launcher.py): a trainer's or the desk's read-only
+        views of a team stay on this host, as another one would leave the installed app."""
+        from . import launcher
+        return launcher.on()
+
     def __call__(self, request):
         from django.conf import settings
         if getattr(request, "web_site_key", "") or getattr(request, "web_portal", False):  # the websites' hosts (SiteHost)
@@ -163,7 +170,8 @@ class MailHost:
         if settings.MAIL_HOST and request.method in ("GET", "HEAD"):
             path = request.path
             if request.mail_host:
-                if path != "/" and (not path.startswith(self.MAIL_PATHS) or path.startswith("/inbox/as/")):
+                if path != "/" and (not path.startswith(self.MAIL_PATHS)
+                                    or path.startswith("/inbox/as/") and not self._one_app()):
                     return redirect(settings.PUBLIC_URL.rstrip("/") + request.get_full_path())
             elif path.startswith(("/inbox/", "/chat/", "/assistant/")) and not path.startswith(self.EXCON_PATHS):
                 return redirect(settings.MAIL_URL + request.get_full_path())

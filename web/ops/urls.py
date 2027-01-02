@@ -18,6 +18,7 @@ from . import views_desk_chat as chat
 from . import views_desk_injects as dinj
 from . import views_desk_npc as dnpc
 from . import views_inbox as p
+from . import views_launcher as la
 from . import views_leader as lead
 from . import views_network as net
 from . import views_notes as nv
@@ -113,6 +114,7 @@ urlpatterns = [
     path("demo/phone/", demo.phone),
     path("demo/join/<str:token>/", demo.join),
     path("demo/join-as/<slug:role>/", demo.join_as),
+    path("demo/app/<str:token>/", demo.app_start),
     path("demo/admin/", demo.admin),
     # Scenario websites (views_website.py): each behind its own shared password, not a login;
     # on a host of its own, the same views at its root (urls_site.py).
@@ -127,6 +129,12 @@ urlpatterns = [
     path("inbox/manifest.webmanifest", p.manifest),
     path("inbox/go/<str:token>/", p.signin_link),
     path("inbox/setup/", p.setup),
+    # The one SimexOS app on the home screen (ops/launcher.py)
+    path("inbox/apps/", la.home),
+    path("inbox/apps/setup/", la.home, {"setup": True}),
+    path("inbox/apps/counts/", la.counts),
+    path("inbox/apps/push/", la.push_subscribe),
+    path("inbox/apps/manifest.webmanifest", la.manifest),
     path("inbox/whatsnew/seen/", p.whatsnew_seen),  # What's new, on the SimexOS Mail host
     path("whatsnew/seen/", p.whatsnew_seen),  # ... and ExCon's
     path("inbox/as/<int:as_team>/leader/", include(mail_patterns), {"box": "leader"}),

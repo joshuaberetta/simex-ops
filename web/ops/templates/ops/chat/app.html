@@ -7,10 +7,8 @@
 <link rel="stylesheet" href="{% static 'ops/messenger.css' %}">
 <link rel="stylesheet" href="{% static 'ops/apps.css' %}">
 <link rel="stylesheet" href="{% static 'ops/whatsnew.css' %}">
-<link rel="manifest" href="/chat/manifest.webmanifest">
-<link rel="apple-touch-icon" href="{% static 'ops/chat-180.png' %}">
+{% include "ops/_install.html" with manifest="/chat/manifest.webmanifest" icon="ops/chat-180.png" name="Messenger" %}
 <link rel="icon" href="{% static 'ops/chat-192.png' %}">
-<meta name="apple-mobile-web-app-title" content="Messenger">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#0f7b5f">

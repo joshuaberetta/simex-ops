@@ -8,10 +8,8 @@
 <link rel="stylesheet" href="{% static 'ops/apps.css' %}">
 <link rel="stylesheet" href="{% static 'ops/whatsnew.css' %}">
 <meta name="theme-color" content="#4b3bbd">
-<link rel="manifest" href="/assistant/manifest.webmanifest">
-<link rel="apple-touch-icon" href="{% static 'ops/assistant-180.png' %}">
+{% include "ops/_install.html" with manifest="/assistant/manifest.webmanifest" icon="ops/assistant-180.png" name="Assistant" %}
 <link rel="icon" href="{% static 'ops/assistant-192.png' %}">
-<meta name="apple-mobile-web-app-title" content="Assistant">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="csrf-token" content="{{ csrf_token }}">
 </head>

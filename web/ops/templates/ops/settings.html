@@ -19,6 +19,8 @@
   <label class="chk"><input type="checkbox" name="drive_enabled" value="1" {% if cfg.drive_enabled == '1' %}checked{% endif %}> the teams' Drive: a shared space per team in SimexOS Mail for its products and files, with versions (<a href="/drive/">every team's Drive</a>)</label>
   <label>Conversations saved ahead for offline, per list <input type="number" name="offline_prefetch" value="{{ cfg.offline_prefetch }}" min="0" max="200" class="narrow">
     <span class="hint">The newest conversations of each list opened are downloaded in the background (only those changed since). 0: only what is opened. More means more load on the server when many people come online at once.</span></label>
+  <h3>Phones</h3>
+  <label class="chk"><input type="checkbox" name="one_app" value="1" {% if cfg.one_app == '1' %}checked{% endif %}> one SimexOS app on the home screen: it opens on a page of the person's apps (Mail, Messenger, the Assistant, Calendar, Drive) and gets the alerts of all of them. Login slips set it up. Off: Mail, Messenger and the Assistant are each added by themselves. Apps people already added keep working either way</label>
   <h3>Messenger</h3>
   <label class="chk"><input type="checkbox" name="chat_enabled" value="1" {% if cfg.chat_enabled == '1' %}checked{% endif %}> turn on Messenger: chat for the teams, their leaders and the personas, an app of its own beside Mail (<a href="/chats/">every chat</a>, read-only)</label>
   <label class="chk"><input type="checkbox" name="chat_direct" value="1" {% if cfg.chat_direct == '1' %}checked{% endif %}> members may chat directly with each other (their team leader can read it)</label>

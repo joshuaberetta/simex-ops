@@ -47,7 +47,11 @@ def user_for(tok):
 
 
 def setup_path(user):
-    """Where a QR sign-in lands: the device setup of the login's mailbox."""
+    """Where a QR sign-in lands: the device setup of the login's mailbox, or of the one SimexOS
+    app (Settings one_app, ops/launcher.py)."""
+    from . import launcher
+    if launcher.on():
+        return launcher.SETUP
     return "/inbox/desk/setup/" if desk_of(user) else "/inbox/rp/setup/" if rp_of(user) else \
         "/inbox/trainer/" if trainer_of(user) else "/inbox/setup/"
 

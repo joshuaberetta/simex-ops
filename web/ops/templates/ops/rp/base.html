@@ -7,9 +7,7 @@
 <link rel="stylesheet" href="{% static 'ops/rp.css' %}">
 <link rel="stylesheet" href="{% static 'ops/apps.css' %}">
 <link rel="stylesheet" href="{% static 'ops/whatsnew.css' %}">
-<link rel="manifest" href="/inbox/manifest.webmanifest">
-<link rel="apple-touch-icon" href="{% static 'ops/icon-180.png' %}">
-<meta name="apple-mobile-web-app-title" content="SimexOS Mail">
+{% include "ops/_install.html" with manifest="/inbox/manifest.webmanifest" icon="ops/icon-180.png" name="SimexOS Mail" %}
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#ffffff">
 </head>

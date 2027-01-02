@@ -1301,7 +1301,8 @@
       }
       N.title(n);
       N.favicon(n, "#0b57d0");
-      const badge = j.mail_unread !== undefined ? j.mail_unread : n;  // a leader's badge: their own mail
+      let badge = j.mail_unread !== undefined ? j.mail_unread : n;  // a leader's badge: their own mail
+      if (window.simexBadge) badge = window.simexBadge(`${PUSH_BASE}/`, badge);  // the one SimexOS app: every app's
       if (alertsHere && navigator.setAppBadge) (badge ? navigator.setAppBadge(badge) : navigator.clearAppBadge()).catch(() => {});
       const fresh = latest !== null ? (j.new || []).filter((m) => m.id > latest) : [];
       if (fresh.length) {

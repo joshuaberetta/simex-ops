@@ -174,6 +174,7 @@ TEMPLATES = [{
         "ops.context.whatsnew",
         "ops.context.sim",
         "ops.context.accounts",
+        "ops.context.one_app",
         "ops.context.demo",
     ]},
 }]

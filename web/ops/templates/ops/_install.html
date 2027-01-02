@@ -1,0 +1,5 @@
+{% load static %}{% comment %}What "Add to Home Screen" adds from this page: this app, or with Settings one_app the one SimexOS app (ops/launcher.py). manifest, icon, name: this app's own.{% endcomment %}{% if one_app %}<link rel="manifest" href="/inbox/apps/manifest.webmanifest">
+<link rel="apple-touch-icon" href="{% static 'ops/simexos-180.png' %}">
+<meta name="apple-mobile-web-app-title" content="SimexOS">{% else %}<link rel="manifest" href="{{ manifest }}">{% if icon %}
+<link rel="apple-touch-icon" href="{% static icon %}">
+<meta name="apple-mobile-web-app-title" content="{{ name }}">{% endif %}{% endif %}

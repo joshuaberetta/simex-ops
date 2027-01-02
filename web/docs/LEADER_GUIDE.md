@@ -58,6 +58,8 @@ The **megaphone** at the top lists what is new in SimexOS. A small star on it me
 ## Alerts
 Scan the QR code on your login slip with your phone: it signs you in and shows how to turn alerts on. As in the team's SimexOS Mail: a chime and a blue bar for new mail in **My mail**, and, once you click **Turn on alerts**, notifications on your computer or phone (on an iPhone, from the home-screen app: **Share → Add to Home Screen**).
 
+If your phone offers to add **SimexOS** instead of SimexOS Mail, it is one app for all your SimexOS apps and their alerts; the grid button at the top of each app goes back to its opening page.
+
 ## After the exercise
 ExCon compiles a debrief report for your team from its mail, the grades and SimexOS AI's reading of it: timeliness, missed replies, what the team asked for, critical points missed, writing style and points for the debrief. Before it goes to the team, ExCon will ask you to read it: say what is wrong or missing, as you know what happened in the team.
 

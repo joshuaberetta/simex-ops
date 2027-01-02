@@ -10,7 +10,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from . import conf, push, roleplay, signin
+from . import conf, launcher, push, roleplay, signin
 from .access import rp_required
 from .models import RP_STATUSES, PushSubscription, RolePlay, RolePlayFile, RolePlaySeen, RolePlaySlot
 
@@ -100,6 +100,8 @@ def briefing(request):
 @rp_required
 def setup(request):
     """After a QR sign-in: alerts on this device (on an iPhone, Add to Home Screen first)."""
+    if launcher.on():
+        return redirect(launcher.SETUP)
     return render(request, "ops/rp/setup.html", _ctx(request))
 
 

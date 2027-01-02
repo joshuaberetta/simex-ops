@@ -4,7 +4,7 @@
   <p class="intro">Scan this with your phone's camera: it opens your demo there, as the same person. The link works once, for
   {{ minutes }} minutes.</p>
   <div class="dm-card dm-qr"><img alt="QR code of the link" width="260" height="260" src="data:image/svg+xml;base64,{{ svg }}">
-    <p>Or open <a href="{{ url }}">this link</a> on the phone. On an iPhone, then use Share → Add to Home Screen to try SimexOS Mail as
+    <p>Or open <a href="{{ url }}">this link</a> on the phone. On an iPhone, then use Share → Add to Home Screen to try {% if one_app %}SimexOS{% else %}SimexOS Mail{% endif %} as
     an app, with notifications.</p></div>
   <p class="dm-back"><a href="javascript:history.back()">← Back to the demo</a></p>
 </section>
