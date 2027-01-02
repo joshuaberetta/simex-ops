@@ -192,7 +192,7 @@ def test_a_visitor_starts_plays_hands_off_and_ends(demo):
     phone = Client()
     r = phone.get(link)
     assert r["Location"] == "/demo/join-as/member/"
-    assert phone.get("/demo/join-as/member/")["Location"].endswith("/inbox/")
+    assert phone.get("/demo/join-as/member/")["Location"].endswith("/inbox/apps/setup/")  # one SimexOS app, on by default
     assert phone.get("/inbox/").status_code == 200
     assert Client().get(link)["Location"].startswith("/demo/?m=link")
     assert c.get("/inbox/").status_code == 200  # the computer still in
@@ -217,7 +217,7 @@ def test_start_over_gives_a_new_sandbox_and_drops_the_old(demo):
     first = sid_of(c.post("/demo/", {"action": "start"}))
     assert c.post("/demo/as/excon/").status_code == 302
     r = c.post("/demo/", {"action": "start"})
-    assert r.status_code == 302 and r["Location"] == "/demo/roles/"
+    assert r.status_code == 302 and r["Location"] == "/demo/roles/?m=again"
     second = sid_of(r)
     assert second != first and registry.get(first) is None and registry.get(second)["state"] == "live"
     assert c.post("/demo/as/member/")["Location"].endswith("/inbox/")

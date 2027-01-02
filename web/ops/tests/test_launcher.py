@@ -8,7 +8,7 @@ from django.contrib.auth import get_user_model
 from django.test import Client
 
 from ops import conf, launcher, messenger, push, signin
-from ops.models import Mail, Person, PushSubscription, Team
+from ops.models import Mail, Person, PushSubscription, Setting, Team
 from ops.tests.test_desk import desk_client
 from ops.tests.test_leaders import leader
 from ops.tests.test_ops import participant
@@ -37,7 +37,13 @@ def tiles(page):
     return re.findall(r'class="sx-app" data-app="(\w+)"', re.sub(r"\s+", " ", page.content.decode()))
 
 
-def test_off_by_default_everything_is_as_before():
+def test_on_until_excon_switches_it_off():
+    Setting.objects.filter(key="one_app").delete()  # a site nobody has set it on
+    assert launcher.on()
+
+
+def test_off_everything_is_as_before():
+    conf.put("one_app", "0")
     conf.put("chat_enabled", "1")
     pa = participant("a", "Amina")
     assert conf.get("one_app") == "0"
@@ -109,7 +115,17 @@ def test_the_qr_code_leads_to_the_one_app(one):
     assert pa.get("/inbox/setup/")["Location"] == "/inbox/apps/setup/"
     assert pa.get(signin.path(pa.person.user) + "?app=1")["Location"] == "/inbox/"
     assert pa.get(signin.path(pa.person.user) + "?app=chat")["Location"] == "/chat/"
+    for app, where in (("1", "/inbox/"), ("chat", "/chat/")):  # signed in anew by their own icon
+        assert Client().get(signin.path(pa.person.user) + "?app=" + app)["Location"] == where
     assert pa.get("/inbox/manifest.webmanifest").json()["id"] == "/inbox/"
+
+
+def test_practice_steps_are_on_its_setup_page(one):
+    pa = participant("a", "Amina")
+    assert pa.get("/inbox/apps/setup/").context["practice_tips"] is None
+    conf.put("practice_mode", "1")
+    page = pa.get("/inbox/apps/setup/")
+    assert page.context["practice_tips"]["steps"] and b"ractice" in page.content
 
 
 def test_every_app_offers_the_one_app_and_a_way_back(one):
@@ -190,6 +206,7 @@ def test_the_mail_host_serves_the_launcher_and_what_it_opens(one, settings):
 
 
 def test_the_switch_on_the_settings_page(excon):
+    conf.put("one_app", "0")
     html = excon.get("/settings/").content.decode()
     box = re.search(r'<input type="checkbox" name="one_app"[^>]*>', html).group(0)
     assert "checked" not in box

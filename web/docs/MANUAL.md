@@ -551,7 +551,7 @@ Viewing a team from ExCon, the drawer also has that mailbox's mail and calendar,
 
 #### One SimexOS app on the home screen
 
-By default Mail, Messenger and the Assistant are each added to a phone's home screen by themselves. Tick **Settings → Phones → one SimexOS app on the home screen** (off by default) and people add a single app, **SimexOS**, instead. Untick it to go back.
+People add a single app, **SimexOS**, to their phone's home screen. Untick **Settings → Phones → one SimexOS app on the home screen** (on by default) and Mail, Messenger and the Assistant are each added by themselves instead, as before.
 
 ![The SimexOS app on a phone: adding it, turning on alerts, its opening page, and Mail opened from it](../ops/static/ops/manual/simexos-app.webp)
 

@@ -192,7 +192,8 @@ def signin_link(request, token):
         request.signin_method = "qr"
         login(request, user, backend=settings.AUTHENTICATION_BACKENDS[0])
         audit("signin_qr", user.username, user.username)
-    resp = redirect(home if chat else signin.setup_path(user))
+    # An app added as SimexOS Mail before there was one SimexOS app opens Mail, not SimexOS's setup.
+    resp = redirect(home if chat or app and launcher.on() else signin.setup_path(user))
     resp.delete_cookie(SIGNED_OUT, domain=settings.SESSION_COOKIE_DOMAIN)
     return resp
 

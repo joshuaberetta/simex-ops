@@ -1,4 +1,4 @@
-"""One SimexOS app on the home screen (Settings `one_app`, off by default): in place of adding Mail,
+"""One SimexOS app on the home screen (Settings `one_app`, on by default): in place of adding Mail,
 Messenger and the Assistant one by one, people add one app, "SimexOS". It opens on the launcher
 (views_launcher.home, /inbox/apps/): the app drawer's tiles for this login, full screen, with their
 counts, and it takes every app's alerts, allowed once.
